@@ -1,0 +1,57 @@
+# Environnements et secrets
+
+## Les trois environnements
+
+| | Local | Préproduction | Production |
+| --- | --- | --- | --- |
+| À quoi ça sert | Développer, tester | Vérifier ce qui est fusionné ; bêta des responsables ; démonstrations | Les vrais fidèles |
+| Base | Supabase dans Docker, sur votre ordinateur | Projet Supabase `kairo-staging` (gratuit), région Canada | Projet Supabase `kairo-prod` (**Pro**), région Canada (Montréal) |
+| Application | `pnpm dev` | Vercel, branche `main` (environnement Preview) | Vercel, environnement Production |
+| Adresse | `vdh.localhost:3000` | adresse Vercel de préproduction | domaine de l'église ou de Kaïro |
+| Données | Données de test (`seed.sql`), fictives | Fictives uniquement | **Réelles** |
+| Courriels | Mailpit (rien ne part vraiment) : `localhost:54324` | Resend, vers vos adresses seulement | Resend, domaine authentifié |
+| Qui y touche | Chacun, librement | La CI applique les migrations | La CI, après approbation manuelle |
+| Créé en | 0.1.0 | 0.0.0 / 0.1.0 | 0.8.0 |
+
+**Le « mode formation » n'est pas un environnement** : c'est une église fictive dans la production, isolée par la RLS (cahier 4.15). Les environnements de développement et de préproduction restent réservés à l'équipe technique.
+
+## Variables d'environnement
+
+Le fichier `apps/web/.env.example` (versionné) liste toutes les variables **sans leur valeur**. Chacun le copie en `.env.local` (ignoré par Git).
+
+| Variable | Côté | Rôle |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Navigateur et serveur | Adresse du projet Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Navigateur et serveur | Clé publique (ex-« anon ») : sans danger **parce que** la RLS protège tout |
+| `SUPABASE_SECRET_KEY` | **Serveur seulement** | Clé secrète (ex-« service_role ») : contourne la RLS. Usage rare et justifié |
+| `QR_SIGNING_SECRET` | Serveur seulement | Clé des jetons HMAC des QR |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Public / serveur | Notifications Web Push |
+| `RESEND_API_KEY` | Serveur seulement | Envoi des courriels |
+| `SEND_EMAIL_HOOK_SECRET` | Serveur seulement | Vérifie que l'appel du crochet vient de Supabase |
+| `SENTRY_DSN` | Navigateur et serveur | Suivi des erreurs |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Navigateur | Mesure d'usage (avec consentement) |
+
+Les noms exacts des clés Supabase peuvent varier selon la version de leur tableau de bord : utilisez ceux qu'il affiche et gardez ce tableau à jour.
+
+## Règles sur les secrets
+
+1. **Jamais dans Git.** Le `.gitignore` contient `.env*.local`. Si un secret est poussé par erreur : on le **révoque immédiatement** chez le fournisseur et on en crée un nouveau (le retirer de l'historique ne suffit pas).
+2. **Jamais préfixé `NEXT_PUBLIC_`** s'il est secret : ce préfixe l'envoie dans le navigateur de tout le monde.
+3. Les secrets de préproduction et de production vivent dans **Vercel** (variables par environnement) et dans **GitHub** (secrets d'environnement pour la CI), et une copie dans le **coffre partagé**.
+4. Préproduction et production ont des secrets **différents**.
+5. Quand une personne quitte l'équipe : on change tous les secrets qu'elle connaissait.
+
+## Le circuit des migrations
+
+```
+local (pnpm db:migration, pnpm db:reset)
+   │  demande de fusion : la CI applique toutes les migrations sur une base vide + tests
+   ▼
+main ──► job CI « migrate-staging » ──► kairo-staging
+   │
+   │  à la clôture d'une version, après la bêta
+   ▼
+job CI « migrate-production » (déclenché à la main, approuvé) ──► kairo-prod
+```
+
+Personne ne lance `supabase db push` sur la préproduction ou la production depuis son ordinateur.

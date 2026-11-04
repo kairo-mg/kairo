@@ -1,0 +1,20 @@
+# Relecteurs obligatoires par dossier (voir docs/ROADMAP.md §4 bis).
+# Remplacer les identifiants par les vrais noms d'utilisateur GitHub.
+# Le dernier motif qui correspond l'emporte.
+
+*                     @DEV_A @DEV_B
+
+# Application des églises (pilote) : l'équipe du pilote
+/apps/web/            @DEV_A @DEV_B
+
+# Console : équipe console + relecture sécurité par Dév B
+/apps/console/        @DEV_B @EQUIPE_CONSOLE
+
+# Base de données et paquets partagés : toujours relus par Dév B
+/supabase/            @DEV_B
+/packages/            @DEV_A @DEV_B
+
+# Règles du projet
+/CLAUDE.md            @DEV_A @DEV_B
+/docs/                @DEV_A @DEV_B
+/.github/             @DEV_B

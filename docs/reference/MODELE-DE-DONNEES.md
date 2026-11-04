@@ -1,0 +1,152 @@
+# Modèle de données
+
+Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes clés, la version qui les crée et leurs lecteurs. Source : architecture v2.0, annexe C, et décisions 2, 12 à 18.
+
+**Règles communes** (sauf plan de contrôle) : `id uuid` (clé primaire), `community_id`, `church_id`, `created_at`, RLS activée, index sur les clés étrangères, déclencheur d'audit sur les tables métier. Les colonnes listées ci-dessous s'ajoutent à celles-là. Les noms précis peuvent évoluer pendant le développement : la **migration** fait foi, et ce document est mis à jour dans la même demande de fusion.
+
+## Schéma `kairo` · plan de contrôle (0.1.0)
+
+| Table | Colonnes clés | Notes |
+| --- | --- | --- |
+| `communities` | `slug`, `name`, `status`, `logo_path`, `primary_color`, `default_locale`, `plan` | Le client |
+| `community_domains` | `community_id`, `host` (unique), `is_primary`, `dns_status` | Domaine → communauté |
+| `community_modules` | `community_id`, `module_key`, `enabled`, `settings jsonb` | Modules activés |
+| `cells` | `region`, `label` | Une seule ligne au pilote : Canada |
+| `churches` | `community_id`, `territory_id`, `cell_id`, `slug`, `name`, `city`, `country`, `locale`, `timezone`, `currency`, `is_training` | Église locale |
+| `billing_accounts` | `community_id`, `currency`, `payment_method` | **P** · vide au pilote |
+| `provisioning_jobs` | `kind`, `status`, `steps jsonb` | **P** · vide au pilote |
+
+## Organisation (0.1.0)
+
+| Table | Colonnes clés | Lecteurs |
+| --- | --- | --- |
+| `territories` | `parent_id`, `name`, `level` | Administration ; supervision en 2027 |
+| `church_settings` | `absence_threshold`, `membership_requirements jsonb`, `dept_join_policy`, `notes_retention_years`, `streak jsonb`, `youth_autonomy_age`, `pastor_can_see_named_donations` | Administration de l'église |
+
+## Personnes et accès (0.2.0, 0.3.0)
+
+| Table | Colonnes clés | Version | Lecteurs |
+| --- | --- | --- | --- |
+| `persons` | `user_id` (nul pour un enfant), `first_name`, `last_name`, `sex`, `birth_date`, `email`, `phone`, `locale`, `photo_path`, `photo_visibility` | 0.2.0 | La personne ; responsables de son périmètre ; pasteur |
+| `memberships` | `person_id`, `status`, `is_home_church`, `joined_at`, `consent_version`, `consent_at`, `email_consent`, `archived_at`, `member_card_token` | 0.2.0 | Idem |
+| `membership_status_history` | `membership_id`, `from_status`, `to_status`, `changed_by`, `reason`, `changed_at` | 0.5.0 | Pasteur, super admin |
+| `member_roles` | `membership_id`, `role`, `scope_type`, `scope_id`, `is_lead` | 0.2.0 | Super admin ; la personne (ses rôles) |
+| `invitations` | `email`, `role`, `scope_id`, `token_hash`, `expires_at`, `used_at`, `invited_by` | 0.2.0 | Super admin |
+| `mfa_recovery_codes` | `user_id`, `code_hash`, `used_at` | 0.2.0 | Personne (lecture via fonction seulement) |
+| `households` | `responsible_person_id` | 0.3.0 | Parent ; accueil ; pasteur |
+| `household_members` | `household_id`, `person_id`, `relation`, `parental_consent_at` | 0.3.0 | Idem |
+| `transfers` | `person_id`, `from_church_id`, `to_church_id`, `status` | **P** · 2027 | — |
+
+## Groupes (0.3.0)
+
+| Table | Colonnes clés | Lecteurs |
+| --- | --- | --- |
+| `tribes` | `name`, `description`, `archived_at` | Tous les membres de l'église |
+| `departments` | `name`, `description`, `archived_at` | Tous les membres de l'église |
+| `group_members` | `membership_id`, `group_type` (`tribe`, `department`), `group_id`, `status` (`pending`, `active`, `left`), `decided_by`, `decided_at` | La personne ; responsable du groupe ; pasteur |
+
+## Présences (0.4.0)
+
+| Table | Colonnes clés | Lecteurs |
+| --- | --- | --- |
+| `service_types` | `name`, `archived_at` | Tous |
+| `services` | `service_type_id`, `title`, `starts_at`, `ends_at`, `audience`, `audience_id`, `recurrence_rule`, `location`, `reminder` | Selon l'audience |
+| `attendances` | `service_id`, `person_id`, `method`, `is_visitor`, `recorded_by`, `recorded_at`, `client_id` · **unique** (`service_id`, `person_id`) | La personne ; son responsable de tribu ; pasteur ; accueil pour le pointage |
+
+## Suivi et statuts (0.5.0)
+
+| Table | Colonnes clés | Lecteurs |
+| --- | --- | --- |
+| `absence_alerts` | `membership_id`, `for_person_id`, `weeks_absent`, `status` (`open`, `done`), `created_for_date` | Responsable concerné ; pasteur |
+| `absence_notices` | `person_id`, `starts_on`, `ends_on`, `kind` (`absence`, `travel`) | La personne ; son responsable |
+| `pastoral_notes` | `membership_id`, `author_person_id`, `body`, `restricted`, `legal_hold`, `erase_after` | **Via `read_pastoral_notes()` seulement**, journalisé, `aal2` |
+| `pastoral_visits` | `membership_id`, `author_person_id`, `kind` (`visit`, `call`), `happened_on`, `summary`, `follow_up` | Responsable concerné ; pasteur |
+
+## Espace fidèle (0.6.0)
+
+| Table | Colonnes clés | Lecteurs |
+| --- | --- | --- |
+| `daily_verses` | `day_of_year`, `locale`, `reference`, `text` · sans `community_id` | Tous |
+| `messages` | `author_person_id`, `title`, `body`, `audience jsonb`, `channels`, `show_on_home`, `sent_at` | Auteur ; destinataires |
+| `message_recipients` | `message_id`, `person_id`, `push_status`, `email_status`, `read_at` | La personne ; auteur (statuts) |
+| `notifications` | `person_id`, `kind`, `title`, `body`, `link`, `read_at` | La personne |
+| `push_subscriptions` | `person_id`, `endpoint`, `keys jsonb`, `user_agent`, `last_used_at` | La personne |
+| `notification_preferences` | `person_id`, `kind`, `push`, `email`, `quiet_from`, `quiet_to` | La personne |
+| `live_platforms` | `name`, `url`, `is_active`, `position` | Tous (liens) ; média (gestion) |
+| `live_sessions` | `started_by`, `started_at`, `ended_at`, `platform_ids` | Tous |
+| `calendar_feeds` | `person_id`, `token_hash`, `revoked_at` | La personne |
+| `saved_items` | `person_id`, `item_type`, `item_id` | La personne |
+| `streak_pauses` | `person_id`, `starts_on`, `ends_on` | La personne |
+| `badge_rules` | `name`, `icon`, `message`, `condition_type` (liste fermée), `threshold`, `manual` | **P** · écrans en 1.5.0 |
+| `badge_awards` | `badge_rule_id`, `person_id`, `awarded_at`, `awarded_by` | **P** · écrans en 1.5.0 |
+| `feedback` | `person_id`, `page`, `message` | Équipe Kaïro |
+| Storage `profile-photos` | Compartiment **privé**, URL signées courtes | Selon `photo_visibility` |
+
+## Dons et pilotage (0.7.0)
+
+| Table | Colonnes clés | Lecteurs |
+| --- | --- | --- |
+| `donation_categories` | `name`, `archived_at` | Trésorier ; pasteur |
+| `payment_methods` | `name`, `archived_at` | Trésorier |
+| `donations` | `service_id`, `category_id`, `payment_method_id`, `amount_cents`, `currency`, `donated_on`, `person_id` (nul = quête), `recorded_by`, `archived_at` | Trésorier ; pasteur (totaux) ; voir [SECURITE-RLS](../guides/SECURITE-RLS.md) |
+| `exports` | `kind`, `filters jsonb`, `exported_by`, `exported_at` | Super admin |
+| Vues `dashboard_*` | Agrégats par semaine, mois, tribu, catégorie · `security_invoker` | Pasteur ; trésorier (dons) |
+| `monthly_reports` | `month`, `figures jsonb`, `closed_at` | **P** · 1.2.0 |
+
+## Transversal (0.2.0)
+
+| Table | Colonnes clés | Lecteurs |
+| --- | --- | --- |
+| `audit_log` | `actor_person_id`, `table_name`, `row_id`, `action`, `before jsonb`, `after jsonb`, `at` · **aucune modification possible** | Super admin, lecture seule |
+
+## Console Kaïro (1.1.0, 1.3.0, 1.4.0) · schéma `kairo`
+
+| Table | Colonnes clés | Version | Lecteurs |
+| --- | --- | --- | --- |
+| `kairo.staff` | `user_id`, `role` (`owner`, `operator`, `support`), `created_by`, `disabled_at` | 1.1.0 | Équipe Kaïro |
+| `kairo.platform_log` | `actor_staff_id`, `action`, `target_type`, `target_id`, `before`, `after`, `at` · non modifiable | 1.1.0 | Équipe Kaïro |
+| `kairo.provisioning_jobs` | `kind`, `status`, `steps jsonb`, `created_by` | 1.1.0 | Équipe Kaïro |
+| `kairo.module_testers` | `community_id`, `module_key`, `person_id` | 1.3.0 | Équipe Kaïro (identifiant seulement, sans fiche) |
+| `kairo.support_grants` | `church_id`, `staff_id`, `reason`, `granted_by`, `expires_at`, `ended_at` | 1.3.0 | Équipe Kaïro ; super admin de l'église |
+| `kairo.restore_tests` | `tested_on`, `backup_ref`, `duration_minutes`, `result`, `by` | 1.3.0 | Équipe Kaïro |
+| `kairo.plans` | `key`, `name`, `unit`, `price_cents`, `currency`, `interval`, `version` | 1.4.0 | Équipe Kaïro |
+| `kairo.provider_costs` | `month`, `provider`, `amount_cents`, `currency`, `fx_rate`, `fx_date`, `invoice_path` | 1.4.0 | Équipe Kaïro |
+| `kairo.invoices` | `billing_account_id`, `month`, `hosting_cents`, `service_cents`, `taxes`, `status`, `stripe_invoice_id` | 1.4.0 | Équipe Kaïro ; super admin et trésorier de la communauté |
+| `kairo.stripe_events` | `stripe_event_id` (unique), `type`, `processed_at` | 1.4.0 | Équipe Kaïro |
+| `community_modules` (ajouts) | `rollout` (`off`, `testers`, `community`), `kill_switch` | 1.3.0 | — |
+
+## Administration complète (1.2.0)
+
+| Table | Colonnes clés | Lecteurs |
+| --- | --- | --- |
+| `donations` (ajouts) | `status` (`pending`, `validated`), `validated_by` | Trésorier ; pasteur (totaux) |
+| `donation_periods` | `month`, `closed_at`, `closed_by`, `reopened_reason` | Trésorier ; super admin |
+| `monthly_reports` | `month`, `figures jsonb`, `validated_by`, `closed_at` | Pasteur ; communauté ; supervision (2.1.0) |
+| `tax_receipts` | `person_id`, `year`, `number` (unique), `amount_cents`, `issued_at`, `cancelled_at` | Trésorier ; la personne |
+
+## Préparées pour 2027 (créées vides ou plus tard)
+
+| Table | Version prévue | Décision |
+| --- | --- | --- |
+| `conversations`, `conversation_messages` | 1.2.0 | 14 |
+| `vertumetre_entries`, `vertumetre_shares` | 1.2.0 | 15 |
+| `inventory_items`, `inventory_movements` | 1.6.0 (tables **P** au pilote, cahier 2) | — |
+| `transfers` | 2.1.0 | — |
+
+## Liens principaux
+
+```
+communities ─┬─ community_domains
+             ├─ community_modules
+             └─ churches ─┬─ church_settings
+                          ├─ tribes, departments ── group_members ──┐
+                          ├─ services ── attendances ───────────┐   │
+                          └─ memberships ─┬─ member_roles       │   │
+                                          ├─ pastoral_notes     │   │
+                                          ├─ status_history     │   │
+persons ──────────────────────────────────┘ (une personne,      │   │
+   │                                         plusieurs églises) │   │
+   ├─ households ── household_members                           │   │
+   ├─ attendances ◄─────────────────────────────────────────────┘   │
+   └─ group_members (via memberships) ◄─────────────────────────────┘
+```
