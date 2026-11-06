@@ -1,0 +1,15 @@
+{
+  // On reprend les règles strictes communes à tout le projet
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Next.js tourne dans le navigateur aussi : on ajoute les types du DOM
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "preserve",
+    "noEmit": true,
+    "incremental": true,
+    "allowJs": false,
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

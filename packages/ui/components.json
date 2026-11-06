@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "../../apps/web/app/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@kairo/ui/components",
+    "utils": "@kairo/ui/lib/utils",
+    "hooks": "@kairo/ui/hooks",
+    "lib": "@kairo/ui/lib",
+    "ui": "@kairo/ui/components"
+  }
+}

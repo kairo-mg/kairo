@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Tailwind ne lit que le dossier de l'appli : on lui montre aussi les composants partagés */
+@source "../../../packages/ui/src";
+
+/* Les couleurs de l'église viennent de la base (V01-10) : aucune couleur en dur ici */

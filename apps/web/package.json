@@ -1,0 +1,32 @@
+{
+  "name": "@kairo/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@kairo/brand": "workspace:*",
+    "@kairo/core": "workspace:*",
+    "@kairo/db": "workspace:*",
+    "@kairo/i18n": "workspace:*",
+    "@kairo/ui": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.4",
+    "next": "^16.4.5",
+    "postcss": "^8.5.32",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint-config-next": "^16.4.5"
+  }
+}
