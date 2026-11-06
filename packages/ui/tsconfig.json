@@ -1,7 +1,13 @@
 {
+  // On reprend les règles strictes communes à tout le projet
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    // Des composants React qui touchent le navigateur : types du DOM et JSX
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    // On vérifie seulement les types, on ne génère aucun fichier
     "noEmit": true
   },
+  // Seul le dossier src est vérifié
   "include": ["src"]
 }
