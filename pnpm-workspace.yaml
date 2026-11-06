@@ -1,0 +1,4 @@
+# Les dossiers qui contiennent des paquets du monorepo
+packages:
+  - "apps/*"
+  - "packages/*"
