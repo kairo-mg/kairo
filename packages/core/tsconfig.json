@@ -1,0 +1,10 @@
+{
+  // On reprend les règles strictes communes à tout le projet
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // On vérifie seulement les types, on ne génère aucun fichier
+    "noEmit": true
+  },
+  // Seul le dossier src est vérifié
+  "include": ["src"]
+}
