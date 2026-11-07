@@ -8,13 +8,15 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 
 | Table | Colonnes clés | Notes |
 | --- | --- | --- |
-| `communities` | `slug`, `name`, `status`, `logo_path`, `primary_color`, `default_locale`, `plan` | Le client |
-| `community_domains` | `community_id`, `host` (unique), `is_primary`, `dns_status` | Domaine → communauté |
-| `community_modules` | `community_id`, `module_key`, `enabled`, `settings jsonb` | Modules activés |
-| `cells` | `region`, `label` | Une seule ligne au pilote : Canada |
-| `churches` | `community_id`, `territory_id`, `cell_id`, `slug`, `name`, `city`, `country`, `locale`, `timezone`, `currency`, `is_training` | Église locale |
+| `communities` | `slug`, `name`, `status` (`active`, `suspended`, `archived`), `logo_path`, `primary_color` (`#rrggbb`), `default_locale`, `plan`, `archived_at` | Le client |
+| `community_domains` | `community_id`, `host` (unique, en minuscules, sans port), `is_primary` (un seul par communauté), `dns_status` (`pending`, `verified`, `failed`) | Domaine → communauté |
+| `community_modules` | `community_id`, `module_key`, `enabled`, `settings jsonb` · clé primaire (`community_id`, `module_key`) | Modules activés |
+| `cells` | `region` (unique), `label` | Une seule ligne au pilote : `ca-central`, insérée par la migration. Aucune adresse de base ici (variables d'environnement) |
+| `churches` | `community_id`, `territory_id`, `cell_id`, `slug` (unique par communauté), `name`, `city`, `country`, `locale`, `timezone`, `currency`, `is_training`, `archived_at` | Église locale. `timezone` et `currency` sans valeur par défaut. `territory_id` reçoit sa clé étrangère avec V01-06 |
 | `billing_accounts` | `community_id`, `currency`, `payment_method` | **P** · vide au pilote |
 | `provisioning_jobs` | `kind`, `status`, `steps jsonb` | **P** · vide au pilote |
+
+**Accès.** Le schéma `kairo` n'est jamais exposé à l'API et aucun rôle de l'API n'y a de droit. La RLS est activée sur chaque table, sans politique. La seule lecture publique est la fonction `public.get_community_theme(host)` (`SECURITY DEFINER`, `search_path` vide) : elle renvoie `id`, `slug`, `name`, `logo_path`, `primary_color` et `default_locale` d'une communauté **active**, et rien pour un domaine inconnu, suspendu ou archivé. Les autres rôles de couleur du thème viendront avec V01-10 et V01-20.
 
 ## Organisation (0.1.0)
 
