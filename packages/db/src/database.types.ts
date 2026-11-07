@@ -5,7 +5,41 @@ export type Database = {
   
   "public": {
           Tables: {
-            [_ in never]: never
+            "church_settings": {
+                  Row: {
+                    "absence_threshold": number,"church_id": string,"community_id": string,"created_at": string,"dept_join_policy": string,"id": string,"membership_requirements": NonNullable<Json>,"notes_retention_years": number,"streak": NonNullable<Json>,"youth_autonomy_age": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "absence_threshold"?: number,"church_id": string,"community_id": string,"created_at"?: string,"dept_join_policy"?: string,"id"?: string,"membership_requirements"?: NonNullable<Json>,"notes_retention_years"?: number,"streak"?: NonNullable<Json>,"youth_autonomy_age"?: number
+                  }
+                  Update: {
+                    "absence_threshold"?: number,"church_id"?: string,"community_id"?: string,"created_at"?: string,"dept_join_policy"?: string,"id"?: string,"membership_requirements"?: NonNullable<Json>,"notes_retention_years"?: number,"streak"?: NonNullable<Json>,"youth_autonomy_age"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"territories": {
+                  Row: {
+                    "archived_at": string | null,"community_id": string,"created_at": string,"id": string,"level": string,"name": string,"parent_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"community_id": string,"created_at"?: string,"id"?: string,"level": string,"name": string,"parent_id"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"community_id"?: string,"created_at"?: string,"id"?: string,"level"?: string,"name"?: string,"parent_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "territories_community_id_parent_id_fkey"
+      columns: ["community_id","parent_id"]
+isOneToOne: false
+      referencedRelation: "territories"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
+                }
           }
           Views: {
             [_ in never]: never
