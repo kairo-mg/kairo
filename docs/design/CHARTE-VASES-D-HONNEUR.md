@@ -4,7 +4,7 @@
 | --- | --- |
 | Source | « La nouvelle charte de l'église Vases d'Honneur », © 2020, 224 pages (fichier `Charte_graphique_VH_2021.pdf`) |
 | Pages utilisées | 52 à 57 (couleurs), 38 à 42 (typographie), 61 (icônes), 166 à 177 (web et digital), 24 à 30 (logo) |
-| Statut | Extrait par l'équipe Kaïro le 26 octobre 2026, à faire valider par la communication de l'église |
+| Statut | Extrait par l'équipe Kaïro le 26 octobre 2026. **Couleurs validées oralement par le pasteur** (décision reçue le 6 novembre 2026, voir la décision 21) ; une trace écrite est demandée avant le gel du 13 décembre. **Logo provisoire** : celui de la maquette (PNG), le vrai (SVG) est attendu au lancement |
 | Confidentiel | La charte appartient à l'église. **Le PDF ne va pas dans Git** (114 Mo : GitHub refuse les fichiers de plus de 100 Mo) ; il reste dans le coffre ou le dossier partagé de l'équipe |
 
 ## Règle d'architecture
