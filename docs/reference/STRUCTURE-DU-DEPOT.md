@@ -27,9 +27,10 @@ kairo/
 │   ├── site/                        vitrine kairo.app (1.3.0) · seul site indexé
 │   ├── console/                     console Kaïro (1.1.0) · équipe Kaïro · non indexée
 │   └── web/                         Next.js · noindex
-│       ├── middleware.ts            domaine → communauté, en-têtes de sécurité
+│       ├── proxy.ts                 (ex-middleware, Next 16) domaine → communauté, en-têtes de sécurité
 │       ├── app/
 │       │   ├── layout.tsx           thème de la communauté (variables CSS)
+│       │   ├── (neutre)/            pages neutres : adresse inconnue (404), indisponible (503)
 │       │   ├── (fidele)/            espace fidèle : accueil, agenda, presence, eglise, moi
 │       │   ├── (auth)/              connexion des fidèles
 │       │   ├── c/[churchSlug]/      entrée par QR : inscription, présence
