@@ -13,11 +13,17 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:db": "supabase test db",
+    "supabase": "supabase",
+    "db:reset": "supabase db reset",
+    "db:migration": "supabase migration new",
+    "db:types": "supabase gen types typescript --local --schema public > packages/db/src/database.types.ts.tmp && mv packages/db/src/database.types.ts.tmp packages/db/src/database.types.ts"
   },
   "devDependencies": {
     "eslint": "^10.14.0",
     "prettier": "^3.9.10",
+    "supabase": "^3.0.0",
     "turbo": "^2.11.10",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",

@@ -1,0 +1,2 @@
+-- Données de test, fictives (jamais de vraies personnes).
+-- Elles arrivent avec V01-07 : communauté « Vases d'honneur », église Saint-Hyacinthe et une église fictive.

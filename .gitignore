@@ -25,3 +25,6 @@ supabase/.temp/
 # Généré par Next.js
 next-env.d.ts
 *.tsbuildinfo
+
+# Fichiers temporaires (db:types)
+*.tmp
