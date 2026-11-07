@@ -1,5 +1,20 @@
 -- V01-05 · Plan de contrôle : isolation du schéma kairo, fonction du thème, contraintes.
 -- Les données de test sont créées ici et annulées à la fin (rollback) : le test ne dépend pas de seed.sql.
+-- Comment lancer : pnpm test:db (Supabase doit tourner : pnpm supabase start).
+--
+-- Comment lire un test pgTAP :
+--   plan(30)      -> on annonce qu'il y aura 30 tests ; si le compte est faux, le fichier échoue ;
+--   throws_ok     -> la requête DOIT échouer, avec le code d'erreur Postgres indiqué ;
+--   lives_ok      -> la requête DOIT réussir ;
+--   is / is_empty -> on compare un résultat à ce qu'on attend (ou on vérifie qu'il est vide) ;
+--   begin / rollback -> tout est annulé à la fin : la base reste intacte.
+--
+-- Les codes d'erreur utilisés plus bas :
+--   42501 = droit refusé       23514 = règle (check) non respectée
+--   23505 = valeur déjà prise  23502 = valeur obligatoire manquante
+--
+-- Ordre du fichier : 1. données de test, 2. contraintes, 3. la fonction du thème,
+-- 4. le rôle anonyme (anon), 5. un fidèle connecté (authenticated).
 begin;
 select plan(30);
 

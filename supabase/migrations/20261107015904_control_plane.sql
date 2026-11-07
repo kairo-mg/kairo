@@ -3,6 +3,14 @@
 -- Il n'est JAMAIS exposé à l'API (config.toml : schemas = ["public"]). L'application n'y accède
 -- que par des fonctions SECURITY DEFINER placées dans public (voir la migration suivante).
 
+-- Comment lire ce fichier (dans l'ordre) :
+--   1. le schéma kairo, fermé à tous les rôles de l'API ;
+--   2. les tables : cells, communities, community_domains, community_modules, churches,
+--      puis billing_accounts et provisioning_jobs (vides au pilote) ;
+--   3. la sécurité, tout à la fin : RLS activée et droits retirés.
+-- Pour changer quelque chose APRÈS la fusion : on n'édite pas ce fichier, on écrit une nouvelle migration
+-- (pnpm db:migration <nom>, règle 12).
+
 create schema if not exists kairo;
 
 -- Fermé par défaut : aucun rôle de l'API ne peut même entrer dans le schéma
