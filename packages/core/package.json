@@ -9,6 +9,11 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:integration": "vitest run --passWithNoTests --config vitest.integration.config.ts"
+  },
+  "dependencies": {
+    "@kairo/db": "workspace:*",
+    "zod": "^4.6.7"
   }
 }
