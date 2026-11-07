@@ -63,28 +63,28 @@ Fiche : [`versions/v0.0.0-preparation.md`](versions/v0.0.0-preparation.md)
 
 Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 
-| ID | Tâche | Prio. | Qui | Est. |
-| --- | --- | --- | --- | --- |
-| V01-01 | Monorepo Turborepo + pnpm, TypeScript strict, ESLint, Prettier | E | B | 3 h |
-| V01-02 | Paquets vides : `core`, `db`, `ui`, `i18n`, `brand` | E | B | 1 h |
-| V01-03 | Application `apps/web` : Next.js App Router, Tailwind, shadcn/ui | E | A | 3 h |
-| V01-04 | Supabase local : `supabase init`, scripts `db:*` | E | B | 2 h |
-| V01-05 | Migration 1 : schéma `kairo` (plan de contrôle) | E | B | 4 h |
-| V01-06 | Migration 2 : `territories` et réglages d'église | E | B | 2 h |
-| V01-07 | Données de test : communauté « Vases d'honneur », église Saint-Hyacinthe + une église fictive | E | B | 1 h |
-| V01-08 | `getCell(church)` et `getCommunityByHost(host)` dans `packages/core` | E | A | 2 h |
-| V01-09 | Middleware `host` → communauté | E | A | 3 h |
-| V01-10 | Thème dynamique : logo et couleurs depuis la base, en variables CSS | E | A | 3 h |
-| V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 2 h |
-| V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Manrope, Fraunces, palette) | S | A | 1 h |
-| V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h |
-| V01-14 | Déploiement Vercel : préproduction sur `main`, aperçu par demande de fusion | E | B | 2 h |
-| V01-15 | Sentry dans `apps/web` | S | B | 1 h |
-| V01-16 | Fichiers `.env.example`, `CHANGELOG.md`, gabarits GitHub | E | A | 1 h |
-| V01-17 | Page de connexion vide aux couleurs de l'église, `noindex` | E | A | 1 h |
-| V01-18 | Relancer l'église pour les informations attendues au 1er novembre (logo, couleurs, tribus, départements, catégories de dons, liens du direct, décisions) | E | A | 30 min |
-| V01-19 | Test automatique : toute réponse de `apps/web` porte `X-Robots-Tag: noindex` ; la page de connexion n'affiche aucune information sur l'église au-delà de son nom et de son logo | E | A | 30 min |
-| V01-20 | Thème de Vases d'honneur selon sa charte : planches dans `docs/design/`, rôles de couleur dans Tailwind et shadcn/ui, valeurs de la charte dans `seed.sql`, Montserrat | E | A | 3 h |
+| ID | Tâche | Prio. | Qui | Est. | État |
+| --- | --- | --- | --- | --- | --- |
+| V01-01 | Monorepo Turborepo + pnpm, TypeScript strict, ESLint, Prettier | E | B | 3 h | Fait (#29) |
+| V01-02 | Paquets vides : `core`, `db`, `ui`, `i18n`, `brand` | E | B | 1 h | Fait (#30) |
+| V01-03 | Application `apps/web` : Next.js App Router, Tailwind, shadcn/ui | E | A | 3 h | Fait (#31) |
+| V01-04 | Supabase local : `supabase init`, scripts `db:*` | E | B | 2 h | Fait (#32) |
+| V01-05 | Migration 1 : schéma `kairo` (plan de contrôle) | E | B | 4 h | Fait (#33) |
+| V01-06 | Migration 2 : `territories` et réglages d'église | E | B | 2 h | À faire |
+| V01-07 | Données de test : communauté « Vases d'honneur », église Saint-Hyacinthe + une église fictive | E | B | 1 h | À faire |
+| V01-08 | `getCell(church)` et `getCommunityByHost(host)` dans `packages/core` | E | A | 2 h | À faire |
+| V01-09 | Middleware `host` → communauté | E | A | 3 h | À faire |
+| V01-10 | Thème dynamique : logo et couleurs depuis la base, en variables CSS | E | A | 3 h | À faire |
+| V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 2 h | À faire |
+| V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Manrope, Fraunces, palette) | S | A | 1 h | À faire |
+| V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | À faire |
+| V01-14 | Déploiement Vercel : préproduction sur `main`, aperçu par demande de fusion | E | B | 2 h | À faire |
+| V01-15 | Sentry dans `apps/web` | S | B | 1 h | À faire |
+| V01-16 | Fichiers `.env.example`, `CHANGELOG.md`, gabarits GitHub | E | A | 1 h | À faire |
+| V01-17 | Page de connexion vide aux couleurs de l'église, `noindex` | E | A | 1 h | À faire |
+| V01-18 | Relancer l'église pour les informations attendues au 1er novembre (logo, couleurs, tribus, départements, catégories de dons, liens du direct, décisions) | E | A | 30 min | Fait : décisions reçues le 6 novembre ; logo et liens du direct attendus au lancement |
+| V01-19 | Test automatique : toute réponse de `apps/web` porte `X-Robots-Tag: noindex` ; la page de connexion n'affiche aucune information sur l'église au-delà de son nom et de son logo | E | A | 30 min | À faire |
+| V01-20 | Thème de Vases d'honneur selon sa charte : planches dans `docs/design/`, rôles de couleur dans Tailwind et shadcn/ui, valeurs de la charte dans `seed.sql`, Montserrat | E | A | 3 h | À faire |
 
 ## Version 0.2.0 · Comptes et accès
 
