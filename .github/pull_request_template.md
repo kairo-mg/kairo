@@ -30,3 +30,4 @@ Vxx-yy · <titre de la tâche> (fiche : `docs/versions/vX.Y.0-….md`)
 - [ ] Types de la base régénérés (si migration)
 - [ ] Tâche cochée dans la fiche de version
 - [ ] Interface conforme à la planche v1.6 (si applicable)
+- [ ] Testé sur un vrai iPhone et un vrai Android (aperçu Vercel), à partir de V01-14
