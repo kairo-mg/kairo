@@ -11,7 +11,11 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "get_community_theme":
+{ Args: { "p_host": string }; Returns: {
+              "default_locale": string,"id": string,"logo_path": string,"name": string,"primary_color": string,"slug": string
+            }[]
+                           }
           }
           Enums: {
             [_ in never]: never
