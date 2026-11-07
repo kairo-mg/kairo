@@ -1,0 +1,22 @@
+
+# Dépendances installées localement
+**/node_modules
+
+# Fichiers générés
+**/.next
+**/.turbo
+**/dist
+**/build
+**/coverage
+
+# Git
+.git
+
+# Secrets et variables d'environnement
+**/.env
+**/.env.*
+!**/.env.example
+
+# Fichiers temporaires
+**/*.log
+.DS_Store
