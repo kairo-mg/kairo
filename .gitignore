@@ -28,3 +28,6 @@ next-env.d.ts
 
 # Fichiers temporaires (db:types)
 *.tmp
+
+# Captures de l'application et résultats d'audit (scripts/capture-app.mjs, capture-planche.mjs --contraste)
+tmp/

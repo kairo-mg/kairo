@@ -19,7 +19,9 @@
     "db:reset": "supabase db reset",
     "db:migration": "supabase migration new",
     "db:types": "supabase gen types typescript --local --schema public > packages/db/src/database.types.ts.tmp && mv packages/db/src/database.types.ts.tmp packages/db/src/database.types.ts",
-    "test:integration": "node scripts/with-supabase-env.mjs turbo run test:integration"
+    "test:integration": "node scripts/with-supabase-env.mjs turbo run test:integration",
+    "test:scripts": "vitest run --root scripts",
+    "capture:planche": "node scripts/run-in-playwright.mjs none scripts/capture-planche.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",
