@@ -73,7 +73,7 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 | V01-06 | Migration 2 : `territories` et réglages d'église | E | B | 2 h | Fait (#35) |
 | V01-07 | Données de test : communauté « Vases d'honneur », église Saint-Hyacinthe + une église fictive | E | B | 1 h | Fait (#36) |
 | V01-08 | `getCell(church)` et `getCommunityByHost(host)` dans `packages/core` | E | A | 4 h | En relecture (#38) |
-| V01-09 | Proxy (ex-middleware) `host` → communauté | E | A | 4 h | À faire |
+| V01-09 | Proxy (ex-middleware) `host` → communauté | E | A | 4 h | En relecture (#39) |
 | V01-21 | Fidélité à la maquette : références de la planche (largeur native, valeurs de la charte), skill `fidelite-maquette`, règle sur les valeurs en dur | E | A | 3 h | À faire |
 | V01-10 | Thème dynamique : logo et couleurs depuis la base, en variables CSS | E | A | 3 h | À faire |
 | V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 2 h | À faire |
