@@ -14,17 +14,17 @@ L'avancement ne se coche pas ici mais dans les fiches de version, pour n'avoir q
 | --- | --- | --- | --- |
 | [0.0.0 · Préparation](versions/v0.0.0-preparation.md) | Lundi 26 → mardi 27 octobre 2026 | 10 | 7 h |
 | [0.1.0 · Socle technique](versions/v0.1.0-socle.md) | Mardi 27 octobre → dimanche 1er novembre 2026 | 20 | 39 h |
-| [0.2.0 · Comptes et accès](versions/v0.2.0-comptes-acces.md) | Lundi 2 → dimanche 8 novembre 2026 | 16 | 49 h |
+| [0.2.0 · Comptes et accès](versions/v0.2.0-comptes-acces.md) | Lundi 2 → dimanche 8 novembre 2026 | 16 | 52 h |
 | [0.3.0 · Inscription, fiches et groupes](versions/v0.3.0-inscription-groupes.md) | Lundi 9 → dimanche 15 novembre 2026 | 15 | 44 h |
 | [0.4.0 · Présences](versions/v0.4.0-presences.md) | Lundi 16 → dimanche 22 novembre 2026 | 14 | 36 h |
-| [0.5.0 · Suivi pastoral et statuts](versions/v0.5.0-suivi-statuts.md) | Lundi 23 → dimanche 29 novembre 2026 | 15 | 38 h |
+| [0.5.0 · Suivi pastoral et statuts](versions/v0.5.0-suivi-statuts.md) | Lundi 23 → dimanche 29 novembre 2026 | 17 | 46 h |
 | [0.6.0 · Espace fidèle](versions/v0.6.0-espace-fidele.md) | Lundi 30 novembre → dimanche 6 décembre 2026 | 28 | 70 h |
 | [0.7.0 · Dons et pilotage · gel des fonctionnalités](versions/v0.7.0-dons-pilotage.md) | Lundi 7 → dimanche 13 décembre 2026 | 15 | 38 h |
 | [0.8.0 · Bêta](versions/v0.8.0-beta.md) | Lundi 14 → dimanche 20 décembre 2026 | 13 | 31 h |
 | [1.0.0 · Pilote](versions/v1.0.0-pilote.md) | Lundi 21 → jeudi 31 décembre 2026 | 12 | 20 h |
-| **Total** | | **158** | **≈ 372 h** |
+| **Total** | | **160** | **≈ 383 h** |
 
-139 essentielles, 16 souhaitables, 3 préparatoires.
+141 essentielles, 16 souhaitables, 3 préparatoires.
 
 ## Résumé · Phase 2 · Console Kaïro et administration complète
 
@@ -105,7 +105,7 @@ Fiche : [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md)
 | V02-11 | Double authentification exigée (`aal2`) pour les rôles sensibles, côté serveur et RLS | E | B | 2 h |
 | V02-12 | Gabarit de l'administration : barre du haut, menu en barre d'icônes qui s'ouvre au survol, « garder le menu ouvert » | E | A | 3 h |
 | V02-13 | Choix de l'église active (sélecteur dans la barre du haut) | E | A | 2 h |
-| V02-14 | Attribution et retrait des rôles par le super admin, journalisés, notifiés au pasteur | E | B | 3 h |
+| V02-14 | Rôles : attribution, retrait et propositions. Les rôles sensibles (`pastor`, `treasurer`, `tribe_leader`, `is_lead`) sont réservés au pasteur principal ; journalisés, notifiés | E | B | 6 h |
 | V02-15 | Courriels en local (Mailpit) ; crochet d'envoi Supabase (« Send Email Hook ») et gabarits par communauté | S | B | 3 h |
 | V02-16 | Déconnexion après inactivité (administration), liste des appareils et déconnexion à distance | S | A | 2 h |
 
@@ -173,6 +173,8 @@ Fiche : [`versions/v0.5.0-suivi-statuts.md`](versions/v0.5.0-suivi-statuts.md)
 | V05-13 | Panneau de confirmation « Archiver ou supprimer » (planche v1.6) | E | A | 2 h |
 | V05-14 | Passage automatique à « membre adulte » à 18 ans | P | B | 1 h |
 | V05-15 | Le fidèle signale une absence ou un voyage (`absence_notices`) ; l'alerte et la série en tiennent compte | E | A | 2 h |
+| V05-16 | Délégations d'accès aux notes et aux dons nominatifs : table, fonction `has_sensitive_access`, journal, courriel d'avis, tests | E | B | 5 h |
+| V05-17 | Écran « Accès particuliers » du pasteur principal (peut passer juste après le lancement si la 0.5.0 déborde) | E | A | 3 h |
 
 ## Version 0.6.0 · Espace fidèle
 

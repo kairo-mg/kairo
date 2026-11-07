@@ -23,7 +23,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | Table | Colonnes clés | Lecteurs |
 | --- | --- | --- |
 | `territories` | `parent_id`, `name`, `level` | Administration ; supervision en 2027 |
-| `church_settings` | `absence_threshold`, `membership_requirements jsonb`, `dept_join_policy`, `notes_retention_years`, `streak jsonb`, `youth_autonomy_age`, `pastor_can_see_named_donations` | Administration de l'église |
+| `church_settings` | `absence_threshold`, `membership_requirements jsonb`, `dept_join_policy`, `notes_retention_years` (5 par défaut, de 1 à 10, modifiable par le pasteur principal seulement), `streak jsonb`, `youth_autonomy_age` | Administration de l'église |
 
 ## Personnes et accès (0.2.0, 0.3.0)
 
@@ -38,6 +38,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | `households` | `responsible_person_id` | 0.3.0 | Parent ; accueil ; pasteur |
 | `household_members` | `household_id`, `person_id`, `relation`, `parental_consent_at` | 0.3.0 | Idem |
 | `transfers` | `person_id`, `from_church_id`, `to_church_id`, `status` | **P** · 2027 | — |
+| `role_proposals` | `membership_id`, `role`, `scope_type`, `scope_id`, `proposed_by`, `status` (`pending`, `confirmed`, `rejected`), `decided_by`, `decided_at` | 0.2.0 | Super admin (ses propositions) ; pasteur principal |
 
 ## Groupes (0.3.0)
 
@@ -59,6 +60,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 
 | Table | Colonnes clés | Lecteurs |
 | --- | --- | --- |
+| `sensitive_access_grants` | `grantee_membership_id`, `scope` (`pastoral_notes`, `named_donations`), `granted_by`, `granted_at`, `expires_at`, `revoked_at`, `revoked_by`, `reason` · jamais supprimée ni modifiée, seulement révoquée | Pasteur principal seulement |
 | `absence_alerts` | `membership_id`, `for_person_id`, `weeks_absent`, `status` (`open`, `done`), `created_for_date` | Responsable concerné ; pasteur |
 | `absence_notices` | `person_id`, `starts_on`, `ends_on`, `kind` (`absence`, `travel`) | La personne ; son responsable |
 | `pastoral_notes` | `membership_id`, `author_person_id`, `body`, `restricted`, `legal_hold`, `erase_after` | **Via `read_pastoral_notes()` seulement**, journalisé, `aal2` |

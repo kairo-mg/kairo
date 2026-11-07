@@ -65,8 +65,9 @@ Attention : `member` est à la fois un **rôle** (fidèle) et un **statut** (mem
 | Carte de membre (QR) | `member_card` | QR personnel pour le pointage par l'accueil |
 | QR tournant | `rotating_qr` | Code qui change toutes les 30 s |
 | Alerte d'absence | `absence_alert` | Prévient le responsable après N absences |
-| Note confidentielle, note pastorale | `pastoral_note` | Visible par l'auteur, le responsable et le pasteur |
+| Note confidentielle, note pastorale | `pastoral_note` | Visible par le pasteur principal, le responsable de la tribu et l'auteur (tant qu'il est responsable) |
 | Dossier restreint | `restricted` | Notes d'une fiche archivée, pasteur principal seul |
+| Délégation d'accès | `sensitive_access_grant` | Accès aux notes ou aux dons nominatifs accordé par le pasteur principal à une personne nommée |
 | Conservation légale | `legal_hold` | Note gardée malgré une suppression, décision du pasteur principal |
 | Visite, appel | `pastoral_visit` | Journal des visites et appels |
 | Message, annonce | `message` | Communication à sens unique de l'église |

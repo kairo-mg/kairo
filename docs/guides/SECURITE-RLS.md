@@ -47,14 +47,14 @@ Les politiques `select` s'additionnent (si une seule dit oui, la ligne est visib
 begin;
 select plan(3);
 
--- Se mettre dans la peau du responsable de la tribu Béthel (données de test)
+-- Se mettre dans la peau du responsable de la Tribu 1 (données de test)
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"<uuid du responsable>","aal":"aal2"}';
 
 select results_eq(
   $$ select count(*)::int from public.memberships where church_id = '<uuid Saint-Hyacinthe>' $$,
   array[4],
-  'le responsable de Béthel voit les 4 membres de sa tribu'
+  'le responsable de la Tribu 1 voit les 4 membres de sa tribu'
 );
 
 select is_empty(
@@ -84,13 +84,13 @@ Pour chaque table sensible, la CI doit prouver ce tableau (extrait du cahier, se
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sa propre fiche | ✅ | — | — | — | — | — | — | — |
 | Fiches de sa tribu | ❌ | ✅ | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ |
-| Notes confidentielles | ❌ | ✅ sa tribu | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| Notes confidentielles | ❌ | ✅ sa tribu | ❌ sauf délégation | ❌ | ❌ | ✅ principal ; adjoint ❌ sauf délégation | ❌ sauf délégation | ❌ |
 | Notes en dossier restreint | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ principal seul | ❌ | ❌ |
-| Dons nominatifs | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ sauf autorisation | ❌ | ❌ |
+| Dons nominatifs | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ sauf délégation | ❌ sauf délégation | ❌ |
 | Totaux des dons | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ |
 | Journal d'audit | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ lecture | ❌ |
 
-**Point à confirmer avec le pasteur.** Le tableau des rôles du cahier (section 3) ne retire rien au super admin, mais la section 8 réserve les notes confidentielles au responsable concerné et au pasteur, et les dons nominatifs au trésorier. Nous appliquons la règle la plus protectrice (section 8). À faire valider, puis à préciser dans le cahier v1.8.
+**Décidé (décision 21, 6 novembre 2026).** Nous appliquons la règle la plus protectrice (cahier, section 8) : le super admin n'a accès ni aux notes confidentielles, ni aux dons nominatifs. Seul le pasteur principal peut accorder l'accès à une personne nommée (**délégation**, journalisée, avec `aal2`, la personne est avisée) ; le super admin ne peut jamais se l'accorder, ni se donner un rôle sensible. À reporter dans le cahier v1.8.
 
 ## Les pièges classiques
 
