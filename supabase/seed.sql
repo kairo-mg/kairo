@@ -1,2 +1,51 @@
--- Données de test, fictives (jamais de vraies personnes).
--- Elles arrivent avec V01-07 : communauté « Vases d'honneur », église Saint-Hyacinthe et une église fictive.
+-- Données de test, fictives (jamais de vraies personnes). Chargées par `pnpm db:reset`, en local seulement.
+-- Décision 21 : rien de ce qui est propre à une église n'est écrit dans le code ; tout vient d'ici.
+--
+-- Ce fichier ne sème que ce qui existe déjà. Les tribus, départements, catégories de dons et liens du direct
+-- sont semés avec leurs tables (V03-10, V07-01, V06-11), pas ici.
+--
+-- Identifiants fixes et lisibles, pour pouvoir y faire référence dans les tests et les fiches :
+--   0a…01 / 0a…02 = communautés    0c…01 / 0c…02 = églises    0e…01 à 0e…04 = territoires
+
+-- ---------------------------------------------------------------------------
+-- Communautés
+-- ---------------------------------------------------------------------------
+insert into kairo.communities (id, slug, name, status, logo_path, primary_color, default_locale) values
+  -- Vases d'honneur : couleur principale de la charte (valeur web). Le logo est celui de la maquette, en
+  -- attendant le vrai : un fichier dans le compartiment « branding » (supabase/storage/branding).
+  ('0a000000-0000-4000-8000-000000000001', 'vdh', 'Vases d''honneur', 'active',
+   'communities/0a000000-0000-4000-8000-000000000001/logo.png', '#006C69', 'fr'),
+  -- Une seconde communauté fictive, avec une autre couleur et sans logo : « deux communautés, deux apparences ».
+  ('0a000000-0000-4000-8000-000000000002', 'eglise-test', 'Église test', 'active',
+   null, '#5B2A86', 'fr');
+
+-- ---------------------------------------------------------------------------
+-- Domaines : en local, *.localhost se résout sans configuration (V01-09)
+-- ---------------------------------------------------------------------------
+insert into kairo.community_domains (community_id, host, is_primary, dns_status) values
+  ('0a000000-0000-4000-8000-000000000001', 'vdh.localhost', true, 'verified'),
+  ('0a000000-0000-4000-8000-000000000002', 'eglise-test.localhost', true, 'verified');
+
+-- ---------------------------------------------------------------------------
+-- Territoires de Vases d'honneur : Mondial -> Amérique du Nord -> Canada -> Québec
+-- ---------------------------------------------------------------------------
+insert into public.territories (id, community_id, parent_id, name, level) values
+  ('0e000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', null,                                   'Mondial',          'monde'),
+  ('0e000000-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0e000000-0000-4000-8000-000000000001', 'Amérique du Nord', 'continent'),
+  ('0e000000-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', '0e000000-0000-4000-8000-000000000002', 'Canada',           'pays'),
+  ('0e000000-0000-4000-8000-000000000004', '0a000000-0000-4000-8000-000000000001', '0e000000-0000-4000-8000-000000000003', 'Québec',           'province');
+
+-- ---------------------------------------------------------------------------
+-- Églises : fuseau et devise viennent d'ici (aucune valeur par défaut en base).
+-- Leurs réglages (church_settings) sont créés automatiquement par la base, avec les valeurs par défaut :
+-- conservation des notes à 5 ans, seuil d'absence à 2.
+-- ---------------------------------------------------------------------------
+insert into kairo.churches (id, community_id, territory_id, cell_id, slug, name, city, country, locale, timezone, currency)
+select '0c000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0e000000-0000-4000-8000-000000000004',
+       id, 'saint-hyacinthe', 'Vases d''honneur Saint-Hyacinthe', 'Saint-Hyacinthe', 'CA', 'fr', 'America/Toronto', 'CAD'
+from kairo.cells where region = 'ca-central';
+
+insert into kairo.churches (id, community_id, territory_id, cell_id, slug, name, city, country, locale, timezone, currency)
+select '0c000000-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000002', null,
+       id, 'eglise-test', 'Église test', 'Ville test', 'CA', 'fr', 'America/Toronto', 'CAD'
+from kairo.cells where region = 'ca-central';

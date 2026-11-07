@@ -70,8 +70,8 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 | V01-03 | Application `apps/web` : Next.js App Router, Tailwind, shadcn/ui | E | A | 3 h | Fait (#31) |
 | V01-04 | Supabase local : `supabase init`, scripts `db:*` | E | B | 2 h | Fait (#32) |
 | V01-05 | Migration 1 : schéma `kairo` (plan de contrôle) | E | B | 4 h | Fait (#33) |
-| V01-06 | Migration 2 : `territories` et réglages d'église | E | B | 2 h | En relecture (#35) |
-| V01-07 | Données de test : communauté « Vases d'honneur », église Saint-Hyacinthe + une église fictive | E | B | 1 h | À faire |
+| V01-06 | Migration 2 : `territories` et réglages d'église | E | B | 2 h | Fait (#35) |
+| V01-07 | Données de test : communauté « Vases d'honneur », église Saint-Hyacinthe + une église fictive | E | B | 1 h | En relecture (#36) |
 | V01-08 | `getCell(church)` et `getCommunityByHost(host)` dans `packages/core` | E | A | 2 h | À faire |
 | V01-09 | Middleware `host` → communauté | E | A | 3 h | À faire |
 | V01-10 | Thème dynamique : logo et couleurs depuis la base, en variables CSS | E | A | 3 h | À faire |
