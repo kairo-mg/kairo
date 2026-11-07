@@ -1,0 +1,164 @@
+import { createDbClient, type DbClient } from "@kairo/db";
+import { z } from "zod";
+
+// ---------------------------------------------------------------------------
+// getCell et getControlPlane : les SEULS endroits où l'on trouve l'adresse d'une base (règle 9, décision 2).
+//
+// - Une « cellule » est une base de données par région. Au pilote il n'y en a qu'une : ca-central.
+//   Le jour où l'Europe arrive, on ne change que ce fichier et la configuration.
+// - Le « plan de contrôle » (schéma kairo : communautés, domaines, églises) se lit AVANT de connaître une
+//   église, donc il a sa propre porte d'entrée. Au pilote, c'est la même base que ca-central.
+// - On ne lit jamais SUPABASE_SECRET_KEY ici (règle 3) : les clients rendus n'ont que la clé publique.
+// ---------------------------------------------------------------------------
+
+export type Env = Record<string, string | undefined>;
+
+// Une église, vue depuis ce fichier : son identifiant et la région de sa cellule (kairo.cells.region)
+export type ChurchRef = { id: string; cell: string };
+
+type DbConfig = { url: string; publishableKey: string };
+export type CellsConfig = { cells: Record<string, DbConfig>; controlPlane: DbConfig | null };
+
+// Erreurs techniques, jamais affichées telles quelles à une personne (règle 14). Elles ne contiennent
+// jamais une valeur de configuration, seulement le NOM de la variable en cause.
+export class CellsError extends Error {
+  readonly code: "config" | "unknown_cell" | "invalid_church";
+  constructor(code: CellsError["code"], message: string) {
+    super(message);
+    this.name = "CellsError";
+    this.code = code;
+  }
+}
+
+const regionSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+const churchRefSchema = z.object({ id: z.uuid(), cell: regionSchema });
+const urlSchema = z.url({ protocol: /^https?$/ });
+
+function readDbConfig(env: Env, urlName: string, keyName: string): DbConfig | null {
+  const url = env[urlName];
+  const key = env[keyName];
+  if (url === undefined && key === undefined) {
+    return null;
+  }
+  if (!urlSchema.safeParse(url).success) {
+    throw new CellsError(
+      "config",
+      `Configuration invalide : ${urlName} doit être une adresse http ou https`,
+    );
+  }
+  if (typeof key !== "string" || key.trim() === "") {
+    throw new CellsError("config", `Configuration invalide : ${keyName} est manquante`);
+  }
+  return { url: url as string, publishableKey: key };
+}
+
+// Lit la configuration dans les variables d'environnement :
+//   CELL_CA_CENTRAL_URL et CELL_CA_CENTRAL_PUBLISHABLE_KEY   -> la cellule « ca-central »
+//   CONTROL_PLANE_URL et CONTROL_PLANE_PUBLISHABLE_KEY       -> le plan de contrôle (facultatif)
+// Au pilote, NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY servent de valeurs par défaut
+// pour ca-central, et le plan de contrôle est la même base.
+export function cellsConfigFromEnv(env: Env): CellsConfig {
+  const cells: Record<string, DbConfig> = {};
+
+  for (const name of Object.keys(env)) {
+    const match = /^CELL_([A-Z0-9]+(?:_[A-Z0-9]+)*)_URL$/.exec(name);
+    const part = match?.[1];
+    if (part === undefined) {
+      continue;
+    }
+    const region = part.toLowerCase().replaceAll("_", "-");
+    const config = readDbConfig(env, name, `CELL_${part}_PUBLISHABLE_KEY`);
+    if (config !== null) {
+      cells[region] = config;
+    }
+  }
+
+  if (cells["ca-central"] === undefined) {
+    const fallback = readDbConfig(
+      env,
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    );
+    if (fallback !== null) {
+      cells["ca-central"] = fallback;
+    }
+  }
+
+  return {
+    cells,
+    controlPlane: readDbConfig(env, "CONTROL_PLANE_URL", "CONTROL_PLANE_PUBLISHABLE_KEY"),
+  };
+}
+
+export type Cells = {
+  // Le client de la base d'une église (sa cellule)
+  getCell: (church: ChurchRef) => DbClient;
+  // Le client du plan de contrôle. N'appeler QUE des fonctions publiques prévues (get_community_theme),
+  // jamais les tables du schéma kairo directement.
+  getControlPlane: () => DbClient;
+};
+
+// Fabrique de cellules. « makeClient » existe pour les tests : ils ne créent pas de vrais clients.
+export function createCells(
+  env: Env,
+  makeClient: (url: string, key: string) => DbClient = createDbClient,
+): Cells {
+  let config: CellsConfig | undefined;
+  const cellClients = new Map<string, DbClient>();
+  let controlPlaneClient: DbClient | undefined;
+
+  // La configuration n'est lue qu'au premier besoin : importer ce fichier ne plante jamais
+  const load = (): CellsConfig => (config ??= cellsConfigFromEnv(env));
+
+  return {
+    getCell(church) {
+      const parsed = churchRefSchema.safeParse(church);
+      if (!parsed.success) {
+        throw new CellsError(
+          "invalid_church",
+          "Référence d'église invalide : identifiant ou cellule incorrect",
+        );
+      }
+      const region = parsed.data.cell;
+
+      const existing = cellClients.get(region);
+      if (existing !== undefined) {
+        return existing;
+      }
+      const cell = load().cells[region];
+      if (cell === undefined) {
+        throw new CellsError("unknown_cell", `Cellule inconnue ou non configurée : ${region}`);
+      }
+      const client = makeClient(cell.url, cell.publishableKey);
+      cellClients.set(region, client);
+      return client;
+    },
+
+    getControlPlane() {
+      if (controlPlaneClient !== undefined) {
+        return controlPlaneClient;
+      }
+      const loaded = load();
+      const target = loaded.controlPlane ?? loaded.cells["ca-central"];
+      if (target === undefined) {
+        throw new CellsError(
+          "config",
+          "Le plan de contrôle n'est pas configuré (CONTROL_PLANE_URL ou ca-central)",
+        );
+      }
+      controlPlaneClient = makeClient(target.url, target.publishableKey);
+      return controlPlaneClient;
+    },
+  };
+}
+
+// Les variables d'environnement du processus, sans dépendre de Node : le middleware tourne sur l'Edge
+function processEnv(): Env {
+  return (globalThis as { process?: { env?: Env } }).process?.env ?? {};
+}
+
+let defaultCells: Cells | undefined;
+const cells = (): Cells => (defaultCells ??= createCells(processEnv()));
+
+export const getCell = (church: ChurchRef): DbClient => cells().getCell(church);
+export const getControlPlane = (): DbClient => cells().getControlPlane();
