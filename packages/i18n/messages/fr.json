@@ -1,0 +1,12 @@
+{
+  "neutre": {
+    "adresseInconnue": {
+      "titre": "Adresse inconnue",
+      "texte": "Cette adresse ne correspond à aucune église. Vérifiez le lien ou le code QR que vous avez reçu."
+    },
+    "indisponible": {
+      "titre": "Service momentanément indisponible",
+      "texte": "Nous ne pouvons pas ouvrir cette page pour le moment. Réessayez dans quelques instants."
+    }
+  }
+}
