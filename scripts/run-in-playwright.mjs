@@ -5,7 +5,9 @@
 //   node scripts/run-in-playwright.mjs <none|host> <script> [arguments...]
 //
 // - « none » : aucun accès réseau (captures de la planche : tout est local, rien ne sort) ;
-// - « host » : le réseau de la machine, pour joindre l'application lancée sur localhost (capture-app).
+// - « host » : un accès à la machine hôte, pour joindre l'application lancée sur localhost (capture-app).
+//   Avec Docker Desktop, « --network host » désigne la machine virtuelle de Docker, PAS votre poste : on passe
+//   donc par host.docker.internal, et capture-app fait pointer localhost et *.localhost vers lui.
 // L'image porte le MÊME numéro de version que @playwright/test : sinon Playwright ne trouve pas son navigateur.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -41,7 +43,13 @@ const commande = [
   "--rm",
   "--init",
   "--ipc=host",
-  `--network=${reseau}`,
+  ...(reseau === "none"
+    ? ["--network=none"]
+    : [
+        "--add-host=host.docker.internal:host-gateway",
+        "-e",
+        "KAIRO_PASSERELLE=host.docker.internal",
+      ]),
   // Les fichiers créés appartiennent à la personne qui lance la commande, pas à root
   "--user",
   utilisateur,
