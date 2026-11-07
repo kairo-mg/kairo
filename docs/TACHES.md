@@ -13,7 +13,7 @@ L'avancement ne se coche pas ici mais dans les fiches de version, pour n'avoir q
 | Version | Dates | Tâches | Heures |
 | --- | --- | --- | --- |
 | [0.0.0 · Préparation](versions/v0.0.0-preparation.md) | Lundi 26 → mardi 27 octobre 2026 | 10 | 7 h |
-| [0.1.0 · Socle technique](versions/v0.1.0-socle.md) | Mardi 27 octobre → dimanche 1er novembre 2026 | 21 | 45 h |
+| [0.1.0 · Socle technique](versions/v0.1.0-socle.md) | Mardi 27 octobre → dimanche 1er novembre 2026 | 21 | 46 h |
 | [0.2.0 · Comptes et accès](versions/v0.2.0-comptes-acces.md) | Lundi 2 → dimanche 8 novembre 2026 | 16 | 52 h |
 | [0.3.0 · Inscription, fiches et groupes](versions/v0.3.0-inscription-groupes.md) | Lundi 9 → dimanche 15 novembre 2026 | 15 | 44 h |
 | [0.4.0 · Présences](versions/v0.4.0-presences.md) | Lundi 16 → dimanche 22 novembre 2026 | 14 | 36 h |
@@ -22,7 +22,7 @@ L'avancement ne se coche pas ici mais dans les fiches de version, pour n'avoir q
 | [0.7.0 · Dons et pilotage · gel des fonctionnalités](versions/v0.7.0-dons-pilotage.md) | Lundi 7 → dimanche 13 décembre 2026 | 15 | 38 h |
 | [0.8.0 · Bêta](versions/v0.8.0-beta.md) | Lundi 14 → dimanche 20 décembre 2026 | 13 | 31 h |
 | [1.0.0 · Pilote](versions/v1.0.0-pilote.md) | Lundi 21 → jeudi 31 décembre 2026 | 12 | 20 h |
-| **Total** | | **161** | **≈ 389 h** |
+| **Total** | | **161** | **≈ 390 h** |
 
 142 essentielles, 16 souhaitables, 3 préparatoires.
 
@@ -73,8 +73,8 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 | V01-06 | Migration 2 : `territories` et réglages d'église | E | B | 2 h | Fait (#35) |
 | V01-07 | Données de test : communauté « Vases d'honneur », église Saint-Hyacinthe + une église fictive | E | B | 1 h | Fait (#36) |
 | V01-08 | `getCell(church)` et `getCommunityByHost(host)` dans `packages/core` | E | A | 4 h | Fait (#38) |
-| V01-09 | Proxy (ex-middleware) `host` → communauté | E | A | 4 h | En relecture (#39) |
-| V01-21 | Fidélité à la maquette : références de la planche (largeur native, valeurs de la charte), skill `fidelite-maquette`, règle sur les valeurs en dur | E | A | 3 h | À faire |
+| V01-09 | Proxy (ex-middleware) `host` → communauté | E | A | 4 h | Fait (#39) |
+| V01-21 | Fidélité à la maquette : références de la planche (largeur native, valeurs de la charte), skill `fidelite-maquette`, règle sur les valeurs en dur | E | A | 4 h | À faire |
 | V01-10 | Thème dynamique : logo et couleurs depuis la base, en variables CSS | E | A | 3 h | À faire |
 | V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 2 h | À faire |
 | V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Manrope, Fraunces, palette) | S | A | 1 h | À faire |
