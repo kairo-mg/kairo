@@ -8,8 +8,10 @@
 //   - en CI, ils ÉCHOUENT : une CI verte sans la base ne prouverait rien.
 import type { TestContext } from "vitest";
 import { describe, expect, it } from "vitest";
-import { getCell } from "./cells";
+import { getCell, getPublicStorageUrl } from "./cells";
 import { getCommunityByHost } from "./community";
+import { contrastRatio, BLANC } from "./contrast";
+import { themeVariables } from "./theme";
 
 // Ce paquet n'a volontairement ni les types du DOM ni ceux de Node (ils cacheraient du code incompatible avec
 // l'Edge) : on déclare ici, pour ce seul test, le peu dont il a besoin.
@@ -85,15 +87,13 @@ describe("avec la vraie base locale", () => {
     expect(await getCommunityByHost("inconnu.localhost")).toEqual({ status: "unknown" });
   });
 
-  it("le logo trouvé existe dans le compartiment public", async (ctx) => {
+  it("le logo trouvé existe dans le compartiment public (adresse construite par getPublicStorageUrl)", async (ctx) => {
     await exigerBase(ctx);
     const reponse = await getCommunityByHost("vdh.localhost");
     if (reponse.status !== "found" || reponse.community.logoPath === null) {
       throw new Error("vdh.localhost devrait avoir un logo");
     }
-    const logo = await fetch(
-      `${url}/storage/v1/object/public/branding/${reponse.community.logoPath}`,
-    );
+    const logo = await fetch(getPublicStorageUrl("branding", reponse.community.logoPath));
     expect(logo.status).toBe(200);
     expect(logo.headers.get("content-type")).toBe("image/png");
   });
@@ -105,4 +105,43 @@ describe("avec la vraie base locale", () => {
     expect(error).toBeNull();
     expect(data).toHaveLength(1);
   });
+
+  it("le thème de l'Église test est lu, valide, et devient des variables CSS", async (ctx) => {
+    await exigerBase(ctx);
+    const reponse = await getCommunityByHost("eglise-test.localhost");
+    expect(reponse.status).toBe("found");
+    if (reponse.status !== "found") return;
+    expect(reponse.community.theme).toEqual({
+      "brand-secondary": "#E6B800",
+      "surface-muted": "#EFE9F5",
+      "accent-1": "#2A9D8F",
+    });
+    expect(themeVariables(reponse.community)).toEqual({
+      "--brand-primary": "#5B2A86",
+      "--brand-secondary": "#E6B800",
+      "--surface-muted": "#EFE9F5",
+      "--accent-1": "#2A9D8F",
+      "--brand-primary-foreground": "#FFFFFF",
+    });
+  });
+
+  it("Vases d'honneur n'a aucun rôle en plus : les autres prennent les valeurs par défaut (V01-20 les remplira)", async (ctx) => {
+    await exigerBase(ctx);
+    const reponse = await getCommunityByHost("vdh.localhost");
+    if (reponse.status !== "found") throw new Error("vdh.localhost devrait être trouvée");
+    expect(reponse.community.theme).toEqual({});
+  });
+
+  // Garde-fou de la fiche V01-10 pour les données de test : la couleur principale doit se lire sur du blanc
+  it.for(["vdh.localhost", "eglise-test.localhost"])(
+    "%s : la couleur principale atteint 4,5 : 1 sur blanc",
+    async (hote, ctx) => {
+      await exigerBase(ctx);
+      const reponse = await getCommunityByHost(hote);
+      if (reponse.status !== "found") throw new Error(`${hote} devrait être trouvée`);
+      const principale = themeVariables(reponse.community)["--brand-primary"];
+      expect(principale).toBeDefined();
+      expect(contrastRatio(principale as string, BLANC)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });
