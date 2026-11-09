@@ -10,14 +10,17 @@
 -- ---------------------------------------------------------------------------
 -- Communautés
 -- ---------------------------------------------------------------------------
-insert into kairo.communities (id, slug, name, status, logo_path, primary_color, default_locale) values
+insert into kairo.communities (id, slug, name, status, logo_path, primary_color, default_locale, theme) values
   -- Vases d'honneur : couleur principale de la charte (valeur web). Le logo est celui de la maquette, en
   -- attendant le vrai : un fichier dans le compartiment « branding » (supabase/storage/branding).
   ('0a000000-0000-4000-8000-000000000001', 'vdh', 'Vases d''honneur', 'active',
-   'communities/0a000000-0000-4000-8000-000000000001/logo.png', '#006C69', 'fr'),
+   'communities/0a000000-0000-4000-8000-000000000001/logo.png', '#006C69', 'fr',
+   -- Les autres rôles de la charte arrivent avec V01-20 : en attendant, ils prennent les valeurs par défaut de la plateforme
+   '{}'),
   -- Une seconde communauté fictive, avec une autre couleur et sans logo : « deux communautés, deux apparences ».
   ('0a000000-0000-4000-8000-000000000002', 'eglise-test', 'Église test', 'active',
-   null, '#5B2A86', 'fr');
+   -- Quelques rôles de couleur (fictifs) pour exercer le mécanisme du thème ; les autres prennent les valeurs par défaut
+   null, '#5B2A86', 'fr', '{"brand-secondary": "#E6B800", "surface-muted": "#EFE9F5", "accent-1": "#2A9D8F"}');
 
 -- ---------------------------------------------------------------------------
 -- Domaines : en local, *.localhost se résout sans configuration (V01-09)

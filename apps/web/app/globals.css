@@ -3,10 +3,117 @@
 /* Tailwind ne lit que le dossier de l'appli : on lui montre aussi les composants partagés */
 @source "../../../packages/ui/src";
 
-/* Les couleurs de l'église viennent de la base (V01-10) : aucune couleur en dur ici */
+/* ============================================================================================================
+   THÈME : qui décide de quoi
+   - Les COULEURS et la police d'une église viennent de la BASE : le layout les pose en variables CSS sur <html>
+     (app/layout.tsx), sans aucun JavaScript. Aucune couleur d'une église n'est écrite dans ce fichier.
+   - Les VALEURS PAR DÉFAUT ci-dessous sont celles de la PLATEFORME (neutres), pas d'une église : elles servent
+     quand une église ne définit qu'une partie des rôles, ou aucun (page neutre, adresse inconnue).
+   - Les noms des variables sont EXACTEMENT ceux des clés du JSON de la base (brand-primary -> --brand-primary).
+   ============================================================================================================ */
+:root {
+  --brand-primary: var(--color-neutral-900);
+  --brand-primary-foreground: var(--color-white);
+  /* Variantes calculées à partir de la couleur principale tant que l'église n'a pas défini les siennes */
+  --brand-primary-light: color-mix(in srgb, var(--brand-primary) 75%, white);
+  --brand-primary-dark: color-mix(in srgb, var(--brand-primary) 70%, black);
+  --brand-secondary: var(--color-neutral-500);
+  --surface: var(--color-white);
+  --surface-muted: var(--color-neutral-100);
+  --text-body: var(--color-neutral-600);
+  --text-strong: var(--color-neutral-900);
+  --success: var(--color-green-700);
+  --danger: var(--color-red-700);
+  --info: var(--color-blue-700);
+  --warning: var(--color-amber-500);
+  --accent-1: var(--color-red-600);
+  --accent-2: var(--color-pink-600);
+  --accent-3: var(--color-sky-500);
+  --accent-4: var(--color-teal-500);
+  --accent-5: var(--color-orange-500);
+  --accent-6: var(--color-lime-500);
+}
 
-/* La police par défaut vient d'un fichier local (app/fonts.ts, sans Google Fonts). Plus tard, la police
-   de la communauté viendra de la base (V01-10 et V01-20). */
+/* Les rôles de couleur, lus par Tailwind : bg-brand, text-brand-foreground, bg-surface-muted, text-body, text-danger...
+   « inline » : Tailwind écrit var(--brand-primary) dans la classe, et non sa valeur du moment, donc la couleur choisie
+   par l'église (posée sur <html>) s'applique. */
+@theme inline {
+  --color-brand: var(--brand-primary);
+  --color-brand-foreground: var(--brand-primary-foreground);
+  --color-brand-light: var(--brand-primary-light);
+  --color-brand-dark: var(--brand-primary-dark);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-body: var(--text-body);
+  --color-strong: var(--text-strong);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+  --color-accent-1: var(--accent-1);
+  --color-accent-2: var(--accent-2);
+  --color-accent-3: var(--accent-3);
+  --color-accent-4: var(--accent-4);
+  --color-accent-5: var(--accent-5);
+  --color-accent-6: var(--accent-6);
+}
+
+/* ============================================================================================================
+   JETONS DE STRUCTURE : une valeur par RÔLE de composant, pas par chiffre.
+   Si demain la charte passe le bouton à 48 px, un seul endroit change. Limite : 15 jetons au départ ; s'il en faut
+   plus, c'est qu'un composant mérite son propre jeton, pas qu'il faut multiplier les variantes.
+   Chaque jeton dit à quoi il sert et d'où vient sa valeur (fichier : docs/design/planche-interne-v1.6.html).
+   ============================================================================================================ */
+@theme {
+  /* Rayons : rounded-card, rounded-button, rounded-chip */
+  --radius-card: 18px; /* cartes : .card, planche ligne 103 */
+  --radius-button: 12px; /* boutons : .btn, ligne 110 */
+  --radius-chip: 6px; /* étiquettes : .chip, ligne 122 */
+
+  /* Tailles de texte : text-copy, text-meta, text-small, text-item, text-title */
+  --text-copy: 14px; /* texte courant de l'application : .app, ligne 70 */
+  --text-meta: 12px; /* légendes, dates, informations secondaires : .t12m, ligne 108 */
+  --text-small: 13px; /* texte secondaire : .t13m, ligne 108 */
+  --text-item: 15px; /* titre d'un élément de liste : .t15, ligne 108 */
+  --text-title: 17px; /* titre de section : .t17, ligne 108 */
+
+  /* Hauteurs : h-button, min-h-button, size-button, h-tabbar (voir les utilitaires plus bas) */
+  --button-height: 44px; /* boutons : .btn, ligne 110. Règle 15 : une cible tactile fait au moins 44 px */
+  --tabbar-height: 88px; /* barre d'onglets du téléphone, zone sûre comprise : .tabbar, ligne 81 */
+}
+
+@utility h-button {
+  height: var(--button-height);
+}
+@utility min-h-button {
+  min-height: var(--button-height);
+}
+@utility size-button {
+  width: var(--button-height);
+  height: var(--button-height);
+}
+@utility h-tabbar {
+  height: var(--tabbar-height);
+}
+
+/* Zones sûres d'un téléphone (encoche, barre du bas) : pt-safe, pb-safe, pl-safe, pr-safe.
+   Elles ne valent quelque chose que grâce à viewport-fit=cover (app/layout.tsx). */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left);
+}
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
+
+/* La police par défaut vient d'un fichier local (app/fonts.ts, sans Google Fonts). Plus tard, la police de la
+   communauté viendra de la base (V01-20). */
 @theme {
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
 }

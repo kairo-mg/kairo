@@ -8,7 +8,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 
 | Table | Colonnes clés | Notes |
 | --- | --- | --- |
-| `communities` | `slug`, `name`, `status` (`active`, `suspended`, `archived`), `logo_path`, `primary_color` (`#rrggbb`), `default_locale`, `plan`, `archived_at` | Le client |
+| `communities` | `slug`, `name`, `status` (`active`, `suspended`, `archived`), `logo_path`, `primary_color` (`#rrggbb`), `theme jsonb`, `default_locale`, `plan`, `archived_at` | Le client. `theme` : dix-huit rôles de couleur facultatifs (`brand-primary`, `brand-primary-light`, `brand-primary-dark`, `brand-secondary`, `surface`, `surface-muted`, `text-body`, `text-strong`, `success`, `danger`, `info`, `warning`, `accent-1` à `accent-6`), valeurs `#rrggbb` seulement. Les clés sont **exactement** les noms des variables CSS. `primary_color` est la source unique de `brand-primary` : la base refuse les deux à la fois |
 | `community_domains` | `community_id`, `host` (unique, en minuscules, sans port), `is_primary` (un seul par communauté), `dns_status` (`pending`, `verified`, `failed`) | Domaine → communauté |
 | `community_modules` | `community_id`, `module_key`, `enabled`, `settings jsonb` · clé primaire (`community_id`, `module_key`) | Modules activés |
 | `cells` | `region` (unique), `label` | Une seule ligne au pilote : `ca-central`, insérée par la migration. Aucune adresse de base ici (variables d'environnement) |
@@ -16,7 +16,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | `billing_accounts` | `community_id`, `currency`, `payment_method` | **P** · vide au pilote |
 | `provisioning_jobs` | `kind`, `status`, `steps jsonb` | **P** · vide au pilote |
 
-**Accès.** Le schéma `kairo` n'est jamais exposé à l'API et aucun rôle de l'API n'y a de droit. La RLS est activée sur chaque table, sans politique. La seule lecture publique est la fonction `public.get_community_theme(host)` (`SECURITY DEFINER`, `search_path` vide) : elle renvoie `id`, `slug`, `name`, `logo_path`, `primary_color` et `default_locale` d'une communauté **active**, et rien pour un domaine inconnu, suspendu ou archivé. Les autres rôles de couleur du thème viendront avec V01-10 et V01-20.
+**Accès.** Le schéma `kairo` n'est jamais exposé à l'API et aucun rôle de l'API n'y a de droit. La RLS est activée sur chaque table, sans politique. La seule lecture publique est la fonction `public.get_community_theme(host)` (`SECURITY DEFINER`, `search_path` vide) : elle renvoie `id`, `slug`, `name`, `logo_path`, `primary_color`, `default_locale` et `theme` d'une communauté **active**, et rien pour un domaine inconnu, suspendu ou archivé. Les autres rôles de couleur du thème viendront avec V01-10 et V01-20.
 
 ## Organisation (0.1.0)
 

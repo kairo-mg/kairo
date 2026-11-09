@@ -119,8 +119,8 @@ select is_empty($$ select * from public.get_community_theme('tests-archivee.loca
 select is_empty($$ select * from public.get_community_theme(null) $$, 'un domaine nul ne renvoie rien');
 select is(
   (select array_agg(k order by k) from (select jsonb_object_keys(to_jsonb(t)) as k from public.get_community_theme('tests-active.localhost') t) s),
-  array['default_locale', 'id', 'logo_path', 'name', 'primary_color', 'slug'],
-  'la fonction ne renvoie que les six colonnes prévues (pas de statut, de plan ni d''église)'
+  array['default_locale', 'id', 'logo_path', 'name', 'primary_color', 'slug', 'theme'],
+  'la fonction ne renvoie que les sept colonnes prévues (pas de statut, de plan ni d''église)'
 );
 
 -- ---------------------------------------------------------------------------

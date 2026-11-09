@@ -47,7 +47,7 @@ isOneToOne: false
           Functions: {
             "get_community_theme":
 { Args: { "p_host": string }; Returns: {
-              "default_locale": string,"id": string,"logo_path": string,"name": string,"primary_color": string,"slug": string
+              "default_locale": string,"id": string,"logo_path": string,"name": string,"primary_color": string,"slug": string,"theme": Json
             }[]
                            }
           }

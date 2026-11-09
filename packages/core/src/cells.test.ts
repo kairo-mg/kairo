@@ -159,3 +159,61 @@ describe("getControlPlane", () => {
     expect(() => getControlPlane()).toThrowError(expect.objectContaining({ code: "config" }));
   });
 });
+
+describe("getPublicStorageUrl", () => {
+  const CHEMIN = "communities/0a000000-0000-4000-8000-000000000001/logo.png";
+
+  it("construit l'adresse publique à partir de l'adresse du plan de contrôle", () => {
+    const { getPublicStorageUrl } = createCells(ENV_PILOTE, fabrique().makeClient);
+    expect(getPublicStorageUrl("branding", CHEMIN)).toBe(
+      `http://127.0.0.1:54321/storage/v1/object/public/branding/${CHEMIN}`,
+    );
+  });
+
+  it("utilise CONTROL_PLANE_URL quand il existe, et retire la barre finale", () => {
+    const { getPublicStorageUrl } = createCells(
+      {
+        ...ENV_PILOTE,
+        CONTROL_PLANE_URL: "https://controle.exemple.com/",
+        CONTROL_PLANE_PUBLISHABLE_KEY: "cle",
+      },
+      fabrique().makeClient,
+    );
+    expect(getPublicStorageUrl("branding", "a/logo.svg")).toBe(
+      "https://controle.exemple.com/storage/v1/object/public/branding/a/logo.svg",
+    );
+  });
+
+  it.each([
+    ["un chemin qui remonte dans les dossiers", "communities/../secret.png"],
+    ["une barre au début", "/communities/a/logo.png"],
+    ["un lien complet", "https://exemple.com/logo.png"],
+    ["une barre oblique inverse", "communities\\a\\logo.png"],
+    ["un point-point encodé", "communities/%2e%2e/logo.png"],
+    ["un espace", "communities/a b/logo.png"],
+    ["un point d'interrogation", "communities/a/logo.png?token=1"],
+    ["un chemin vide", ""],
+  ])("refuse %s", (_nom, chemin) => {
+    const { getPublicStorageUrl } = createCells(ENV_PILOTE, fabrique().makeClient);
+    expect(() => getPublicStorageUrl("branding", chemin)).toThrowError(
+      expect.objectContaining({ code: "invalid_path" }),
+    );
+  });
+
+  it.each(["", "Branding", "../x", "a/b", "branding?x=1"])(
+    "refuse le compartiment %j",
+    (compartiment) => {
+      const { getPublicStorageUrl } = createCells(ENV_PILOTE, fabrique().makeClient);
+      expect(() => getPublicStorageUrl(compartiment, CHEMIN)).toThrowError(
+        expect.objectContaining({ code: "invalid_path" }),
+      );
+    },
+  );
+
+  it("échoue clairement si rien n'est configuré", () => {
+    const { getPublicStorageUrl } = createCells({}, fabrique().makeClient);
+    expect(() => getPublicStorageUrl("branding", CHEMIN)).toThrowError(
+      expect.objectContaining({ code: "config" }),
+    );
+  });
+});
