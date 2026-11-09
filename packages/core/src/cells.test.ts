@@ -217,3 +217,92 @@ describe("getPublicStorageUrl", () => {
     );
   });
 });
+
+describe("CONTROL_PLANE_TIMEOUT_MS (V01-22)", () => {
+  // Un faux « makeClient » qui garde aussi les options reçues
+  function fabriqueAvecOptions() {
+    const appels: { url: string; options: unknown }[] = [];
+    const makeClient = (url: string, _key: string, options?: unknown) => {
+      appels.push({ url, options });
+      return {} as unknown as DbClient; // un faux client, jamais utilisé comme un vrai
+    };
+    return { appels, makeClient };
+  }
+
+  it("absente : aucun délai demandé, c'est le défaut de @kairo/db (3 s)", () => {
+    expect(cellsConfigFromEnv(ENV_PILOTE).controlPlaneTimeoutMs).toBeUndefined();
+  });
+
+  it.each([
+    ["500", 500],
+    ["1500", 1500],
+    ["3000", 3000],
+    ["30000", 30000],
+  ])("accepte %s", (valeur, attendu) => {
+    expect(
+      cellsConfigFromEnv({ ...ENV_PILOTE, CONTROL_PLANE_TIMEOUT_MS: valeur }).controlPlaneTimeoutMs,
+    ).toBe(attendu);
+  });
+
+  it.each([
+    ["du texte", "abc"],
+    ["vide", ""],
+    ["zéro", "0"],
+    ["négatif", "-5"],
+    ["sous le minimum", "499"],
+    ["au-dessus du maximum", "30001"],
+    ["démesuré", "999999999"],
+    ["notation scientifique", "1e3"],
+    ["avec l'unité s", "3s"],
+    ["avec l'unité ms", "3000ms"],
+    ["avec un espace", " 3000"],
+    ["avec un espace final", "3000 "],
+    ["décimal", "3000.5"],
+    ["avec un signe plus", "+3000"],
+    ["en chiffres pleine largeur", "３０００"],
+    ["hexadécimal", "0xBB8"],
+  ])("refuse %s, en nommant la variable mais jamais sa valeur", (_nom, valeur) => {
+    const env = { ...ENV_PILOTE, CONTROL_PLANE_TIMEOUT_MS: valeur };
+    expect(() => cellsConfigFromEnv(env)).toThrowError(expect.objectContaining({ code: "config" }));
+    expect(() => cellsConfigFromEnv(env)).toThrow(/CONTROL_PLANE_TIMEOUT_MS/);
+    // Une valeur faite de chiffres pourrait apparaître par hasard dans « de 500 à 30000 » : on ne vérifie que les autres
+    if (/[^0-9\s.+-]/.test(valeur))
+      expect(() => cellsConfigFromEnv(env)).not.toThrow(
+        new RegExp(valeur.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+      );
+  });
+
+  it("le client du plan de contrôle reçoit le délai", () => {
+    const { appels, makeClient } = fabriqueAvecOptions();
+    createCells(
+      { ...ENV_PILOTE, CONTROL_PLANE_TIMEOUT_MS: "1500" },
+      makeClient as never,
+    ).getControlPlane();
+    expect(appels).toHaveLength(1);
+    expect(appels[0]?.options).toEqual({ timeoutMs: 1500 });
+  });
+
+  it("sans variable, le client du plan de contrôle ne reçoit aucune option (défaut de 3 s)", () => {
+    const { appels, makeClient } = fabriqueAvecOptions();
+    createCells(ENV_PILOTE, makeClient as never).getControlPlane();
+    expect(appels[0]?.options).toBeUndefined();
+  });
+
+  it("le client d'une cellule ne reçoit jamais le délai du plan de contrôle", () => {
+    const { appels, makeClient } = fabriqueAvecOptions();
+    createCells({ ...ENV_PILOTE, CONTROL_PLANE_TIMEOUT_MS: "1500" }, makeClient as never).getCell(
+      EGLISE,
+    );
+    expect(appels).toHaveLength(1);
+    expect(appels[0]?.options).toBeUndefined();
+  });
+
+  it("une valeur invalide empêche de créer tout client, avec un message clair (on échoue vite)", () => {
+    const { makeClient } = fabriqueAvecOptions();
+    const { getControlPlane } = createCells(
+      { ...ENV_PILOTE, CONTROL_PLANE_TIMEOUT_MS: "3s" },
+      makeClient as never,
+    );
+    expect(() => getControlPlane()).toThrow(/CONTROL_PLANE_TIMEOUT_MS/);
+  });
+});
