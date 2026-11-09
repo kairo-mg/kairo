@@ -8,6 +8,13 @@ import {
   type SlowCallLog,
 } from "./timeout";
 
+// Le « fetch » que supabase-js attend. Dans l'application (qui a les types du DOM) c'est le vrai type de fetch ; dans ce
+// paquet (qui ne les a pas) il se résout en « any ». Notre enveloppe est écrite avec un type minimal qui marche dans les
+// deux situations ; la conversion se fait ici, à la frontière, et nulle part ailleurs.
+type SupabaseFetch = NonNullable<
+  NonNullable<Parameters<typeof createClient>[2]>["global"]
+>["fetch"];
+
 export type DbClientOptions = {
   // Délai maximal d'un appel, en millisecondes (3000 par défaut). Une opération longue (l'envoi d'une photo, plus
   // tard) demandera une valeur plus grande : c'est une option du client, pas une constante.
@@ -34,7 +41,9 @@ export function createDbClient(url: string, key: string, options: DbClientOption
 
   return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { fetch: fetchWithTimeout(base, { timeoutMs, log: options.log }) },
+    global: {
+      fetch: fetchWithTimeout(base, { timeoutMs, log: options.log }) as unknown as SupabaseFetch,
+    },
   });
 }
 
