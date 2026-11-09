@@ -76,7 +76,7 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 | V01-09 | Proxy (ex-middleware) `host` → communauté | E | A | 4 h | Fait (#39) |
 | V01-21 | Fidélité à la maquette : références de la planche (largeur native, valeurs de la charte), skill `fidelite-maquette`, règle sur les valeurs en dur | E | A | 4 h | Fait (#40) |
 | V01-10 | Thème dynamique : logo et couleurs depuis la base, en variables CSS | E | A | 5 h | Fait (#41) |
-| V01-22 | Délai maximal sur les appels à Supabase (plan de contrôle et cellules), réglé d'après les mesures réelles | E | A | 2 h | À faire |
+| V01-22 | Délai maximal sur les appels à Supabase (plan de contrôle et cellules), réglé d'après les mesures réelles | E | A | 2 h | En relecture (#42) |
 | V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 2 h | À faire |
 | V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Manrope, Fraunces, palette) | S | A | 1 h | À faire |
 | V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | À faire |
