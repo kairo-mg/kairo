@@ -9,6 +9,7 @@ const COMMUNAUTE = {
   logoPath: null,
   primaryColor: "#006C69",
   defaultLocale: "fr" as const,
+  theme: {},
 };
 
 const trouvee: CommunityLookup = { status: "found", community: COMMUNAUTE };

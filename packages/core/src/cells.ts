@@ -22,7 +22,7 @@ export type CellsConfig = { cells: Record<string, DbConfig>; controlPlane: DbCon
 // Erreurs techniques, jamais affichées telles quelles à une personne (règle 14). Elles ne contiennent
 // jamais une valeur de configuration, seulement le NOM de la variable en cause.
 export class CellsError extends Error {
-  readonly code: "config" | "unknown_cell" | "invalid_church";
+  readonly code: "config" | "unknown_cell" | "invalid_church" | "invalid_path";
   constructor(code: CellsError["code"], message: string) {
     super(message);
     this.name = "CellsError";
@@ -33,6 +33,14 @@ export class CellsError extends Error {
 const regionSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const churchRefSchema = z.object({ id: z.uuid(), cell: regionSchema });
 const urlSchema = z.url({ protocol: /^https?$/ });
+
+// Un fichier public du stockage : le compartiment (« branding ») et le chemin du fichier dans ce compartiment.
+// Le chemin vient de la base : on refuse tout ce qui pourrait sortir du compartiment ou changer l'adresse.
+const bucketSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
+const objectPathSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._/-]*$/)
+  .refine((chemin) => !chemin.includes(".."));
 
 function readDbConfig(env: Env, urlName: string, keyName: string): DbConfig | null {
   const url = env[urlName];
@@ -96,6 +104,9 @@ export type Cells = {
   // Le client du plan de contrôle. N'appeler QUE des fonctions publiques prévues (get_community_theme),
   // jamais les tables du schéma kairo directement.
   getControlPlane: () => DbClient;
+  // L'adresse publique d'un fichier du stockage (le logo d'une communauté, par exemple). Elle part de l'adresse
+  // du plan de contrôle : comme toute adresse de base, elle ne se trouve qu'ici (règle 9).
+  getPublicStorageUrl: (bucket: string, path: string) => string;
 };
 
 // Fabrique de cellules. « makeClient » existe pour les tests : ils ne créent pas de vrais clients.
@@ -149,6 +160,26 @@ export function createCells(
       controlPlaneClient = makeClient(target.url, target.publishableKey);
       return controlPlaneClient;
     },
+
+    getPublicStorageUrl(bucket, path) {
+      if (!bucketSchema.safeParse(bucket).success || !objectPathSchema.safeParse(path).success) {
+        throw new CellsError(
+          "invalid_path",
+          "Chemin de fichier invalide : compartiment ou chemin incorrect",
+        );
+      }
+      const loaded = load();
+      const target = loaded.controlPlane ?? loaded.cells["ca-central"];
+      if (target === undefined) {
+        throw new CellsError(
+          "config",
+          "Le plan de contrôle n'est pas configuré (CONTROL_PLANE_URL ou ca-central)",
+        );
+      }
+      const base = target.url.replace(/\/+$/, "");
+      const chemin = path.split("/").map(encodeURIComponent).join("/");
+      return `${base}/storage/v1/object/public/${bucket}/${chemin}`;
+    },
   };
 }
 
@@ -162,3 +193,5 @@ const cells = (): Cells => (defaultCells ??= createCells(processEnv()));
 
 export const getCell = (church: ChurchRef): DbClient => cells().getCell(church);
 export const getControlPlane = (): DbClient => cells().getControlPlane();
+export const getPublicStorageUrl = (bucket: string, path: string): string =>
+  cells().getPublicStorageUrl(bucket, path);

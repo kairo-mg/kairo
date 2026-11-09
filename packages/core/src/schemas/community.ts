@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { themeSchema, type Theme } from "./theme";
 
 // La langue d'une communauté : les trois langues prévues (fr au pilote)
 export const localeSchema = z.enum(["fr", "en", "es"]);
@@ -22,6 +23,8 @@ export const themeRowSchema = z.object({
     .regex(/^#[0-9a-fA-F]{6}$/)
     .nullable(),
   default_locale: localeSchema,
+  // Les rôles de couleur autres que celui de primary_color (un objet, éventuellement vide)
+  theme: themeSchema,
 });
 
 // La fonction renvoie zéro ou une ligne (le domaine est unique)
@@ -37,6 +40,7 @@ export type Community = {
   logoPath: string | null;
   primaryColor: string | null;
   defaultLocale: Locale;
+  theme: Theme;
 };
 
 export function toCommunity(row: ThemeRow): Community {
@@ -47,5 +51,6 @@ export function toCommunity(row: ThemeRow): Community {
     logoPath: row.logo_path,
     primaryColor: row.primary_color,
     defaultLocale: row.default_locale,
+    theme: row.theme,
   };
 }
