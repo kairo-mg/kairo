@@ -243,7 +243,11 @@ importers:
         specifier: ^16.4.5
         version: 16.4.5(@typescript-eslint/parser@8.72.1(eslint@10.14.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.14.0(jiti@2.7.0))(typescript@6.0.3)
 
-  packages/brand: {}
+  packages/brand:
+    devDependencies:
+      '@kairo/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/core:
     dependencies:
