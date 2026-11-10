@@ -7,7 +7,9 @@
 //   2. Ni cookies, ni en-têtes, ni corps de requête, ni paramètres d'adresse (?…, #…) : un jeton de QR ou un courriel
 //      peuvent s'y trouver ;
 //   3. Les textes (messages d'erreur, fil d'Ariane) sont filtrés : courriels, numéros de téléphone, jetons, clés ;
-//   4. Seuls les identifiants UUID de la communauté et de l'église accompagnent une erreur, jamais une personne.
+//   4. Seuls les identifiants UUID de la communauté et de l'église PEUVENT accompagner une erreur, jamais une personne
+//      (liste fermée d'étiquettes, valeur vérifiée). Aucun code ne les pose encore : l'hôte de la requête, conservé, identifie
+//      déjà la communauté (essai du 9 novembre 2026 : les erreurs de rendu n'ont pas l'étiquette posée par le layout).
 //
 // LIMITE, dite franchement : un NOM de personne dans un message d'erreur ne se reconnaît pas avec une expression
 // régulière. La vraie protection est de ne JAMAIS mettre un nom, un courriel ou un numéro dans un message d'erreur
