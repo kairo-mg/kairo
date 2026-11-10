@@ -1,4 +1,6 @@
 import { themeVariables } from "@kairo/core";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import type { CSSProperties, ReactNode } from "react";
 import type { Viewport } from "next";
 import { getCurrentCommunity } from "../lib/community";
@@ -13,9 +15,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// Les textes arrivent avec V01-11
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const community = await getCurrentCommunity();
+  // La langue de la page (« fr »), d'après i18n/request.ts : jamais écrite en dur, car elle décrit le texte de la page
+  const locale = await getLocale();
 
   // Le thème de la communauté : ses couleurs, posées en variables CSS sur la balise <html>. Le serveur les écrit dans
   // la page : aucun JavaScript, donc aucun « flash » de mauvaises couleurs au chargement, et le thème fonctionne même
@@ -27,8 +30,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const theme = themeVariables(community) as CSSProperties;
 
   return (
-    <html lang="fr" className={montserrat.variable} style={theme}>
-      <body>{children}</body>
+    <html lang={locale} className={montserrat.variable} style={theme}>
+      <body>
+        {/* Les composants client reçoivent ainsi la langue et les textes (next-intl) */}
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }
