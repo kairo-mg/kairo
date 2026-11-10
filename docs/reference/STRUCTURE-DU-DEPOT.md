@@ -59,7 +59,7 @@ kairo/
 │   ├── ui/                          composants partagés (shadcn/ui), gabarit admin
 │   ├── i18n/
 │   │   └── messages/                fr.json, en.json, es.json
-│   └── brand/                       jetons Kaïro (Manrope, Fraunces, palette), thème par défaut
+│   └── brand/                       jetons de la marque Kaïro (jaune, Montserrat) : console, site, PDF, jamais les fidèles
 │
 ├── supabase/
 │   ├── config.toml
