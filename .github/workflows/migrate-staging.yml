@@ -59,5 +59,7 @@ jobs:
       # D'abord à blanc : la liste des migrations qui seraient appliquées apparaît dans le journal
       - name: Migrations à appliquer (à blanc)
         run: pnpm supabase db push --remote="${{ secrets.STAGING_PROJECT_REF }}" --dry-run
+      # --yes : le CLI demande une confirmation et un serveur n'a pas de terminal pour répondre. La confirmation, c'est
+      # le déclenchement à la main (ou l'interrupteur STAGING_MIGRATIONS) et la liste de l'étape précédente.
       - name: Appliquer
-        run: pnpm supabase db push --remote="${{ secrets.STAGING_PROJECT_REF }}"
+        run: pnpm supabase db push --remote="${{ secrets.STAGING_PROJECT_REF }}" --yes
