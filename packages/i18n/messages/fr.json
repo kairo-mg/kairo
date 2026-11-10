@@ -7,6 +7,10 @@
     "indisponible": {
       "titre": "Service momentanément indisponible",
       "texte": "Nous ne pouvons pas ouvrir cette page pour le moment. Réessayez dans quelques instants."
+    },
+    "pageIntrouvable": {
+      "titre": "Page introuvable",
+      "texte": "Cette page n'existe pas ou n'existe plus. Revenez à l'accueil pour retrouver votre chemin."
     }
   }
 }
