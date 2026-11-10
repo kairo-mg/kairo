@@ -9,8 +9,8 @@ export {
 } from "./cells";
 export type { ChurchRef, Cells, CellsConfig, Env } from "./cells";
 export { getCommunityByHost, createCommunityResolver } from "./community";
-export { decideRouting, resolveFallbackHost, routeByHost } from "./routing";
-export type { RoutingDecision } from "./routing";
+export { decideRouting, resolveFallbackHost, resolvePreviewRule, routeByHost } from "./routing";
+export type { PreviewRule, RoutingDecision } from "./routing";
 export type { CommunityLookup, FetchTheme, ResolverOptions } from "./community";
 export { normalizeHost } from "./schemas/host";
 export { toCommunity, themeRowSchema, themeRowsSchema, localeSchema } from "./schemas/community";
