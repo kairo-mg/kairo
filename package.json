@@ -14,6 +14,7 @@
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test:db": "supabase test db",
     "supabase": "supabase",
     "db:reset": "supabase db reset",
@@ -21,6 +22,7 @@
     "db:types": "supabase gen types typescript --local --schema public > packages/db/src/database.types.ts.tmp && mv packages/db/src/database.types.ts.tmp packages/db/src/database.types.ts",
     "test:integration": "node scripts/with-supabase-env.mjs turbo run test:integration",
     "test:scripts": "vitest run --root scripts",
+    "controle:style": "node scripts/controle-style.mjs",
     "capture:planche": "node scripts/run-in-playwright.mjs none scripts/capture-planche.mjs",
     "capture:app": "node scripts/run-in-playwright.mjs host scripts/capture-app.mjs"
   },
