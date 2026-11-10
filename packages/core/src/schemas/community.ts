@@ -1,8 +1,11 @@
+import { LOCALES } from "@kairo/i18n";
 import { z } from "zod";
 import { themeSchema, type Theme } from "./theme";
 
-// La langue d'une communauté : les trois langues prévues (fr au pilote)
-export const localeSchema = z.enum(["fr", "en", "es"]);
+// La langue d'une communauté : les langues PRÉVUES, listées une seule fois dans packages/i18n (fr au pilote).
+// Une communauté peut être configurée en « en » ou « es » : la langue AFFICHÉE reste le français tant que cette langue
+// n'est pas active (resolveLocale). Un test relie cette liste à la base et à packages/i18n.
+export const localeSchema = z.enum(LOCALES);
 export type Locale = z.infer<typeof localeSchema>;
 
 // Ce que renvoie la fonction SQL public.get_community_theme(host), colonne par colonne.

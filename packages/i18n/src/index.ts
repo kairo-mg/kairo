@@ -1,2 +1,12 @@
-// Traductions : messages/fr.json (V01-11), structure en et es prête.
-export {};
+// Traductions : messages/fr.json (la référence), messages/en.json et messages/es.json (structure prête, vide).
+export {
+  ACTIVE_LOCALES,
+  DEFAULT_LOCALE,
+  LOCALES,
+  isActiveLocale,
+  isLocale,
+  resolveLocale,
+} from "./locales";
+export type { Locale } from "./locales";
+export { completeMessages, loadMessages, messageFiles, messageKeys } from "./messages";
+export type { Messages } from "./messages";

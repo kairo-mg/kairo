@@ -3,8 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // On teste ce que le layout fait du thème : il pose les variables sur <html>, rien d'autre.
 // La recherche de la communauté (getCurrentCommunity), la police (next/font) et le CSS sont remplacés.
-const { getCurrentCommunity } = vi.hoisted(() => ({ getCurrentCommunity: vi.fn() }));
+const { getCurrentCommunity, getLocale } = vi.hoisted(() => ({
+  getCurrentCommunity: vi.fn(),
+  getLocale: vi.fn(),
+}));
 vi.mock("../lib/community", () => ({ getCurrentCommunity }));
+vi.mock("next-intl/server", () => ({ getLocale }));
+vi.mock("next-intl", () => ({ NextIntlClientProvider: "fournisseur-de-test" }));
 vi.mock("../app/fonts", () => ({ montserrat: { variable: "police-test" } }));
 vi.mock("../app/globals.css", () => ({}));
 
@@ -32,6 +37,8 @@ async function balisHtml(communaute: Community | null) {
 
 beforeEach(() => {
   getCurrentCommunity.mockReset();
+  getLocale.mockReset();
+  getLocale.mockResolvedValue("fr");
 });
 
 describe("layout racine", () => {
@@ -70,13 +77,31 @@ describe("layout racine", () => {
     }
   });
 
-  it("garde la langue, la police et le contenu", async () => {
+  it("la langue de <html> vient de next-intl, jamais d'une valeur écrite en dur", async () => {
     getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
-    const element = (await RootLayout({ children: "contenu" })) as {
-      props: Record<string, unknown>;
+    getLocale.mockResolvedValue("fr");
+    expect(
+      ((await RootLayout({ children: null })) as { props: Record<string, unknown> }).props.lang,
+    ).toBe("fr");
+    // Si la langue changeait un jour, l'attribut la suivrait : c'est ce qui le distingue d'un « fr » écrit dans le code
+    getLocale.mockResolvedValue("en");
+    expect(
+      ((await RootLayout({ children: null })) as { props: Record<string, unknown> }).props.lang,
+    ).toBe("en");
+  });
+
+  it("garde la police et enveloppe le contenu dans le fournisseur de traductions", async () => {
+    getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
+    const html = (await RootLayout({ children: "contenu" })) as {
+      props: {
+        className: string;
+        children: { props: { children: { type: string; props: { children: string } } } };
+      };
     };
-    expect(element.props.lang).toBe("fr");
-    expect(element.props.className).toBe("police-test");
+    expect(html.props.className).toBe("police-test");
+    const fournisseur = html.props.children.props.children;
+    expect(fournisseur.type).toBe("fournisseur-de-test");
+    expect(fournisseur.props.children).toBe("contenu");
   });
 });
 
