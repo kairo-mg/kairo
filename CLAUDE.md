@@ -50,6 +50,7 @@ pnpm lint && pnpm typecheck  # vérifications statiques
 pnpm test                    # tests unitaires (Vitest)
 pnpm test:db                 # tests SQL des règles RLS (pgTAP)
 pnpm test:e2e                # tests de parcours (Playwright)
+pnpm controle:style          # règles 10 et 14 dans les composants (la CI l'exécute)
 ```
 
 Si une commande n'existe pas encore, c'est qu'elle est créée dans une tâche de la version 0.1.0.

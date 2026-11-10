@@ -1,0 +1,95 @@
+# Intégration continue (V01-13) : chaque demande de fusion et chaque poussée sur main passent par ici.
+# Trois tâches indépendantes, donc en parallèle :
+#   verifications : mise en forme, lint, types, tests, règles 10 et 14, build ;
+#   base-de-donnees : Supabase local, migrations, tests RLS (pgTAP), test d'intégration ;
+#   captures : les références de la planche ne doivent pas changer.
+# Aucun secret n'est nécessaire ni utilisé : tout tourne contre une base locale et jetable.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Une nouvelle poussée sur la même demande annule la vérification précédente
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Lecture seule : cette CI n'écrit jamais dans le dépôt
+permissions:
+  contents: read
+
+jobs:
+  verifications:
+    name: Vérifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # La version de pnpm vient de « packageManager » dans package.json
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Mise en forme
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Types
+        run: pnpm typecheck
+      - name: Tests unitaires
+        run: pnpm test
+      - name: Tests des scripts
+        run: pnpm test:scripts
+      - name: Règles 10 et 14 (pas de couleur, de valeur arbitraire, de style= ni de texte en dur)
+        run: pnpm controle:style
+      - name: Build
+        run: pnpm build
+
+  base-de-donnees:
+    name: Base de données
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Démarrer Supabase (Docker)
+        run: pnpm supabase start
+      - name: Recréer la base (migrations et données de test)
+        run: pnpm db:reset
+      - name: Tests RLS (pgTAP)
+        run: pnpm test:db
+      # CI=true : sans base joignable, le test d'intégration ÉCHOUE au lieu de s'ignorer.
+      # L'adresse et la clé PUBLIQUE de la base locale sont lues par scripts/with-supabase-env.mjs.
+      - name: Test d'intégration
+        run: pnpm test:integration
+        env:
+          CI: "true"
+      - name: Arrêter Supabase
+        if: always()
+        run: pnpm supabase stop --no-backup
+
+  captures:
+    name: Captures de la planche
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Dans l'image Docker officielle de Playwright : même rendu des polices sur chaque poste et ici.
+      # Mode « vérifier » : rien n'est écrit, la tâche échoue si une référence a changé.
+      - name: Les références de la planche n'ont pas changé
+        run: pnpm capture:planche -- --verifier

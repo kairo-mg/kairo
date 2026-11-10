@@ -5,6 +5,7 @@
 // Si la base locale ne tourne pas, la commande est lancée quand même : c'est le test qui décide de s'ignorer
 // (en local) ou d'échouer (en CI).
 import { spawnSync } from "node:child_process";
+import { lireStatutSupabase } from "./lib/statut-supabase.mjs";
 
 const [command, ...args] = process.argv.slice(2);
 if (!command) {
@@ -13,23 +14,20 @@ if (!command) {
 }
 
 const env = { ...process.env };
-const status = spawnSync("pnpm", ["supabase", "status"], { encoding: "utf8" });
+// -o json : le format est demandé explicitement (la sortie par défaut dépend du terminal)
+const status = spawnSync("pnpm", ["supabase", "status", "-o", "json"], { encoding: "utf8" });
 
 if (status.status === 0) {
-  try {
-    const json = JSON.parse(
-      status.stdout.slice(status.stdout.indexOf("{"), status.stdout.lastIndexOf("}") + 1),
-    );
-    if (json.API_URL && json.PUBLISHABLE_KEY) {
-      env.NEXT_PUBLIC_SUPABASE_URL ??= json.API_URL;
-      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??= json.PUBLISHABLE_KEY;
-    }
-  } catch {
-    console.warn("supabase status : réponse illisible, la base locale est ignorée");
+  const lu = lireStatutSupabase(status.stdout);
+  if ("erreur" in lu) {
+    console.warn(`supabase status : ${lu.erreur}. La base locale est ignorée.`);
+  } else {
+    env.NEXT_PUBLIC_SUPABASE_URL ??= lu.url;
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??= lu.cle;
   }
 } else {
   console.warn(
-    "Supabase ne tourne pas (pnpm supabase start) : les tests d'intégration seront ignorés hors CI.",
+    `supabase status a échoué (code ${status.status}). Supabase ne tourne peut-être pas (pnpm supabase start) : les tests d'intégration seront ignorés hors CI.`,
   );
 }
 
