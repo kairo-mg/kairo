@@ -80,6 +80,13 @@ Un changement incompatible ajoute `!` (`feat(api)!: …`) et un paragraphe `BREA
 
 `<type>/<ID>-<description-courte>` : `feat/V04-03-qr-tournant`, `fix/V08-03-scan-ios`, `docs/V00-06-documentation`. Une branche = une tâche. Elle vit peu de temps (idéalement moins de 3 jours).
 
+**Fusion sans protection de `main`** (décision du 9 novembre 2026). Le dépôt est privé sur l'offre gratuite de GitHub, qui ne permet pas de protéger `main`. En attendant, c'est à nous de tenir la règle :
+
+- On ne fusionne une demande de fusion que si les **trois tâches** de la CI (Vérifications, Base de données, Captures de la planche) sont **vertes** et que l'autre développeur l'a relue.
+- Jamais de `git push` sur `main`.
+- Si `main` devient rouge, la première personne qui le voit **répare avant toute autre fusion** (par une demande de fusion, ou un retour en arrière de la dernière fusion).
+- Quand la protection devient possible, on exige les trois tâches et une relecture dans les réglages (tâche V00-03).
+
 ## 7. Versions et étiquettes
 
 - Versionnage sémantique (voir [ROADMAP §1](../ROADMAP.md#1-comment-lire-un-numéro-de-version)).
