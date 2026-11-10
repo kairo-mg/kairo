@@ -79,7 +79,7 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 | V01-22 | Délai maximal sur les appels à Supabase (plan de contrôle et cellules), réglé d'après les mesures réelles | E | A | 2 h | Fait (#42) |
 | V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 3 h | En relecture (#43) |
 | V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Montserrat, titres et texte) | S | A | 1 h | En relecture (#44) |
-| V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | En relecture |
+| V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | En relecture (#45) |
 | V01-14 | Déploiement Vercel : préproduction sur `main`, aperçu par demande de fusion | E | B | 2 h | À faire |
 | V01-15 | Sentry dans `apps/web` | S | B | 1 h | À faire |
 | V01-16 | Fichiers `.env.example`, `CHANGELOG.md`, gabarits GitHub | E | A | 1 h | À faire |
