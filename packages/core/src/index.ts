@@ -20,3 +20,10 @@ export { themeVariables } from "./theme";
 export type { ThemeVariables } from "./theme";
 export { contrastRatio, readableForeground, hexVersRgb, luminance } from "./contrast";
 export type { Community, Locale, ThemeRow } from "./schemas/community";
+export {
+  SENTRY_IDENTITY_TAGS,
+  scrubBreadcrumb,
+  scrubEvent,
+  scrubText,
+  scrubUrl,
+} from "./observability";

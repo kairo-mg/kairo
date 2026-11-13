@@ -81,7 +81,7 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 | V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Montserrat, titres et texte) | S | A | 1 h | En relecture (#44) |
 | V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | En relecture (#45) |
 | V01-14 | Déploiement Vercel : préproduction sur `main`, aperçu par demande de fusion | E | B | 2 h | Fait (#46, #47, #48, #49) |
-| V01-15 | Sentry dans `apps/web` | S | B | 1 h | À faire |
+| V01-15 | Sentry dans `apps/web` | S | B | 1 h | En relecture (#51) |
 | V01-16 | Fichiers `.env.example`, `CHANGELOG.md`, gabarits GitHub | E | A | 1 h | À faire |
 | V01-17 | Page de connexion vide aux couleurs de l'église, `noindex` | E | A | 1 h | À faire |
 | V01-18 | Relancer l'église pour les informations attendues au 1er novembre (logo, couleurs, tribus, départements, catégories de dons, liens du direct, décisions) | E | A | 30 min | Fait : décisions reçues le 6 novembre ; logo et liens du direct attendus au lancement |
