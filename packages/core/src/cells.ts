@@ -1,4 +1,4 @@
-import { createDbClient, type DbClient } from "@kairo/db";
+import { createDbClient, type DbClient, type DbClientOptions } from "@kairo/db";
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
@@ -17,12 +17,17 @@ export type Env = Record<string, string | undefined>;
 export type ChurchRef = { id: string; cell: string };
 
 type DbConfig = { url: string; publishableKey: string };
-export type CellsConfig = { cells: Record<string, DbConfig>; controlPlane: DbConfig | null };
+export type CellsConfig = {
+  cells: Record<string, DbConfig>;
+  controlPlane: DbConfig | null;
+  // Délai maximal d'un appel au plan de contrôle (CONTROL_PLANE_TIMEOUT_MS) ; absent = 3 s, valeur par défaut de @kairo/db
+  controlPlaneTimeoutMs: number | undefined;
+};
 
 // Erreurs techniques, jamais affichées telles quelles à une personne (règle 14). Elles ne contiennent
 // jamais une valeur de configuration, seulement le NOM de la variable en cause.
 export class CellsError extends Error {
-  readonly code: "config" | "unknown_cell" | "invalid_church";
+  readonly code: "config" | "unknown_cell" | "invalid_church" | "invalid_path";
   constructor(code: CellsError["code"], message: string) {
     super(message);
     this.name = "CellsError";
@@ -33,6 +38,36 @@ export class CellsError extends Error {
 const regionSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const churchRefSchema = z.object({ id: z.uuid(), cell: regionSchema });
 const urlSchema = z.url({ protocol: /^https?$/ });
+
+// Un nombre entier de millisecondes, écrit en chiffres seulement : « 3000 », jamais « 3s », « 3000ms » ni « 1e3 ».
+// De 500 ms (en dessous, une base saine expirerait) à 30 000 ms (au-delà, la personne a déjà quitté la page).
+const timeoutSchema = z
+  .string()
+  .regex(/^[0-9]+$/)
+  .transform(Number)
+  .pipe(z.number().int().min(500).max(30_000));
+
+function readTimeout(env: Env, name: string): number | undefined {
+  const brut = env[name];
+  if (brut === undefined) return undefined;
+  const lu = timeoutSchema.safeParse(brut);
+  if (!lu.success) {
+    // Le NOM de la variable, jamais sa valeur
+    throw new CellsError(
+      "config",
+      `Configuration invalide : ${name} doit être un nombre entier de millisecondes, de 500 à 30000`,
+    );
+  }
+  return lu.data;
+}
+
+// Un fichier public du stockage : le compartiment (« branding ») et le chemin du fichier dans ce compartiment.
+// Le chemin vient de la base : on refuse tout ce qui pourrait sortir du compartiment ou changer l'adresse.
+const bucketSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
+const objectPathSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._/-]*$/)
+  .refine((chemin) => !chemin.includes(".."));
 
 function readDbConfig(env: Env, urlName: string, keyName: string): DbConfig | null {
   const url = env[urlName];
@@ -87,6 +122,7 @@ export function cellsConfigFromEnv(env: Env): CellsConfig {
   return {
     cells,
     controlPlane: readDbConfig(env, "CONTROL_PLANE_URL", "CONTROL_PLANE_PUBLISHABLE_KEY"),
+    controlPlaneTimeoutMs: readTimeout(env, "CONTROL_PLANE_TIMEOUT_MS"),
   };
 }
 
@@ -96,12 +132,15 @@ export type Cells = {
   // Le client du plan de contrôle. N'appeler QUE des fonctions publiques prévues (get_community_theme),
   // jamais les tables du schéma kairo directement.
   getControlPlane: () => DbClient;
+  // L'adresse publique d'un fichier du stockage (le logo d'une communauté, par exemple). Elle part de l'adresse
+  // du plan de contrôle : comme toute adresse de base, elle ne se trouve qu'ici (règle 9).
+  getPublicStorageUrl: (bucket: string, path: string) => string;
 };
 
 // Fabrique de cellules. « makeClient » existe pour les tests : ils ne créent pas de vrais clients.
 export function createCells(
   env: Env,
-  makeClient: (url: string, key: string) => DbClient = createDbClient,
+  makeClient: (url: string, key: string, options?: DbClientOptions) => DbClient = createDbClient,
 ): Cells {
   let config: CellsConfig | undefined;
   const cellClients = new Map<string, DbClient>();
@@ -146,8 +185,35 @@ export function createCells(
           "Le plan de contrôle n'est pas configuré (CONTROL_PLANE_URL ou ca-central)",
         );
       }
-      controlPlaneClient = makeClient(target.url, target.publishableKey);
+      // Le délai du plan de contrôle est réglable (CONTROL_PLANE_TIMEOUT_MS) ; les cellules gardent les 3 s par défaut
+      controlPlaneClient = makeClient(
+        target.url,
+        target.publishableKey,
+        loaded.controlPlaneTimeoutMs === undefined
+          ? undefined
+          : { timeoutMs: loaded.controlPlaneTimeoutMs },
+      );
       return controlPlaneClient;
+    },
+
+    getPublicStorageUrl(bucket, path) {
+      if (!bucketSchema.safeParse(bucket).success || !objectPathSchema.safeParse(path).success) {
+        throw new CellsError(
+          "invalid_path",
+          "Chemin de fichier invalide : compartiment ou chemin incorrect",
+        );
+      }
+      const loaded = load();
+      const target = loaded.controlPlane ?? loaded.cells["ca-central"];
+      if (target === undefined) {
+        throw new CellsError(
+          "config",
+          "Le plan de contrôle n'est pas configuré (CONTROL_PLANE_URL ou ca-central)",
+        );
+      }
+      const base = target.url.replace(/\/+$/, "");
+      const chemin = path.split("/").map(encodeURIComponent).join("/");
+      return `${base}/storage/v1/object/public/${bucket}/${chemin}`;
     },
   };
 }
@@ -162,3 +228,5 @@ const cells = (): Cells => (defaultCells ??= createCells(processEnv()));
 
 export const getCell = (church: ChurchRef): DbClient => cells().getCell(church);
 export const getControlPlane = (): DbClient => cells().getControlPlane();
+export const getPublicStorageUrl = (bucket: string, path: string): string =>
+  cells().getPublicStorageUrl(bucket, path);

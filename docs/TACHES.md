@@ -13,7 +13,7 @@ L'avancement ne se coche pas ici mais dans les fiches de version, pour n'avoir q
 | Version | Dates | Tâches | Heures |
 | --- | --- | --- | --- |
 | [0.0.0 · Préparation](versions/v0.0.0-preparation.md) | Lundi 26 → mardi 27 octobre 2026 | 10 | 7 h |
-| [0.1.0 · Socle technique](versions/v0.1.0-socle.md) | Mardi 27 octobre → dimanche 1er novembre 2026 | 21 | 44 h |
+| [0.1.0 · Socle technique](versions/v0.1.0-socle.md) | Mardi 27 octobre → dimanche 1er novembre 2026 | 22 | 51 h |
 | [0.2.0 · Comptes et accès](versions/v0.2.0-comptes-acces.md) | Lundi 2 → dimanche 8 novembre 2026 | 16 | 52 h |
 | [0.3.0 · Inscription, fiches et groupes](versions/v0.3.0-inscription-groupes.md) | Lundi 9 → dimanche 15 novembre 2026 | 15 | 44 h |
 | [0.4.0 · Présences](versions/v0.4.0-presences.md) | Lundi 16 → dimanche 22 novembre 2026 | 14 | 36 h |
@@ -22,9 +22,9 @@ L'avancement ne se coche pas ici mais dans les fiches de version, pour n'avoir q
 | [0.7.0 · Dons et pilotage · gel des fonctionnalités](versions/v0.7.0-dons-pilotage.md) | Lundi 7 → dimanche 13 décembre 2026 | 15 | 38 h |
 | [0.8.0 · Bêta](versions/v0.8.0-beta.md) | Lundi 14 → dimanche 20 décembre 2026 | 13 | 31 h |
 | [1.0.0 · Pilote](versions/v1.0.0-pilote.md) | Lundi 21 → jeudi 31 décembre 2026 | 12 | 20 h |
-| **Total** | | **161** | **≈ 388 h** |
+| **Total** | | **162** | **≈ 395 h** |
 
-142 essentielles, 16 souhaitables, 3 préparatoires.
+143 essentielles, 16 souhaitables, 3 préparatoires.
 
 ## Résumé · Phase 2 · Console Kaïro et administration complète
 
@@ -72,15 +72,16 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 | V01-05 | Migration 1 : schéma `kairo` (plan de contrôle) | E | B | 4 h | Fait (#33) |
 | V01-06 | Migration 2 : `territories` et réglages d'église | E | B | 2 h | Fait (#35) |
 | V01-07 | Données de test : communauté « Vases d'honneur », église Saint-Hyacinthe + une église fictive | E | B | 1 h | Fait (#36) |
-| V01-08 | `getCell(church)` et `getCommunityByHost(host)` dans `packages/core` | E | A | 4 h | En relecture (#38) |
-| V01-09 | Middleware `host` → communauté | E | A | 3 h | À faire |
-| V01-21 | Fidélité à la maquette : références de la planche (largeur native, valeurs de la charte), skill `fidelite-maquette`, règle sur les valeurs en dur | E | A | 3 h | À faire |
-| V01-10 | Thème dynamique : logo et couleurs depuis la base, en variables CSS | E | A | 3 h | À faire |
-| V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 2 h | À faire |
-| V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Manrope, Fraunces, palette) | S | A | 1 h | À faire |
-| V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | À faire |
-| V01-14 | Déploiement Vercel : préproduction sur `main`, aperçu par demande de fusion | E | B | 2 h | À faire |
-| V01-15 | Sentry dans `apps/web` | S | B | 1 h | À faire |
+| V01-08 | `getCell(church)` et `getCommunityByHost(host)` dans `packages/core` | E | A | 4 h | Fait (#38) |
+| V01-09 | Proxy (ex-middleware) `host` → communauté | E | A | 4 h | Fait (#39) |
+| V01-21 | Fidélité à la maquette : références de la planche (largeur native, valeurs de la charte), skill `fidelite-maquette`, règle sur les valeurs en dur | E | A | 4 h | Fait (#40) |
+| V01-10 | Thème dynamique : logo et couleurs depuis la base, en variables CSS | E | A | 5 h | Fait (#41) |
+| V01-22 | Délai maximal sur les appels à Supabase (plan de contrôle et cellules), réglé d'après les mesures réelles | E | A | 2 h | Fait (#42) |
+| V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 3 h | En relecture (#43) |
+| V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Montserrat, titres et texte) | S | A | 1 h | En relecture (#44) |
+| V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | En relecture (#45) |
+| V01-14 | Déploiement Vercel : préproduction sur `main`, aperçu par demande de fusion | E | B | 2 h | Fait (#46, #47, #48, #49) |
+| V01-15 | Sentry dans `apps/web` | S | B | 1 h | En relecture (#51) |
 | V01-16 | Fichiers `.env.example`, `CHANGELOG.md`, gabarits GitHub | E | A | 1 h | À faire |
 | V01-17 | Page de connexion vide aux couleurs de l'église, `noindex` | E | A | 1 h | À faire |
 | V01-18 | Relancer l'église pour les informations attendues au 1er novembre (logo, couleurs, tribus, départements, catégories de dons, liens du direct, décisions) | E | A | 30 min | Fait : décisions reçues le 6 novembre ; logo et liens du direct attendus au lancement |
@@ -385,3 +386,13 @@ Fiche : [`versions/v1.4.0-console-facturation.md`](versions/v1.4.0-console-factu
 | V14-12 | Virement Interac en option : facture marquée payée à la main, avec la preuve et la personne qui l'a saisie | S | C | 2 h |
 | V14-13 | Export comptable mensuel (factures, paiements, taxes) en Excel | E | C | 3 h |
 | V14-14 | Tests de bout en bout en mode test de Stripe : abonnement, facture, paiement, échec, impayé, réactivation | E | C | 4 h |
+
+---
+
+## À décider plus tard (hors décompte des tâches et des heures)
+
+Ces tâches ne sont **pas** planifiées : elles dépendent de mesures qu'on n'a pas encore. Elles n'entrent ni dans les totaux ni dans une version tant qu'elles ne sont pas décidées.
+
+| ID | Tâche | Condition |
+| --- | --- | --- |
+| V01-23 | **Disjoncteur sur les erreurs du plan de contrôle** : garder une erreur quelques secondes pour éviter la double attente (proxy puis layout, mesurée à environ 6 s avec le délai de 3 s) et l'empilement des requêtes pendant une panne. Relâcherait la règle de V01-08 « une panne n'est jamais gardée » | À décider après 4 semaines de mesures en préproduction, pas avant V01-16 |

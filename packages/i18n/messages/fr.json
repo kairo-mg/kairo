@@ -1,0 +1,20 @@
+{
+  "neutre": {
+    "adresseInconnue": {
+      "titre": "Adresse inconnue",
+      "texte": "Cette adresse ne correspond à aucune église. Vérifiez le lien ou le code QR que vous avez reçu."
+    },
+    "indisponible": {
+      "titre": "Service momentanément indisponible",
+      "texte": "Nous ne pouvons pas ouvrir cette page pour le moment. Réessayez dans quelques instants."
+    },
+    "pageIntrouvable": {
+      "titre": "Page introuvable",
+      "texte": "Cette page n'existe pas ou n'existe plus. Revenez à l'accueil pour retrouver votre chemin."
+    },
+    "erreur": {
+      "titre": "Une erreur est survenue",
+      "texte": "Nous n'avons pas pu afficher cette page. Réessayez dans quelques instants ; l'équipe a été prévenue."
+    }
+  }
+}

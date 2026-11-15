@@ -1,0 +1,65 @@
+# Migrations vers la PRÉPRODUCTION (kairo-staging) (V01-14). Jamais vers la production, qui n'existe pas encore (0.8.0).
+# Personne ne lance « supabase db push » à la main (docs/guides/ENVIRONNEMENTS.md).
+#
+# Deux façons de le déclencher, et seulement depuis la branche main :
+#   - à la main : onglet Actions -> « Migrations vers la préproduction » -> Run workflow ;
+#   - automatiquement, à chaque fusion sur main qui change supabase/migrations/, SI l'interrupteur est allumé :
+#     variable de dépôt STAGING_MIGRATIONS = on (Settings -> Secrets and variables -> Actions -> Variables).
+#     Éteint (par défaut), une fusion ne touche pas à la base de préproduction.
+#
+# Secrets du dépôt à créer AVANT, jamais dans le code :
+#   SUPABASE_ACCESS_TOKEN  jeton personnel Supabase (Account -> Access Tokens)
+#   SUPABASE_DB_PASSWORD   mot de passe de la base de kairo-staging
+#   STAGING_PROJECT_REF    identifiant du projet kairo-staging (dans son adresse de tableau de bord)
+name: Migrations vers la préproduction
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+
+# Deux migrations ne s'appliquent jamais en même temps, et on n'en interrompt jamais une en cours
+concurrency:
+  group: migrate-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrer:
+    name: Appliquer les migrations
+    # Seulement depuis main (une branche de demande de fusion ne touche jamais à la préproduction),
+    # et soit à la main, soit interrupteur allumé
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.STAGING_MIGRATIONS == 'on')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Les secrets sont là
+        run: |
+          for nom in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD; do
+            if [ -z "${!nom}" ]; then echo "::error::Le secret $nom n'est pas défini."; exit 1; fi
+          done
+          if [ -z "${{ secrets.STAGING_PROJECT_REF }}" ]; then echo "::error::Le secret STAGING_PROJECT_REF n'est pas défini."; exit 1; fi
+      - name: Relier le projet kairo-staging
+        run: pnpm supabase link --project-ref "${{ secrets.STAGING_PROJECT_REF }}"
+      # --remote=<référence> : le CLI Supabase vise la base LOCALE par défaut ; on nomme la cible à chaque commande
+      # d'après le secret, jamais « le projet relié » implicitement.
+      # D'abord à blanc : la liste des migrations qui seraient appliquées apparaît dans le journal
+      - name: Migrations à appliquer (à blanc)
+        run: pnpm supabase db push --remote="${{ secrets.STAGING_PROJECT_REF }}" --dry-run
+      # --yes : le CLI demande une confirmation et un serveur n'a pas de terminal pour répondre. La confirmation, c'est
+      # le déclenchement à la main (ou l'interrupteur STAGING_MIGRATIONS) et la liste de l'étape précédente.
+      - name: Appliquer
+        run: pnpm supabase db push --remote="${{ secrets.STAGING_PROJECT_REF }}" --yes

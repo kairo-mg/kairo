@@ -8,6 +8,7 @@ const ligne = {
   logo_path: "communities/0a000000-0000-4000-8000-000000000001/logo.png",
   primary_color: "#006C69",
   default_locale: "fr",
+  theme: {},
 };
 
 describe("themeRowSchema", () => {
@@ -66,6 +67,7 @@ describe("toCommunity", () => {
       logoPath: null,
       primaryColor: null,
       defaultLocale: "fr",
+      theme: {},
     });
   });
 });

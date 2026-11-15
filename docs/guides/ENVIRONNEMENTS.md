@@ -28,8 +28,11 @@ Le fichier `apps/web/.env.example` (versionné) liste toutes les variables **san
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Public / serveur | Notifications Web Push |
 | `RESEND_API_KEY` | Serveur seulement | Envoi des courriels |
 | `SEND_EMAIL_HOOK_SECRET` | Serveur seulement | Vérifie que l'appel du crochet vient de Supabase |
-| `SENTRY_DSN` | Navigateur et serveur | Suivi des erreurs |
+| `NEXT_PUBLIC_SENTRY_DSN` | Navigateur et serveur | Suivi des erreurs (Sentry, région **Europe** : l'adresse contient `ingest.de.sentry.io`, sinon le code l'ignore). Un DSN de navigateur n'est **pas secret** par conception : il part dans la page, d'où le préfixe `NEXT_PUBLIC_`. Absent : Sentry est éteint |
+| `SENTRY_AUTH_TOKEN` | **CI / build seulement** | Envoi des cartes de sources à Sentry (pas encore utilisé). **Secret**, jamais préfixé `NEXT_PUBLIC_` |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Navigateur | Mesure d'usage (avec consentement) |
+| `CONTROL_PLANE_TIMEOUT_MS` | Serveur | Délai maximal des appels au plan de contrôle (V01-22), facultatif |
+| `PREVIEW_COMMUNITY_HOST` | Serveur | **Preview seulement** : la communauté de test montrée par les adresses `*.vercel.app` du déploiement (V01-14) |
 
 Les noms exacts des clés Supabase peuvent varier selon la version de leur tableau de bord : utilisez ceux qu'il affiche et gardez ce tableau à jour.
 

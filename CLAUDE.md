@@ -50,6 +50,7 @@ pnpm lint && pnpm typecheck  # vérifications statiques
 pnpm test                    # tests unitaires (Vitest)
 pnpm test:db                 # tests SQL des règles RLS (pgTAP)
 pnpm test:e2e                # tests de parcours (Playwright)
+pnpm controle:style          # règles 10 et 14 dans les composants (la CI l'exécute)
 ```
 
 Si une commande n'existe pas encore, c'est qu'elle est créée dans une tâche de la version 0.1.0.
@@ -68,7 +69,7 @@ Si une commande n'existe pas encore, c'est qu'elle est créée dans une tâche d
 ### Architecture
 8. **Aucune condition sur une communauté précise** (`if (community === 'vdh')`). Les différences passent par des réglages (`church_settings`), des modules (`community_modules`) ou des intégrations.
 9. La base d'une église se trouve **uniquement** via `getCell(church)` (`packages/core`). Aucune URL de base écrite ailleurs.
-10. Le **middleware** lit le domaine (`host`) pour trouver la communauté. Le thème (logo, couleurs) vient de la base, en variables CSS. **Aucune couleur, taille ni police en dur dans un composant** : sont interdits les hexadécimaux, les valeurs arbitraires entre crochets (`w-[13px]`) et `style=` ; l'échelle de Tailwind est permise. Un script de la CI le vérifie (V01-13). Le logo n'est jamais en dur non plus.
+10. Le **middleware** (`proxy.ts` depuis Next 16) lit le domaine (`host`) pour trouver la communauté. Le thème (logo, couleurs) vient de la base, en variables CSS. **Aucune couleur, taille ni police en dur dans un composant** : sont interdits les hexadécimaux, les valeurs arbitraires entre crochets (`w-[13px]`) et `style=` ; l'échelle de Tailwind est permise. Un script de la CI le vérifie (V01-13). Le logo n'est jamais en dur non plus. `style=` est interdit dans tous les composants, sauf dans `app/layout.tsx` pour injecter les variables CSS du thème de la communauté. Toute autre exception passe par une demande de fusion avec justification.
 11. Un module optionnel est vérifié à **trois endroits** : interface (`hasModule`), serveur (refus si inactif), RLS.
 12. **Migrations uniquement** pour changer la base (`supabase/migrations`). Une migration déployée n'est **jamais** modifiée : on en écrit une nouvelle.
 13. Les composants partagés vont dans `packages/ui` ; la logique métier et les schémas Zod dans `packages/core`.

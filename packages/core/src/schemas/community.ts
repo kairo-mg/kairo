@@ -1,7 +1,11 @@
+import { LOCALES } from "@kairo/i18n";
 import { z } from "zod";
+import { themeSchema, type Theme } from "./theme";
 
-// La langue d'une communauté : les trois langues prévues (fr au pilote)
-export const localeSchema = z.enum(["fr", "en", "es"]);
+// La langue d'une communauté : les langues PRÉVUES, listées une seule fois dans packages/i18n (fr au pilote).
+// Une communauté peut être configurée en « en » ou « es » : la langue AFFICHÉE reste le français tant que cette langue
+// n'est pas active (resolveLocale). Un test relie cette liste à la base et à packages/i18n.
+export const localeSchema = z.enum(LOCALES);
 export type Locale = z.infer<typeof localeSchema>;
 
 // Ce que renvoie la fonction SQL public.get_community_theme(host), colonne par colonne.
@@ -22,6 +26,8 @@ export const themeRowSchema = z.object({
     .regex(/^#[0-9a-fA-F]{6}$/)
     .nullable(),
   default_locale: localeSchema,
+  // Les rôles de couleur autres que celui de primary_color (un objet, éventuellement vide)
+  theme: themeSchema,
 });
 
 // La fonction renvoie zéro ou une ligne (le domaine est unique)
@@ -37,6 +43,7 @@ export type Community = {
   logoPath: string | null;
   primaryColor: string | null;
   defaultLocale: Locale;
+  theme: Theme;
 };
 
 export function toCommunity(row: ThemeRow): Community {
@@ -47,5 +54,6 @@ export function toCommunity(row: ThemeRow): Community {
     logoPath: row.logo_path,
     primaryColor: row.primary_color,
     defaultLocale: row.default_locale,
+    theme: row.theme,
   };
 }

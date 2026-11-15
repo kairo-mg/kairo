@@ -159,3 +159,150 @@ describe("getControlPlane", () => {
     expect(() => getControlPlane()).toThrowError(expect.objectContaining({ code: "config" }));
   });
 });
+
+describe("getPublicStorageUrl", () => {
+  const CHEMIN = "communities/0a000000-0000-4000-8000-000000000001/logo.png";
+
+  it("construit l'adresse publique à partir de l'adresse du plan de contrôle", () => {
+    const { getPublicStorageUrl } = createCells(ENV_PILOTE, fabrique().makeClient);
+    expect(getPublicStorageUrl("branding", CHEMIN)).toBe(
+      `http://127.0.0.1:54321/storage/v1/object/public/branding/${CHEMIN}`,
+    );
+  });
+
+  it("utilise CONTROL_PLANE_URL quand il existe, et retire la barre finale", () => {
+    const { getPublicStorageUrl } = createCells(
+      {
+        ...ENV_PILOTE,
+        CONTROL_PLANE_URL: "https://controle.exemple.com/",
+        CONTROL_PLANE_PUBLISHABLE_KEY: "cle",
+      },
+      fabrique().makeClient,
+    );
+    expect(getPublicStorageUrl("branding", "a/logo.svg")).toBe(
+      "https://controle.exemple.com/storage/v1/object/public/branding/a/logo.svg",
+    );
+  });
+
+  it.each([
+    ["un chemin qui remonte dans les dossiers", "communities/../secret.png"],
+    ["une barre au début", "/communities/a/logo.png"],
+    ["un lien complet", "https://exemple.com/logo.png"],
+    ["une barre oblique inverse", "communities\\a\\logo.png"],
+    ["un point-point encodé", "communities/%2e%2e/logo.png"],
+    ["un espace", "communities/a b/logo.png"],
+    ["un point d'interrogation", "communities/a/logo.png?token=1"],
+    ["un chemin vide", ""],
+  ])("refuse %s", (_nom, chemin) => {
+    const { getPublicStorageUrl } = createCells(ENV_PILOTE, fabrique().makeClient);
+    expect(() => getPublicStorageUrl("branding", chemin)).toThrowError(
+      expect.objectContaining({ code: "invalid_path" }),
+    );
+  });
+
+  it.each(["", "Branding", "../x", "a/b", "branding?x=1"])(
+    "refuse le compartiment %j",
+    (compartiment) => {
+      const { getPublicStorageUrl } = createCells(ENV_PILOTE, fabrique().makeClient);
+      expect(() => getPublicStorageUrl(compartiment, CHEMIN)).toThrowError(
+        expect.objectContaining({ code: "invalid_path" }),
+      );
+    },
+  );
+
+  it("échoue clairement si rien n'est configuré", () => {
+    const { getPublicStorageUrl } = createCells({}, fabrique().makeClient);
+    expect(() => getPublicStorageUrl("branding", CHEMIN)).toThrowError(
+      expect.objectContaining({ code: "config" }),
+    );
+  });
+});
+
+describe("CONTROL_PLANE_TIMEOUT_MS (V01-22)", () => {
+  // Un faux « makeClient » qui garde aussi les options reçues
+  function fabriqueAvecOptions() {
+    const appels: { url: string; options: unknown }[] = [];
+    const makeClient = (url: string, _key: string, options?: unknown) => {
+      appels.push({ url, options });
+      return {} as unknown as DbClient; // un faux client, jamais utilisé comme un vrai
+    };
+    return { appels, makeClient };
+  }
+
+  it("absente : aucun délai demandé, c'est le défaut de @kairo/db (3 s)", () => {
+    expect(cellsConfigFromEnv(ENV_PILOTE).controlPlaneTimeoutMs).toBeUndefined();
+  });
+
+  it.each([
+    ["500", 500],
+    ["1500", 1500],
+    ["3000", 3000],
+    ["30000", 30000],
+  ])("accepte %s", (valeur, attendu) => {
+    expect(
+      cellsConfigFromEnv({ ...ENV_PILOTE, CONTROL_PLANE_TIMEOUT_MS: valeur }).controlPlaneTimeoutMs,
+    ).toBe(attendu);
+  });
+
+  it.each([
+    ["du texte", "abc"],
+    ["vide", ""],
+    ["zéro", "0"],
+    ["négatif", "-5"],
+    ["sous le minimum", "499"],
+    ["au-dessus du maximum", "30001"],
+    ["démesuré", "999999999"],
+    ["notation scientifique", "1e3"],
+    ["avec l'unité s", "3s"],
+    ["avec l'unité ms", "3000ms"],
+    ["avec un espace", " 3000"],
+    ["avec un espace final", "3000 "],
+    ["décimal", "3000.5"],
+    ["avec un signe plus", "+3000"],
+    ["en chiffres pleine largeur", "３０００"],
+    ["hexadécimal", "0xBB8"],
+  ])("refuse %s, en nommant la variable mais jamais sa valeur", (_nom, valeur) => {
+    const env = { ...ENV_PILOTE, CONTROL_PLANE_TIMEOUT_MS: valeur };
+    expect(() => cellsConfigFromEnv(env)).toThrowError(expect.objectContaining({ code: "config" }));
+    expect(() => cellsConfigFromEnv(env)).toThrow(/CONTROL_PLANE_TIMEOUT_MS/);
+    // Une valeur faite de chiffres pourrait apparaître par hasard dans « de 500 à 30000 » : on ne vérifie que les autres
+    if (/[^0-9\s.+-]/.test(valeur))
+      expect(() => cellsConfigFromEnv(env)).not.toThrow(
+        new RegExp(valeur.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+      );
+  });
+
+  it("le client du plan de contrôle reçoit le délai", () => {
+    const { appels, makeClient } = fabriqueAvecOptions();
+    createCells(
+      { ...ENV_PILOTE, CONTROL_PLANE_TIMEOUT_MS: "1500" },
+      makeClient as never,
+    ).getControlPlane();
+    expect(appels).toHaveLength(1);
+    expect(appels[0]?.options).toEqual({ timeoutMs: 1500 });
+  });
+
+  it("sans variable, le client du plan de contrôle ne reçoit aucune option (défaut de 3 s)", () => {
+    const { appels, makeClient } = fabriqueAvecOptions();
+    createCells(ENV_PILOTE, makeClient as never).getControlPlane();
+    expect(appels[0]?.options).toBeUndefined();
+  });
+
+  it("le client d'une cellule ne reçoit jamais le délai du plan de contrôle", () => {
+    const { appels, makeClient } = fabriqueAvecOptions();
+    createCells({ ...ENV_PILOTE, CONTROL_PLANE_TIMEOUT_MS: "1500" }, makeClient as never).getCell(
+      EGLISE,
+    );
+    expect(appels).toHaveLength(1);
+    expect(appels[0]?.options).toBeUndefined();
+  });
+
+  it("une valeur invalide empêche de créer tout client, avec un message clair (on échoue vite)", () => {
+    const { makeClient } = fabriqueAvecOptions();
+    const { getControlPlane } = createCells(
+      { ...ENV_PILOTE, CONTROL_PLANE_TIMEOUT_MS: "3s" },
+      makeClient as never,
+    );
+    expect(() => getControlPlane()).toThrow(/CONTROL_PLANE_TIMEOUT_MS/);
+  });
+});

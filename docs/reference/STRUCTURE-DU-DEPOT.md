@@ -27,9 +27,10 @@ kairo/
 │   ├── site/                        vitrine kairo.app (1.3.0) · seul site indexé
 │   ├── console/                     console Kaïro (1.1.0) · équipe Kaïro · non indexée
 │   └── web/                         Next.js · noindex
-│       ├── middleware.ts            domaine → communauté, en-têtes de sécurité
+│       ├── proxy.ts                 (ex-middleware, Next 16) domaine → communauté, en-têtes de sécurité
 │       ├── app/
 │       │   ├── layout.tsx           thème de la communauté (variables CSS)
+│       │   ├── (neutre)/            pages neutres : adresse inconnue (404), indisponible (503)
 │       │   ├── (fidele)/            espace fidèle : accueil, agenda, presence, eglise, moi
 │       │   ├── (auth)/              connexion des fidèles
 │       │   ├── c/[churchSlug]/      entrée par QR : inscription, présence
@@ -58,7 +59,7 @@ kairo/
 │   ├── ui/                          composants partagés (shadcn/ui), gabarit admin
 │   ├── i18n/
 │   │   └── messages/                fr.json, en.json, es.json
-│   └── brand/                       jetons Kaïro (Manrope, Fraunces, palette), thème par défaut
+│   └── brand/                       jetons de la marque Kaïro (jaune, Montserrat) : console, site, PDF, jamais les fidèles
 │
 ├── supabase/
 │   ├── config.toml
