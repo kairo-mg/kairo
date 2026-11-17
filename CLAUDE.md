@@ -94,6 +94,7 @@ Si une commande n'existe pas encore, c'est qu'elle est créée dans une tâche d
 18. Une Server Action ou une fonction métier = au moins un test. Une politique RLS = au moins un test « autorisé » et un test « refusé ».
 19. Commits conventionnels en français (`feat(presences): QR tournant toutes les 30 s`). Voir `docs/guides/CONVENTIONS.md`.
 20. Pas de nouvelle dépendance sans le dire et sans justifier pourquoi une solution existante ne suffit pas.
+21. **Ne jamais fusionner une demande dont la CI n'est pas verte**, et toujours le vérifier avec `gh pr checks <N>`. Fusionner uniquement par `gh pr checks <N> && gh pr merge <N> --squash --delete-branch` : si une vérification est rouge ou en cours, la fusion ne part pas. GitHub ne l'impose pas sur notre offre (décision 23) : c'est notre seule barrière.
 
 ## Structure du dépôt
 

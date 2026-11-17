@@ -33,11 +33,19 @@ git push -u origin feat/V04-03-qr-tournant
 gh pr create --fill            # le gabarit de demande de fusion s'ouvre
 ```
 
+**Fusionner** (après l'approbation de l'autre développeur), **toujours avec cette commande**, jamais par le bouton de GitHub :
+
+```bash
+gh pr checks 42 && gh pr merge 42 --squash --delete-branch
+```
+
+`gh pr checks` sort en erreur si une vérification est **rouge ou encore en cours** : la fusion ne part alors pas. C'est notre seule barrière, car GitHub ne protège pas `main` sur notre offre (décision 23).
+
 Après la fusion : `git checkout main && git pull && git branch -d feat/V04-03-qr-tournant`.
 
 ## Règles d'or
 
-1. **On ne pousse jamais directement sur `main`** (la protection l'empêche de toute façon).
+1. **On ne pousse jamais directement sur `main`**. Attention : rien ne l'empêche techniquement (pas de protection de branche sur notre offre, décision 23) ; c'est une règle d'équipe.
 2. **On ne fusionne jamais sa propre demande sans l'approbation de l'autre.**
 3. **Petites demandes de fusion** : moins de 400 lignes modifiées si possible. Une grosse tâche se découpe (d'abord la migration et ses tests, puis l'écran).
 4. **Une migration par demande de fusion** et un seul développeur à la fois sur les migrations, pour éviter deux horodatages qui se croisent. Annoncez « je prends une migration » dans le canal.
