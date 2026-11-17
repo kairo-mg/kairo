@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { themeVariables } from "./theme";
+import { FONT_STACKS, themeVariables } from "./theme";
 
 describe("themeVariables", () => {
   it("sans communauté : aucune variable (page neutre)", () => {
@@ -59,6 +59,49 @@ describe("themeVariables", () => {
       theme: { "brand-secondary": "#222222", "accent-1": "#111111" },
     });
     expect(Object.keys(a)).toEqual(Object.keys(b));
+  });
+
+  describe("polices (V01-20)", () => {
+    it("un mot de la liste devient la pile de polices écrite dans le code", () => {
+      expect(
+        themeVariables({
+          primaryColor: null,
+          theme: { "font-heading": "montserrat", "font-body": "system" },
+        }),
+      ).toEqual({
+        "--font-heading": FONT_STACKS.montserrat,
+        "--font-body": FONT_STACKS.system,
+      });
+    });
+
+    it("sans police : aucune variable, la police par défaut du CSS s'applique", () => {
+      const variables = themeVariables({ primaryColor: "#006C69", theme: {} });
+      expect(variables["--font-heading"]).toBeUndefined();
+      expect(variables["--font-body"]).toBeUndefined();
+    });
+
+    it("chaque pile ne contient que des noms de polices et la variable de next/font", () => {
+      for (const pile of Object.values(FONT_STACKS)) {
+        expect(pile).toMatch(/^(var\(--font-[a-z]+\), )?ui-sans-serif, system-ui, sans-serif$/);
+      }
+    });
+
+    it.each([
+      "Comic Sans MS",
+      "Montserrat",
+      "montserrat; background:url(https://exemple.com/x)",
+      "montserrat}body{display:none",
+      "var(--font-montserrat)",
+      "__proto__",
+      "constructor",
+      "",
+    ])("jette la police %j : la valeur de la base n'entre jamais dans la page", (piege) => {
+      const variables = themeVariables({
+        primaryColor: null,
+        theme: { "font-body": piege } as never,
+      });
+      expect(variables).toEqual({});
+    });
   });
 
   describe("sécurité : rien d'autre qu'une couleur ne sort", () => {

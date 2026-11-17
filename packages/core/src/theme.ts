@@ -1,6 +1,20 @@
 import { readableForeground } from "./contrast";
 import type { Community } from "./schemas/community";
-import { THEME_ROLES, hexColorSchema, type ThemeRole } from "./schemas/theme";
+import {
+  FONT_ROLES,
+  THEME_ROLES,
+  fontSchema,
+  hexColorSchema,
+  type Font,
+  type ThemeRole,
+} from "./schemas/theme";
+
+// Le mot de la base -> la pile de polices écrite dans le CSS. Ces textes sont écrits ICI, dans le code : rien de ce
+// qui vient de la base n'entre dans le CSS. « --font-montserrat » est posée par next/font (apps/web/app/fonts.ts).
+export const FONT_STACKS: Record<Font, string> = {
+  montserrat: "var(--font-montserrat), ui-sans-serif, system-ui, sans-serif",
+  system: "ui-sans-serif, system-ui, sans-serif",
+};
 
 // ---------------------------------------------------------------------------
 // Du thème d'une communauté aux variables CSS posées sur la page.
@@ -14,6 +28,8 @@ import { THEME_ROLES, hexColorSchema, type ThemeRole } from "./schemas/theme";
 // SÉCURITÉ : ces variables finissent dans la page (attribut style de la balise html). Une valeur venue de la base
 // ne doit jamais pouvoir y glisser du CSS. Trois barrières : la contrainte SQL, le schéma Zod, et cette fonction,
 // qui relit CHAQUE valeur et ne garde que « #rrggbb ». Les noms viennent d'une liste fixe, jamais de la base.
+// Pour les polices (V01-20), c'est plus strict encore : la valeur écrite dans la page n'est JAMAIS celle de la base,
+// mais une pile de FONT_STACKS choisie par un mot de la liste fermée (FONTS).
 // ---------------------------------------------------------------------------
 
 export type ThemeVariables = Record<`--${string}`, string>;
@@ -43,6 +59,14 @@ export function themeVariables(
   const fond = variables["--brand-primary"];
   if (fond !== undefined) {
     variables["--brand-primary-foreground"] = readableForeground(fond);
+  }
+
+  // Les polices : le mot de la base est relu (liste fermée), puis remplacé par une pile écrite dans le code
+  for (const role of FONT_ROLES) {
+    const police = fontSchema.safeParse(community.theme[role]);
+    if (police.success) {
+      variables[`--${role}`] = FONT_STACKS[police.data];
+    }
   }
   return variables;
 }

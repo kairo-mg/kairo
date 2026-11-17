@@ -11,7 +11,8 @@ import { describe, expect, it } from "vitest";
 import { getCell, getPublicStorageUrl } from "./cells";
 import { getCommunityByHost } from "./community";
 import { contrastRatio, BLANC } from "./contrast";
-import { themeVariables } from "./theme";
+import { THEME_ROLES } from "./schemas/theme";
+import { FONT_STACKS, themeVariables } from "./theme";
 
 // Ce paquet n'a volontairement ni les types du DOM ni ceux de Node (ils cacheraient du code incompatible avec
 // l'Edge) : on déclare ici, pour ce seul test, le peu dont il a besoin.
@@ -115,6 +116,8 @@ describe("avec la vraie base locale", () => {
       "brand-secondary": "#E6B800",
       "surface-muted": "#EFE9F5",
       "accent-1": "#2A9D8F",
+      "font-heading": "system",
+      "font-body": "system",
     });
     expect(themeVariables(reponse.community)).toEqual({
       "--brand-primary": "#5B2A86",
@@ -122,14 +125,86 @@ describe("avec la vraie base locale", () => {
       "--surface-muted": "#EFE9F5",
       "--accent-1": "#2A9D8F",
       "--brand-primary-foreground": "#FFFFFF",
+      "--font-heading": FONT_STACKS.system,
+      "--font-body": FONT_STACKS.system,
     });
   });
 
-  it("Vases d'honneur n'a aucun rôle en plus : les autres prennent les valeurs par défaut (V01-20 les remplira)", async (ctx) => {
+  it("Vases d'honneur : le thème complet de la charte, polices comprises (V01-20)", async (ctx) => {
     await exigerBase(ctx);
     const reponse = await getCommunityByHost("vdh.localhost");
     if (reponse.status !== "found") throw new Error("vdh.localhost devrait être trouvée");
-    expect(reponse.community.theme).toEqual({});
+    const { theme } = reponse.community;
+    // brand-primary reste dans primary_color : dix-sept couleurs dans le thème, et les deux polices
+    expect(reponse.community.primaryColor).toBe("#006C69");
+    expect(theme["brand-primary"]).toBeUndefined();
+    for (const role of THEME_ROLES.filter((r) => r !== "brand-primary")) {
+      expect(theme[role], role).toMatch(/^#[0-9A-F]{6}$/);
+    }
+    expect(theme["font-heading"]).toBe("montserrat");
+    expect(theme["font-body"]).toBe("montserrat");
+  });
+
+  // Les couleurs de la charte, relues DANS LA BASE, assemblées comme globals.css les assemble (variables de shadcn/ui).
+  // Si quelqu'un change une couleur des données de test, ce test dit quelle paire devient illisible.
+  // 4,5 : 1 pour du texte (cahier 6.5) ; 3 : 1 pour un contour ou un élément large (WCAG 1.4.11).
+  it("Vases d'honneur : chaque paire texte / fond utilisée par l'interface est lisible", async (ctx) => {
+    await exigerBase(ctx);
+    const reponse = await getCommunityByHost("vdh.localhost");
+    if (reponse.status !== "found") throw new Error("vdh.localhost devrait être trouvée");
+    const v = themeVariables(reponse.community);
+    const lire = (nom: `--${string}`): string => {
+      const valeur = v[nom];
+      if (valeur === undefined) throw new Error(`${nom} manque dans le thème de Vases d'honneur`);
+      return valeur;
+    };
+
+    const paires: [string, `--${string}`, `--${string}`, number][] = [
+      [
+        "bouton principal (primary-foreground sur primary)",
+        "--brand-primary-foreground",
+        "--brand-primary",
+        4.5,
+      ],
+      ["texte principal (foreground = text-strong sur surface)", "--text-strong", "--surface", 4.5],
+      ["texte courant (muted-foreground = text-body sur surface)", "--text-body", "--surface", 4.5],
+      [
+        "bouton secondaire (brand-primary-dark sur surface-muted)",
+        "--brand-primary-dark",
+        "--surface-muted",
+        4.5,
+      ],
+      [
+        "texte sur warm grey (text-strong sur surface-muted)",
+        "--text-strong",
+        "--surface-muted",
+        4.5,
+      ],
+      [
+        "titre vert sur fond clair (brand-primary sur surface)",
+        "--brand-primary",
+        "--surface",
+        4.5,
+      ],
+      ["erreur (destructive = danger sur surface)", "--danger", "--surface", 4.5],
+      ["avertissement (text-strong sur warning)", "--text-strong", "--warning", 4.5],
+      ["contour d'un champ (input = text-body sur surface)", "--text-body", "--surface", 3],
+      ["anneau de focus (ring = brand-primary sur surface)", "--brand-primary", "--surface", 3],
+    ];
+    for (const [usage, texte, fond, minimum] of paires) {
+      expect(contrastRatio(lire(texte), lire(fond)), usage).toBeGreaterThanOrEqual(minimum);
+    }
+
+    // Adaptations de la charte : ces paires-là sont ILLISIBLES, c'est pourquoi l'interface ne les emploie pas
+    // (globals.css). Si elles devenaient lisibles, la charte aurait changé : relire les adaptations.
+    expect(
+      contrastRatio(lire("--brand-secondary"), lire("--surface")),
+      "jaune doré sur blanc",
+    ).toBeLessThan(4.5);
+    expect(
+      contrastRatio(lire("--text-body"), lire("--surface-muted")),
+      "gris sur warm grey",
+    ).toBeLessThan(4.5);
   });
 
   // Garde-fou de la fiche V01-10 pour les données de test : la couleur principale doit se lire sur du blanc

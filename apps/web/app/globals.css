@@ -32,6 +32,39 @@
   --accent-4: var(--color-teal-500);
   --accent-5: var(--color-orange-500);
   --accent-6: var(--color-lime-500);
+
+  /* ----------------------------------------------------------------------------------------------------------
+     Les variables de shadcn/ui (V01-20), RELIÉES à nos rôles : aucune valeur ici, seulement des renvois.
+     Les composants de packages/ui (bg-primary, ring-ring, border-input...) prennent donc les couleurs de l'église.
+     Contrastes vérifiés avec la charte de Vases d'honneur (docs/design/CHARTE-VASES-D-HONNEUR.md) et par le test
+     d'intégration du thème (packages/core/src/community.integration.test.ts).
+     ---------------------------------------------------------------------------------------------------------- */
+  --background: var(--surface);
+  /* Texte principal : text-strong (noir doux), pas le gris de la charte. Lisibilité des aînés (cahier 6.5) ;
+     le gris reste disponible pour le texte courant (text-body). */
+  --foreground: var(--text-strong);
+  --card: var(--surface);
+  --card-foreground: var(--text-strong);
+  --popover: var(--surface);
+  --popover-foreground: var(--text-strong);
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-primary-foreground);
+  /* Sur le warm grey, du vert foncé et jamais du gris (adaptation 4 de la charte : le gris n'y atteint que 3,4 : 1) */
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--brand-primary-dark);
+  --muted: var(--surface-muted);
+  /* À poser sur fond clair (surface) seulement : sur le warm grey, il n'atteint pas 4,5 : 1 */
+  --muted-foreground: var(--text-body);
+  --accent: var(--surface-muted);
+  --accent-foreground: var(--text-strong);
+  --destructive: var(--danger);
+  /* Bordure décorative (séparateurs, cartes) : elle n'a pas besoin de contraste */
+  --border: var(--surface-muted);
+  /* Contour d'un champ de formulaire : il doit se voir, au moins 3 : 1 (WCAG 1.4.11) */
+  --input: var(--text-body);
+  --ring: var(--brand-primary);
+  /* Le jaune doré (brand-secondary) n'est relié à AUCUNE variable de shadcn/ui : jamais en texte ni en bouton à texte
+     blanc (adaptation 1 de la charte). On l'emploie à la main, avec bg-brand-secondary, sur fond vert. */
 }
 
 /* Les rôles de couleur, lus par Tailwind : bg-brand, text-brand-foreground, bg-surface-muted, text-body, text-danger...
@@ -57,6 +90,26 @@
   --color-accent-4: var(--accent-4);
   --color-accent-5: var(--accent-5);
   --color-accent-6: var(--accent-6);
+
+  /* Les classes de shadcn/ui : bg-primary, text-primary-foreground, border-input, ring-ring, bg-destructive... */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }
 
 /* ============================================================================================================
@@ -112,8 +165,31 @@
   padding-right: env(safe-area-inset-right);
 }
 
-/* La police par défaut vient d'un fichier local (app/fonts.ts, sans Google Fonts). Plus tard, la police de la
-   communauté viendra de la base (V01-20). */
+/* LES POLICES (V01-20). Les noms sont EXACTEMENT les clés du JSON de la base (font-heading -> --font-heading) ; ce
+   sont aussi les classes Tailwind font-heading et font-body.
+   - Valeur par défaut de la PLATEFORME : Montserrat, depuis un fichier local (app/fonts.ts, sans Google Fonts).
+   - Une communauté la change dans son thème, par un mot d'une liste fermée (montserrat, system) : le layout pose alors
+     --font-heading et --font-body sur <html>, avec une pile écrite dans le code (FONT_STACKS, packages/core).
+   - font-sans (la police de toute la page) suit font-body ; les titres suivent font-heading (couche base ci-dessous). */
 @theme {
-  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+}
+
+@layer base {
+  /* Couleurs de la page : celles de la communauté (surface et text-strong, via shadcn/ui) */
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
 }
