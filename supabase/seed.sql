@@ -15,12 +15,24 @@ insert into kairo.communities (id, slug, name, status, logo_path, primary_color,
   -- attendant le vrai : un fichier dans le compartiment « branding » (supabase/storage/branding).
   ('0a000000-0000-4000-8000-000000000001', 'vdh', 'Vases d''honneur', 'active',
    'communities/0a000000-0000-4000-8000-000000000001/logo.png', '#006C69', 'fr',
-   -- Les autres rôles de la charte arrivent avec V01-20 : en attendant, ils prennent les valeurs par défaut de la plateforme
-   '{}'),
+   -- Le thème de la charte (V01-20), valeurs web : docs/design/CHARTE-VASES-D-HONNEUR.md. brand-primary reste dans
+   -- primary_color (une seule source). Les six accents de la charte, dans son ordre : rouge pourpre, rose fuchsia, bleu,
+   -- bleu turquoise, orange, vert anis. « success » est le vert VH, pas le vert #32C832 (adaptation 3 de la charte).
+   -- Les contrastes sont vérifiés par community.integration.test.ts.
+   '{
+     "brand-primary-light": "#128C7E", "brand-primary-dark": "#075E54", "brand-secondary": "#CEAD1E",
+     "surface": "#FFFFFF", "surface-muted": "#D6D1CE", "text-body": "#6D6E71", "text-strong": "#1D1D1F",
+     "success": "#006C69", "danger": "#CD3C14", "info": "#527EDB", "warning": "#FFCC00",
+     "accent-1": "#B01E29", "accent-2": "#E60065", "accent-3": "#009ADE",
+     "accent-4": "#06A7B5", "accent-5": "#EC8001", "accent-6": "#B1C431",
+     "font-heading": "montserrat", "font-body": "montserrat"
+   }'),
   -- Une seconde communauté fictive, avec une autre couleur et sans logo : « deux communautés, deux apparences ».
   ('0a000000-0000-4000-8000-000000000002', 'eglise-test', 'Église test', 'active',
-   -- Quelques rôles de couleur (fictifs) pour exercer le mécanisme du thème ; les autres prennent les valeurs par défaut
-   null, '#5B2A86', 'fr', '{"brand-secondary": "#E6B800", "surface-muted": "#EFE9F5", "accent-1": "#2A9D8F"}');
+   -- Quelques rôles de couleur (fictifs) pour exercer le mécanisme du thème ; les autres prennent les valeurs par défaut.
+   -- La police du système (V01-20) : deux communautés, deux apparences, jusque dans la typographie.
+   null, '#5B2A86', 'fr',
+   '{"brand-secondary": "#E6B800", "surface-muted": "#EFE9F5", "accent-1": "#2A9D8F", "font-heading": "system", "font-body": "system"}');
 
 -- ---------------------------------------------------------------------------
 -- Domaines : en local, *.localhost se résout sans configuration (V01-09)
