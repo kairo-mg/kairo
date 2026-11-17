@@ -16,5 +16,14 @@
       "titre": "Une erreur est survenue",
       "texte": "Nous n'avons pas pu afficher cette page. Réessayez dans quelques instants ; l'équipe a été prévenue."
     }
+  },
+  "auth": {
+    "connexion": {
+      "titreOnglet": "Se connecter · {eglise}",
+      "titre": "Se connecter",
+      "texte": "Utilisez le compte créé dans votre église {eglise}.",
+      "bientot": "La connexion par courriel arrive très bientôt. Merci de votre patience.",
+      "logo": "Logo de {eglise}"
+    }
   }
 }
