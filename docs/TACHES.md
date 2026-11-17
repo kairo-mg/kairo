@@ -77,11 +77,11 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 | V01-21 | Fidélité à la maquette : références de la planche (largeur native, valeurs de la charte), skill `fidelite-maquette`, règle sur les valeurs en dur | E | A | 4 h | Fait (#40) |
 | V01-10 | Thème dynamique : logo et couleurs depuis la base, en variables CSS | E | A | 5 h | Fait (#41) |
 | V01-22 | Délai maximal sur les appels à Supabase (plan de contrôle et cellules), réglé d'après les mesures réelles | E | A | 2 h | Fait (#42) |
-| V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 3 h | En relecture (#43) |
-| V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Montserrat, titres et texte) | S | A | 1 h | En relecture (#44) |
-| V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | En relecture (#45) |
+| V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 3 h | Fait (#43) |
+| V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Montserrat, titres et texte) | S | A | 1 h | Fait (#44) |
+| V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | Fait (#45) |
 | V01-14 | Déploiement Vercel : préproduction sur `main`, aperçu par demande de fusion | E | B | 2 h | Fait (#46, #47, #48, #49) |
-| V01-15 | Sentry dans `apps/web` | S | B | 1 h | En relecture (#51) |
+| V01-15 | Sentry dans `apps/web` | S | B | 1 h | Fait (#51) |
 | V01-16 | Fichiers `.env.example`, `CHANGELOG.md`, gabarits GitHub | E | A | 1 h | En relecture (#55) |
 | V01-17 | Page de connexion vide aux couleurs de l'église, `noindex` | E | A | 1 h | À faire |
 | V01-18 | Relancer l'église pour les informations attendues au 1er novembre (logo, couleurs, tribus, départements, catégories de dons, liens du direct, décisions) | E | A | 30 min | Fait : décisions reçues le 6 novembre ; logo et liens du direct attendus au lancement |
