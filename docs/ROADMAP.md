@@ -15,12 +15,12 @@
 
 | | |
 | --- | --- |
-| **Version en cours** | 0.0.0 · Préparation |
-| Fiche | [`versions/v0.0.0-preparation.md`](versions/v0.0.0-preparation.md) |
-| Dernière version close | aucune |
-| Prochain jalon | Démonstration 1 au pasteur, dimanche 15 novembre 2026 |
-| Retard ou alerte | aucun |
-| Mis à jour le | 26 octobre 2026 |
+| **Version en cours** | 0.2.0 · Comptes et accès |
+| Fiche | [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md) |
+| Dernière version close | 0.1.0 · Socle technique (17 novembre 2026) |
+| Prochain jalon | Démonstration 1 reportée (elle n'a pas eu lieu le 15 novembre) : **date à fixer avec le pasteur avant le 22 novembre** |
+| Retard ou alerte | **Environ 16 jours de retard** : la 0.1.0 était prévue pour le 1er novembre, close le 17 ; la 0.2.0 (prévue du 2 au 8 novembre) commence le 17. Calendrier à revoir avant le gel du 13 décembre. **Écarts acceptés à la clôture de la 0.1.0** : CI non obligatoire faute de protection de branche (décision 23, à revoir avant la 0.8.0) ; poste de Dév B à vérifier |
+| Mis à jour le | 17 novembre 2026 |
 
 Ce document liste **toutes** les versions de l'application, de la toute première ligne de code jusqu'aux applications mobiles de 2027. Chaque version a sa fiche détaillée dans [`versions/`](versions/), avec ses tâches numérotées, ses critères d'acceptation et ce qu'elle vous apprend.
 
