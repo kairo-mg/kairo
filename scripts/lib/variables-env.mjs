@@ -22,6 +22,10 @@ export const VARIABLES_EXTERIEURES = new Map([
   ["VERCEL_BRANCH_URL", "posée par Vercel : l'adresse de la branche"],
   ["VERCEL_PROJECT_PRODUCTION_URL", "posée par Vercel : le domaine de production du projet"],
   ["KAIRO_PASSERELLE", "posée par scripts/run-in-playwright.mjs dans le conteneur Docker"],
+  [
+    "CI",
+    "posée par GitHub Actions (et transmise au conteneur Playwright) : la CI est plus stricte",
+  ],
 ]);
 
 // Variables NEXT_PUBLIC_ dont le nom ressemble à un secret, mais qui sont publiques PAR CONCEPTION.

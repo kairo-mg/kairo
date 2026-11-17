@@ -50,6 +50,8 @@ const commande = [
         "-e",
         "KAIRO_PASSERELLE=host.docker.internal",
       ]),
+  // La CI le pose : les tests de parcours y refusent alors de créer une capture de référence (V01-17)
+  ...(process.env.CI ? ["-e", `CI=${process.env.CI}`] : []),
   // Les fichiers créés appartiennent à la personne qui lance la commande, pas à root
   "--user",
   utilisateur,
