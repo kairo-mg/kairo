@@ -124,12 +124,16 @@
   --radius-button: 12px; /* boutons : .btn, ligne 110 */
   --radius-chip: 6px; /* étiquettes : .chip, ligne 122 */
 
-  /* Tailles de texte : text-copy, text-meta, text-small, text-item, text-title */
+  /* Tailles de texte : text-copy, text-meta, text-small, text-item, text-title, text-display */
   --text-copy: 14px; /* texte courant de l'application : .app, ligne 70 */
   --text-meta: 12px; /* légendes, dates, informations secondaires : .t12m, ligne 108 */
   --text-small: 13px; /* texte secondaire : .t13m, ligne 108 */
   --text-item: 15px; /* titre d'un élément de liste : .t15, ligne 108 */
   --text-title: 17px; /* titre de section : .t17, ligne 108 */
+  /* grand titre d'un écran (connexion, inscription) : .h1, ligne 105. Approche serrée de la charte (titres) */
+  --text-display: 26px;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.01em;
 
   /* Hauteurs : h-button, min-h-button, size-button, h-tabbar (voir les utilitaires plus bas) */
   --button-height: 44px; /* boutons : .btn, ligne 110. Règle 15 : une cible tactile fait au moins 44 px */

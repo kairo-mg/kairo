@@ -1,7 +1,7 @@
 # Intégration continue (V01-13) : chaque demande de fusion et chaque poussée sur main passent par ici.
 # Trois tâches indépendantes, donc en parallèle :
 #   verifications : mise en forme, lint, types, tests, règles 10 et 14, build ;
-#   base-de-donnees : Supabase local, migrations, tests RLS (pgTAP), test d'intégration ;
+#   base-de-donnees : Supabase local, migrations, tests RLS (pgTAP), test d'intégration, tests de parcours ;
 #   captures : les références de la planche ne doivent pas changer.
 # Aucun secret n'est nécessaire ni utilisé : tout tourne contre une base locale et jetable.
 name: CI
@@ -52,7 +52,7 @@ jobs:
   base-de-donnees:
     name: Base de données
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -73,6 +73,33 @@ jobs:
         run: pnpm test:integration
         env:
           CI: "true"
+      # Tests de parcours (V01-17) : l'application construite et lancée comme en production (next start), contre la
+      # base locale ; les tests tournent dans l'image Docker de Playwright (iPhone/WebKit, Android et ordinateur).
+      # CI=true : une capture de référence absente fait échouer le test au lieu d'être créée.
+      - name: Construire l'application
+        run: node scripts/with-supabase-env.mjs pnpm --filter @kairo/web build
+      - name: Lancer l'application
+        run: |
+          node scripts/with-supabase-env.mjs pnpm --filter @kairo/web start > next-start.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://vdh.localhost:3000/connexion && exit 0
+            sleep 2
+          done
+          cat next-start.log
+          exit 1
+      - name: Tests de parcours (Playwright)
+        run: pnpm test:e2e
+        env:
+          CI: "true"
+      - name: Rapport des tests de parcours (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-playwright
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
       - name: Arrêter Supabase
         if: always()
         run: pnpm supabase stop --no-backup

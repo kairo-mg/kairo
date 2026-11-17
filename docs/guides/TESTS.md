@@ -12,6 +12,22 @@ Un test est une **preuve** qu'une règle est respectée, qui se relance toute se
 
 Proportion visée : beaucoup de tests de base et unitaires (rapides), peu de parcours (lents), mais **un parcours par fonction essentielle**.
 
+## Lancer les tests de parcours (V01-17)
+
+Ils tournent **toujours dans l'image Docker de Playwright**, sur trois moteurs : `iphone` (WebKit), `android` et `desktop` (Chromium, 1280 px). Le projet `tablette` (768 px) ne prend que les tests de `e2e/admin/`. L'application doit **déjà tourner** sur la machine :
+
+```bash
+pnpm supabase start && pnpm db:reset
+node scripts/with-supabase-env.mjs pnpm --filter @kairo/web build
+node scripts/with-supabase-env.mjs pnpm --filter @kairo/web start    # dans un autre terminal
+pnpm test:e2e
+```
+
+- **`next start`, pas `next dev`**, quand une capture est en jeu : `next dev` ajoute son indicateur à l'écran, et la capture ne correspondrait plus à celle de la CI.
+- **Captures de référence** (`toHaveScreenshot`) : rangées dans `apps/web/e2e/__captures__/<fichier>/<projet>/`. Une capture absente est créée en local ; en CI, elle fait échouer le test. Après un changement **voulu** de l'écran : `pnpm test:e2e -- --update-snapshots`, puis regarder chaque image avant de la commettre. On n'en refait jamais une pour « faire passer » un test.
+- **Le relais** (`apps/web/e2e/relais.ts`) : dans le conteneur, les navigateurs envoient `*.localhost` vers le conteneur lui-même. Le relais renvoie les ports 3000 (application) et 54321 (Supabase) vers la machine, sans changer l'en-tête `Host`.
+- **Rien ne sort** : la fixture `apps/web/e2e/fixtures.ts` refuse toute requête vers un autre hôte que `localhost`, `*.localhost` ou `127.0.0.1`. Importez toujours `test` et `expect` depuis `./fixtures`, jamais depuis `@playwright/test`.
+
 ## Ce qu'on teste obligatoirement
 
 | Quand vous ajoutez… | Tests attendus |
