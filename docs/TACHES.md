@@ -86,7 +86,7 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 | V01-17 | Page de connexion vide aux couleurs de l'église, `noindex` | E | A | 1 h | À faire |
 | V01-18 | Relancer l'église pour les informations attendues au 1er novembre (logo, couleurs, tribus, départements, catégories de dons, liens du direct, décisions) | E | A | 30 min | Fait : décisions reçues le 6 novembre ; logo et liens du direct attendus au lancement |
 | V01-19 | Test automatique : toute réponse de `apps/web` porte `X-Robots-Tag: noindex` ; la page de connexion n'affiche aucune information sur l'église au-delà de son nom et de son logo | E | A | 30 min | À faire |
-| V01-20 | Thème de Vases d'honneur selon sa charte : planches dans `docs/design/`, rôles de couleur dans Tailwind et shadcn/ui, valeurs de la charte dans `seed.sql`, Montserrat | E | A | 3 h | À faire |
+| V01-20 | Thème de Vases d'honneur selon sa charte : planches dans `docs/design/`, rôles de couleur dans Tailwind et shadcn/ui, valeurs de la charte dans `seed.sql`, Montserrat | E | A | 3 h | En relecture (#56) |
 
 ## Version 0.2.0 · Comptes et accès
 
