@@ -25,7 +25,9 @@ Le fichier `apps/web/.env.example` (versionné) liste toutes les variables **san
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Navigateur et serveur | Clé publique (ex-« anon ») : sans danger **parce que** la RLS protège tout |
 | `SUPABASE_SECRET_KEY` | **Serveur seulement** | Clé secrète (ex-« service_role ») : contourne la RLS. Usage rare et justifié |
 | `QR_SIGNING_SECRET` | Serveur seulement | Clé des jetons HMAC des QR |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Public / serveur | Notifications Web Push |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Navigateur et serveur | Clé publique des notifications Web Push (0.6.0) : publique par conception |
+| `VAPID_PRIVATE_KEY` | **Serveur seulement** | Clé privée des notifications Web Push. **Secret** |
+| `VAPID_SUBJECT` | Serveur | Contact de l'expéditeur des notifications (`mailto:…`) |
 | `RESEND_API_KEY` | Serveur seulement | Envoi des courriels |
 | `SEND_EMAIL_HOOK_SECRET` | Serveur seulement | Vérifie que l'appel du crochet vient de Supabase |
 | `NEXT_PUBLIC_SENTRY_DSN` | Navigateur et serveur | Suivi des erreurs (Sentry, région **Europe** : l'adresse contient `ingest.de.sentry.io`, sinon le code l'ignore). Un DSN de navigateur n'est **pas secret** par conception : il part dans la page, d'où le préfixe `NEXT_PUBLIC_`. Absent : Sentry est éteint |
@@ -33,6 +35,9 @@ Le fichier `apps/web/.env.example` (versionné) liste toutes les variables **san
 | `NEXT_PUBLIC_POSTHOG_KEY` | Navigateur | Mesure d'usage (avec consentement) |
 | `CONTROL_PLANE_TIMEOUT_MS` | Serveur | Délai maximal des appels au plan de contrôle (V01-22), facultatif |
 | `PREVIEW_COMMUNITY_HOST` | Serveur | **Preview seulement** : la communauté de test montrée par les adresses `*.vercel.app` du déploiement (V01-14) |
+| `DEV_FALLBACK_HOST` | Serveur | **Local seulement** : la communauté montrée sur `localhost:3000` et `127.0.0.1:3000` (V01-09). Ignorée hors de `NODE_ENV=development` et sur Vercel |
+
+`apps/web/.env.example` doit lister **chaque** variable de ce tableau, sous le même nom, et chaque variable lue par le code. Un secret y reste **toujours vide**. Un test de `pnpm test:scripts` (V01-16), lancé par la CI, le vérifie.
 
 Les noms exacts des clés Supabase peuvent varier selon la version de leur tableau de bord : utilisez ceux qu'il affiche et gardez ce tableau à jour.
 
