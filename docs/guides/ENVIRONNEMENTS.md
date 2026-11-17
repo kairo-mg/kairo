@@ -24,6 +24,8 @@ Le fichier `apps/web/.env.example` (versionné) liste toutes les variables **san
 | `NEXT_PUBLIC_SUPABASE_URL` | Navigateur et serveur | Adresse du projet Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Navigateur et serveur | Clé publique (ex-« anon ») : sans danger **parce que** la RLS protège tout |
 | `SUPABASE_SECRET_KEY` | **Serveur seulement** | Clé secrète (ex-« service_role ») : contourne la RLS. Usage rare et justifié |
+| `CONTROL_PLANE_URL` / `CONTROL_PLANE_PUBLISHABLE_KEY` | Serveur | **Facultatives** au pilote : adresse et clé publique du plan de contrôle (décision 2). Absentes : la base `NEXT_PUBLIC_SUPABASE_*` |
+| `CELL_<RÉGION>_URL` / `CELL_<RÉGION>_PUBLISHABLE_KEY` | Serveur | **Facultatives** : une cellule par région (`CELL_EU_WEST_URL` → « eu-west »), lues par `getCell`. Absentes : la cellule « ca-central » est la base `NEXT_PUBLIC_SUPABASE_*` |
 | `QR_SIGNING_SECRET` | Serveur seulement | Clé des jetons HMAC des QR |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Navigateur et serveur | Clé publique des notifications Web Push (0.6.0) : publique par conception |
 | `VAPID_PRIVATE_KEY` | **Serveur seulement** | Clé privée des notifications Web Push. **Secret** |
