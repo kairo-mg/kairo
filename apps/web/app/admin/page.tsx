@@ -1,6 +1,7 @@
 import { Button } from "@kairo/ui/components/button";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getAdminChurchIds, getCurrentPerson } from "../../lib/auth";
 import { getCurrentCommunity } from "../../lib/community";
@@ -28,6 +29,12 @@ export default async function AdminPage() {
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-4.5 px-5 py-16">
       <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
       <p className="text-item text-muted-foreground">{t("texte", { prenom: person.firstName })}</p>
+      <Link
+        href="/admin/invitations"
+        className="text-item font-semibold text-primary underline underline-offset-4"
+      >
+        {t("invitations")}
+      </Link>
       <form action="/auth/deconnexion" method="post">
         <input type="hidden" name="espace" value="admin" />
         <Button type="submit" variant="outline">

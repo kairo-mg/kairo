@@ -71,7 +71,42 @@
       "titreOnglet": "Administration · {eglise}",
       "titre": "Administration",
       "texte": "Bonjour, {prenom}. Le tableau de bord de l'administration arrive bientôt.",
-      "deconnexion": "Se déconnecter"
+      "deconnexion": "Se déconnecter",
+      "invitations": "Inviter un responsable"
+    },
+    "invitations": {
+      "titreOnglet": "Invitations · {eglise}",
+      "titre": "Inviter un responsable",
+      "texte": "La personne reçoit un lien personnel, valable 72 heures et utilisable une seule fois. Les rôles de pasteur, de trésorier et de responsable de tribu sont attribués par le pasteur principal.",
+      "reserve": "Seul le super admin de l'église invite de nouveaux responsables.",
+      "champPrenom": "Prénom",
+      "champNom": "Nom",
+      "champCourriel": "Courriel",
+      "champRole": "Rôle",
+      "roles": {
+        "welcome": "Accueil",
+        "media": "Média",
+        "superAdmin": "Super admin"
+      },
+      "bouton": "Envoyer l'invitation",
+      "enCours": "Envoi en cours…",
+      "succes": "Invitation envoyée à {email}.",
+      "erreurFormulaire": "Vérifiez les champs : un prénom, un nom, un courriel valide et un rôle.",
+      "erreurRefus": "Vous ne pouvez pas inviter avec ce rôle dans cette église.",
+      "erreurTechnique": "L'invitation n'a pas pu être envoyée. Réessayez dans quelques instants.",
+      "enAttente": "Invitations en attente",
+      "aucune": "Aucune invitation en attente.",
+      "expire": "Expire le {date}",
+      "annuler": "Annuler l'invitation de {nom}",
+      "retour": "Retour à l'administration",
+      "courriel": {
+        "sujet": "Invitation à l'administration de {eglise}",
+        "bonjour": "Bonjour {prenom},",
+        "texte": "Une invitation vous attend pour rejoindre l'administration de {eglise}, avec le rôle : {role}.",
+        "bouton": "Activer mon compte",
+        "validite": "Ce lien est personnel et utilisable une seule fois. Il est valable 72 heures, jusqu'au {date}.",
+        "ignorer": "Vous n'attendiez pas cette invitation ? Ignorez ce courriel : sans ce lien, aucun compte n'est créé."
+      }
     }
   }
 }

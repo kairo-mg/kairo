@@ -30,7 +30,9 @@ Le fichier `apps/web/.env.example` (versionné) liste toutes les variables **san
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Navigateur et serveur | Clé publique des notifications Web Push (0.6.0) : publique par conception |
 | `VAPID_PRIVATE_KEY` | **Serveur seulement** | Clé privée des notifications Web Push. **Secret** |
 | `VAPID_SUBJECT` | Serveur | Contact de l'expéditeur des notifications (`mailto:…`) |
-| `RESEND_API_KEY` | Serveur seulement | Envoi des courriels |
+| `RESEND_API_KEY` | Serveur seulement | Envoi des courriels (préproduction, production). **Secret** |
+| `EMAIL_FROM` | Serveur | L'expéditeur des courriels de l'application (invitations, V02-09). En local, posé par `scripts/with-supabase-env.mjs` |
+| `MAILPIT_API_URL` | Serveur | **Local seulement** : Mailpit, le serveur de courriels de test de Supabase local. Refusé s'il n'est pas local ; Resend l'emporte s'il est configuré |
 | `SEND_EMAIL_HOOK_SECRET` | Serveur seulement | Vérifie que l'appel du crochet vient de Supabase |
 | `NEXT_PUBLIC_SENTRY_DSN` | Navigateur et serveur | Suivi des erreurs (Sentry, région **Europe** : l'adresse contient `ingest.de.sentry.io`, sinon le code l'ignore). Un DSN de navigateur n'est **pas secret** par conception : il part dans la page, d'où le préfixe `NEXT_PUBLIC_`. Absent : Sentry est éteint |
 | `SENTRY_AUTH_TOKEN` | **CI / build seulement** | Envoi des cartes de sources à Sentry (pas encore utilisé). **Secret**, jamais préfixé `NEXT_PUBLIC_` |
