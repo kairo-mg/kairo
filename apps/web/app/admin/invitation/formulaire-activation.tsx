@@ -12,7 +12,9 @@ import { actionActivation, type EtatActivation } from "./actions";
 // ne peut pas scanner.
 const ETAT_INITIAL: EtatActivation = { etape: "motDePasse" };
 
-export function FormulaireActivation({ jeton }: { jeton: string }) {
+type Props = { jeton: string; valable: boolean; bonjour: string | null };
+
+export function FormulaireActivation({ jeton, valable, bonjour }: Props) {
   const t = useTranslations("admin.activation");
   const [etat, envoyer, enCours] = useActionState(actionActivation, ETAT_INITIAL);
   const premierChamp = useRef<HTMLInputElement>(null);
@@ -113,6 +115,15 @@ export function FormulaireActivation({ jeton }: { jeton: string }) {
     );
   }
 
+  // Avant la première étape seulement : un lien utilisé, expiré, annulé ou trafiqué
+  if (!valable && etat.erreur === undefined) {
+    return (
+      <p role="alert" className="text-item leading-normal text-foreground">
+        {t("lienInvalide")}
+      </p>
+    );
+  }
+
   const erreur =
     etat.erreur === "motDePasse"
       ? t("erreurMotDePasse")
@@ -121,6 +132,7 @@ export function FormulaireActivation({ jeton }: { jeton: string }) {
         : erreurCommune;
   return (
     <form action={envoyer} className="flex flex-col gap-4" noValidate>
+      {bonjour && <p className="text-item leading-normal text-muted-foreground">{bonjour}</p>}
       <input type="hidden" name="etape" value="motDePasse" />
       <input type="hidden" name="jeton" value={jeton} />
       <p className="text-meta font-bold uppercase tracking-wide text-brand-dark">
