@@ -110,7 +110,7 @@ Fiche : [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md)
 | V02-14 | Rôles : attribution, retrait et propositions. Les rôles sensibles (`pastor`, `treasurer`, `tribe_leader`, `is_lead`) sont réservés au pasteur principal ; journalisés, notifiés | E | B | 6 h | À faire |
 | V02-15 | Courriels en local (Mailpit) ; crochet d'envoi Supabase (« Send Email Hook ») et gabarits par communauté | S | B | 3 h | À faire |
 | V02-16 | Déconnexion après inactivité (administration), liste des appareils et déconnexion à distance | S | A | 2 h | À faire |
-| V02-17 | Blocage après 5 essais manqués (15 minutes) par compte, alerte au super admin | E | A | 3 h | En relecture (#N) |
+| V02-17 | Blocage après 5 essais manqués (15 minutes) par compte, alerte au super admin | E | A | 3 h | En relecture (#74) |
 
 ## Version 0.3.0 · Inscription, fiches et groupes
 
