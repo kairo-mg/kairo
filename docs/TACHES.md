@@ -102,8 +102,8 @@ Fiche : [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md)
 | V02-06 | Journal d'audit : table `audit_log`, déclencheur générique, lecture seule pour tous | E | B | 3 h | Fait (#68) |
 | V02-07 | Page de connexion des fidèles (lien magique ou code par courriel) | E | A | 2 h | Fait (#69) |
 | V02-08 | Page de connexion de l'administration (`/admin/connexion`), distincte | E | A | 2 h | Fait (#70) |
-| V02-09 | Invitations des responsables : lien personnel, usage unique, 72 h | E | A | 4 h | En relecture (#71) |
-| V02-10 | Activation d'un compte invité : nom et rôle, mot de passe de 12 caractères, double authentification, codes de secours | E | A | 4 h | À faire |
+| V02-09 | Invitations des responsables : lien personnel, usage unique, 72 h | E | A | 4 h | Fait (#71) |
+| V02-10 | Activation d'un compte invité : nom et rôle, mot de passe de 12 caractères, double authentification, codes de secours | E | A | 4 h | En relecture (#N) |
 | V02-11 | Double authentification exigée (`aal2`) pour les rôles sensibles, côté serveur et RLS | E | B | 2 h | À faire |
 | V02-12 | Gabarit de l'administration : barre du haut, menu en barre d'icônes qui s'ouvre au survol, « garder le menu ouvert » | E | A | 3 h | À faire |
 | V02-13 | Choix de l'église active (sélecteur dans la barre du haut) | E | A | 2 h | À faire |
