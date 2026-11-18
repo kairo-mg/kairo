@@ -8,9 +8,11 @@
 --
 -- Rejouable : on peut le coller deux fois, la seconde ne change rien. Mêmes identifiants que seed.sql.
 
-insert into kairo.communities (id, slug, name, status, logo_path, primary_color, default_locale, theme) values
+insert into kairo.communities (id, slug, name, status, logo_path, primary_color, default_locale, theme, cell_id) values
   ('0a000000-0000-4000-8000-000000000002', 'eglise-test', 'Église test', 'active', null, '#5B2A86', 'fr',
-   '{"brand-secondary": "#E6B800", "surface-muted": "#EFE9F5", "accent-1": "#2A9D8F"}')
+   '{"brand-secondary": "#E6B800", "surface-muted": "#EFE9F5", "accent-1": "#2A9D8F"}',
+   -- Décision 24 : la cellule de la communauté (où vivent ses comptes)
+   (select id from kairo.cells where region = 'ca-central'))
 on conflict (id) do nothing;
 
 insert into kairo.community_domains (community_id, host, is_primary, dns_status) values

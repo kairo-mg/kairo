@@ -10,7 +10,7 @@
 -- ---------------------------------------------------------------------------
 -- Communautés
 -- ---------------------------------------------------------------------------
-insert into kairo.communities (id, slug, name, status, logo_path, primary_color, default_locale, theme) values
+insert into kairo.communities (id, slug, name, status, logo_path, primary_color, default_locale, theme, cell_id) values
   -- Vases d'honneur : couleur principale de la charte (valeur web). Le logo est celui de la maquette, en
   -- attendant le vrai : un fichier dans le compartiment « branding » (supabase/storage/branding).
   ('0a000000-0000-4000-8000-000000000001', 'vdh', 'Vases d''honneur', 'active',
@@ -26,13 +26,16 @@ insert into kairo.communities (id, slug, name, status, logo_path, primary_color,
      "accent-1": "#B01E29", "accent-2": "#E60065", "accent-3": "#009ADE",
      "accent-4": "#06A7B5", "accent-5": "#EC8001", "accent-6": "#B1C431",
      "font-heading": "montserrat", "font-body": "montserrat"
-   }'),
+   }',
+   -- Décision 24 : la cellule de la communauté, où vivent ses comptes ; ses églises doivent être dans la même
+   (select id from kairo.cells where region = 'ca-central')),
   -- Une seconde communauté fictive, avec une autre couleur et sans logo : « deux communautés, deux apparences ».
   ('0a000000-0000-4000-8000-000000000002', 'eglise-test', 'Église test', 'active',
    -- Quelques rôles de couleur (fictifs) pour exercer le mécanisme du thème ; les autres prennent les valeurs par défaut.
    -- La police du système (V01-20) : deux communautés, deux apparences, jusque dans la typographie.
    null, '#5B2A86', 'fr',
-   '{"brand-secondary": "#E6B800", "surface-muted": "#EFE9F5", "accent-1": "#2A9D8F", "font-heading": "system", "font-body": "system"}');
+   '{"brand-secondary": "#E6B800", "surface-muted": "#EFE9F5", "accent-1": "#2A9D8F", "font-heading": "system", "font-body": "system"}',
+   (select id from kairo.cells where region = 'ca-central'));
 
 -- ---------------------------------------------------------------------------
 -- Domaines : en local, *.localhost se résout sans configuration (V01-09)
