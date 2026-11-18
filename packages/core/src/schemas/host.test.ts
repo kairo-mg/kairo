@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLocalHost, normalizeHost } from "./host";
+import { isLocalHost, normalizeHost, originFromHost } from "./host";
 
 describe("normalizeHost", () => {
   it("laisse un domaine propre tel quel", () => {
@@ -88,4 +88,23 @@ describe("isLocalHost (cookies Secure partout sauf en local)", () => {
   ])("%j n'est pas locale : le cookie reste Secure", (hote) => {
     expect(isLocalHost(hote)).toBe(false);
   });
+});
+
+describe("originFromHost (lien de retour du courriel de connexion)", () => {
+  it.each([
+    ["vdh.kairo.app", "https://vdh.kairo.app"],
+    ["VDH.Kairo.App", "https://vdh.kairo.app"],
+    ["vdh.kairo.app:8443", "https://vdh.kairo.app"],
+    ["vdh.localhost:3000", "http://vdh.localhost:3000"],
+    ["localhost", "http://localhost"],
+  ])("%s -> %s", (hote, origine) => {
+    expect(originFromHost(hote)).toBe(origine);
+  });
+
+  it.each(["", null, "vdh.kairo.app/chemin", "vdh kairo.app", "évil.com", "a@b.com"])(
+    "refuse %j",
+    (hote) => {
+      expect(originFromHost(hote)).toBeNull();
+    },
+  );
 });

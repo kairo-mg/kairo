@@ -13,7 +13,7 @@ export { getCommunityByHost, createCommunityResolver } from "./community";
 export { decideRouting, resolveFallbackHost, resolvePreviewRule, routeByHost } from "./routing";
 export type { PreviewRule, RoutingDecision } from "./routing";
 export type { CommunityLookup, FetchTheme, ResolverOptions } from "./community";
-export { isLocalHost, normalizeHost } from "./schemas/host";
+export { isLocalHost, normalizeHost, originFromHost } from "./schemas/host";
 export { toCommunity, themeRowSchema, themeRowsSchema, localeSchema } from "./schemas/community";
 export {
   THEME_ROLES,
@@ -46,3 +46,4 @@ export {
   isSensitiveRole,
 } from "./schemas/roles";
 export type { AppRole, MembershipStatus } from "./schemas/roles";
+export { emailLinkParamsSchema, loginCodeSchema, loginEmailSchema } from "./schemas/auth";
