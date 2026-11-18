@@ -85,7 +85,7 @@ select is_empty($$ select 1 from public.memberships $$, 'sans session : aucune a
 -- ---------------------------------------------------------------------------
 -- 3. Fidèle (f5) : sa fiche, rien d'autre
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f5","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f5","role":"authenticated","aal":"aal2"}', true);
 select results_eq($$ select id from public.persons $$, array['00000000-0000-0000-0000-0000000001f5'::uuid], 'fidèle : seulement sa propre fiche');
 select results_eq($$ select id from public.memberships $$, array['00000000-0000-0000-0000-0000000002f5'::uuid], 'fidèle : seulement sa propre appartenance');
 select is_empty($$ select 1 from public.member_roles $$, 'fidèle : aucun rôle (il n''en a pas)');
@@ -94,17 +94,17 @@ select is_empty($$ select 1 from public.persons where id = '00000000-0000-0000-0
 -- ---------------------------------------------------------------------------
 -- 4. Trésorier (f4) et responsable de tribu (f9) : leur fiche seulement (matrice ; tribu en 0.3.0)
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f4","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f4","role":"authenticated","aal":"aal2"}', true);
 select results_eq($$ select id from public.persons $$, array['00000000-0000-0000-0000-0000000001f4'::uuid], 'trésorier : sa fiche seulement (il ne voit pas les fiches)');
 select results_eq($$ select role::text from public.member_roles $$, array['treasurer'], 'trésorier : son propre rôle seulement');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f9","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f9","role":"authenticated","aal":"aal2"}', true);
 select results_eq($$ select id from public.persons $$, array['00000000-0000-0000-0000-0000000001f9'::uuid], 'responsable de tribu : sa fiche seulement, avant les tribus (0.3.0)');
 
 -- ---------------------------------------------------------------------------
 -- 5. Accueil (f3) : les fiches de son église, pas les rôles des autres
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f3","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f3","role":"authenticated","aal":"aal2"}', true);
 select is((select count(*)::int from public.persons), 7, 'accueil : les 7 personnes de son église');
 select is((select count(*)::int from public.memberships), 7, 'accueil : les 7 appartenances de son église');
 select is_empty($$ select 1 from public.persons where id in ('00000000-0000-0000-0000-0000000001f7', '00000000-0000-0000-0000-0000000001f8') $$,
@@ -114,20 +114,20 @@ select results_eq($$ select role::text from public.member_roles $$, array['welco
 -- ---------------------------------------------------------------------------
 -- 6. Pasteur principal (f1) et super admin (f2) : les fiches et les rôles de leur église
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated","aal":"aal2"}', true);
 select is((select count(*)::int from public.persons), 7, 'pasteur : les 7 personnes de son église');
 select is((select count(*)::int from public.member_roles), 5, 'pasteur : les 5 rôles de son église');
 select is_empty($$ select 1 from public.memberships where church_id <> '00000000-0000-0000-0000-00000000aa11' $$, 'pasteur : aucune appartenance d''une autre église');
 select is_empty($$ select 1 from public.member_roles where church_id <> '00000000-0000-0000-0000-00000000aa11' $$, 'pasteur : aucun rôle d''une autre église');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated","aal":"aal2"}', true);
 select is((select count(*)::int from public.persons), 7, 'super admin : les 7 personnes de son église');
 select is((select count(*)::int from public.member_roles), 5, 'super admin : les 5 rôles de son église');
 
 -- ---------------------------------------------------------------------------
 -- 7. Super admin de l'autre communauté (f8) : rien de la communauté A
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f8","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f8","role":"authenticated","aal":"aal2"}', true);
 select results_eq($$ select id from public.persons $$, array['00000000-0000-0000-0000-0000000001f8'::uuid], 'super admin de B : sa fiche seulement, rien de A');
 select results_eq($$ select church_id from public.memberships $$, array['00000000-0000-0000-0000-00000000bb11'::uuid], 'super admin de B : les appartenances de son église seulement');
 
@@ -149,7 +149,7 @@ select throws_ok(
   '42501', null, 'pasteur principal : ne peut pas créer une fiche par l''API'
 );
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated","aal":"aal2"}', true);
 select throws_ok(
   $$ insert into public.member_roles (community_id, church_id, membership_id, role)
      values ('00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-00000000aa11', '00000000-0000-0000-0000-0000000002f2', 'pastor') $$,
@@ -158,7 +158,7 @@ select throws_ok(
 select throws_ok($$ update public.member_roles set is_lead = true where membership_id = '00000000-0000-0000-0000-0000000002f2' $$,
   '42501', null, 'super admin : ne peut pas se faire pasteur principal');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f5","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f5","role":"authenticated","aal":"aal2"}', true);
 select throws_ok($$ update public.persons set first_name = 'X' where id = '00000000-0000-0000-0000-0000000001f5' $$,
   '42501', null, 'fidèle : ne modifie pas sa fiche par l''API (l''espace « Moi » arrive en 0.6.0)');
 select throws_ok($$ update public.memberships set status = 'member' where id = '00000000-0000-0000-0000-0000000002f5' $$,
@@ -177,7 +177,7 @@ select is((select count(*)::int from public.memberships where community_id = '00
 -- ---------------------------------------------------------------------------
 update public.memberships set archived_at = now() where id = '00000000-0000-0000-0000-0000000002f3';
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f3","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f3","role":"authenticated","aal":"aal2"}', true);
 select results_eq($$ select id from public.persons $$, array['00000000-0000-0000-0000-0000000001f3'::uuid], 'accueil dont l''appartenance est archivée : plus que sa propre fiche');
 reset role;
 

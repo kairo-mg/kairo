@@ -120,14 +120,14 @@ select is(public.current_person_id('00000000-0000-0000-0000-00000000aa01'), null
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['pastor','super_admin','welcome','member']::public.app_role[]), false, 'non connecté : aucun rôle');
 select is(public.in_scope('00000000-0000-0000-0000-0000000002f7'), false, 'non connecté : aucune fiche dans le périmètre');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f8","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f8","role":"authenticated","aal":"aal2"}', true);
 select is(public.current_person_id('00000000-0000-0000-0000-00000000aa01'), null, 'compte sans fiche : current_person_id est nul');
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['pastor']::public.app_role[]), false, 'compte sans fiche : aucun rôle');
 
 -- ---------------------------------------------------------------------------
 -- 3. Pasteur principal (f1)
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated","aal":"aal2"}', true);
 select is(public.current_person_id('00000000-0000-0000-0000-00000000aa01'), '00000000-0000-0000-0000-0000000001f1'::uuid, 'current_person_id : sa propre fiche');
 select is(public.current_person_id('00000000-0000-0000-0000-00000000bb01'), null, 'current_person_id : aucune fiche dans une autre communauté');
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['pastor']::public.app_role[]), true, 'has_role : pasteur dans son église');
@@ -147,7 +147,7 @@ select is(public.in_scope('00000000-0000-0000-0000-000000000000'), false, 'in_sc
 reset role;
 update kairo.churches set archived_at = now() where id = '00000000-0000-0000-0000-00000000aa11';
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated","aal":"aal2"}', true);
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['pastor']::public.app_role[]), false, 'église archivée : plus aucun rôle');
 select is(public.is_principal_pastor('00000000-0000-0000-0000-00000000aa11'), false, 'église archivée : plus pasteur principal');
 reset role;
@@ -157,26 +157,26 @@ set local role authenticated;
 -- ---------------------------------------------------------------------------
 -- 4. Pasteur adjoint (f2), responsable de tribu (f3), accueil (f4), département (f5), trésorier (f6), fidèle (f7)
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated","aal":"aal2"}', true);
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['pastor']::public.app_role[]), true, 'adjoint : il est pasteur');
 select is(public.is_principal_pastor('00000000-0000-0000-0000-00000000aa11'), false, 'adjoint : il n''est PAS pasteur principal (décision 21)');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f3","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f3","role":"authenticated","aal":"aal2"}', true);
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['tribe_leader']::public.app_role[]), false, 'tribu : sans périmètre, has_role répond NON (sûr par défaut)');
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['tribe_leader']::public.app_role[], '00000000-0000-0000-0000-0000000007a1'), true, 'tribu : oui pour SA tribu');
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['tribe_leader']::public.app_role[], '00000000-0000-0000-0000-0000000007a2'), false, 'tribu : non pour une autre tribu');
 select is(public.in_scope('00000000-0000-0000-0000-0000000002f7'), false, 'tribu : aucune fiche par in_scope avant les tribus (0.3.0)');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f4","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f4","role":"authenticated","aal":"aal2"}', true);
 select is(public.in_scope('00000000-0000-0000-0000-0000000002f7'), true, 'accueil : les fiches de son église (matrice)');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f5","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f5","role":"authenticated","aal":"aal2"}', true);
 select is(public.in_scope('00000000-0000-0000-0000-0000000002f7'), false, 'département : aucune fiche (matrice)');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f6","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f6","role":"authenticated","aal":"aal2"}', true);
 select is(public.in_scope('00000000-0000-0000-0000-0000000002f7'), false, 'trésorier : aucune fiche (matrice)');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f7","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f7","role":"authenticated","aal":"aal2"}', true);
 select is(public.current_person_id('00000000-0000-0000-0000-00000000aa01'), '00000000-0000-0000-0000-0000000001f7'::uuid, 'fidèle : sa fiche');
 select is(public.in_scope('00000000-0000-0000-0000-0000000002f4'), false, 'fidèle : pas la fiche d''un autre');
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['member','pastor','super_admin','welcome']::public.app_role[]), false, 'fidèle : aucun rôle (une appartenance n''est pas un rôle)');
@@ -184,18 +184,18 @@ select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['member'
 -- ---------------------------------------------------------------------------
 -- 5. Archivé, suspendu, autre communauté
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000fa","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000fa","role":"authenticated","aal":"aal2"}', true);
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['super_admin']::public.app_role[]), false, 'rôle archivé : plus aucun droit');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000fb","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000fb","role":"authenticated","aal":"aal2"}', true);
 select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['super_admin']::public.app_role[]), false, 'appartenance archivée : son rôle ne compte plus');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f9","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f9","role":"authenticated","aal":"aal2"}', true);
 select is(public.current_person_id('00000000-0000-0000-0000-00000000cc01'), null, 'communauté suspendue : aucune fiche');
 select is(public.has_role('00000000-0000-0000-0000-00000000cc11', array['pastor']::public.app_role[]), false, 'communauté suspendue : aucun rôle');
 select is(public.is_principal_pastor('00000000-0000-0000-0000-00000000cc11'), false, 'communauté suspendue : plus pasteur principal');
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000fc","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000fc","role":"authenticated","aal":"aal2"}', true);
 select is(public.has_role('00000000-0000-0000-0000-00000000bb11', array['super_admin']::public.app_role[]), true, 'super admin de B : oui dans son église');
 select is(public.in_scope('00000000-0000-0000-0000-0000000002f7'), false, 'super admin de B : aucune fiche de la communauté A');
 
@@ -212,7 +212,7 @@ create operator piege.= (leftarg = uuid, rightarg = uuid, function = piege.toujo
 grant usage on schema piege to authenticated;
 set local role authenticated;
 set local search_path = piege, pg_catalog, public, extensions;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f7","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f7","role":"authenticated","aal":"aal2"}', true);
 select ok(
   (select '00000000-0000-0000-0000-000000000001'::uuid = '00000000-0000-0000-0000-000000000002'::uuid),
   'garde-fou : dans cette session, le faux « = » répond bien oui à deux identifiants différents'

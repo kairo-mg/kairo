@@ -53,6 +53,20 @@ isOneToOne: false
       referencedColumns: ["community_id","id"]
     }
                   ]
+                },"lockout_alerts": {
+                  Row: {
+                    "community_id": string,"email_hash": string,"id": string,"sent_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "community_id": string,"email_hash": string,"id"?: string,"sent_at"?: string
+                  }
+                  Update: {
+                    "community_id"?: string,"email_hash"?: string,"id"?: string,"sent_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"login_attempts": {
                   Row: {
                     "cleared_at": string | null,"email_hash": string,"failed_at": string,"id": string,"kind": string
@@ -178,8 +192,14 @@ isOneToOne: false
 "can_read_audit_row":
 { Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
                            },
+"claim_lockout_alert":
+{ Args: { "p_community": string,"p_email": string }; Returns: boolean
+                           },
 "clear_login_failures":
 { Args: { "p_email": string,"p_kind": string }; Returns: undefined
+                           },
+"consume_recovery_code":
+{ Args: { "p_code_hash": string,"p_user": string }; Returns: boolean
                            },
 "create_first_invitation":
 { Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string }; Returns: string
@@ -194,6 +214,9 @@ isOneToOne: false
 { Args: { "p_host": string }; Returns: {
               "cell": string,"default_locale": string,"id": string,"logo_path": string,"name": string,"primary_color": string,"slug": string,"theme": Json
             }[]
+                           },
+"has_aal2":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "has_role":
 { Args: { "p_church": string,"p_roles": (Database["public"]['Enums']["app_role"])[],"p_scope_id"?: string }; Returns: boolean
