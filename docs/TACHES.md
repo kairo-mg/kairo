@@ -100,7 +100,7 @@ Fiche : [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md)
 | V02-04 | Politiques RLS de `persons`, `memberships`, `member_roles` | E | B | 4 h | Fait (#66) |
 | V02-05 | Tests d'isolation pgTAP : une église ne voit jamais l'autre, chaque rôle ne voit que son périmètre | E | B | 4 h | Fait (#67) |
 | V02-06 | Journal d'audit : table `audit_log`, déclencheur générique, lecture seule pour tous | E | B | 3 h | Fait (#68) |
-| V02-07 | Page de connexion des fidèles (lien magique ou code par courriel) | E | A | 2 h | En relecture (#N) |
+| V02-07 | Page de connexion des fidèles (lien magique ou code par courriel) | E | A | 2 h | En relecture (#69) |
 | V02-08 | Page de connexion de l'administration (`/admin/connexion`), distincte | E | A | 2 h | À faire |
 | V02-09 | Invitations des responsables : lien personnel, usage unique, 72 h | E | A | 4 h | À faire |
 | V02-10 | Activation d'un compte invité : nom et rôle, mot de passe de 12 caractères, double authentification, codes de secours | E | A | 4 h | À faire |
