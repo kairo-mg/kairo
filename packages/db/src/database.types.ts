@@ -93,6 +93,20 @@ isOneToOne: false
       referencedColumns: ["community_id","id"]
     }
                   ]
+                },"mfa_recovery_codes": {
+                  Row: {
+                    "code_hash": string,"created_at": string,"id": string,"replaced_at": string | null,"used_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash": string,"created_at"?: string,"id"?: string,"replaced_at"?: string | null,"used_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "code_hash"?: string,"created_at"?: string,"id"?: string,"replaced_at"?: string | null,"used_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"persons": {
                   Row: {
                     "birth_date": string | null,"community_id": string,"created_at": string,"email": string | null,"first_name": string,"id": string,"last_name": string,"locale": string,"phone": string | null,"sex": string | null,"user_id": string | null
@@ -133,7 +147,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_church_ids":
+            "accept_invitation":
+{ Args: { "p_token_hash": string }; Returns: string
+                           },
+"admin_church_ids":
 { Args: { "p_community": string }; Returns: string[]
                            },
 "admin_churches":
@@ -177,6 +194,9 @@ isOneToOne: false
                            },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
+                           },
+"store_recovery_codes":
+{ Args: { "p_code_hashes": (string)[] }; Returns: undefined
                            }
           }
           Enums: {
