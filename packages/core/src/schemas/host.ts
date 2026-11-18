@@ -27,3 +27,12 @@ export function normalizeHost(raw: unknown): string | null {
 }
 
 export const hostSchema = z.string().max(MAX_HOST_LENGTH).regex(HOST_RE);
+
+// Vrai seulement pour une adresse de développement : localhost, *.localhost, 127.0.0.1 (avec ou sans port).
+// Sert à une seule chose : les cookies de session sont « Secure » (HTTPS) PARTOUT, sauf là (HTTP en local).
+// Une adresse inconnue ou invalide n'est PAS locale : dans le doute, le cookie reste Secure.
+export function isLocalHost(raw: unknown): boolean {
+  const host = normalizeHost(raw);
+  if (host === null) return false;
+  return host === "localhost" || host === "127.0.0.1" || host.endsWith(".localhost");
+}

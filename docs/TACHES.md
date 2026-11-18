@@ -92,24 +92,24 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 
 Fiche : [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md)
 
-| ID | Tâche | Prio. | Qui | Est. |
-| --- | --- | --- | --- | --- |
-| V02-01 | Supabase Auth avec `@supabase/ssr` : clients serveur, navigateur, middleware | E | A | 3 h |
-| V02-02 | Migration : `persons`, `memberships` (avec l'énumération de statuts complète), `member_roles` | E | B | 4 h |
-| V02-03 | Fonctions SQL d'autorisation : `current_person_id()`, `has_role()`, `in_scope()` | E | B | 4 h |
-| V02-04 | Politiques RLS de `persons`, `memberships`, `member_roles` | E | B | 4 h |
-| V02-05 | Tests d'isolation pgTAP : une église ne voit jamais l'autre, chaque rôle ne voit que son périmètre | E | B | 4 h |
-| V02-06 | Journal d'audit : table `audit_log`, déclencheur générique, lecture seule pour tous | E | B | 3 h |
-| V02-07 | Page de connexion des fidèles (lien magique ou code par courriel) | E | A | 2 h |
-| V02-08 | Page de connexion de l'administration (`/admin/connexion`), distincte | E | A | 2 h |
-| V02-09 | Invitations des responsables : lien personnel, usage unique, 72 h | E | A | 4 h |
-| V02-10 | Activation d'un compte invité : nom et rôle, mot de passe de 12 caractères, double authentification, codes de secours | E | A | 4 h |
-| V02-11 | Double authentification exigée (`aal2`) pour les rôles sensibles, côté serveur et RLS | E | B | 2 h |
-| V02-12 | Gabarit de l'administration : barre du haut, menu en barre d'icônes qui s'ouvre au survol, « garder le menu ouvert » | E | A | 3 h |
-| V02-13 | Choix de l'église active (sélecteur dans la barre du haut) | E | A | 2 h |
-| V02-14 | Rôles : attribution, retrait et propositions. Les rôles sensibles (`pastor`, `treasurer`, `tribe_leader`, `is_lead`) sont réservés au pasteur principal ; journalisés, notifiés | E | B | 6 h |
-| V02-15 | Courriels en local (Mailpit) ; crochet d'envoi Supabase (« Send Email Hook ») et gabarits par communauté | S | B | 3 h |
-| V02-16 | Déconnexion après inactivité (administration), liste des appareils et déconnexion à distance | S | A | 2 h |
+| ID | Tâche | Prio. | Qui | Est. | État |
+| --- | --- | --- | --- | --- | --- |
+| V02-01 | Supabase Auth avec `@supabase/ssr` : clients serveur, navigateur, middleware | E | A | 3 h | En relecture (#62) |
+| V02-02 | Migration : `persons`, `memberships` (avec l'énumération de statuts complète), `member_roles` | E | B | 4 h | À faire |
+| V02-03 | Fonctions SQL d'autorisation : `current_person_id()`, `has_role()`, `in_scope()` | E | B | 4 h | À faire |
+| V02-04 | Politiques RLS de `persons`, `memberships`, `member_roles` | E | B | 4 h | À faire |
+| V02-05 | Tests d'isolation pgTAP : une église ne voit jamais l'autre, chaque rôle ne voit que son périmètre | E | B | 4 h | À faire |
+| V02-06 | Journal d'audit : table `audit_log`, déclencheur générique, lecture seule pour tous | E | B | 3 h | À faire |
+| V02-07 | Page de connexion des fidèles (lien magique ou code par courriel) | E | A | 2 h | À faire |
+| V02-08 | Page de connexion de l'administration (`/admin/connexion`), distincte | E | A | 2 h | À faire |
+| V02-09 | Invitations des responsables : lien personnel, usage unique, 72 h | E | A | 4 h | À faire |
+| V02-10 | Activation d'un compte invité : nom et rôle, mot de passe de 12 caractères, double authentification, codes de secours | E | A | 4 h | À faire |
+| V02-11 | Double authentification exigée (`aal2`) pour les rôles sensibles, côté serveur et RLS | E | B | 2 h | À faire |
+| V02-12 | Gabarit de l'administration : barre du haut, menu en barre d'icônes qui s'ouvre au survol, « garder le menu ouvert » | E | A | 3 h | À faire |
+| V02-13 | Choix de l'église active (sélecteur dans la barre du haut) | E | A | 2 h | À faire |
+| V02-14 | Rôles : attribution, retrait et propositions. Les rôles sensibles (`pastor`, `treasurer`, `tribe_leader`, `is_lead`) sont réservés au pasteur principal ; journalisés, notifiés | E | B | 6 h | À faire |
+| V02-15 | Courriels en local (Mailpit) ; crochet d'envoi Supabase (« Send Email Hook ») et gabarits par communauté | S | B | 3 h | À faire |
+| V02-16 | Déconnexion après inactivité (administration), liste des appareils et déconnexion à distance | S | A | 2 h | À faire |
 
 ## Version 0.3.0 · Inscription, fiches et groupes
 

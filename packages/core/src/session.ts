@@ -1,0 +1,28 @@
+import { z } from "zod";
+
+// La personne connectée, telle que le reste du code la voit (V02-01).
+// On ne garde que ce qui sert à décider : qui (userId) et à quel niveau d'assurance (aal).
+//   aal1 = un seul facteur (mot de passe, lien magique) ; aal2 = double authentification vérifiée (V02-10, V02-11).
+// Les droits (rôles, église, périmètre) ne viennent PAS du jeton : ils sont dans la base, et la RLS décide.
+export type SessionUser = {
+  userId: string;
+  aal: "aal1" | "aal2";
+  sessionId: string;
+};
+
+// Les revendications d'un jeton vérifié (getClaims). On les relit quand même : un jeton signé peut venir d'un autre
+// type de compte (anonyme, service), et on ne laisse passer que ce qu'on attend.
+const claimsSchema = z.object({
+  sub: z.uuid(),
+  aal: z.enum(["aal1", "aal2"]),
+  session_id: z.uuid(),
+  role: z.literal("authenticated"),
+  is_anonymous: z.literal(false).optional(),
+});
+
+// null si les revendications ne sont pas celles d'une personne connectée normalement. Jamais d'exception.
+export function toSessionUser(claims: unknown): SessionUser | null {
+  const lu = claimsSchema.safeParse(claims);
+  if (!lu.success) return null;
+  return { userId: lu.data.sub, aal: lu.data.aal, sessionId: lu.data.session_id };
+}

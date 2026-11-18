@@ -1,5 +1,6 @@
 import { createDbClient, type DbClient, type DbClientOptions } from "@kairo/db";
 import { z } from "zod";
+import { regionSchema } from "./schemas/cell";
 
 // ---------------------------------------------------------------------------
 // getCell et getControlPlane : les SEULS endroits où l'on trouve l'adresse d'une base (règle 9, décision 2).
@@ -16,7 +17,8 @@ export type Env = Record<string, string | undefined>;
 // Une église, vue depuis ce fichier : son identifiant et la région de sa cellule (kairo.cells.region)
 export type ChurchRef = { id: string; cell: string };
 
-type DbConfig = { url: string; publishableKey: string };
+// L'adresse d'une base et sa clé PUBLIQUE (jamais la clé secrète : règle 3)
+export type DbConfig = { url: string; publishableKey: string };
 export type CellsConfig = {
   cells: Record<string, DbConfig>;
   controlPlane: DbConfig | null;
@@ -35,7 +37,6 @@ export class CellsError extends Error {
   }
 }
 
-const regionSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const churchRefSchema = z.object({ id: z.uuid(), cell: regionSchema });
 const urlSchema = z.url({ protocol: /^https?$/ });
 
@@ -135,6 +136,10 @@ export type Cells = {
   // L'adresse publique d'un fichier du stockage (le logo d'une communauté, par exemple). Elle part de l'adresse
   // du plan de contrôle : comme toute adresse de base, elle ne se trouve qu'ici (règle 9).
   getPublicStorageUrl: (bucket: string, path: string) => string;
+  // L'adresse et la clé PUBLIQUE d'une cellule, pour les clients AVEC SESSION (@supabase/ssr, V02-01) : ils se
+  // créent à chaque requête avec les cookies de la personne, donc pas ici. Une communauté se connecte toujours
+  // à SA cellule (community.cell, décision 24), là où vivent ses comptes.
+  getCellConfig: (region: string) => DbConfig;
 };
 
 // Fabrique de cellules. « makeClient » existe pour les tests : ils ne créent pas de vrais clients.
@@ -196,6 +201,18 @@ export function createCells(
       return controlPlaneClient;
     },
 
+    getCellConfig(region) {
+      if (!regionSchema.safeParse(region).success) {
+        throw new CellsError("unknown_cell", "Région de cellule invalide");
+      }
+      const cell = load().cells[region];
+      if (cell === undefined) {
+        throw new CellsError("unknown_cell", `Cellule inconnue ou non configurée : ${region}`);
+      }
+      // Une copie : personne ne peut modifier la configuration gardée ici
+      return { url: cell.url, publishableKey: cell.publishableKey };
+    },
+
     getPublicStorageUrl(bucket, path) {
       if (!bucketSchema.safeParse(bucket).success || !objectPathSchema.safeParse(path).success) {
         throw new CellsError(
@@ -230,3 +247,4 @@ export const getCell = (church: ChurchRef): DbClient => cells().getCell(church);
 export const getControlPlane = (): DbClient => cells().getControlPlane();
 export const getPublicStorageUrl = (bucket: string, path: string): string =>
   cells().getPublicStorageUrl(bucket, path);
+export const getCellConfig = (region: string): DbConfig => cells().getCellConfig(region);

@@ -13,6 +13,18 @@
 -- Ordre du fichier : 1. données et arbre, 2. églises, 3. réglages par défaut et bornes,
 -- 4. fonctions de déclencheur, 5. rôle anonyme, 6. fidèle connecté.
 begin;
+
+-- Décision 24 : kairo.communities.cell_id est obligatoire, SANS valeur par défaut. Ces tests portent sur autre chose :
+-- on pose une valeur par défaut (ca-central) DANS cette transaction seulement ; le rollback final l'efface.
+-- Le refus d'une communauté sans cellule est testé dans community_cell.test.sql.
+do $$
+begin
+  execute format(
+    'alter table kairo.communities alter column cell_id set default %L::uuid',
+    (select id from kairo.cells where region = 'ca-central')
+  );
+end;
+$$;
 select plan(38);
 
 -- ---------------------------------------------------------------------------

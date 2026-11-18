@@ -10,7 +10,7 @@
 -- ---------------------------------------------------------------------------
 -- Communautés
 -- ---------------------------------------------------------------------------
-insert into kairo.communities (id, slug, name, status, logo_path, primary_color, default_locale, theme) values
+insert into kairo.communities (id, slug, name, status, logo_path, primary_color, default_locale, theme, cell_id) values
   -- Vases d'honneur : couleur principale de la charte (valeur web). Le logo est celui de la maquette, en
   -- attendant le vrai : un fichier dans le compartiment « branding » (supabase/storage/branding).
   ('0a000000-0000-4000-8000-000000000001', 'vdh', 'Vases d''honneur', 'active',
@@ -26,13 +26,16 @@ insert into kairo.communities (id, slug, name, status, logo_path, primary_color,
      "accent-1": "#B01E29", "accent-2": "#E60065", "accent-3": "#009ADE",
      "accent-4": "#06A7B5", "accent-5": "#EC8001", "accent-6": "#B1C431",
      "font-heading": "montserrat", "font-body": "montserrat"
-   }'),
+   }',
+   -- Décision 24 : la cellule de la communauté, où vivent ses comptes ; ses églises doivent être dans la même
+   (select id from kairo.cells where region = 'ca-central')),
   -- Une seconde communauté fictive, avec une autre couleur et sans logo : « deux communautés, deux apparences ».
   ('0a000000-0000-4000-8000-000000000002', 'eglise-test', 'Église test', 'active',
    -- Quelques rôles de couleur (fictifs) pour exercer le mécanisme du thème ; les autres prennent les valeurs par défaut.
    -- La police du système (V01-20) : deux communautés, deux apparences, jusque dans la typographie.
    null, '#5B2A86', 'fr',
-   '{"brand-secondary": "#E6B800", "surface-muted": "#EFE9F5", "accent-1": "#2A9D8F", "font-heading": "system", "font-body": "system"}');
+   '{"brand-secondary": "#E6B800", "surface-muted": "#EFE9F5", "accent-1": "#2A9D8F", "font-heading": "system", "font-body": "system"}',
+   (select id from kairo.cells where region = 'ca-central'));
 
 -- ---------------------------------------------------------------------------
 -- Domaines : en local, *.localhost se résout sans configuration (V01-09)
@@ -64,3 +67,28 @@ insert into kairo.churches (id, community_id, territory_id, cell_id, slug, name,
 select '0c000000-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000002', null,
        id, 'eglise-test', 'Église test', 'Ville test', 'CA', 'fr', 'America/Toronto', 'CAD'
 from kairo.cells where region = 'ca-central';
+
+-- ---------------------------------------------------------------------------
+-- Comptes de test (Supabase Auth), fictifs, en local seulement (V02-01).
+-- L'inscription libre est fermée (décision 19, enable_signup = false) : les comptes de test sont créés ici.
+-- Mot de passe connu de tous, pour les tests seulement : il ne protège rien (aucune donnée réelle en local).
+-- Les personnes, appartenances et rôles qui vont avec arrivent avec V02-02 (persons, memberships, member_roles).
+--   ab…01 = connexion@test.local : sert au test d'intégration des sessions (packages/core/src/session.integration.test.ts)
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'connexion@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(),
+  '', '', '', ''
+);
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000000-0000-4000-8000-0000000000a1', 'ab000000-0000-4000-8000-000000000001', 'ab000000-0000-4000-8000-000000000001',
+  '{"sub": "ab000000-0000-4000-8000-000000000001", "email": "connexion@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);

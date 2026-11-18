@@ -22,6 +22,7 @@ const COMMUNAUTE: Community = {
   logoPath: null,
   primaryColor: "#006C69",
   defaultLocale: "fr",
+  cell: "ca-central",
   theme: { "brand-secondary": "#CEAD1E", "surface-muted": "#D6D1CE" },
 };
 

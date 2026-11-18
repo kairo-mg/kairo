@@ -4,3 +4,5 @@ export type { DbClient, DbClientOptions } from "./client";
 export { DEFAULT_TIMEOUT_MS, SLOW_CALL_MS, fetchWithTimeout } from "./timeout";
 export type { CallOutcome, SlowCallLog } from "./timeout";
 export type { Database } from "./database.types";
+export { createSessionClient, sessionCookieOptions } from "./session";
+export type { SessionClient, SessionClientOptions, SessionCookies } from "./session";

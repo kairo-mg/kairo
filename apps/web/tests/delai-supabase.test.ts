@@ -13,6 +13,7 @@ const LIGNE = {
   primary_color: "#006C69",
   default_locale: "fr",
   theme: {},
+  cell: "ca-central",
 };
 
 const serveurs: Server[] = [];

@@ -9,6 +9,18 @@
 -- Ordre du fichier : 1. la colonne et sa validation, 2. la source unique de brand-primary,
 -- 3. la fonction de validation, 4. la fonction publique, 5. les rôles de l'API.
 begin;
+
+-- Décision 24 : kairo.communities.cell_id est obligatoire, SANS valeur par défaut. Ces tests portent sur autre chose :
+-- on pose une valeur par défaut (ca-central) DANS cette transaction seulement ; le rollback final l'efface.
+-- Le refus d'une communauté sans cellule est testé dans community_cell.test.sql.
+do $$
+begin
+  execute format(
+    'alter table kairo.communities alter column cell_id set default %L::uuid',
+    (select id from kairo.cells where region = 'ca-central')
+  );
+end;
+$$;
 select plan(35);
 
 -- ---------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeHost } from "./host";
+import { isLocalHost, normalizeHost } from "./host";
 
 describe("normalizeHost", () => {
   it("laisse un domaine propre tel quel", () => {
@@ -60,5 +60,32 @@ describe("normalizeHost", () => {
     ["liste", ["vdh.localhost"]],
   ])("refuse une valeur qui n'est pas du texte : %s", (_nom, valeur) => {
     expect(normalizeHost(valeur)).toBeNull();
+  });
+});
+
+describe("isLocalHost (cookies Secure partout sauf en local)", () => {
+  it.each([
+    "localhost",
+    "localhost:3000",
+    "vdh.localhost:3000",
+    "eglise-test.localhost",
+    "127.0.0.1:3000",
+    "VDH.LOCALHOST:3000",
+  ])("%s est locale", (hote) => {
+    expect(isLocalHost(hote)).toBe(true);
+  });
+
+  it.each([
+    "vdh.kairo.app",
+    "localhost.evil.com",
+    "vdh.localhost.evil.com",
+    "kairo-abc.vercel.app",
+    "127.0.0.2",
+    "",
+    null,
+    undefined,
+    "loca lhost",
+  ])("%j n'est pas locale : le cookie reste Secure", (hote) => {
+    expect(isLocalHost(hote)).toBe(false);
   });
 });
