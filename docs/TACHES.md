@@ -103,13 +103,14 @@ Fiche : [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md)
 | V02-07 | Page de connexion des fidèles (lien magique ou code par courriel) | E | A | 2 h | Fait (#69) |
 | V02-08 | Page de connexion de l'administration (`/admin/connexion`), distincte | E | A | 2 h | Fait (#70) |
 | V02-09 | Invitations des responsables : lien personnel, usage unique, 72 h | E | A | 4 h | Fait (#71) |
-| V02-10 | Activation d'un compte invité : nom et rôle, mot de passe de 12 caractères, double authentification, codes de secours | E | A | 4 h | En relecture (#72) |
+| V02-10 | Activation d'un compte invité : nom et rôle, mot de passe de 12 caractères, double authentification, codes de secours | E | A | 4 h | Fait (#72) |
 | V02-11 | Double authentification exigée (`aal2`) pour les rôles sensibles, côté serveur et RLS | E | B | 2 h | À faire |
 | V02-12 | Gabarit de l'administration : barre du haut, menu en barre d'icônes qui s'ouvre au survol, « garder le menu ouvert » | E | A | 3 h | À faire |
 | V02-13 | Choix de l'église active (sélecteur dans la barre du haut) | E | A | 2 h | À faire |
 | V02-14 | Rôles : attribution, retrait et propositions. Les rôles sensibles (`pastor`, `treasurer`, `tribe_leader`, `is_lead`) sont réservés au pasteur principal ; journalisés, notifiés | E | B | 6 h | À faire |
 | V02-15 | Courriels en local (Mailpit) ; crochet d'envoi Supabase (« Send Email Hook ») et gabarits par communauté | S | B | 3 h | À faire |
 | V02-16 | Déconnexion après inactivité (administration), liste des appareils et déconnexion à distance | S | A | 2 h | À faire |
+| V02-17 | Blocage après 5 essais manqués (15 minutes) par compte, alerte au super admin | E | A | 3 h | En relecture (#N) |
 
 ## Version 0.3.0 · Inscription, fiches et groupes
 
