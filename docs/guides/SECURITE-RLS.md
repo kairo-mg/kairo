@@ -12,6 +12,8 @@ Le cahier (section 3) le promet à l'église : *« Même en cas d'erreur dans l'
 2. **Une politique par action et par type de lecteur** (`select`, `insert`, `update`, `delete`), avec un nom clair.
 3. **Jamais de politique `using (true)`** sur des données personnelles.
 4. Les conditions de droits passent par les fonctions communes (`has_role`, `in_scope`, `current_person_id`) : on ne réécrit pas la logique dans chaque politique.
+   - **`has_role` est sûr par défaut** : sans `p_scope_id`, seuls les rôles sur **toute l'église** comptent. `has_role(church_id, array['tribe_leader'])` répond donc **non** à un responsable de tribu : pour sa tribu, passer le `p_scope_id` (ou `in_scope`).
+   - `in_scope(membership)` suit la ligne « Fiches de sa tribu » de la matrice ci-dessous (la partie tribu arrive en 0.3.0).
 5. Les fonctions `SECURITY DEFINER` (qui s'exécutent avec les droits de leur créateur) : `set search_path = ''`, noms de tables complets (`public.memberships`), vérification des droits **au début** de la fonction. On les utilise pour : les lectures journalisées (notes), les agrégats anonymes (Vertumètre), les lectures publiques minimales (thème par domaine).
 6. Les données les plus sensibles exigent aussi la double authentification : `(auth.jwt()->>'aal') = 'aal2'`.
 7. **La clé secrète contourne la RLS.** Son usage (tâches planifiées, crochets) est rare, côté serveur, et chaque usage est commenté.
