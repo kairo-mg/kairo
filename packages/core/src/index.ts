@@ -37,3 +37,12 @@ export {
 } from "./observability";
 export { toSessionUser } from "./session";
 export type { SessionUser } from "./session";
+export {
+  APP_ROLES,
+  MEMBERSHIP_STATUSES,
+  SENSITIVE_ROLES,
+  appRoleSchema,
+  membershipStatusSchema,
+  isSensitiveRole,
+} from "./schemas/roles";
+export type { AppRole, MembershipStatus } from "./schemas/roles";

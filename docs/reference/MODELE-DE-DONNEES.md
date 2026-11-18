@@ -29,10 +29,10 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 
 | Table | Colonnes clés | Version | Lecteurs |
 | --- | --- | --- | --- |
-| `persons` | `user_id` (nul pour un enfant), `first_name`, `last_name`, `sex`, `birth_date`, `email`, `phone`, `locale`, `photo_path`, `photo_visibility` | 0.2.0 | La personne ; responsables de son périmètre ; pasteur |
-| `memberships` | `person_id`, `status`, `is_home_church`, `joined_at`, `consent_version`, `consent_at`, `email_consent`, `archived_at`, `member_card_token` | 0.2.0 | Idem |
+| `persons` | **`community_id` seulement, pas de `church_id`** (exception à la règle 1, comme `territories` : une personne a une identité dans la communauté et une appartenance par église). `user_id` (nul pour un enfant ; mis à nul si le compte est supprimé ; une fiche par compte et par communauté), `first_name`, `last_name`, `sex` (`male`, `female`), `birth_date`, `email` (en minuscules), `phone`, `locale` · *plus tard* : `photo_path`, `photo_visibility` | 0.2.0 | La personne ; responsables de son périmètre ; pasteur |
+| `memberships` | `person_id`, `status` (`membership_status`), `is_home_church` (une seule active par personne), `joined_at`, `consent_version` et `consent_at` (ensemble ou pas du tout), `archived_at` ; une appartenance active par personne et par église · *plus tard* : `email_consent`, `member_card_token` (0.4.0) | 0.2.0 | Idem |
 | `membership_status_history` | `membership_id`, `from_status`, `to_status`, `changed_by`, `reason`, `changed_at` | 0.5.0 | Pasteur, super admin |
-| `member_roles` | `membership_id`, `role`, `scope_type`, `scope_id`, `is_lead` | 0.2.0 | Super admin ; la personne (ses rôles) |
+| `member_roles` | `membership_id`, `role` (`app_role`), `scope_type` (`church` sans `scope_id`, `tribe` ou `department` avec), `scope_id` (clé étrangère avec les tribus et départements, 0.3.0), `is_lead` (seulement `pastor` sur toute l'église ; un seul actif par église), `granted_at`, `archived_at` (règle 5 : un rôle retiré est archivé) | 0.2.0 | Super admin ; la personne (ses rôles) |
 | `invitations` | `email`, `role`, `scope_id`, `token_hash`, `expires_at`, `used_at`, `invited_by` | 0.2.0 | Super admin |
 | `mfa_recovery_codes` | `user_id`, `code_hash`, `used_at` | 0.2.0 | Personne (lecture via fonction seulement) |
 | `households` | `responsible_person_id` | 0.3.0 | Parent ; accueil ; pasteur |

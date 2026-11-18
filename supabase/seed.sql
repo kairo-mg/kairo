@@ -6,6 +6,7 @@
 --
 -- Identifiants fixes et lisibles, pour pouvoir y faire référence dans les tests et les fiches :
 --   0a…01 / 0a…02 = communautés    0c…01 / 0c…02 = églises    0e…01 à 0e…04 = territoires
+--   ab… = comptes (auth.users)    ad… = personnes    ae… = appartenances
 
 -- ---------------------------------------------------------------------------
 -- Communautés
@@ -92,3 +93,16 @@ values (
   '{"sub": "ab000000-0000-4000-8000-000000000001", "email": "connexion@test.local", "email_verified": true}',
   'email', now(), now(), now()
 );
+
+-- ---------------------------------------------------------------------------
+-- Personnes et appartenances (V02-02), fictives.
+--   ad…01 = la fiche de connexion@test.local, membre de Saint-Hyacinthe (son église d'origine), sans rôle.
+-- Les personnes « une par rôle » (pasteur@test.local, tresorier@test.local...) arrivent avec V02-05, qui en a besoin.
+-- ---------------------------------------------------------------------------
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000000-0000-4000-8000-000000000001',
+   'Fidèle', 'Connexion', 'connexion@test.local');
+
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ad000000-0000-4000-8000-000000000001', 'member', true);
