@@ -1,11 +1,14 @@
 import { getPublicStorageUrl } from "@kairo/core";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
+import { FormulaireConnexion } from "./formulaire-connexion";
 
-// V01-17 · Page de connexion des fidèles, VIDE : aux couleurs de l'église, sans formulaire. La connexion par courriel
-// (lien magique ou code) arrive avec V02-07 ; on n'affiche pas de faux formulaire en attendant.
+// V01-17 · Page de connexion des fidèles, aux couleurs de l'église.
+// V02-07 · Le formulaire : un code à 6 chiffres envoyé par courriel (FormulaireConnexion, actions.ts). Une personne
+// déjà connectée, avec une fiche dans cette communauté, est renvoyée à l'accueil.
 //
 // Décision 19 : la page ne montre RIEN de l'église au-delà de son NOM et de son LOGO (ni adresse, ni pasteur, ni
 // nombre de membres). Le test de V01-19 le vérifie. La réponse porte déjà X-Robots-Tag: noindex (proxy, V01-09) ;
@@ -23,10 +26,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function ConnexionPage() {
+export default async function ConnexionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ erreur?: string | string[] }>;
+}) {
   // Le proxy réécrit déjà toute adresse inconnue vers la page neutre : ce cas ne devrait pas arriver
   const community = await getCurrentCommunity();
   if (community === null) notFound();
+  if ((await getCurrentPerson()) !== null) redirect("/");
+
+  // Seulement deux valeurs connues ; tout le reste est ignoré (rien de la requête n'est affiché tel quel)
+  const { erreur } = await searchParams;
+  const erreurInitiale = erreur === "lien" || erreur === "fiche" ? erreur : undefined;
 
   const t = await getTranslations("auth.connexion");
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core, jamais à la main
@@ -51,12 +63,7 @@ export default async function ConnexionPage() {
         <p className="text-center text-item leading-normal text-muted-foreground">
           {t("texte", { eglise: community.name })}
         </p>
-        <p
-          role="status"
-          className="rounded-button bg-surface-muted px-3.5 py-3 text-small text-foreground"
-        >
-          {t("bientot")}
-        </p>
+        <FormulaireConnexion eglise={community.name} erreurInitiale={erreurInitiale} />
       </div>
     </main>
   );

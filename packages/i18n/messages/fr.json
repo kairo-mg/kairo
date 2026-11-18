@@ -21,9 +21,32 @@
     "connexion": {
       "titreOnglet": "Se connecter · {eglise}",
       "titre": "Se connecter",
-      "texte": "Utilisez le compte créé dans votre église {eglise}.",
-      "bientot": "La connexion par courriel arrive très bientôt. Merci de votre patience.",
-      "logo": "Logo de {eglise}"
+      "texte": "Utilisez le compte créé dans votre église {eglise}. Nous vous envoyons un code de connexion par courriel.",
+      "logo": "Logo de {eglise}",
+      "champCourriel": "Courriel",
+      "boutonCourriel": "Recevoir mon code",
+      "discretion": "Pour protéger chacun, l'application n'indique jamais si un courriel est déjà inscrit.",
+      "titreCode": "Saisissez votre code",
+      "texteCode": "Si un compte existe pour {email}, un code à 6 chiffres vient d'y être envoyé. Il est valable 10 minutes.",
+      "aideCode": "Rien reçu d'ici quelques minutes ? Vérifiez vos courriels indésirables, puis demandez un nouveau code.",
+      "champCode": "Code de connexion",
+      "boutonCode": "Me connecter",
+      "autreCourriel": "Utiliser un autre courriel",
+      "envoiEnCours": "Envoi en cours…",
+      "verificationEnCours": "Vérification en cours…",
+      "erreurCourriel": "Saisissez une adresse courriel valide, par exemple nom@exemple.com.",
+      "erreurCode": "Ce code n'est pas valide ou a expiré. Vérifiez-le, ou demandez un nouveau code.",
+      "erreurFiche": "Ce compte n'a pas de fiche à {eglise}. Adressez-vous à l'accueil de votre église.",
+      "erreurLien": "Ce lien de connexion n'est plus valable. Demandez un nouveau code.",
+      "erreurTechnique": "Nous n'avons pas pu vous connecter pour le moment. Réessayez dans quelques instants."
+    }
+  },
+  "fidele": {
+    "accueil": {
+      "titreOnglet": "Accueil · {eglise}",
+      "bonjour": "Bonjour, {prenom}",
+      "texte": "Votre session est ouverte à {eglise}. Votre espace arrive très bientôt.",
+      "deconnexion": "Se déconnecter"
     }
   }
 }

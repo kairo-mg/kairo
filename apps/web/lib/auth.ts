@@ -1,5 +1,7 @@
 import { toSessionUser, type SessionUser } from "@kairo/core";
+import type { SessionClient } from "@kairo/db";
 import { cache } from "react";
+import { getCurrentCommunity } from "./community";
 import { getServerSupabase } from "./supabase/server";
 
 // La personne connectée sur cette requête, ou null (V02-01).
@@ -21,4 +23,39 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   } catch {
     return null;
   }
+});
+
+// La fiche de la personne connectée dans LA communauté de cette adresse (V02-07), ou null.
+// Un compte Supabase vit dans la cellule (décision 24) : un même compte peut avoir une fiche dans une autre
+// communauté, et aucune ici. Être connecté ne suffit donc pas : il faut une fiche dans cette communauté.
+// On filtre par user_id : un pasteur voit plusieurs fiches (RLS), mais une seule est la sienne.
+export type CurrentPerson = { id: string; firstName: string };
+
+export async function findPersonInCommunity(
+  supabase: SessionClient,
+  communityId: string,
+  userId: string,
+): Promise<CurrentPerson | null> {
+  try {
+    const { data, error } = await supabase
+      .from("persons")
+      .select("id, first_name")
+      .eq("community_id", communityId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error !== null || data === null) return null;
+    return { id: data.id, firstName: data.first_name };
+  } catch {
+    return null;
+  }
+}
+
+export const getCurrentPerson = cache(async (): Promise<CurrentPerson | null> => {
+  const [user, community, supabase] = await Promise.all([
+    getSessionUser(),
+    getCurrentCommunity(),
+    getServerSupabase(),
+  ]);
+  if (user === null || community === null || supabase === null) return null;
+  return findPersonInCommunity(supabase, community.id, user.userId);
 });
