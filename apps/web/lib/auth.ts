@@ -85,3 +85,25 @@ export const getAdminChurchIds = cache(async (): Promise<string[]> => {
   if (user === null || community === null || supabase === null) return [];
   return findAdminChurchIds(supabase, community.id);
 });
+
+// Les églises que la personne connectée administre dans cette communauté, avec leur nom, leur FUSEAU (règle 7) et si
+// elle y est super admin (fonction SQL admin_churches, V02-09). Le choix de l'église active arrive avec V02-13 :
+// d'ici là, les écrans prennent la première.
+export type AdminChurch = { id: string; name: string; timezone: string; isSuperAdmin: boolean };
+
+export const getAdminChurches = cache(async (): Promise<AdminChurch[]> => {
+  const [community, supabase] = await Promise.all([getCurrentCommunity(), getServerSupabase()]);
+  if (community === null || supabase === null) return [];
+  try {
+    const { data, error } = await supabase.rpc("admin_churches", { p_community: community.id });
+    if (error !== null || !Array.isArray(data)) return [];
+    return data.map((e) => ({
+      id: e.id,
+      name: e.name,
+      timezone: e.timezone,
+      isSuperAdmin: e.is_super_admin === true,
+    }));
+  } catch {
+    return [];
+  }
+});
