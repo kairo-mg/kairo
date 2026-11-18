@@ -119,10 +119,11 @@
    Chaque jeton dit à quoi il sert et d'où vient sa valeur (fichier : docs/design/planche-interne-v1.6.html).
    ============================================================================================================ */
 @theme {
-  /* Rayons : rounded-card, rounded-button, rounded-chip */
+  /* Rayons : rounded-card, rounded-button, rounded-chip, rounded-field */
   --radius-card: 18px; /* cartes : .card, planche ligne 103 */
   --radius-button: 12px; /* boutons : .btn, ligne 110 */
   --radius-chip: 6px; /* étiquettes : .chip, ligne 122 */
+  --radius-field: 10px; /* champs de formulaire : .field input, ligne 147 */
 
   /* Tailles de texte : text-copy, text-meta, text-small, text-item, text-title, text-display */
   --text-copy: 14px; /* texte courant de l'application : .app, ligne 70 */

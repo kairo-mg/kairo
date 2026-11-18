@@ -10,7 +10,8 @@ import { createConnection, createServer, type Server } from "node:net";
 // renvoie chaque connexion telle quelle vers la machine (KAIRO_PASSERELLE, posée par scripts/run-in-playwright.mjs).
 // C'est un simple tuyau : l'en-tête Host reste « vdh.localhost:3000 », donc la communauté est toujours reconnue.
 // Hors du conteneur (KAIRO_PASSERELLE absente), rien n'est fait.
-const PORTS = [3000, 54321] as const;
+// 3000 = application, 54321 = Supabase (API, stockage), 54324 = Mailpit (courriels de test, V02-07)
+const PORTS = [3000, 54321, 54324] as const;
 
 function ecouter(serveur: Server, port: number, adresse: string): Promise<boolean> {
   return new Promise((resolve) => {
