@@ -165,7 +165,9 @@ site_url = "http://vdh.localhost:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["http://vdh.localhost:3000", "http://eglise-test.localhost:3000"]
+# V02-07 : le lien du courriel de connexion revient sur /auth/confirmer de la communauté. En préproduction et en
+# production, chaque domaine de communauté doit être ajouté à cette liste dans le tableau de bord Supabase.
+additional_redirect_urls = ["http://vdh.localhost:3000/**", "http://eglise-test.localhost:3000/**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -201,7 +203,9 @@ password_requirements = ""
 
 [auth.rate_limit]
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-email_sent = 2
+# V02-07 : 30 en LOCAL seulement, pour les tests de parcours (Mailpit). La préproduction et la production gardent la
+# limite de Supabase, réglée dans leur tableau de bord.
+email_sent = 30
 # Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
 sms_sent = 30
 # Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -237,7 +241,8 @@ max_frequency = "1s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# V02-07 : 10 minutes, pas une heure. Un code de 6 chiffres qui vit moins longtemps se devine moins.
+otp_expiry = 600
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -248,6 +253,11 @@ otp_expiry = 3600
 # pass = "env(SENDGRID_API_KEY)"
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
+
+# V02-07 : le courriel de connexion (code à 6 chiffres et lien), en français. Gabarits par communauté : V02-15.
+[auth.email.template.magic_link]
+subject = "Votre code de connexion"
+content_path = "./supabase/templates/connexion.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
