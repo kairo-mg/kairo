@@ -2,7 +2,6 @@
 
 import { loginCodeSchema, loginEmailSchema, originFromHost } from "@kairo/core";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { findPersonInCommunity } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
 import { getServerSupabase } from "../../../lib/supabase/server";
@@ -20,7 +19,8 @@ import { getServerSupabase } from "../../../lib/supabase/server";
 
 export type EtatConnexion =
   | { etape: "courriel"; erreur?: "courriel" | "technique" }
-  | { etape: "code"; email: string; erreur?: "code" | "fiche" | "technique" };
+  | { etape: "code"; email: string; erreur?: "code" | "fiche" | "technique" }
+  | { etape: "connecte" };
 
 function journaliser(evenement: string, code: string | undefined) {
   console.warn(JSON.stringify({ evenement, code: code ?? "inconnu" }));
@@ -38,7 +38,7 @@ export async function actionConnexion(
     case "code":
       return verifierCode(formulaire);
     default:
-      return precedent.etape === "code" ? { etape: "courriel" } : precedent;
+      return precedent.etape === "courriel" ? precedent : { etape: "courriel" };
   }
 }
 
@@ -99,6 +99,8 @@ async function verifierCode(formulaire: FormData): Promise<EtatConnexion> {
     return { etape: "code", email: email.data, erreur: "fiche" };
   }
 
-  // redirect() lève une exception que Next.js attrape : il ne doit pas être dans un try
-  redirect("/");
+  // PAS de redirect() ici : après une Server Action, Next.js prépare la page suivante par une requête INTERNE, sans
+  // l'adresse de la communauté (le proxy y voit « Adresse inconnue »). C'est le navigateur qui charge l'accueil, avec
+  // la bonne adresse et la nouvelle session (formulaire-connexion.tsx).
+  return { etape: "connecte" };
 }

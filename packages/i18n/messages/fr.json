@@ -38,7 +38,8 @@
       "erreurCode": "Ce code n'est pas valide ou a expiré. Vérifiez-le, ou demandez un nouveau code.",
       "erreurFiche": "Ce compte n'a pas de fiche à {eglise}. Adressez-vous à l'accueil de votre église.",
       "erreurLien": "Ce lien de connexion n'est plus valable. Demandez un nouveau code.",
-      "erreurTechnique": "Nous n'avons pas pu vous connecter pour le moment. Réessayez dans quelques instants."
+      "erreurTechnique": "Nous n'avons pas pu vous connecter pour le moment. Réessayez dans quelques instants.",
+      "continuer": "Connexion réussie. Continuer vers l'accueil"
     }
   },
   "fidele": {

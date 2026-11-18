@@ -9,22 +9,17 @@ import { getServerSupabase } from "../../../lib/supabase/server";
 // doit avoir une fiche dans la communauté de cette adresse. Toute erreur renvoie à la connexion, avec un message clair.
 // On ne redirige JAMAIS vers une adresse venue de la requête (pas de paramètre « next ») : seulement « / » ou /connexion.
 
-function vers(request: NextRequest, chemin: string) {
-  const url = request.nextUrl.clone();
-  url.pathname = chemin;
-  url.search = "";
-  return url;
+// Redirection RELATIVE (« / » ou « /connexion?erreur=… ») : le navigateur la complète avec l'adresse de la communauté.
+// L'adresse que le serveur croit avoir (request.nextUrl) peut être son adresse interne (localhost:3000).
+function vers(chemin: string) {
+  return new NextResponse(null, { status: 303, headers: { Location: chemin } });
 }
 
 export async function GET(request: NextRequest) {
   const parametres = emailLinkParamsSchema.safeParse(
     Object.fromEntries(request.nextUrl.searchParams),
   );
-  const erreur = (code: "lien" | "fiche") => {
-    const url = vers(request, "/connexion");
-    url.searchParams.set("erreur", code);
-    return NextResponse.redirect(url);
-  };
+  const erreur = (code: "lien" | "fiche") => vers(`/connexion?erreur=${code}`);
   if (!parametres.success) return erreur("lien");
 
   const [supabase, community] = await Promise.all([getServerSupabase(), getCurrentCommunity()]);
@@ -44,5 +39,5 @@ export async function GET(request: NextRequest) {
   } catch {
     return erreur("lien");
   }
-  return NextResponse.redirect(vers(request, "/"));
+  return vers("/");
 }

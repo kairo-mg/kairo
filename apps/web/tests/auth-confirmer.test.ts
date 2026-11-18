@@ -36,22 +36,20 @@ beforeEach(() => {
 describe("/auth/confirmer", () => {
   it("lien valide et fiche dans la communauté : l'accueil", async () => {
     const reponse = await lien(`?token_hash=${JETON}&type=email`);
-    expect(reponse.headers.get("location")).toBe("http://vdh.localhost:3000/");
+    expect(reponse.headers.get("location")).toBe("/");
     expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: JETON, type: "email" });
   });
 
   it("lien expiré ou déjà utilisé : la connexion, avec « lien »", async () => {
     auth.verifyOtp.mockResolvedValue({ data: { user: null }, error: { code: "otp_expired" } });
     const reponse = await lien(`?token_hash=${JETON}&type=email`);
-    expect(reponse.headers.get("location")).toBe("http://vdh.localhost:3000/connexion?erreur=lien");
+    expect(reponse.headers.get("location")).toBe("/connexion?erreur=lien");
   });
 
   it("aucune fiche dans cette communauté : déconnecté, la connexion avec « fiche »", async () => {
     findPersonInCommunity.mockResolvedValue(null);
     const reponse = await lien(`?token_hash=${JETON}&type=email`);
-    expect(reponse.headers.get("location")).toBe(
-      "http://vdh.localhost:3000/connexion?erreur=fiche",
-    );
+    expect(reponse.headers.get("location")).toBe("/connexion?erreur=fiche");
     expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
@@ -61,12 +59,12 @@ describe("/auth/confirmer", () => {
     ["un jeton piégé", "?token_hash=%3Cscript%3E&type=email"],
   ])("%s : refusé sans appeler Supabase", async (_cas, requete) => {
     const reponse = await lien(requete);
-    expect(reponse.headers.get("location")).toBe("http://vdh.localhost:3000/connexion?erreur=lien");
+    expect(reponse.headers.get("location")).toBe("/connexion?erreur=lien");
     expect(auth.verifyOtp).not.toHaveBeenCalled();
   });
 
   it("un paramètre « next » vers un autre site est ignoré : jamais de redirection ailleurs", async () => {
     const reponse = await lien(`?token_hash=${JETON}&type=email&next=https://pirate.example`);
-    expect(reponse.headers.get("location")).toBe("http://vdh.localhost:3000/");
+    expect(reponse.headers.get("location")).toBe("/");
   });
 });

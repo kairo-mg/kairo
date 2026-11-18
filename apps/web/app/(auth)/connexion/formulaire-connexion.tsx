@@ -3,6 +3,7 @@
 import { Button } from "@kairo/ui/components/button";
 import { Input } from "@kairo/ui/components/input";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { actionConnexion, type EtatConnexion } from "./actions";
 
@@ -20,10 +21,23 @@ export function FormulaireConnexion({ eglise, erreurInitiale }: Props) {
   const [etat, envoyer, enCours] = useActionState(actionConnexion, ETAT_INITIAL);
   const champCode = useRef<HTMLInputElement>(null);
 
-  // Le champ du code reçoit le focus quand il apparaît (et après un code refusé)
+  // Le champ du code reçoit le focus quand il apparaît (et après un code refusé). Une fois connecté, le navigateur
+  // charge l'accueil lui-même (voir actions.ts : pas de redirection depuis la Server Action).
   useEffect(() => {
     if (etat.etape === "code") champCode.current?.focus();
+    if (etat.etape === "connecte") window.location.replace("/");
   }, [etat]);
+
+  if (etat.etape === "connecte") {
+    // Sans JavaScript (ou le temps du chargement) : un lien vers l'accueil
+    return (
+      <p role="status" className="text-center text-item text-foreground">
+        <Link href="/" className="font-semibold text-primary underline underline-offset-4">
+          {t("continuer")}
+        </Link>
+      </p>
+    );
+  }
 
   if (etat.etape === "courriel") {
     // Une erreur venue du lien du courriel (?erreur=…) ne s'affiche qu'avant la première tentative

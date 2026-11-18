@@ -96,8 +96,10 @@ test.describe("décision 19 : la connexion ne dit rien de l'église au-delà de 
       .filter(Boolean);
     expect(visible).toEqual([
       "Se connecter",
-      "Utilisez le compte créé dans votre église Vases d'honneur.",
-      "La connexion par courriel arrive très bientôt. Merci de votre patience.",
+      "Utilisez le compte créé dans votre église Vases d'honneur. Nous vous envoyons un code de connexion par courriel.",
+      "Courriel",
+      "Recevoir mon code",
+      "Pour protéger chacun, l'application n'indique jamais si un courriel est déjà inscrit.",
     ]);
     // Une seule image : le logo
     await expect(page.getByRole("img")).toHaveCount(1);

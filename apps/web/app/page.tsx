@@ -4,7 +4,6 @@ import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../lib/auth";
 import { getCurrentCommunity } from "../lib/community";
-import { seDeconnecter } from "./actions/session";
 
 // L'accueil (V02-07) : sans fiche connectée dans cette communauté, on va à la connexion. Avec une fiche : un accueil
 // MINIMAL (bonjour, déconnexion). Le vrai accueil de l'espace fidèle (verset, annonces, agenda) arrive en 0.6.0.
@@ -33,7 +32,7 @@ export default async function HomePage() {
         <p className="text-item leading-normal text-muted-foreground">
           {t("texte", { eglise: community.name })}
         </p>
-        <form action={seDeconnecter}>
+        <form action="/auth/deconnexion" method="post">
           <Button type="submit" variant="outline" className="w-full">
             {t("deconnexion")}
           </Button>

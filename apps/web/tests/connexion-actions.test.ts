@@ -3,21 +3,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // V02-07 · L'action de connexion : validation, AUCUNE révélation de l'existence d'un courriel, vérification de la fiche
 // dans la communauté. Supabase Auth est remplacé ; le vrai parcours (courriel lu dans Mailpit) est un test de parcours
 // Playwright (e2e/connexion-code.spec.ts).
-const { getServerSupabase, getCurrentCommunity, findPersonInCommunity, headers, redirect } =
-  vi.hoisted(() => ({
+const { getServerSupabase, getCurrentCommunity, findPersonInCommunity, headers } = vi.hoisted(
+  () => ({
     getServerSupabase: vi.fn(),
     getCurrentCommunity: vi.fn(),
     findPersonInCommunity: vi.fn(),
     headers: vi.fn(),
-    redirect: vi.fn((chemin: string) => {
-      throw new Error(`redirect:${chemin}`);
-    }),
-  }));
+  }),
+);
 vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/community", () => ({ getCurrentCommunity }));
 vi.mock("../lib/auth", () => ({ findPersonInCommunity }));
 vi.mock("next/headers", () => ({ headers }));
-vi.mock("next/navigation", () => ({ redirect }));
 
 import { actionConnexion } from "../app/(auth)/connexion/actions";
 
@@ -121,7 +118,7 @@ describe("étape 2 : vérifier le code", () => {
   const code = (valeur: string) =>
     formulaire({ intention: "code", email: "fidele@test.local", code: valeur });
 
-  it("code juste et fiche dans la communauté : direction l'accueil", async () => {
+  it("code juste et fiche dans la communauté : « connecté » (le navigateur charge l'accueil)", async () => {
     auth.verifyOtp.mockResolvedValue({
       data: { user: { id: "ab000000-0000-4000-8000-000000000009" } },
       error: null,
@@ -130,9 +127,11 @@ describe("étape 2 : vérifier le code", () => {
       id: "ad000000-0000-4000-8000-000000000009",
       firstName: "Fidèle",
     });
-    await expect(
-      actionConnexion({ etape: "code", email: "fidele@test.local" }, code("920 236")),
-    ).rejects.toThrow("redirect:/");
+    const etat = await actionConnexion(
+      { etape: "code", email: "fidele@test.local" },
+      code("920 236"),
+    );
+    expect(etat).toEqual({ etape: "connecte" });
     expect(auth.verifyOtp).toHaveBeenCalledWith({
       email: "fidele@test.local",
       token: "920236",
@@ -143,6 +142,7 @@ describe("étape 2 : vérifier le code", () => {
       COMMUNAUTE.id,
       "ab000000-0000-4000-8000-000000000009",
     );
+    expect(auth.signOut).not.toHaveBeenCalled();
   });
 
   it("code juste mais AUCUNE fiche dans cette communauté : déconnecté aussitôt", async () => {
@@ -157,7 +157,6 @@ describe("étape 2 : vérifier le code", () => {
     );
     expect(etat).toEqual({ etape: "code", email: "fidele@test.local", erreur: "fiche" });
     expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
-    expect(redirect).not.toHaveBeenCalled();
   });
 
   it("code refusé par Supabase : erreur « code », pas de redirection", async () => {
