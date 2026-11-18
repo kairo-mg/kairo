@@ -59,3 +59,29 @@ export const getCurrentPerson = cache(async (): Promise<CurrentPerson | null> =>
   if (user === null || community === null || supabase === null) return null;
   return findPersonInCommunity(supabase, community.id, user.userId);
 });
+
+// Les églises de cette communauté où la personne connectée a un rôle d'administration (V02-08), par la fonction SQL
+// admin_church_ids (tout rôle actif sauf « member »). Liste vide : pas d'accès à l'administration.
+// Ce que chacun voit ensuite reste décidé par la RLS, rôle par rôle.
+export async function findAdminChurchIds(
+  supabase: SessionClient,
+  communityId: string,
+): Promise<string[]> {
+  try {
+    const { data, error } = await supabase.rpc("admin_church_ids", { p_community: communityId });
+    if (error !== null || !Array.isArray(data)) return [];
+    return data.filter((id): id is string => typeof id === "string");
+  } catch {
+    return [];
+  }
+}
+
+export const getAdminChurchIds = cache(async (): Promise<string[]> => {
+  const [user, community, supabase] = await Promise.all([
+    getSessionUser(),
+    getCurrentCommunity(),
+    getServerSupabase(),
+  ]);
+  if (user === null || community === null || supabase === null) return [];
+  return findAdminChurchIds(supabase, community.id);
+});

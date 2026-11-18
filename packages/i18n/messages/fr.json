@@ -49,5 +49,29 @@
       "texte": "Votre session est ouverte à {eglise}. Votre espace arrive très bientôt.",
       "deconnexion": "Se déconnecter"
     }
+  },
+  "admin": {
+    "connexion": {
+      "titreOnglet": "Connexion de l'administration · {eglise}",
+      "titre": "Connexion",
+      "champCourriel": "Courriel",
+      "champMotDePasse": "Mot de passe",
+      "bouton": "Se connecter",
+      "enCours": "Connexion en cours…",
+      "pasDeCompte": "Pas de compte ? Il n'y a pas d'inscription ici : un administrateur vous invite par courriel.",
+      "erreurIdentifiants": "Courriel ou mot de passe incorrect.",
+      "erreurAcces": "Ce compte n'a pas accès à l'administration de {eglise}.",
+      "erreurTechnique": "Nous n'avons pas pu vous connecter pour le moment. Réessayez dans quelques instants.",
+      "continuer": "Connexion réussie. Continuer vers l'administration",
+      "logo": "Logo de {eglise}",
+      "marque": "Administration",
+      "reserve": "Accès réservé aux personnes invitées par un administrateur."
+    },
+    "accueil": {
+      "titreOnglet": "Administration · {eglise}",
+      "titre": "Administration",
+      "texte": "Bonjour, {prenom}. Le tableau de bord de l'administration arrive bientôt.",
+      "deconnexion": "Se déconnecter"
+    }
   }
 }

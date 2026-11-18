@@ -18,3 +18,8 @@ export const emailLinkParamsSchema = z.object({
   token_hash: z.string().regex(/^[A-Za-z0-9_-]{16,200}$/),
   type: z.literal("email"),
 });
+
+// Le mot de passe saisi à la CONNEXION (V02-08) : non vide, 128 caractères au plus. La règle des 12 caractères est
+// vérifiée à la création du mot de passe (V02-10), jamais ici : un message « trop court » à la connexion dirait
+// quelque chose du compte. Le mot de passe n'est jamais transformé (pas de trim : une espace peut en faire partie).
+export const loginPasswordSchema = z.string().min(1).max(128);

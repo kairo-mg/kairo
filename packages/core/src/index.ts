@@ -46,4 +46,9 @@ export {
   isSensitiveRole,
 } from "./schemas/roles";
 export type { AppRole, MembershipStatus } from "./schemas/roles";
-export { emailLinkParamsSchema, loginCodeSchema, loginEmailSchema } from "./schemas/auth";
+export {
+  emailLinkParamsSchema,
+  loginCodeSchema,
+  loginEmailSchema,
+  loginPasswordSchema,
+} from "./schemas/auth";

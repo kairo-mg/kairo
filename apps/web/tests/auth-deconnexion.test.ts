@@ -22,6 +22,32 @@ beforeEach(() => {
 });
 
 describe("/auth/deconnexion", () => {
+  it("depuis l'administration : retour à /admin/connexion (V02-08)", async () => {
+    const corps = new FormData();
+    corps.set("espace", "admin");
+    const reponse = await POST(
+      new NextRequest("http://vdh.localhost:3000/auth/deconnexion", {
+        method: "POST",
+        headers: { host: "vdh.localhost:3000", origin: "http://vdh.localhost:3000" },
+        body: corps,
+      }),
+    );
+    expect(reponse.headers.get("location")).toBe("/admin/connexion");
+  });
+
+  it("un espace inconnu ou une adresse dans le formulaire : retour à /connexion, jamais ailleurs", async () => {
+    const corps = new FormData();
+    corps.set("espace", "https://pirate.example");
+    const reponse = await POST(
+      new NextRequest("http://vdh.localhost:3000/auth/deconnexion", {
+        method: "POST",
+        headers: { host: "vdh.localhost:3000", origin: "http://vdh.localhost:3000" },
+        body: corps,
+      }),
+    );
+    expect(reponse.headers.get("location")).toBe("/connexion");
+  });
+
   it("depuis la même adresse : session de cet appareil fermée, redirection 303 vers /connexion", async () => {
     const reponse = await requete({ origin: "http://vdh.localhost:3000" });
     expect(reponse.status).toBe(303);
