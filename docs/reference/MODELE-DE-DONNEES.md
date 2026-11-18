@@ -34,6 +34,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | `membership_status_history` | `membership_id`, `from_status`, `to_status`, `changed_by`, `reason`, `changed_at` | 0.5.0 | Pasteur, super admin |
 | `member_roles` | `membership_id`, `role` (`app_role`), `scope_type` (`church` sans `scope_id`, `tribe` ou `department` avec), `scope_id` (clé étrangère avec les tribus et départements, 0.3.0), `is_lead` (seulement `pastor` sur toute l'église ; un seul actif par église), `granted_at`, `archived_at` (règle 5 : un rôle retiré est archivé) | 0.2.0 | Super admin ; la personne (ses rôles) |
 | `invitations` | `email`, `role`, `scope_id`, `token_hash`, `expires_at`, `used_at`, `invited_by` | 0.2.0 | Super admin |
+| `mfa_recovery_codes` | `user_id`, `code_hash`, `used_at`, `replaced_at` · **sans `community_id`** (un code appartient au compte, comme `auth.users`) ; empreintes seulement | 0.2.0 | Personne (fonctions seulement) |
 | `mfa_recovery_codes` | `user_id`, `code_hash`, `used_at` | 0.2.0 | Personne (lecture via fonction seulement) |
 | `households` | `responsible_person_id` | 0.3.0 | Parent ; accueil ; pasteur |
 | `household_members` | `household_id`, `person_id`, `relation`, `parental_consent_at` | 0.3.0 | Idem |

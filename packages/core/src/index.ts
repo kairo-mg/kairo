@@ -60,3 +60,10 @@ export {
   invitationTokenSchema,
 } from "./invitations";
 export type { InvitationForm } from "./invitations";
+export {
+  MOT_DE_PASSE_MINIMUM,
+  generateRecoveryCodes,
+  hashRecoveryCode,
+  newPasswordSchema,
+  normalizeRecoveryCode,
+} from "./activation";

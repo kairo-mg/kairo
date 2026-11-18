@@ -107,6 +107,33 @@
         "validite": "Ce lien est personnel et utilisable une seule fois. Il est valable 72 heures, jusqu'au {date}.",
         "ignorer": "Vous n'attendiez pas cette invitation ? Ignorez ce courriel : sans ce lien, aucun compte n'est créé."
       }
+    },
+    "activation": {
+      "titreOnglet": "Activer mon compte · {eglise}",
+      "titre": "Activer mon compte",
+      "bonjour": "Bonjour {prenom}, une invitation vous attend pour l'administration de {eglise}, avec le rôle : {role}.",
+      "lienInvalide": "Ce lien d'invitation n'est plus valable : il a déjà servi, il a expiré ou il a été annulé. Demandez une nouvelle invitation à votre super admin.",
+      "etapeMotDePasse": "Étape 1 sur 3 · Mot de passe",
+      "texteMotDePasse": "Choisissez un mot de passe d'au moins 12 caractères. Une phrase facile à retenir fait un bon mot de passe.",
+      "champMotDePasse": "Mot de passe",
+      "champConfirmation": "Confirmer le mot de passe",
+      "boutonMotDePasse": "Continuer",
+      "etapeTotp": "Étape 2 sur 3 · Double authentification",
+      "texteTotp": "Avec une application d'authentification (Google Authenticator, Microsoft Authenticator, 1Password…), scannez ce code, puis saisissez le code à 6 chiffres qu'elle affiche.",
+      "texteTotpExistant": "Votre compte a déjà une double authentification : saisissez le code à 6 chiffres de votre application.",
+      "qr": "Code QR à scanner avec votre application d'authentification",
+      "cleManuelle": "Ou saisissez cette clé dans l'application :",
+      "champCode": "Code à 6 chiffres",
+      "boutonCode": "Vérifier",
+      "etapeCodes": "Étape 3 sur 3 · Codes de secours",
+      "texteCodes": "Si vous perdez votre téléphone, chacun de ces codes permet une connexion. Notez-les et gardez-les en lieu sûr : ils ne seront plus jamais affichés.",
+      "listeCodes": "Vos 10 codes de secours",
+      "boutonFin": "J'ai noté mes codes, entrer dans l'administration",
+      "enCours": "Un instant…",
+      "erreurMotDePasse": "Le mot de passe doit avoir au moins 12 caractères et ne pas contenir votre courriel.",
+      "erreurConfirmation": "Les deux mots de passe ne sont pas identiques.",
+      "erreurCode": "Ce code n'est pas valide. Vérifiez l'heure de votre téléphone, puis saisissez le nouveau code.",
+      "erreurTechnique": "L'activation n'a pas pu se faire pour le moment. Réessayez dans quelques instants."
     }
   }
 }

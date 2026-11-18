@@ -1,0 +1,46 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+// Règle 3 : la clé secrète ne doit JAMAIS atteindre le navigateur. Garde-fou : aucun fichier « use client » n'importe
+// le module de la clé secrète, et seuls les fichiers prévus l'importent (une nouvelle utilisation doit être justifiée).
+const RACINE = join(import.meta.dirname, "..");
+const AUTORISES = ["app/admin/invitation/actions.ts"];
+
+function fichiers(dossier: string): string[] {
+  return readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
+    if (["node_modules", ".next", "e2e", "tests"].includes(e.name)) return [];
+    const chemin = join(dossier, e.name);
+    return e.isDirectory() ? fichiers(chemin) : /\.(ts|tsx)$/.test(e.name) ? [chemin] : [];
+  });
+}
+
+describe("clé secrète (règle 3)", () => {
+  const sources = fichiers(RACINE).map((chemin) => ({
+    chemin: chemin.slice(RACINE.length + 1),
+    texte: readFileSync(chemin, "utf8"),
+  }));
+  const importeAdmin = (texte: string) => /from\s+["'][^"']*supabase\/admin["']/.test(texte);
+
+  it("aucun composant client n'importe le module de la clé secrète", () => {
+    const fautifs = sources.filter(
+      (s) => /^["']use client["']/m.test(s.texte) && importeAdmin(s.texte),
+    );
+    expect(fautifs.map((s) => s.chemin)).toEqual([]);
+  });
+
+  it("seuls les fichiers prévus l'importent", () => {
+    expect(
+      sources
+        .filter((s) => importeAdmin(s.texte))
+        .map((s) => s.chemin)
+        .sort(),
+    ).toEqual(AUTORISES);
+  });
+
+  it("aucune variable NEXT_PUBLIC_ ne porte la clé secrète", () => {
+    expect(
+      sources.filter((s) => /NEXT_PUBLIC_\w*SECRET/.test(s.texte)).map((s) => s.chemin),
+    ).toEqual([]);
+  });
+});

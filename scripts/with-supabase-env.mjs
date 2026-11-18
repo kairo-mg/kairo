@@ -26,6 +26,8 @@ if (status.status === 0) {
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??= lu.cle;
     // Courriels de l'application en local (V02-09) : vers Mailpit, avec un expéditeur de test
     if (lu.mailpit) env.MAILPIT_API_URL ??= lu.mailpit;
+    // Clé secrète de la base LOCALE seulement (activation des comptes invités, V02-10) ; jamais affichée
+    if (lu.secrete) env.SUPABASE_SECRET_KEY ??= lu.secrete;
     env.EMAIL_FROM ??= "Kaïro (local) <no-reply@kairo.local>";
   }
 } else {
