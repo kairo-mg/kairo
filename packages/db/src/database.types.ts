@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "church_settings": {
+            "audit_log": {
+                  Row: {
+                    "action": string,"actor_db_role": string,"actor_person_id": string | null,"actor_user_id": string | null,"after": Json | null,"at": string,"before": Json | null,"church_id": string | null,"community_id": string,"id": string,"masked": boolean,"row_id": string,"table_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_db_role": string,"actor_person_id"?: string | null,"actor_user_id"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"church_id"?: string | null,"community_id": string,"id"?: string,"masked"?: boolean,"row_id": string,"table_name": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_db_role"?: string,"actor_person_id"?: string | null,"actor_user_id"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"church_id"?: string | null,"community_id"?: string,"id"?: string,"masked"?: boolean,"row_id"?: string,"table_name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"church_settings": {
                   Row: {
                     "absence_threshold": number,"church_id": string,"community_id": string,"created_at": string,"dept_join_policy": string,"id": string,"membership_requirements": NonNullable<Json>,"notes_retention_years": number,"streak": NonNullable<Json>,"youth_autonomy_age": number
                   }
@@ -99,7 +113,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "current_person_id":
+            "can_read_audit_row":
+{ Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
+                           },
+"current_person_id":
 { Args: { "p_community": string }; Returns: string
                            },
 "get_community_theme":
