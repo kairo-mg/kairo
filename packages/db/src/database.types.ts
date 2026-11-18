@@ -99,10 +99,22 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "get_community_theme":
+            "current_person_id":
+{ Args: { "p_community": string }; Returns: string
+                           },
+"get_community_theme":
 { Args: { "p_host": string }; Returns: {
               "cell": string,"default_locale": string,"id": string,"logo_path": string,"name": string,"primary_color": string,"slug": string,"theme": Json
             }[]
+                           },
+"has_role":
+{ Args: { "p_church": string,"p_roles": (Database["public"]['Enums']["app_role"])[],"p_scope_id"?: string }; Returns: boolean
+                           },
+"in_scope":
+{ Args: { "p_membership": string }; Returns: boolean
+                           },
+"is_principal_pastor":
+{ Args: { "p_church": string }; Returns: boolean
                            }
           }
           Enums: {
