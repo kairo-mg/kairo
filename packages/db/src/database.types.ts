@@ -115,6 +115,9 @@ isOneToOne: false
                            },
 "is_principal_pastor":
 { Args: { "p_church": string }; Returns: boolean
+                           },
+"person_in_scope":
+{ Args: { "p_person": string }; Returns: boolean
                            }
           }
           Enums: {
