@@ -53,6 +53,20 @@ isOneToOne: false
       referencedColumns: ["community_id","id"]
     }
                   ]
+                },"login_attempts": {
+                  Row: {
+                    "cleared_at": string | null,"email_hash": string,"failed_at": string,"id": string,"kind": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cleared_at"?: string | null,"email_hash": string,"failed_at"?: string,"id"?: string,"kind": string
+                  }
+                  Update: {
+                    "cleared_at"?: string | null,"email_hash"?: string,"failed_at"?: string,"id"?: string,"kind"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"member_roles": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"granted_at": string,"id": string,"is_lead": boolean,"membership_id": string,"role": Database["public"]['Enums']["app_role"],"scope_id": string | null,"scope_type": string
@@ -164,6 +178,9 @@ isOneToOne: false
 "can_read_audit_row":
 { Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
                            },
+"clear_login_failures":
+{ Args: { "p_email": string,"p_kind": string }; Returns: undefined
+                           },
 "create_first_invitation":
 { Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string }; Returns: string
                            },
@@ -192,8 +209,24 @@ isOneToOne: false
 "is_principal_pastor":
 { Args: { "p_church": string }; Returns: boolean
                            },
+"lockout_notification_recipients":
+{ Args: { "p_community": string,"p_email": string }; Returns: {
+              "email": string,"first_name": string
+            }[]
+                           },
+"login_locked_until":
+{ Args: { "p_email": string,"p_kind": string }; Returns: string
+                           },
+"login_lockout_rule":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "lock_duration": string,"max_failures": number,"window_duration": string
+            }[]
+                           },
 "person_in_scope":
 { Args: { "p_person": string }; Returns: boolean
+                           },
+"register_login_failure":
+{ Args: { "p_email": string,"p_kind": string }; Returns: boolean
                            },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
