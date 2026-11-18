@@ -49,3 +49,18 @@ describe("lireStatutSupabase", () => {
     expect(lireStatutSupabase("")).toHaveProperty("erreur");
   });
 });
+
+describe("lireStatutSupabase : Mailpit (V02-09)", () => {
+  it("lit l'adresse de Mailpit quand elle est là", () => {
+    const sortie = JSON.stringify({
+      API_URL: "http://127.0.0.1:54321",
+      PUBLISHABLE_KEY: "sb_publishable_x",
+      MAILPIT_URL: "http://127.0.0.1:54324",
+    });
+    expect(lireStatutSupabase(sortie)).toEqual({
+      url: "http://127.0.0.1:54321",
+      cle: "sb_publishable_x",
+      mailpit: "http://127.0.0.1:54324",
+    });
+  });
+});

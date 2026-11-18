@@ -24,6 +24,9 @@ if (status.status === 0) {
   } else {
     env.NEXT_PUBLIC_SUPABASE_URL ??= lu.url;
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??= lu.cle;
+    // Courriels de l'application en local (V02-09) : vers Mailpit, avec un expéditeur de test
+    if (lu.mailpit) env.MAILPIT_API_URL ??= lu.mailpit;
+    env.EMAIL_FROM ??= "Kaïro (local) <no-reply@kairo.local>";
   }
 } else {
   console.warn(
