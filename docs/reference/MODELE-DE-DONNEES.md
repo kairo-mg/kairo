@@ -101,7 +101,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 
 | Table | Colonnes clés | Lecteurs |
 | --- | --- | --- |
-| `audit_log` | `actor_person_id`, `table_name`, `row_id`, `action`, `before jsonb`, `after jsonb`, `at` · **aucune modification possible** | Super admin, lecture seule |
+| `audit_log` | `community_id`, `church_id` (nul pour une ligne de communauté), `actor_user_id`, `actor_person_id`, `actor_db_role`, `table_name`, `row_id`, `action` (`insert`, `update`, `archive`, `delete`, `read_sensitive`), `before jsonb`, `after jsonb`, `masked` (tables sensibles : noms des colonnes seulement), `at` · **aucune modification possible**, pas même par `service_role` ni le propriétaire | Super admin de l'église, lecture seule |
 
 ## Console Kaïro (1.1.0, 1.3.0, 1.4.0) · schéma `kairo`
 
