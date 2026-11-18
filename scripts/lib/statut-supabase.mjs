@@ -23,7 +23,10 @@ export function lireStatutSupabase(sortie) {
       const json = JSON.parse(candidat);
       if (typeof json.API_URL === "string" && typeof json.PUBLISHABLE_KEY === "string") {
         const mailpit = typeof json.MAILPIT_URL === "string" ? json.MAILPIT_URL : undefined;
-        return { url: json.API_URL, cle: json.PUBLISHABLE_KEY, mailpit };
+        // La clé secrète de la base LOCALE (jetable) : pour l'activation des comptes invités en local et en CI (V02-10).
+        // Jamais affichée, jamais dans une erreur.
+        const secrete = typeof json.SECRET_KEY === "string" ? json.SECRET_KEY : undefined;
+        return { url: json.API_URL, cle: json.PUBLISHABLE_KEY, mailpit, secrete };
       }
       const champs = Object.keys(json).join(", ");
       return { erreur: `JSON lu, mais API_URL ou PUBLISHABLE_KEY absent (champs : ${champs})` };
