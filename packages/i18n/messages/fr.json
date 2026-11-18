@@ -39,7 +39,8 @@
       "erreurFiche": "Ce compte n'a pas de fiche à {eglise}. Adressez-vous à l'accueil de votre église.",
       "erreurLien": "Ce lien de connexion n'est plus valable. Demandez un nouveau code.",
       "erreurTechnique": "Nous n'avons pas pu vous connecter pour le moment. Réessayez dans quelques instants.",
-      "continuer": "Connexion réussie. Continuer vers l'accueil"
+      "continuer": "Connexion réussie. Continuer vers l'accueil",
+      "erreurBloque": "Trop d'essais. Attendez 15 minutes, puis demandez un nouveau code."
     }
   },
   "fidele": {
@@ -65,7 +66,8 @@
       "continuer": "Connexion réussie. Continuer vers l'administration",
       "logo": "Logo de {eglise}",
       "marque": "Administration",
-      "reserve": "Accès réservé aux personnes invitées par un administrateur."
+      "reserve": "Accès réservé aux personnes invitées par un administrateur.",
+      "erreurBloque": "Trop d'essais. La connexion de ce compte est bloquée pendant 15 minutes ; le super admin de l'église est prévenu."
     },
     "accueil": {
       "titreOnglet": "Administration · {eglise}",
@@ -134,6 +136,14 @@
       "erreurConfirmation": "Les deux mots de passe ne sont pas identiques.",
       "erreurCode": "Ce code n'est pas valide. Vérifiez l'heure de votre téléphone, puis saisissez le nouveau code.",
       "erreurTechnique": "L'activation n'a pas pu se faire pour le moment. Réessayez dans quelques instants."
+    },
+    "blocage": {
+      "courriel": {
+        "sujet": "Connexion bloquée · {eglise}",
+        "bonjour": "Bonjour {prenom},",
+        "texte": "Après 5 essais manqués, la connexion à l'administration de {eglise} avec le courriel {email} est bloquée pendant 15 minutes.",
+        "conseil": "Si cette personne n'essayait pas de se connecter, prévenez-la et vérifiez ses accès. Personne d'autre n'est averti."
+      }
     }
   }
 }

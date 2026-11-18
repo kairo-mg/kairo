@@ -88,9 +88,11 @@ export function FormulaireConnexion({ eglise, erreurInitiale }: Props) {
       ? t("erreurCode")
       : etat.erreur === "fiche"
         ? t("erreurFiche", { eglise })
-        : etat.erreur === "technique"
-          ? t("erreurTechnique")
-          : null;
+        : etat.erreur === "bloque"
+          ? t("erreurBloque")
+          : etat.erreur === "technique"
+            ? t("erreurTechnique")
+            : null;
 
   return (
     <div className="flex flex-col gap-4">

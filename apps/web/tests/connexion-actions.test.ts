@@ -15,10 +15,20 @@ vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/community", () => ({ getCurrentCommunity }));
 vi.mock("../lib/auth", () => ({ findPersonInCommunity }));
 vi.mock("next/headers", () => ({ headers }));
+const blocage = vi.hoisted(() => ({
+  estBloque: vi.fn(),
+  noterEchec: vi.fn(),
+  effacerEchecs: vi.fn(),
+}));
+vi.mock("../lib/securite/blocage", () => blocage);
 
 import { actionConnexion } from "../app/(auth)/connexion/actions";
 
-const COMMUNAUTE = { id: "0a000000-0000-4000-8000-000000000001", name: "Vases d'honneur" };
+const COMMUNAUTE = {
+  id: "0a000000-0000-4000-8000-000000000001",
+  name: "Vases d'honneur",
+  cell: "ca-central",
+};
 const auth = {
   signInWithOtp: vi.fn(),
   verifyOtp: vi.fn(),
@@ -38,6 +48,9 @@ beforeEach(() => {
   getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
   headers.mockResolvedValue(new Headers({ host: "vdh.localhost:3000" }));
   auth.signInWithOtp.mockResolvedValue({ data: {}, error: null });
+  blocage.estBloque.mockResolvedValue(false);
+  blocage.noterEchec.mockResolvedValue(false);
+  blocage.effacerEchecs.mockResolvedValue(undefined);
 });
 
 describe("étape 1 : demander un code", () => {
@@ -205,5 +218,56 @@ describe("intention", () => {
     expect(etat).toEqual({ etape: "courriel" });
     expect(auth.signInWithOtp).not.toHaveBeenCalled();
     expect(auth.verifyOtp).not.toHaveBeenCalled();
+  });
+});
+
+describe("blocage après 5 codes faux (V02-17)", () => {
+  const code = (valeur: string) =>
+    formulaire({ intention: "code", email: "fidele@test.local", code: valeur });
+
+  it("courriel bloqué : refus AVANT Supabase, même avec le bon code", async () => {
+    blocage.estBloque.mockResolvedValue(true);
+    expect(
+      await actionConnexion({ etape: "code", email: "fidele@test.local" }, code("920236")),
+    ).toEqual({
+      etape: "code",
+      email: "fidele@test.local",
+      erreur: "bloque",
+    });
+    expect(auth.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("le 5e code faux bloque", async () => {
+    auth.verifyOtp.mockResolvedValue({ data: { user: null }, error: { code: "otp_expired" } });
+    blocage.noterEchec.mockResolvedValue(true);
+    expect(
+      await actionConnexion({ etape: "code", email: "fidele@test.local" }, code("111111")),
+    ).toEqual({
+      etape: "code",
+      email: "fidele@test.local",
+      erreur: "bloque",
+    });
+    expect(blocage.noterEchec).toHaveBeenCalledWith(
+      "ca-central",
+      "fidele@test.local",
+      "email_code",
+    );
+  });
+
+  it("un code juste remet le compteur à zéro", async () => {
+    auth.verifyOtp.mockResolvedValue({
+      data: { user: { id: "ab000000-0000-4000-8000-000000000009" } },
+      error: null,
+    });
+    findPersonInCommunity.mockResolvedValue({
+      id: "ad000000-0000-4000-8000-000000000009",
+      firstName: "Fidèle",
+    });
+    await actionConnexion({ etape: "code", email: "fidele@test.local" }, code("920236"));
+    expect(blocage.effacerEchecs).toHaveBeenCalledWith(
+      "ca-central",
+      "fidele@test.local",
+      "email_code",
+    );
   });
 });

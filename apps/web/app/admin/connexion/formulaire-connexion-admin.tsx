@@ -35,9 +35,11 @@ export function FormulaireConnexionAdmin({ eglise }: { eglise: string }) {
       ? t("erreurIdentifiants")
       : etat.erreur === "acces"
         ? t("erreurAcces", { eglise })
-        : etat.erreur === "technique"
-          ? t("erreurTechnique")
-          : null;
+        : etat.erreur === "bloque"
+          ? t("erreurBloque")
+          : etat.erreur === "technique"
+            ? t("erreurTechnique")
+            : null;
 
   return (
     <form action={envoyer} className="flex flex-col gap-4" noValidate>

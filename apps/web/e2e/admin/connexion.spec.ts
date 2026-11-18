@@ -49,15 +49,38 @@ test("pasteur : connexion, administration, déconnexion", async ({ page, context
 });
 
 test("mauvais mot de passe et compte inconnu : le MÊME message", async ({ page }) => {
-  await seConnecter(page, "pasteur@test.local", "pas-le-bon-mot-de-passe");
+  await seConnecter(page, "adjoint@test.local", "pas-le-bon-mot-de-passe");
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
     "Courriel ou mot de passe incorrect.",
   );
-  await seConnecter(page, "personne@test.local");
+  await seConnecter(page, `personne-${Date.now()}@test.local`);
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
     "Courriel ou mot de passe incorrect.",
   );
   await expect(page).toHaveURL("http://vdh.localhost:3000/admin/connexion");
+  // Puis le bon mot de passe : la connexion réussie remet le compteur d'essais à zéro (V02-17). Sans cela, relancer
+  // les tests (quatre appareils, plusieurs passages) finirait par bloquer ce compte de test.
+  await seConnecter(page, "adjoint@test.local");
+  await expect(page).toHaveURL("http://vdh.localhost:3000/admin");
+});
+
+test("5 essais manqués : le compte est bloqué 15 minutes, même avec le bon mot de passe (V02-17)", async ({
+  page,
+}, info) => {
+  // Un courriel propre à ce passage et à cet appareil : un compte inconnu se bloque comme un vrai (rien n'est révélé)
+  const adresse = `essais-${info.project.name}-${Date.now()}@test.local`;
+  for (let essai = 1; essai <= 4; essai++) {
+    await seConnecter(page, adresse, `faux-${essai}`);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      "Courriel ou mot de passe incorrect.",
+    );
+  }
+  await seConnecter(page, adresse, "faux-5");
+  const bloque =
+    "Trop d'essais. La connexion de ce compte est bloquée pendant 15 minutes ; le super admin de l'église est prévenu.";
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(bloque);
+  await seConnecter(page, adresse, MOT_DE_PASSE);
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(bloque);
 });
 
 test("fidèle sans rôle : pas d'accès, pas de session", async ({ page }) => {
