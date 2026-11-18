@@ -43,6 +43,15 @@ gh pr checks 42 && gh pr merge 42 --squash --delete-branch
 
 Après la fusion : `git checkout main && git pull && git branch -d feat/V04-03-qr-tournant`.
 
+**Si la demande contenait une migration**, la lancer ensuite sur la préproduction : l'interrupteur automatique (`STAGING_MIGRATIONS`) est éteint, donc rien ne part tout seul. Sinon, la préproduction tourne avec un code plus récent que sa base, et peut tomber en panne.
+
+```bash
+gh workflow run "Migrations vers la préproduction" --ref main
+gh run watch "$(gh run list --workflow "Migrations vers la préproduction" --limit 1 --json databaseId --jq '.[0].databaseId')"
+```
+
+Lire le `--dry-run` dans le journal, puis vérifier la préproduction. Seul un humain lance cette commande (`CLAUDE.md` : jamais de commande sur la préproduction par Claude Code).
+
 ## Règles d'or
 
 1. **On ne pousse jamais directement sur `main`**. Attention : rien ne l'empêche techniquement (pas de protection de branche sur notre offre, décision 23) ; c'est une règle d'équipe.
