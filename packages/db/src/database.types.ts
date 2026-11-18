@@ -19,6 +19,60 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"member_roles": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"granted_at": string,"id": string,"is_lead": boolean,"membership_id": string,"role": Database["public"]['Enums']["app_role"],"scope_id": string | null,"scope_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"granted_at"?: string,"id"?: string,"is_lead"?: boolean,"membership_id": string,"role": Database["public"]['Enums']["app_role"],"scope_id"?: string | null,"scope_type"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"granted_at"?: string,"id"?: string,"is_lead"?: boolean,"membership_id"?: string,"role"?: Database["public"]['Enums']["app_role"],"scope_id"?: string | null,"scope_type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_roles_community_id_church_id_membership_id_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    }
+                  ]
+                },"memberships": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"consent_at": string | null,"consent_version": string | null,"created_at": string,"id": string,"is_home_church": boolean,"joined_at": string,"person_id": string,"status": Database["public"]['Enums']["membership_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"id"?: string,"is_home_church"?: boolean,"joined_at"?: string,"person_id": string,"status": Database["public"]['Enums']["membership_status"]
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"id"?: string,"is_home_church"?: boolean,"joined_at"?: string,"person_id"?: string,"status"?: Database["public"]['Enums']["membership_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "memberships_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
+                },"persons": {
+                  Row: {
+                    "birth_date": string | null,"community_id": string,"created_at": string,"email": string | null,"first_name": string,"id": string,"last_name": string,"locale": string,"phone": string | null,"sex": string | null,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "birth_date"?: string | null,"community_id": string,"created_at"?: string,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"locale"?: string,"phone"?: string | null,"sex"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "birth_date"?: string | null,"community_id"?: string,"created_at"?: string,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"locale"?: string,"phone"?: string | null,"sex"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"territories": {
                   Row: {
                     "archived_at": string | null,"community_id": string,"created_at": string,"id": string,"level": string,"name": string,"parent_id": string | null
@@ -52,7 +106,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            [_ in never]: never
+            "app_role": "super_admin"|"pastor"|"treasurer"|"tribe_leader"|"dept_leader"|"media"|"welcome"|"member","membership_status": "visitor"|"newcomer"|"assembly"|"member"|"child"|"transferred"|"left"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -168,7 +222,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            
+            "app_role": ["super_admin", "pastor", "treasurer", "tribe_leader", "dept_leader", "media", "welcome", "member"],"membership_status": ["visitor", "newcomer", "assembly", "member", "child", "transferred", "left"]
           }
         }
 } as const
