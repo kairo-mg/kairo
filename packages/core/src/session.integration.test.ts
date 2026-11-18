@@ -10,6 +10,7 @@ import { createSessionClient, type SessionCookies } from "@kairo/db";
 import type { TestContext } from "vitest";
 import { describe, expect, it } from "vitest";
 import { createCells } from "./cells";
+import { toSessionUser } from "./session";
 
 type Reponse = { status: number };
 const globale = globalThis as unknown as {
@@ -134,6 +135,12 @@ describe("session (Supabase Auth, base locale)", () => {
     expect(error).toBeNull();
     expect(data?.claims.sub).toBe(COMPTE.id);
     expect(data?.claims.aal).toBe("aal1");
+    // Notre lecture des revendications (toSessionUser) accepte bien celles d'un VRAI jeton de Supabase
+    expect(toSessionUser(data?.claims)).toEqual({
+      userId: COMPTE.id,
+      aal: "aal1",
+      sessionId: expect.any(String),
+    });
   });
 
   it("sans cookie : aucune session", async (ctx) => {

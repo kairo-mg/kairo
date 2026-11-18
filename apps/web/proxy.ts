@@ -1,5 +1,6 @@
 import { routeByHost } from "@kairo/core";
 import { NextResponse, type NextRequest } from "next/server";
+import { avecSession } from "./lib/supabase/proxy";
 
 // Depuis Next.js 16, « middleware » s'appelle « proxy » (fichier proxy.ts, exécuté sur Node.js).
 // Il tourne AVANT chaque page et répond à une seule question : « à quelle communauté appartient cette adresse ? ».
@@ -7,9 +8,10 @@ import { NextResponse, type NextRequest } from "next/server";
 //   - adresse inconnue  -> page neutre « Adresse inconnue » (404) ;
 //   - base en panne     -> page neutre 503. Jamais « Adresse inconnue » : une panne n'est pas une erreur de la personne.
 //
-// Il ne transmet RIEN aux pages (ni en-tête, ni cookie) : un cookie est écrit par le client, et un en-tête interne
-// n'est sûr que si le proxy passe sur toutes les routes. Les pages relisent la communauté depuis le même
-// en-tête host (V01-10) ; la recherche est mise en cache.
+// Il ne transmet aux pages AUCUNE information sur la communauté (ni en-tête, ni cookie) : un cookie est écrit par le
+// client, et un en-tête interne n'est sûr que si le proxy passe sur toutes les routes. Les pages relisent la
+// communauté depuis le même en-tête host (V01-10) ; la recherche est mise en cache.
+// Seule exception : les cookies de SESSION rafraîchis (V02-01), écrits par Supabase Auth, pour la page et le navigateur.
 
 const NOINDEX = "noindex, nofollow";
 
@@ -38,7 +40,8 @@ export async function proxy(request: NextRequest) {
 
   let response: NextResponse;
   if (decision.kind === "serve") {
-    response = NextResponse.next();
+    // La session de la personne est rafraîchie ici, avant la page (V02-01, lib/supabase/proxy.ts)
+    response = await avecSession(request, decision.community);
   } else if (decision.kind === "unknown") {
     response = neutre(request, "/adresse-inconnue", 404);
   } else {
