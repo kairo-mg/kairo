@@ -3,6 +3,7 @@
 import { loginCodeSchema, loginEmailSchema, originFromHost } from "@kairo/core";
 import { headers } from "next/headers";
 import { findPersonInCommunity } from "../../../lib/auth";
+import { effacerEchecs, estBloque, noterEchec } from "../../../lib/securite/blocage";
 import { getCurrentCommunity } from "../../../lib/community";
 import { getServerSupabase } from "../../../lib/supabase/server";
 
@@ -19,7 +20,7 @@ import { getServerSupabase } from "../../../lib/supabase/server";
 
 export type EtatConnexion =
   | { etape: "courriel"; erreur?: "courriel" | "technique" }
-  | { etape: "code"; email: string; erreur?: "code" | "fiche" | "technique" }
+  | { etape: "code"; email: string; erreur?: "code" | "fiche" | "bloque" | "technique" }
   | { etape: "connecte" };
 
 function journaliser(evenement: string, code: string | undefined) {
@@ -75,8 +76,13 @@ async function verifierCode(formulaire: FormData): Promise<EtatConnexion> {
     return { etape: "code", email: email.data, erreur: "technique" };
   }
 
+  // V02-17 : 5 codes faux en 15 minutes bloquent ce courriel 15 minutes (un code de 6 chiffres se devine moins vite).
+  // Pas d'alerte ici : l'espace des fidèles n'a pas de super admin à prévenir (seulement l'administration).
   let userId: string | undefined;
   try {
+    if (await estBloque(community.cell, email.data, "email_code")) {
+      return { etape: "code", email: email.data, erreur: "bloque" };
+    }
     const { data, error } = await supabase.auth.verifyOtp({
       email: email.data,
       token: code.data,
@@ -84,8 +90,10 @@ async function verifierCode(formulaire: FormData): Promise<EtatConnexion> {
     });
     if (error !== null) {
       journaliser("connexion.code_refuse", error.code);
-      return { etape: "code", email: email.data, erreur: "code" };
+      const vientDeBloquer = await noterEchec(community.cell, email.data, "email_code");
+      return { etape: "code", email: email.data, erreur: vientDeBloquer ? "bloque" : "code" };
     }
+    await effacerEchecs(community.cell, email.data, "email_code");
     userId = data.user?.id;
   } catch {
     journaliser("connexion.code_refuse", "exception");

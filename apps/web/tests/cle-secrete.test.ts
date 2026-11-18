@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 // Règle 3 : la clé secrète ne doit JAMAIS atteindre le navigateur. Garde-fou : aucun fichier « use client » n'importe
 // le module de la clé secrète, et seuls les fichiers prévus l'importent (une nouvelle utilisation doit être justifiée).
 const RACINE = join(import.meta.dirname, "..");
-const AUTORISES = ["app/admin/invitation/actions.ts"];
+// Chaque ajout doit être justifié dans le fichier concerné (règle 3)
+const AUTORISES = ["app/admin/invitation/actions.ts", "lib/securite/blocage.ts"];
 
 function fichiers(dossier: string): string[] {
   return readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
