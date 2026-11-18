@@ -1,7 +1,7 @@
 -- V02-10 · Activation : accept_invitation (aal2, bon courriel, invitation en attente) et codes de secours.
 -- Sur les données de test (seed.sql) et les aides de _helpers.sql. Comment lancer : pnpm db:reset puis pnpm test:db.
 begin;
-select plan(22);
+select plan(25);
 
 -- Préparation : le super admin invite deux personnes ; leurs comptes existent (créés à l'étape du mot de passe)
 select tests.authenticate_as('superadmin@test.local');
@@ -96,6 +96,18 @@ select is((select count(*)::int from public.mfa_recovery_codes where user_id = '
   'dix codes valables : la nouvelle série');
 select is((select count(*)::int from public.mfa_recovery_codes where user_id = '00000000-0000-0000-0000-0000000a0001' and replaced_at is not null), 10,
   'l''ancienne série est datée « remplacée », pas effacée');
+
+-- ---------------------------------------------------------------------------
+-- 4. auth_user_id_by_email : la clé secrète seulement
+-- ---------------------------------------------------------------------------
+select is(has_function_privilege('authenticated', 'public.auth_user_id_by_email(text)', 'execute'), false,
+  'un compte de l''application ne peut pas chercher un compte par courriel');
+select is(has_function_privilege('anon', 'public.auth_user_id_by_email(text)', 'execute'), false,
+  'non connecté : non plus');
+set local role service_role;
+select is(public.auth_user_id_by_email(' Nouvelle@Test.Local '), '00000000-0000-0000-0000-0000000a0001'::uuid,
+  'la clé secrète retrouve le compte d''un courriel (majuscules et espaces ignorées)');
+reset role;
 
 select * from finish();
 rollback;

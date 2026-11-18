@@ -142,6 +142,26 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------------------
+-- 4. auth_user_id_by_email : le compte d'un courriel, pour l'étape du mot de passe (clé secrète SEULEMENT)
+--    Une personne invitée peut déjà avoir un compte (une fidèle qui devient responsable). Le serveur, avec la clé
+--    secrète, lui donne alors un mot de passe au lieu de créer un second compte. Le schéma auth n'est pas exposé par
+--    l'API : cette fonction est la seule porte, et seul service_role l'ouvre. Ce n'est PAS une prise de contrôle :
+--    seul celui qui a reçu l'invitation dans CETTE boîte de courriel a le jeton.
+-- ---------------------------------------------------------------------------
+create function public.auth_user_id_by_email(p_email text)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select u.id from auth.users u where lower(u.email) = lower(btrim(p_email)) limit 1;
+$$;
+
+revoke all on function public.auth_user_id_by_email(text) from public, anon, authenticated, service_role;
+grant execute on function public.auth_user_id_by_email(text) to service_role;
+
 revoke all on function public.accept_invitation(text) from public, anon, authenticated, service_role;
 revoke all on function public.store_recovery_codes(text[]) from public, anon, authenticated, service_role;
 grant execute on function public.accept_invitation(text) to authenticated;

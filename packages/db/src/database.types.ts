@@ -158,6 +158,9 @@ isOneToOne: false
               "id": string,"is_super_admin": boolean,"name": string,"timezone": string
             }[]
                            },
+"auth_user_id_by_email":
+{ Args: { "p_email": string }; Returns: string
+                           },
 "can_read_audit_row":
 { Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
                            },
