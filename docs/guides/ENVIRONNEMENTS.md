@@ -67,3 +67,38 @@ job CI « migrate-production » (déclenché à la main, approuvé) ──► ka
 ```
 
 Personne ne lance `supabase db push` sur la préproduction ou la production depuis son ordinateur.
+
+## Mettre la préproduction à jour (0.2.0)
+
+À faire **par un humain**, dans cet ordre : Claude Code n'agit jamais sur la préproduction ni sur la production (`CLAUDE.md`), et ces réglages ne passent pas par les migrations. **Les mêmes étapes serviront à la production (0.8.0).** Cocher au fur et à mesure.
+
+**1. La base : les migrations en attente** (V01-20 à V02-10)
+- [ ] `gh workflow run "Migrations vers la préproduction" --ref main`, puis `gh run watch` sur l'exécution : lire le `--dry-run` (la liste des migrations), vérifier qu'il finit en vert.
+- [ ] Recoller `supabase/seed-preprod.sql` dans l'éditeur SQL (il donne maintenant sa cellule à la communauté de test, décision 24 ; il ne fait rien s'il est déjà passé).
+
+**2. Vercel → Settings → Environment Variables, environnement « Preview » seulement**
+
+| Variable | Valeur | Où la trouver |
+| --- | --- | --- |
+| `SUPABASE_SECRET_KEY` | La clé **secrète** de `kairo-staging` | Supabase → Project Settings → API Keys → *Secret keys*. **Serveur seulement** : jamais de préfixe `NEXT_PUBLIC_` (le test de V01-16 le refuse dans le code ; dans Vercel, c'est à vous d'y veiller) |
+| `RESEND_API_KEY` | Une clé Resend **d'envoi seulement** (« Sending access ») | Resend → API Keys |
+| `EMAIL_FROM` | `Kaïro <no-reply@VOTRE-DOMAINE>` | Un domaine **vérifié** chez Resend (étape 4) |
+
+- [ ] Les trois variables ajoutées, puis **redéployer** l'aperçu (Deployments → Redeploy) : une variable n'est lue qu'au déploiement.
+- [ ] Une copie de chaque secret dans le coffre partagé (règle 3 des secrets, plus haut).
+
+**3. Supabase → tableau de bord de `kairo-staging`**
+- [ ] **Authentication → Sign In / Providers** : « Allow new users to sign up » **désactivé** (décision 19, V02-01). *Déjà fait le 18 novembre 2026 : vérifier.*
+- [ ] **Authentication → Sign In / Providers → Email** : « Email OTP Expiration » à **600** secondes ; « Minimum password length » à **12** (V02-07, V02-10).
+- [ ] **Authentication → Multi-Factor** : **TOTP (App Authenticator)** activé, inscription et vérification (V02-10).
+- [ ] **Authentication → Email Templates → Magic Link** : sujet « Votre code de connexion », contenu de `supabase/templates/connexion.html` (V02-07).
+- [ ] **Authentication → URL Configuration → Redirect URLs** : l'adresse de chaque communauté de test suivie de `/**` (V02-07).
+- [ ] **Authentication → Emails → SMTP** : brancher Resend (hôte `smtp.resend.com`, port 465, utilisateur `resend`, mot de passe = la clé Resend). Sans lui, Supabase n'envoie que quelques courriels par heure, et seulement aux membres de l'équipe Supabase.
+
+**4. Resend**
+- [ ] Ajouter et **vérifier le domaine d'envoi** (enregistrements SPF, DKIM et DMARC chez le registraire du domaine, décision 6).
+
+**5. Vérifier sur l'aperçu de `main`**
+- [ ] La page de connexion s'affiche (et non « Service indisponible ») : les migrations sont passées.
+- [ ] Une connexion par code arrive dans une vraie boîte de courriel.
+- [ ] Inviter, activer et se connecter avec un compte de l'administration demande d'abord un **premier super admin** dans la communauté de test : le script `pnpm admin:invite-first` n'existe pas encore (V02-09, à faire avant la 0.8.0). En attendant, on peut l'inviter par l'éditeur SQL avec `create_first_invitation` (voir la migration `invitations`).
