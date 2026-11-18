@@ -104,4 +104,6 @@ Pour chaque table sensible, la CI doit prouver ce tableau (extrait du cahier, se
 | Oublier `with check` | On peut déplacer une ligne vers une autre église | `with check` sur chaque politique `insert` et `update` |
 | Fonction `SECURITY DEFINER` sans `search_path` | Détournement possible de la fonction | `set search_path = ''` |
 | Vue sans `security_invoker` | La vue contourne la RLS des tables | `create view … with (security_invoker = true)` |
+| Droits par défaut de Supabase : `TRUNCATE` (et `TRIGGER`, `REFERENCES`, `MAINTAIN`) pour `anon` et `authenticated` | **`TRUNCATE` ne passe pas par la RLS** : un compte qui ne voit aucune ligne peut vider la table | Retirés sur toutes les tables de `public` et dans les droits par défaut (V02-04) ; garde-fou `privileges.test.sql` |
+| Ouvrir l'écriture « en attendant » | Un chemin d'écriture sans les garde-fous de sa tâche (rôles sensibles, invitations) | `insert`, `update`, `delete` retirés tant que la tâche qui écrit n'est pas faite ; elle redonne le droit explicitement, avec ses tests |
 | Politique lente (sous-requête par ligne) | Tableau de bord lent | Fonctions `STABLE`, index sur les colonnes des conditions |
