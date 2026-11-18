@@ -94,7 +94,7 @@ Fiche : [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md)
 
 | ID | Tâche | Prio. | Qui | Est. | État |
 | --- | --- | --- | --- | --- | --- |
-| V02-01 | Supabase Auth avec `@supabase/ssr` : clients serveur, navigateur, middleware | E | A | 3 h | En relecture (#62) |
+| V02-01 | Supabase Auth avec `@supabase/ssr` : clients serveur, navigateur, middleware | E | A | 3 h | Fait (#62) |
 | V02-02 | Migration : `persons`, `memberships` (avec l'énumération de statuts complète), `member_roles` | E | B | 4 h | À faire |
 | V02-03 | Fonctions SQL d'autorisation : `current_person_id()`, `has_role()`, `in_scope()` | E | B | 4 h | À faire |
 | V02-04 | Politiques RLS de `persons`, `memberships`, `member_roles` | E | B | 4 h | À faire |
