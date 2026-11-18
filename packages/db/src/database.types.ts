@@ -136,6 +136,11 @@ isOneToOne: false
             "admin_church_ids":
 { Args: { "p_community": string }; Returns: string[]
                            },
+"admin_churches":
+{ Args: { "p_community": string }; Returns: {
+              "id": string,"is_super_admin": boolean,"name": string,"timezone": string
+            }[]
+                           },
 "can_read_audit_row":
 { Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
                            },

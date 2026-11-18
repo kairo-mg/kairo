@@ -226,6 +226,40 @@ grant execute on function public.create_first_invitation(uuid, text, text, text,
 grant execute on function public.invitation_by_token(text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------------
+-- 4 bis. Les églises que j'administre, avec ce dont l'écran a besoin (V02-09 ; servira au choix de l'église, V02-13)
+--    Le schéma kairo reste fermé à l'API : cette fonction ne rend que les églises où la personne connectée a un rôle
+--    d'administration (mêmes règles que admin_church_ids), avec leur nom, leur FUSEAU (règle 7 : les dates s'affichent
+--    dans le fuseau de l'église, jamais celui du serveur) et si elle y est super admin.
+-- ---------------------------------------------------------------------------
+create function public.admin_churches(p_community uuid)
+returns table (id uuid, name text, timezone text, is_super_admin boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select c.id, c.name, c.timezone, bool_or(r.role = 'super_admin')
+  from public.member_roles r
+  join public.memberships m on m.id = r.membership_id
+  join public.persons p on p.id = m.person_id
+  join kairo.churches c on c.id = r.church_id
+  join kairo.communities co on co.id = c.community_id
+  where p.user_id = (select auth.uid())
+    and r.community_id = p_community
+    and r.role <> 'member'
+    and r.archived_at is null
+    and m.archived_at is null
+    and c.archived_at is null
+    and co.status = 'active'
+    and co.archived_at is null
+  group by c.id, c.name, c.timezone
+  order by c.name;
+$$;
+
+revoke all on function public.admin_churches(uuid) from public, anon, authenticated, service_role;
+grant execute on function public.admin_churches(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- 5. Journal d'audit (V02-06)
 -- ---------------------------------------------------------------------------
 create trigger audit after insert or update or delete on public.invitations

@@ -2,7 +2,7 @@
 -- Sur les données de test (seed.sql) et les aides de _helpers.sql. Comment lancer : pnpm db:reset puis pnpm test:db.
 -- Les empreintes de jetons sont calculées ici : encode(sha256('…'), 'hex').
 begin;
-select plan(31);
+select plan(35);
 
 -- ---------------------------------------------------------------------------
 -- 1. Le super admin de Saint-Hyacinthe invite
@@ -165,6 +165,28 @@ select lives_ok(
   'une nouvelle église sans super admin : Kaïro invite le premier'
 );
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- 5. admin_churches : les églises que j'administre, avec leur fuseau
+-- ---------------------------------------------------------------------------
+select tests.authenticate_as('superadmin@test.local');
+select results_eq(
+  $$ select name || ' | ' || timezone || ' | ' || is_super_admin::text from public.admin_churches('0a000000-0000-4000-8000-000000000001') $$,
+  array['Vases d''honneur Saint-Hyacinthe | America/Toronto | true'],
+  'super admin : son église, son fuseau, et qu''il y est super admin'
+);
+select tests.clear_authentication();
+select tests.authenticate_as('accueil@test.local');
+select results_eq(
+  $$ select is_super_admin from public.admin_churches('0a000000-0000-4000-8000-000000000001') $$,
+  array[false],
+  'accueil : son église, sans être super admin'
+);
+select tests.clear_authentication();
+select tests.authenticate_as('fidele@test.local');
+select is_empty($$ select * from public.admin_churches('0a000000-0000-4000-8000-000000000001') $$, 'fidèle : aucune église');
+select tests.clear_authentication();
+select is(has_function_privilege('anon', 'public.admin_churches(uuid)', 'execute'), false, 'anon ne peut pas l''appeler');
 
 select * from finish();
 rollback;
