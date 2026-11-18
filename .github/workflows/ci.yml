@@ -65,6 +65,10 @@ jobs:
         run: pnpm supabase start
       - name: Recréer la base (migrations et données de test)
         run: pnpm db:reset
+      # Les types générés (packages/db/src/database.types.ts) doivent correspondre aux migrations : le code s'appuie
+      # dessus (énumérations des rôles et des statuts, V02-02). Une migration sans « pnpm db:types » échoue ici.
+      - name: Les types de la base sont à jour
+        run: pnpm db:types && git diff --exit-code -- packages/db/src/database.types.ts
       - name: Tests RLS (pgTAP)
         run: pnpm test:db
       # CI=true : sans base joignable, le test d'intégration ÉCHOUE au lieu de s'ignorer.
