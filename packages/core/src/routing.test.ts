@@ -14,6 +14,7 @@ const COMMUNAUTE = {
   logoPath: null,
   primaryColor: "#006C69",
   defaultLocale: "fr" as const,
+  cell: "ca-central",
   theme: {},
 };
 

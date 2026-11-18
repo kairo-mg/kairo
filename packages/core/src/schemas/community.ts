@@ -1,5 +1,6 @@
 import { LOCALES } from "@kairo/i18n";
 import { z } from "zod";
+import { regionSchema } from "./cell";
 import { themeSchema, type Theme } from "./theme";
 
 // La langue d'une communauté : les langues PRÉVUES, listées une seule fois dans packages/i18n (fr au pilote).
@@ -28,6 +29,8 @@ export const themeRowSchema = z.object({
   default_locale: localeSchema,
   // Les rôles de couleur autres que celui de primary_color (un objet, éventuellement vide)
   theme: themeSchema,
+  // La région de la cellule de la communauté, où vivent ses comptes (décision 24)
+  cell: regionSchema,
 });
 
 // La fonction renvoie zéro ou une ligne (le domaine est unique)
@@ -44,6 +47,8 @@ export type Community = {
   primaryColor: string | null;
   defaultLocale: Locale;
   theme: Theme;
+  // La région de sa cellule (« ca-central ») : la base où vivent ses comptes et ses sessions (décision 24)
+  cell: string;
 };
 
 export function toCommunity(row: ThemeRow): Community {
@@ -55,5 +60,6 @@ export function toCommunity(row: ThemeRow): Community {
     primaryColor: row.primary_color,
     defaultLocale: row.default_locale,
     theme: row.theme,
+    cell: row.cell,
   };
 }

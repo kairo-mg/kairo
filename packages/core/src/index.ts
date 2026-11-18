@@ -3,11 +3,12 @@ export {
   getCell,
   getControlPlane,
   getPublicStorageUrl,
+  getCellConfig,
   createCells,
   cellsConfigFromEnv,
   CellsError,
 } from "./cells";
-export type { ChurchRef, Cells, CellsConfig, Env } from "./cells";
+export type { ChurchRef, Cells, CellsConfig, DbConfig, Env } from "./cells";
 export { getCommunityByHost, createCommunityResolver } from "./community";
 export { decideRouting, resolveFallbackHost, resolvePreviewRule, routeByHost } from "./routing";
 export type { PreviewRule, RoutingDecision } from "./routing";

@@ -9,6 +9,7 @@ const VDH = {
   primary_color: "#006C69",
   default_locale: "fr",
   theme: {},
+  cell: "ca-central",
 };
 
 // Un résolveur avec une fausse base et une horloge qu'on avance à la main
@@ -45,6 +46,7 @@ describe("résultat", () => {
         primaryColor: "#006C69",
         defaultLocale: "fr",
         theme: {},
+        cell: "ca-central",
       },
     });
   });
