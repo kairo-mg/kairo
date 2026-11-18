@@ -33,6 +33,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"invitations": {
+                  Row: {
+                    "church_id": string,"community_id": string,"created_at": string,"email": string,"expires_at": string,"first_name": string,"id": string,"invited_by_person_id": string | null,"last_name": string,"revoked_at": string | null,"role": Database["public"]['Enums']["app_role"],"scope_id": string | null,"scope_type": string,"token_hash": string,"used_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"created_at"?: string,"email": string,"expires_at": string,"first_name": string,"id"?: string,"invited_by_person_id"?: string | null,"last_name": string,"revoked_at"?: string | null,"role": Database["public"]['Enums']["app_role"],"scope_id"?: string | null,"scope_type"?: string,"token_hash": string,"used_at"?: string | null
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"email"?: string,"expires_at"?: string,"first_name"?: string,"id"?: string,"invited_by_person_id"?: string | null,"last_name"?: string,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"scope_id"?: string | null,"scope_type"?: string,"token_hash"?: string,"used_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitations_community_id_invited_by_person_id_fkey"
+      columns: ["community_id","invited_by_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"member_roles": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"granted_at": string,"id": string,"is_lead": boolean,"membership_id": string,"role": Database["public"]['Enums']["app_role"],"scope_id": string | null,"scope_type": string
@@ -119,6 +139,12 @@ isOneToOne: false
 "can_read_audit_row":
 { Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
                            },
+"create_first_invitation":
+{ Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string }; Returns: string
+                           },
+"create_invitation":
+{ Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_role": Database["public"]['Enums']["app_role"],"p_token_hash": string }; Returns: string
+                           },
 "current_person_id":
 { Args: { "p_community": string }; Returns: string
                            },
@@ -133,11 +159,19 @@ isOneToOne: false
 "in_scope":
 { Args: { "p_membership": string }; Returns: boolean
                            },
+"invitation_by_token":
+{ Args: { "p_token_hash": string }; Returns: {
+              "church_id": string,"community_id": string,"email": string,"expires_at": string,"first_name": string,"id": string,"last_name": string,"role": Database["public"]['Enums']["app_role"]
+            }[]
+                           },
 "is_principal_pastor":
 { Args: { "p_church": string }; Returns: boolean
                            },
 "person_in_scope":
 { Args: { "p_person": string }; Returns: boolean
+                           },
+"revoke_invitation":
+{ Args: { "p_invitation": string }; Returns: undefined
                            }
           }
           Enums: {
