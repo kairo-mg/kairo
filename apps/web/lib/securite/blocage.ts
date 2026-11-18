@@ -8,7 +8,11 @@ import { createAdminClient } from "../supabase/admin";
 
 export type SorteDEssai = "password" | "email_code" | "totp";
 
-export async function estBloque(cellule: string, email: string, sorte: SorteDEssai): Promise<boolean> {
+export async function estBloque(
+  cellule: string,
+  email: string,
+  sorte: SorteDEssai,
+): Promise<boolean> {
   const { data, error } = await createAdminClient(cellule).rpc("login_locked_until", {
     p_email: email,
     p_kind: sorte,
@@ -18,7 +22,11 @@ export async function estBloque(cellule: string, email: string, sorte: SorteDEss
 }
 
 // Renvoie vrai si CET échec vient de déclencher le blocage (pour prévenir une seule fois)
-export async function noterEchec(cellule: string, email: string, sorte: SorteDEssai): Promise<boolean> {
+export async function noterEchec(
+  cellule: string,
+  email: string,
+  sorte: SorteDEssai,
+): Promise<boolean> {
   const { data, error } = await createAdminClient(cellule).rpc("register_login_failure", {
     p_email: email,
     p_kind: sorte,
@@ -27,7 +35,11 @@ export async function noterEchec(cellule: string, email: string, sorte: SorteDEs
   return data === true;
 }
 
-export async function effacerEchecs(cellule: string, email: string, sorte: SorteDEssai): Promise<void> {
+export async function effacerEchecs(
+  cellule: string,
+  email: string,
+  sorte: SorteDEssai,
+): Promise<void> {
   const { error } = await createAdminClient(cellule).rpc("clear_login_failures", {
     p_email: email,
     p_kind: sorte,
