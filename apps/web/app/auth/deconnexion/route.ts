@@ -23,5 +23,8 @@ export async function POST(request: NextRequest) {
   // Redirection RELATIVE : le navigateur la complète avec l'adresse de la communauté. L'adresse que le serveur croit
   // avoir (request.nextUrl) peut être son adresse interne (localhost:3000), jamais celle de l'église.
   // 303 : le navigateur suit avec un GET (et non un nouveau POST).
-  return new NextResponse(null, { status: 303, headers: { Location: "/connexion" } });
+  // La page de connexion de l'espace quitté (V02-08) : une liste fermée, jamais une adresse venue du formulaire
+  const espace = (await request.formData().catch(() => null))?.get("espace");
+  const destination = espace === "admin" ? "/admin/connexion" : "/connexion";
+  return new NextResponse(null, { status: 303, headers: { Location: destination } });
 }

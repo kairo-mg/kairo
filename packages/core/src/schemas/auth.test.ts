@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { emailLinkParamsSchema, loginCodeSchema, loginEmailSchema } from "./auth";
+import {
+  emailLinkParamsSchema,
+  loginCodeSchema,
+  loginEmailSchema,
+  loginPasswordSchema,
+} from "./auth";
 
 describe("loginEmailSchema", () => {
   it("met en minuscules et retire les espaces autour", () => {
@@ -50,5 +55,19 @@ describe("emailLinkParamsSchema", () => {
     ["sans jeton", { type: "email" }],
   ])("refuse %s", (_cas, parametres) => {
     expect(emailLinkParamsSchema.safeParse(parametres).success).toBe(false);
+  });
+});
+
+describe("loginPasswordSchema", () => {
+  it("garde le mot de passe tel quel, espaces comprises", () => {
+    expect(loginPasswordSchema.parse(" mot de passe ")).toBe(" mot de passe ");
+  });
+
+  it.each([
+    ["vide", ""],
+    ["trop long", "a".repeat(129)],
+    ["absent", null],
+  ])("refuse un mot de passe %s", (_cas, valeur) => {
+    expect(loginPasswordSchema.safeParse(valeur).success).toBe(false);
   });
 });

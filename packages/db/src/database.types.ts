@@ -113,7 +113,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "can_read_audit_row":
+            "admin_church_ids":
+{ Args: { "p_community": string }; Returns: string[]
+                           },
+"can_read_audit_row":
 { Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
                            },
 "current_person_id":
