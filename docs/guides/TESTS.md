@@ -44,7 +44,8 @@ pnpm test:e2e
 
 - `supabase/seed.sql` crée toujours le même monde, connu de tous : la communauté « Vases d'honneur », l'église Saint-Hyacinthe, une église test, et une personne par rôle avec un courriel prévisible (`pasteur@test.local`, `tresorier@test.local`…).
 - **Noms inventés uniquement.** Jamais de vraie personne de l'église, même « juste pour essayer ».
-- Les tests pgTAP se connectent « en tant que » une personne en définissant le JWT de la session (voir [SECURITE-RLS.md](SECURITE-RLS.md)).
+- Les tests pgTAP se connectent « en tant que » une personne avec les aides de `supabase/tests/_helpers.sql` (V02-05) : `select tests.authenticate_as('pasteur@test.local');` (ajouter `'aal2'` pour la double authentification), puis `select tests.clear_authentication();`. Les comptes de test sont listés en tête de la section « Une personne par rôle » de `seed.sql`. Voir aussi [SECURITE-RLS.md](SECURITE-RLS.md).
+- **Un test d'isolation se prouve par l'erreur** : affaiblir la politique dans un fichier temporaire, vérifier que des tests échouent, puis supprimer le fichier. Un test qui reste vert quand la sécurité est cassée ne protège rien.
 
 ## Écrire un bon test
 
