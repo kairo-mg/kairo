@@ -97,7 +97,7 @@ values (
 -- ---------------------------------------------------------------------------
 -- Personnes et appartenances (V02-02), fictives.
 --   ad…01 = la fiche de connexion@test.local, membre de Saint-Hyacinthe (son église d'origine), sans rôle.
--- Les personnes « une par rôle » (pasteur@test.local, tresorier@test.local...) arrivent avec V02-05, qui en a besoin.
+-- Les personnes « une par rôle » sont plus bas (V02-05).
 -- ---------------------------------------------------------------------------
 insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
   ('ad000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000000-0000-4000-8000-000000000001',
@@ -106,3 +106,71 @@ insert into public.persons (id, community_id, user_id, first_name, last_name, em
 insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
   ('ae000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
    'ad000000-0000-4000-8000-000000000001', 'member', true);
+
+-- ---------------------------------------------------------------------------
+-- Une personne par rôle (V02-05, tests d'isolation), fictives. Même mot de passe de test que connexion@test.local.
+--   n° | compte                       | église           | rôle
+--   02 | pasteur@test.local           | Saint-Hyacinthe  | pasteur PRINCIPAL (is_lead)
+--   03 | adjoint@test.local           | Saint-Hyacinthe  | pasteur adjoint
+--   04 | superadmin@test.local        | Saint-Hyacinthe  | super admin
+--   05 | tresorier@test.local         | Saint-Hyacinthe  | trésorier
+--   06 | accueil@test.local           | Saint-Hyacinthe  | accueil
+--   07 | departement@test.local       | Saint-Hyacinthe  | responsable de département (périmètre fictif df…01 : les
+--      |                              |                  | départements arrivent en 0.3.0)
+--   08 | media@test.local             | Saint-Hyacinthe  | média
+--   09 | fidele@test.local            | Saint-Hyacinthe  | aucun rôle
+--   0a | superadmin-test@test.local   | Église test      | super admin
+--   0b | fidele-test@test.local       | Église test      | aucun rôle
+-- Identifiants : ab…nn = compte, ad…nn = personne, ae…nn = appartenance, af…nn = rôle.
+-- Le responsable de tribu viendra avec les tribus (0.3.0).
+-- ---------------------------------------------------------------------------
+create temporary table comptes_de_test (n text, email text, prenom text, eglise text, role public.app_role, scope_type text, scope_id uuid, is_lead boolean) on commit drop;
+insert into comptes_de_test values
+  ('02', 'pasteur@test.local',         'Pasteur',     'sh',   'pastor',      'church',     null, true),
+  ('03', 'adjoint@test.local',         'Adjoint',     'sh',   'pastor',      'church',     null, false),
+  ('04', 'superadmin@test.local',      'Superadmin',  'sh',   'super_admin', 'church',     null, false),
+  ('05', 'tresorier@test.local',       'Trésorier',   'sh',   'treasurer',   'church',     null, false),
+  ('06', 'accueil@test.local',         'Accueil',     'sh',   'welcome',     'church',     null, false),
+  ('07', 'departement@test.local',     'Département', 'sh',   'dept_leader', 'department', 'df000000-0000-4000-8000-000000000001', false),
+  ('08', 'media@test.local',           'Média',       'sh',   'media',       'church',     null, false),
+  ('09', 'fidele@test.local',          'Fidèle',      'sh',   null,          null,         null, false),
+  ('0a', 'superadmin-test@test.local', 'Superadmin',  'test', 'super_admin', 'church',     null, false),
+  ('0b', 'fidele-test@test.local',     'Fidèle',      'test', null,          null,         null, false);
+
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+)
+select '00000000-0000-0000-0000-000000000000', ('ab000000-0000-4000-8000-0000000000' || n)::uuid, 'authenticated', 'authenticated',
+       email, extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+       '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+from comptes_de_test;
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select ('ab000000-0000-4000-8000-0000000001' || n)::uuid, ('ab000000-0000-4000-8000-0000000000' || n)::uuid,
+       'ab000000-0000-4000-8000-0000000000' || n,
+       jsonb_build_object('sub', 'ab000000-0000-4000-8000-0000000000' || n, 'email', email, 'email_verified', true),
+       'email', now(), now(), now()
+from comptes_de_test;
+
+insert into public.persons (id, community_id, user_id, first_name, last_name, email)
+select ('ad000000-0000-4000-8000-0000000000' || n)::uuid,
+       case eglise when 'sh' then '0a000000-0000-4000-8000-000000000001' else '0a000000-0000-4000-8000-000000000002' end::uuid,
+       ('ab000000-0000-4000-8000-0000000000' || n)::uuid, prenom, 'Test', email
+from comptes_de_test;
+
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church)
+select ('ae000000-0000-4000-8000-0000000000' || n)::uuid,
+       case eglise when 'sh' then '0a000000-0000-4000-8000-000000000001' else '0a000000-0000-4000-8000-000000000002' end::uuid,
+       case eglise when 'sh' then '0c000000-0000-4000-8000-000000000001' else '0c000000-0000-4000-8000-000000000002' end::uuid,
+       ('ad000000-0000-4000-8000-0000000000' || n)::uuid, 'member', true
+from comptes_de_test;
+
+insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead)
+select ('af000000-0000-4000-8000-0000000000' || n)::uuid,
+       case eglise when 'sh' then '0a000000-0000-4000-8000-000000000001' else '0a000000-0000-4000-8000-000000000002' end::uuid,
+       case eglise when 'sh' then '0c000000-0000-4000-8000-000000000001' else '0c000000-0000-4000-8000-000000000002' end::uuid,
+       ('ae000000-0000-4000-8000-0000000000' || n)::uuid, role, scope_type, scope_id, is_lead
+from comptes_de_test
+where role is not null;
