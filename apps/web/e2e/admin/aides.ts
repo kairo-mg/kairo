@@ -8,7 +8,9 @@ export const MOT_DE_PASSE_TEST = "mot-de-passe-de-test-local";
 export const CLE_TOTP_TEST = "KAIROTESTLOCALKAIROTESTLOCALKAIR";
 
 export async function etapeMotDePasse(page: Page, email: string, motDePasse = MOT_DE_PASSE_TEST) {
-  await page.goto("http://vdh.localhost:3000/admin/connexion");
+  // « domcontentloaded » : l'attente qui compte est celle du formulaire prêt, juste en dessous. Attendre « load » (logo,
+  // police) a parfois dépassé 30 s sous WebKit, la machine chargée
+  await page.goto("http://vdh.localhost:3000/admin/connexion", { waitUntil: "domcontentloaded" });
   // Le formulaire met le curseur dans « Courriel » une fois React chargé : sans cette attente, un clic trop tôt (machine
   // chargée, quatre appareils en parallèle) envoie le formulaire avant que l'action soit branchée
   await expect(page.getByLabel("Courriel")).toBeFocused();

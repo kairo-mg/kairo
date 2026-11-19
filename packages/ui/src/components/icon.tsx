@@ -1,0 +1,70 @@
+import type { ReactNode, SVGProps } from "react";
+import { cn } from "../lib/utils";
+
+// Les icônes de l'administration (V02-12), tracées comme celles de la planche v1.6 (constante IC, trait de 1,75 sur une
+// grille de 24) : sans bibliothèque d'icônes (règle 20). La couleur suit le texte (currentColor), donc le thème.
+// Ajouter une icône : un tracé de la planche, sous un nom en anglais.
+const PATHS = {
+  grid: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1-4 4.2-6 8-6s7 2 8 6" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" />
+      <circle cx="17" cy="9" r="2.5" />
+      <path d="M17 14.5c2.4 0 4 1.4 4.5 4" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  "chevron-right": <path d="m9 6 6 6-6 6" />,
+  "chevron-left": <path d="m15 6-6 6 6 6" />,
+  // Absente de la planche : une porte, et une flèche qui en sort
+  "sign-out": (
+    <>
+      <path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4" />
+      <path d="m15 8 4 4-4 4" />
+      <path d="M19 12H9" />
+    </>
+  ),
+} satisfies Record<string, ReactNode>;
+
+export type IconName = keyof typeof PATHS;
+
+type Props = Omit<SVGProps<SVGSVGElement>, "children"> & { name: IconName };
+
+// Décorative : le texte du bouton ou du lien qui la porte la nomme (aria-hidden)
+export function Icon({ name, className, ...props }: Props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      className={cn("size-4.5 shrink-0", className)}
+      {...props}
+    >
+      {PATHS[name]}
+    </svg>
+  );
+}

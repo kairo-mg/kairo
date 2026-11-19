@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import fr from "../../../packages/i18n/messages/fr.json";
+import { adminMenu, initials, isActiveItem } from "../lib/admin/menu";
+
+// V02-12 · Le menu de l'administration : ce qu'il affiche selon le rôle, l'élément actif, les initiales.
+// Rappel (règle 2) : le menu est un confort ; la base refuse ce qu'un rôle n'a pas le droit de faire.
+
+describe("adminMenu", () => {
+  it("tout rôle d'administration : le tableau de bord, et rien d'autre tant que les écrans n'existent pas", () => {
+    expect(adminMenu({ isSuperAdmin: false })).toEqual([
+      { items: [{ href: "/admin", label: "tableauDeBord", icon: "grid" }] },
+    ]);
+  });
+
+  it("super admin : en plus, « Invitations » dans le groupe Administration", () => {
+    const menu = adminMenu({ isSuperAdmin: true });
+    expect(menu).toHaveLength(2);
+    expect(menu[1]).toEqual({
+      title: "sectionAdministration",
+      items: [{ href: "/admin/invitations", label: "invitations", icon: "users" }],
+    });
+  });
+
+  it("chaque libellé et chaque titre de groupe existe dans fr.json (règle 14)", () => {
+    const gabarit = fr.admin.gabarit as Record<string, string>;
+    for (const groupe of adminMenu({ isSuperAdmin: true })) {
+      if (groupe.title !== undefined) expect(gabarit[groupe.title]).toBeTruthy();
+      for (const element of groupe.items) expect(gabarit[element.label]).toBeTruthy();
+    }
+  });
+
+  it("chaque lien reste dans l'administration", () => {
+    for (const groupe of adminMenu({ isSuperAdmin: true })) {
+      for (const element of groupe.items) expect(element.href).toMatch(/^\/admin(\/|$)/);
+    }
+  });
+});
+
+describe("isActiveItem", () => {
+  it("la page elle-même, et les pages en dessous", () => {
+    expect(isActiveItem("/admin/invitations", "/admin/invitations")).toBe(true);
+    expect(isActiveItem("/admin/invitations/nouvelle", "/admin/invitations")).toBe(true);
+  });
+
+  it("le tableau de bord n'est actif que sur /admin, pas sur toutes les pages", () => {
+    expect(isActiveItem("/admin", "/admin")).toBe(true);
+    expect(isActiveItem("/admin/invitations", "/admin")).toBe(false);
+  });
+
+  it("un préfixe qui n'est pas un dossier ne compte pas", () => {
+    expect(isActiveItem("/admin/invitations-anciennes", "/admin/invitations")).toBe(false);
+  });
+});
+
+describe("initials", () => {
+  it("prénom et nom, en majuscules", () => {
+    expect(initials("pierre", "Paul")).toBe("PP");
+  });
+
+  it("par caractère : accents et espaces", () => {
+    expect(initials(" Élise", "Ôlé")).toBe("ÉÔ");
+  });
+
+  it("un nom vide ne casse rien", () => {
+    expect(initials("Marie", "")).toBe("M");
+    expect(initials("", "")).toBe("");
+  });
+});
