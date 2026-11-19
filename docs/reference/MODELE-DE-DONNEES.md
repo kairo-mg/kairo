@@ -40,7 +40,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | `households` | `responsible_person_id` | 0.3.0 | Parent ; accueil ; pasteur |
 | `household_members` | `household_id`, `person_id`, `relation`, `parental_consent_at` | 0.3.0 | Idem |
 | `transfers` | `person_id`, `from_church_id`, `to_church_id`, `status` | **P** · 2027 | — |
-| `role_proposals` | `membership_id`, `role`, `scope_type`, `scope_id`, `proposed_by`, `status` (`pending`, `confirmed`, `rejected`), `decided_by`, `decided_at` | 0.2.0 | Super admin (ses propositions) ; pasteur principal |
+| `role_proposals` | `community_id`, `church_id`, `membership_id`, `role` (sensible seulement), `scope_type`, `scope_id`, `proposed_by_person_id`, `status` (`pending`, `confirmed`, `rejected`), `decided_by_person_id`, `decided_at` · écrite par les fonctions seulement (V02-14) | 0.2.0 | Super admin et pasteur principal de l'église |
 
 ## Groupes (0.3.0)
 
