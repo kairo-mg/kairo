@@ -1,6 +1,8 @@
-import { toSessionUser, type SessionUser } from "@kairo/core";
+import { chooseActiveChurch, toSessionUser, type SessionUser } from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
+import { cookies } from "next/headers";
 import { cache } from "react";
+import { EGLISE_ACTIVE_COOKIE } from "./admin/eglise-active";
 import { getCurrentCommunity } from "./community";
 import { journaliserErreur, journaliserException } from "./journal";
 import { getServerSupabase } from "./supabase/server";
@@ -120,11 +122,12 @@ export const getAdminChurches = cache(async (): Promise<AdminChurch[]> => {
   }
 });
 
-// L'église ACTIVE de l'administration : celle du gabarit (barre du haut, menu) et de chaque écran. En attendant le
-// choix de l'église (V02-13), la première par ordre alphabétique (admin_churches les trie par nom). null : aucune.
+// L'église ACTIVE de l'administration (V02-13) : celle du gabarit (barre du haut, menu) et de chaque écran.
+// Le choix vient du cookie du sélecteur, retenu SEULEMENT si l'église est administrée par la personne ; sinon la
+// première par ordre alphabétique (admin_churches les trie par nom). null : aucune.
 export const getActiveChurch = cache(async (): Promise<AdminChurch | null> => {
-  const eglises = await getAdminChurches();
-  return eglises[0] ?? null;
+  const [eglises, jar] = await Promise.all([getAdminChurches(), cookies()]);
+  return chooseActiveChurch(eglises, jar.get(EGLISE_ACTIVE_COOKIE)?.value);
 });
 
 // V02-11 · Après le mot de passe : « totp » si la personne a un TOTP vérifié (on demande son code), sinon « inscrire »

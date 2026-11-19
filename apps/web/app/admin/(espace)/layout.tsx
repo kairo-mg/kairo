@@ -16,8 +16,10 @@ import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { RAIL_COOKIE, RAIL_COOKIE_PATH, adminMenu, initials } from "../../../lib/admin/menu";
 import { verifierAccesAdmin } from "../../../lib/admin/acces";
+import { getAdminChurches } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
 import { MenuAdministration } from "./menu-administration";
+import { SelecteurEglise } from "./selecteur-eglise";
 
 // V02-11 · Le garde de TOUTE l'administration (sauf /admin/connexion et /admin/invitation, hors de ce groupe) :
 //   - une session avec un rôle d'administration dans cette communauté ;
@@ -26,15 +28,19 @@ import { MenuAdministration } from "./menu-administration";
 // Ce garde protège l'ÉCRAN ; la base protège les DONNÉES (has_role exige aal2) : un appel direct à l'API avec un mot de
 // passe volé ne lit rien non plus.
 //
-// V02-12 · Puis le gabarit (planche v1.6) : barre du haut (logo, communauté, église active, initiales), menu à gauche
-// selon l'église active, « garder le menu ouvert » mémorisé, déconnexion.
+// V02-12 · Puis le gabarit (planche v1.6) : barre du haut (logo, communauté, église active et son sélecteur, V02-13,
+// initiales), menu à gauche selon l'église active, « garder le menu ouvert » mémorisé, déconnexion.
 export default async function EspaceAdministrationLayout({ children }: { children: ReactNode }) {
   // La MÊME vérification que la page de connexion (lib/admin/acces.ts) : jamais de boucle entre les deux
   const acces = await verifierAccesAdmin();
   if (!acces.ok) redirect("/admin/connexion");
   const { eglise, personne } = acces;
 
-  const [community, jar] = await Promise.all([getCurrentCommunity(), cookies()]);
+  const [community, jar, eglises] = await Promise.all([
+    getCurrentCommunity(),
+    cookies(),
+    getAdminChurches(),
+  ]);
   if (community === null) notFound();
 
   const t = await getTranslations("admin.gabarit");
@@ -64,7 +70,7 @@ export default async function EspaceAdministrationLayout({ children }: { childre
             )
           }
           organization={community.name}
-          context={eglise.name}
+          context={<SelecteurEglise eglises={eglises} active={eglise} />}
           actions={<AdminAvatar initials={initials(personne.firstName, personne.lastName)} />}
         />
       }

@@ -16,7 +16,8 @@ Le cahier (section 3) le promet à l'église : *« Même en cas d'erreur dans l'
    - `in_scope(membership)` suit la ligne « Fiches de sa tribu » de la matrice ci-dessous (la partie tribu arrive en 0.3.0).
 5. Les fonctions `SECURITY DEFINER` (qui s'exécutent avec les droits de leur créateur) : `set search_path = ''`, noms de tables complets (`public.memberships`), vérification des droits **au début** de la fonction. On les utilise pour : les lectures journalisées (notes), les agrégats anonymes (Vertumètre), les lectures publiques minimales (thème par domaine).
 6. **Tout droit d'administration exige la double authentification** (V02-11) : `has_role` et `is_principal_pastor` répondent **non** sans `aal2` (`public.has_aal2()`). Une politique qui passe par elles est donc fermée à un mot de passe volé, sans rien ajouter. Une politique qui n'utilise **pas** ces fonctions pour un droit d'administration doit appeler `public.has_aal2()` elle-même. Seules les données de la personne elle-même (sa fiche, ses appartenances) restent lisibles en `aal1` (les fidèles se connectent par code).
-7. **La clé secrète contourne la RLS.** Son usage (tâches planifiées, crochets) est rare, côté serveur, et chaque usage est commenté.
+7. **Le `GRANT` d'abord, la RLS ensuite.** Postgres vérifie le droit sur la TABLE avant les politiques : une table sans `GRANT` répond « permission denied » (42501), même avec de bonnes politiques. Chaque migration qui crée une table écrit son `grant select … to authenticated` (si elle a des politiques de lecture) ; aucun droit par défaut n'est donné, ni en local ni sur Supabase hébergé (migration `explicit_table_grants`, trouvé en préproduction le 18 novembre 2026). Le test `supabase/tests/grants.test.sql` le vérifie.
+8. **La clé secrète contourne la RLS.** Son usage (tâches planifiées, crochets) est rare, côté serveur, et chaque usage est commenté.
 
 ## Le modèle d'une politique
 
@@ -24,6 +25,9 @@ Exemple : qui peut lire une appartenance (`memberships`) ?
 
 ```sql
 alter table public.memberships enable row level security;
+
+-- Le droit sur la TABLE (vérifié avant les politiques) : lecture seulement, la RLS choisit les lignes
+grant select on public.memberships to authenticated;
 
 -- La personne voit sa propre appartenance
 create policy memberships_select_self on public.memberships

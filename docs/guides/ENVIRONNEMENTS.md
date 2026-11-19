@@ -86,13 +86,14 @@ Personne ne lance `supabase db push` sur la préproduction ou la production depu
 | `RESEND_API_KEY` | Une clé Resend **d'envoi seulement** (« Sending access »), limitée au domaine d'envoi | Resend → API Keys. Type **Secret** |
 | `EMAIL_FROM` | `Kaïro <noreply@notifications.othran.com>` : **avec les chevrons** `< >` autour de l'adresse | Un domaine **vérifié** chez Resend (étape 4). Sans chevrons, Resend refuse l'envoi (422) et l'invitation est annulée |
 
-- [x] Les trois variables ajoutées, puis **redéployer** l'aperçu (Deployments → Redeploy) : une variable n'est lue qu'au déploiement. *Fait le 18 novembre 2026 ; vérifier les chevrons de `EMAIL_FROM`.*
+- [x] Les trois variables ajoutées, puis **redéployer** l'aperçu (Deployments → Redeploy, **sans** « Use existing Build Cache ») : une variable n'est lue qu'au déploiement. *Fait le 18 novembre 2026.*
+- **Piège** : pour l'environnement Preview, une variable peut être liée à **une seule branche**. Choisir **All Preview branches**, sinon les autres aperçus ne la voient pas (vu le 18 novembre 2026 : « SUPABASE_SECRET_KEY est manquante » dans le journal).
 - [ ] Une copie de chaque secret dans le coffre partagé (règle 3 des secrets, plus haut).
 
 **3. Supabase → tableau de bord de `kairo-staging`**
 - [ ] **Authentication → Sign In / Providers** : « Allow new users to sign up » **désactivé** (décision 19, V02-01). *Déjà fait le 18 novembre 2026 : vérifier.*
 - [ ] **Authentication → Sign In / Providers → Email** : « Email OTP Expiration » à **600** secondes ; « Email OTP Length » à **6** ; « Minimum password length » à **12** (V02-07, V02-10) ; « Confirm email » sans effet ici (pas d'inscription libre).
-- [ ] **Authentication → Multi-Factor** : **TOTP (App Authenticator)** activé, inscription **et** vérification (V02-10, V02-11) ; téléphone (SMS) **désactivé**.
+- [x] **Authentication → Multi-Factor** : **TOTP (App Authenticator)** activé, inscription **et** vérification (V02-10, V02-11) ; téléphone (SMS) **désactivé**.
 - [ ] **Authentication → Email Templates → Magic link** (« Magic link or OTP ») : sujet « Votre code de connexion », corps = le contenu **entier** de `supabase/templates/connexion.html` (V02-07). Variables utilisées : `{{ .Token }}` (le code à 6 chiffres), `{{ .RedirectTo }}` et `{{ .TokenHash }}` (le lien) ; ne pas les renommer.
 - [ ] **Authentication → URL Configuration** (V02-07) :
   - **Site URL** : l'adresse de l'aperçu de la branche en cours (`https://kairo-git-<branche>-kairo-2aa2.vercel.app`). Elle ne sert que de repli : le code donne toujours l'adresse de retour.
@@ -107,7 +108,7 @@ Personne ne lance `supabase db push` sur la préproduction ou la production depu
 **5. Vérifier sur un aperçu**
 - [x] La page de connexion s'affiche (et non « Service indisponible ») : les migrations sont passées. *Vérifié le 18 novembre 2026 (fidèles et administration, aux couleurs d'« Église test »).*
 - [ ] Une connexion par code arrive dans une vraie boîte de courriel.
-- [ ] **Premier super admin** de la communauté de test : le script `pnpm admin:invite-first` n'existe pas encore (V02-09, à faire avant la 0.8.0). En attendant, dans l'éditeur SQL de `kairo-staging` (remplacer l'adresse, le prénom, le nom et l'adresse de l'aperçu) :
+- [x] **Premier super admin** de la communauté de test : le script `pnpm admin:invite-first` n'existe pas encore (V02-09, à faire avant la 0.8.0). En attendant, dans l'éditeur SQL de `kairo-staging` (remplacer l'adresse, le prénom, le nom et l'adresse de l'aperçu) :
 
   ```sql
   -- Le jeton (32 octets aléatoires, base64url, 43 caractères) n'est jamais stocké : seule son empreinte l'est.
@@ -128,3 +129,7 @@ Personne ne lance `supabase db push` sur la préproduction ou la production depu
   ```
 
   Ouvrir le lien, choisir un mot de passe (12 caractères au moins), configurer la double authentification, **garder les 10 codes de secours**, puis se connecter par `/admin/connexion`.
+
+  *Fait le 19 novembre 2026 : premier super admin d'« Église test » activé, connexion et administration vérifiées sur un aperçu.*
+
+**Après chaque fusion qui contient une migration** : relancer `gh workflow run "Migrations vers la préproduction" --ref main` et vérifier dans le journal la ligne « Applying migration … ». Sans elle, l'aperçu tourne avec un code plus récent que sa base (vu le 18 novembre 2026 : une migration arrivée sur une branche **après** la fusion n'était pas dans `main`).

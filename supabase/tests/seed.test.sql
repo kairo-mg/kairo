@@ -30,7 +30,7 @@ select is(
 );
 select is(
   (select count(*)::int from public.church_settings where notes_retention_years = 5),
-  2, 'les deux églises ont leurs réglages, avec 5 ans de conservation des notes'
+  3, 'les trois églises (dont Montréal, V02-13) ont leurs réglages, avec 5 ans de conservation des notes'
 );
 select is(
   (select count(*)::int from public.territories where community_id = '0a000000-0000-4000-8000-000000000001'),

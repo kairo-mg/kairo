@@ -185,3 +185,52 @@ insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, c
 select ('ab000000-0000-4000-8000-0000000002' || n)::uuid, ('ab000000-0000-4000-8000-0000000000' || n)::uuid,
        'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR'
 from unnest(array['02', '03', '04', '05', '06', '07', '08', '0a']) as n;
+
+-- ---------------------------------------------------------------------------
+-- V02-13 · Une personne qui administre DEUX églises de la même communauté, pour le choix de l'église active.
+--   0c…03 = Vases d'honneur Montréal (fictive : la planche l'annonce « après le pilote »), même communauté et cellule
+--   multi@test.local : média à Saint-Hyacinthe, super admin à Montréal. Ses droits suivent l'église choisie.
+-- Identifiants à part (ab000001…, ad000001…, ae000001…, af000001…) : les tests qui comptent les personnes « une par
+-- rôle » filtrent sur ad000000-% et ne la voient pas.
+-- ---------------------------------------------------------------------------
+insert into kairo.churches (id, community_id, territory_id, cell_id, slug, name, city, country, locale, timezone, currency)
+select '0c000000-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', '0e000000-0000-4000-8000-000000000004',
+       id, 'montreal', 'Vases d''honneur Montréal', 'Montréal', 'CA', 'fr', 'America/Toronto', 'CAD'
+from kairo.cells where region = 'ca-central';
+
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000001-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'multi@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000001-0000-4000-8000-000000000101', 'ab000001-0000-4000-8000-000000000001', 'ab000001-0000-4000-8000-000000000001',
+  '{"sub": "ab000001-0000-4000-8000-000000000001", "email": "multi@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values ('ab000001-0000-4000-8000-000000000201', 'ab000001-0000-4000-8000-000000000001',
+        'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR');
+
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000001-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000001-0000-4000-8000-000000000001',
+   'Multi', 'Test', 'multi@test.local');
+
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000001-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ad000001-0000-4000-8000-000000000001', 'member', true),
+  ('ae000001-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000001-0000-4000-8000-000000000001', 'member', false);
+
+insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
+  ('af000001-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ae000001-0000-4000-8000-000000000001', 'media', 'church', null, false),
+  ('af000001-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ae000001-0000-4000-8000-000000000002', 'super_admin', 'church', null, false);

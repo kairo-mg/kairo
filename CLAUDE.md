@@ -58,7 +58,7 @@ Si une commande n'existe pas encore, c'est qu'elle est créée dans une tâche d
 ## Règles non négociables
 
 ### Sécurité et données
-1. **Chaque table de données porte `community_id` et `church_id`**, et a la **RLS activée** avec des politiques qui filtrent par là. Aucune table sans RLS. Toute nouvelle table vient avec ses tests d'isolation (`supabase/tests/`).
+1. **Chaque table de données porte `community_id` et `church_id`**, et a la **RLS activée** avec des politiques qui filtrent par là. Aucune table sans RLS. Toute nouvelle table vient avec ses tests d'isolation (`supabase/tests/`) **et son `GRANT` explicite** dans sa migration : `select` pour `authenticated` si elle a des politiques de lecture, rien sinon, jamais d'écriture directe sans politique. Les droits par défaut ne sont donnés ni en local ni en préproduction (migration `explicit_table_grants`) : sans `GRANT`, la table est illisible.
 2. **La sécurité est dans la base, pas dans l'interface.** Cacher un bouton ne protège rien ; la politique RLS ou la vérification serveur, si.
 3. La clé secrète Supabase (`SUPABASE_SECRET_KEY`, ex-« service_role ») **n'est jamais** utilisée côté navigateur, ni dans un composant client, ni préfixée `NEXT_PUBLIC_`.
 4. **Toute entrée est validée avec Zod** côté serveur (Server Action ou route), même si le formulaire valide déjà.

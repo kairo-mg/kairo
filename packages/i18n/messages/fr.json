@@ -104,7 +104,9 @@
       "sectionAdministration": "Administration",
       "garderOuvert": "Garder le menu ouvert",
       "replier": "Replier le menu",
-      "deconnexion": "Se déconnecter"
+      "deconnexion": "Se déconnecter",
+      "egliseActive": "Église active",
+      "changerEglise": "Changer"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",

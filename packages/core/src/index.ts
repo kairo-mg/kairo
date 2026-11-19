@@ -67,3 +67,4 @@ export {
   newPasswordSchema,
   normalizeRecoveryCode,
 } from "./activation";
+export { activeChurchChoiceSchema, chooseActiveChurch } from "./active-church";

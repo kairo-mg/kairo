@@ -2,20 +2,20 @@ import { hashInvitationToken } from "@kairo/core";
 import type * as EmailModule from "../lib/email";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// V02-09 · Inviter : l'église choisie par le serveur, le jeton jamais stocké (seulement son empreinte), le courriel
+// V02-09, V02-13 · Inviter : dans l'église ACTIVE, et seulement si l'on y est super admin, le jeton jamais stocké (seulement son empreinte), le courriel
 // envoyé avec le bon lien, l'invitation annulée si le courriel ne part pas, rien de secret dans le journal.
-const { getServerSupabase, getCurrentCommunity, getAdminChurches, headers, sendEmail } = vi.hoisted(
+const { getServerSupabase, getCurrentCommunity, getActiveChurch, headers, sendEmail } = vi.hoisted(
   () => ({
     getServerSupabase: vi.fn(),
     getCurrentCommunity: vi.fn(),
-    getAdminChurches: vi.fn(),
+    getActiveChurch: vi.fn(),
     headers: vi.fn(),
     sendEmail: vi.fn(),
   }),
 );
 vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/community", () => ({ getCurrentCommunity }));
-vi.mock("../lib/auth", () => ({ getAdminChurches }));
+vi.mock("../lib/auth", () => ({ getActiveChurch }));
 vi.mock("next/headers", () => ({ headers }));
 vi.mock("../lib/email", async (original) => ({
   ...(await original<typeof EmailModule>()),
@@ -64,7 +64,7 @@ beforeEach(() => {
     id: "0a000000-0000-4000-8000-000000000001",
     name: "Vases d'honneur",
   });
-  getAdminChurches.mockResolvedValue([ST_HYACINTHE]);
+  getActiveChurch.mockResolvedValue(ST_HYACINTHE);
   headers.mockResolvedValue(new Headers({ host: "vdh.localhost:3000" }));
   rpc.mockResolvedValue({ data: "1e000000-0000-4000-8000-000000000001", error: null });
   sendEmail.mockResolvedValue(undefined);
@@ -118,7 +118,20 @@ describe("inviter", () => {
   });
 
   it("pas super admin (accueil) : refus, rien n'est créé", async () => {
-    getAdminChurches.mockResolvedValue([{ ...ST_HYACINTHE, isSuperAdmin: false }]);
+    getActiveChurch.mockResolvedValue({ ...ST_HYACINTHE, isSuperAdmin: false });
+    expect(await inviter(PRET, formulaire())).toEqual({ etat: "erreur", erreur: "refus" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("super admin d'une AUTRE église que l'église active : refus dans l'église active (V02-13)", async () => {
+    // L'église active est celle où la personne est média : elle n'y invite pas, même si elle est super admin ailleurs
+    getActiveChurch.mockResolvedValue({ ...ST_HYACINTHE, isSuperAdmin: false });
+    expect(await inviter(PRET, formulaire())).toEqual({ etat: "erreur", erreur: "refus" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("aucune église active : refus", async () => {
+    getActiveChurch.mockResolvedValue(null);
     expect(await inviter(PRET, formulaire())).toEqual({ etat: "erreur", erreur: "refus" });
     expect(rpc).not.toHaveBeenCalled();
   });

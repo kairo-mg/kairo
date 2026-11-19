@@ -8,7 +8,7 @@ import {
 } from "@kairo/core";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
-import { getAdminChurches } from "../../../../lib/auth";
+import { getActiveChurch } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { echapperHtml, sendEmail } from "../../../../lib/email";
 import { getServerSupabase } from "../../../../lib/supabase/server";
@@ -40,12 +40,14 @@ export async function inviter(
   });
   if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
 
-  const [supabase, community, eglises] = await Promise.all([
+  // L'église ACTIVE (V02-13), la même que celle de la page : on invite là où l'on se trouve, et seulement si l'on y
+  // est super admin (la base le revérifie : create_invitation exige le super admin de CETTE église, avec aal2)
+  const [supabase, community, active] = await Promise.all([
     getServerSupabase(),
     getCurrentCommunity(),
-    getAdminChurches(),
+    getActiveChurch(),
   ]);
-  const eglise = eglises.find((e) => e.isSuperAdmin);
+  const eglise = active?.isSuperAdmin ? active : undefined;
   const origine = originFromHost((await headers()).get("host"));
   if (supabase === null || community === null || origine === null) {
     return { etat: "erreur", erreur: "technique" };
