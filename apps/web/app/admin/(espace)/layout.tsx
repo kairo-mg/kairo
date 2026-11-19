@@ -15,12 +15,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { RAIL_COOKIE, RAIL_COOKIE_PATH, adminMenu, initials } from "../../../lib/admin/menu";
-import {
-  getActiveChurch,
-  getAdminChurchIds,
-  getCurrentPerson,
-  getSessionUser,
-} from "../../../lib/auth";
+import { verifierAccesAdmin } from "../../../lib/admin/acces";
 import { getCurrentCommunity } from "../../../lib/community";
 import { MenuAdministration } from "./menu-administration";
 
@@ -34,19 +29,13 @@ import { MenuAdministration } from "./menu-administration";
 // V02-12 · Puis le gabarit (planche v1.6) : barre du haut (logo, communauté, église active, initiales), menu à gauche
 // selon l'église active, « garder le menu ouvert » mémorisé, déconnexion.
 export default async function EspaceAdministrationLayout({ children }: { children: ReactNode }) {
-  const [utilisateur, eglises] = await Promise.all([getSessionUser(), getAdminChurchIds()]);
-  if (utilisateur === null || eglises.length === 0 || utilisateur.aal !== "aal2") {
-    redirect("/admin/connexion");
-  }
+  // La MÊME vérification que la page de connexion (lib/admin/acces.ts) : jamais de boucle entre les deux
+  const acces = await verifierAccesAdmin();
+  if (!acces.ok) redirect("/admin/connexion");
+  const { eglise, personne } = acces;
 
-  const [community, eglise, personne, jar] = await Promise.all([
-    getCurrentCommunity(),
-    getActiveChurch(),
-    getCurrentPerson(),
-    cookies(),
-  ]);
+  const [community, jar] = await Promise.all([getCurrentCommunity(), cookies()]);
   if (community === null) notFound();
-  if (eglise === null || personne === null) redirect("/admin/connexion");
 
   const t = await getTranslations("admin.gabarit");
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core. Le logo n'est jamais en dur.
