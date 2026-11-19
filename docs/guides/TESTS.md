@@ -43,8 +43,9 @@ pnpm test:e2e
 ## Données de test
 
 - `supabase/seed.sql` crée toujours le même monde, connu de tous : la communauté « Vases d'honneur », l'église Saint-Hyacinthe, une église test, et une personne par rôle avec un courriel prévisible (`pasteur@test.local`, `tresorier@test.local`…).
+- **Double authentification des comptes de test** (V02-11) : les comptes de l'administration ont un facteur TOTP vérifié avec la clé **fictive** `KAIROTESTLOCALKAIROTESTLOCALKAIR` ; les tests de parcours calculent le code (`e2e/totp.ts`, aides dans `e2e/admin/aides.ts`). Elle n'existe que dans la base locale.
 - **Noms inventés uniquement.** Jamais de vraie personne de l'église, même « juste pour essayer ».
-- Les tests pgTAP se connectent « en tant que » une personne avec les aides de `supabase/tests/_helpers.sql` (V02-05) : `select tests.authenticate_as('pasteur@test.local');` (ajouter `'aal2'` pour la double authentification), puis `select tests.clear_authentication();`. Les comptes de test sont listés en tête de la section « Une personne par rôle » de `seed.sql`. Voir aussi [SECURITE-RLS.md](SECURITE-RLS.md).
+- Les tests pgTAP se connectent « en tant que » une personne avec les aides de `supabase/tests/_helpers.sql` (V02-05) : `select tests.authenticate_as('pasteur@test.local');` (la session est en `aal2` par défaut ; passer `'aal1'` pour simuler un mot de passe sans le code, V02-11), puis `select tests.clear_authentication();`. Les comptes de test sont listés en tête de la section « Une personne par rôle » de `seed.sql`. Voir aussi [SECURITE-RLS.md](SECURITE-RLS.md).
 - **Un test d'isolation se prouve par l'erreur** : affaiblir la politique dans un fichier temporaire, vérifier que des tests échouent, puis supprimer le fichier. Un test qui reste vert quand la sécurité est cassée ne protège rien.
 
 ## Écrire un bon test
