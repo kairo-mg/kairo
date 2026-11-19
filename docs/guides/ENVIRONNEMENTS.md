@@ -72,33 +72,59 @@ Personne ne lance `supabase db push` sur la préproduction ou la production depu
 
 À faire **par un humain**, dans cet ordre : Claude Code n'agit jamais sur la préproduction ni sur la production (`CLAUDE.md`), et ces réglages ne passent pas par les migrations. **Les mêmes étapes serviront à la production (0.8.0).** Cocher au fur et à mesure.
 
-**1. La base : les migrations en attente** (V01-20 à V02-10)
-- [ ] `gh workflow run "Migrations vers la préproduction" --ref main`, puis `gh run watch` sur l'exécution : lire le `--dry-run` (la liste des migrations), vérifier qu'il finit en vert.
-- [ ] Recoller `supabase/seed-preprod.sql` dans l'éditeur SQL (il donne maintenant sa cellule à la communauté de test, décision 24 ; il ne fait rien s'il est déjà passé).
+> **Où regarder.** La préproduction, ce sont les **aperçus** Vercel (déploiements « Preview » des branches, `kairo-…-kairo-2aa2.vercel.app`), branchés sur `kairo-staging`. Le déploiement **« Production »** de Vercel (celui de `main`) n'a **pas de base** avant la 0.8.0 : il affiche « Service momentanément indisponible », et c'est normal (fermé par défaut).
+
+**1. La base : les migrations en attente** (V01-20 à V02-11)
+- [x] `gh workflow run "Migrations vers la préproduction" --ref main`, puis `gh run watch` sur l'exécution : lire le `--dry-run` (la liste des migrations), vérifier qu'il finit en vert. *Fait le 18 novembre 2026 (jusqu'à `aal2_required`). À refaire après chaque fusion qui contient une migration.*
+- [x] Recoller `supabase/seed-preprod.sql` dans l'éditeur SQL (il donne maintenant sa cellule à la communauté de test, décision 24 ; il ne fait rien s'il est déjà passé). *Fait : communauté, église et cellule `ca-central` cohérentes.*
 
 **2. Vercel → Settings → Environment Variables, environnement « Preview » seulement**
 
 | Variable | Valeur | Où la trouver |
 | --- | --- | --- |
-| `SUPABASE_SECRET_KEY` | La clé **secrète** de `kairo-staging` | Supabase → Project Settings → API Keys → *Secret keys*. **Serveur seulement** : jamais de préfixe `NEXT_PUBLIC_` (le test de V01-16 le refuse dans le code ; dans Vercel, c'est à vous d'y veiller) |
-| `RESEND_API_KEY` | Une clé Resend **d'envoi seulement** (« Sending access ») | Resend → API Keys |
-| `EMAIL_FROM` | `Kaïro <no-reply@VOTRE-DOMAINE>` | Un domaine **vérifié** chez Resend (étape 4) |
+| `SUPABASE_SECRET_KEY` | Une clé **secrète** de `kairo-staging`, **dédiée** (nommée `vercel-preview`) : révocable seule si elle fuit | Supabase → Project Settings → API Keys → *Secret keys*. **Serveur seulement** : jamais de préfixe `NEXT_PUBLIC_` (le test de V01-16 le refuse dans le code ; dans Vercel, c'est à vous d'y veiller). Type **Secret** |
+| `RESEND_API_KEY` | Une clé Resend **d'envoi seulement** (« Sending access »), limitée au domaine d'envoi | Resend → API Keys. Type **Secret** |
+| `EMAIL_FROM` | `Kaïro <noreply@notifications.othran.com>` : **avec les chevrons** `< >` autour de l'adresse | Un domaine **vérifié** chez Resend (étape 4). Sans chevrons, Resend refuse l'envoi (422) et l'invitation est annulée |
 
-- [ ] Les trois variables ajoutées, puis **redéployer** l'aperçu (Deployments → Redeploy) : une variable n'est lue qu'au déploiement.
+- [x] Les trois variables ajoutées, puis **redéployer** l'aperçu (Deployments → Redeploy) : une variable n'est lue qu'au déploiement. *Fait le 18 novembre 2026 ; vérifier les chevrons de `EMAIL_FROM`.*
 - [ ] Une copie de chaque secret dans le coffre partagé (règle 3 des secrets, plus haut).
 
 **3. Supabase → tableau de bord de `kairo-staging`**
 - [ ] **Authentication → Sign In / Providers** : « Allow new users to sign up » **désactivé** (décision 19, V02-01). *Déjà fait le 18 novembre 2026 : vérifier.*
-- [ ] **Authentication → Sign In / Providers → Email** : « Email OTP Expiration » à **600** secondes ; « Minimum password length » à **12** (V02-07, V02-10).
-- [ ] **Authentication → Multi-Factor** : **TOTP (App Authenticator)** activé, inscription et vérification (V02-10).
-- [ ] **Authentication → Email Templates → Magic Link** : sujet « Votre code de connexion », contenu de `supabase/templates/connexion.html` (V02-07).
-- [ ] **Authentication → URL Configuration → Redirect URLs** : l'adresse de chaque communauté de test suivie de `/**` (V02-07).
-- [ ] **Authentication → Emails → SMTP** : brancher Resend (hôte `smtp.resend.com`, port 465, utilisateur `resend`, mot de passe = la clé Resend). Sans lui, Supabase n'envoie que quelques courriels par heure, et seulement aux membres de l'équipe Supabase.
+- [ ] **Authentication → Sign In / Providers → Email** : « Email OTP Expiration » à **600** secondes ; « Email OTP Length » à **6** ; « Minimum password length » à **12** (V02-07, V02-10) ; « Confirm email » sans effet ici (pas d'inscription libre).
+- [ ] **Authentication → Multi-Factor** : **TOTP (App Authenticator)** activé, inscription **et** vérification (V02-10, V02-11) ; téléphone (SMS) **désactivé**.
+- [ ] **Authentication → Email Templates → Magic link** (« Magic link or OTP ») : sujet « Votre code de connexion », corps = le contenu **entier** de `supabase/templates/connexion.html` (V02-07). Variables utilisées : `{{ .Token }}` (le code à 6 chiffres), `{{ .RedirectTo }}` et `{{ .TokenHash }}` (le lien) ; ne pas les renommer.
+- [ ] **Authentication → URL Configuration** (V02-07) :
+  - **Site URL** : l'adresse de l'aperçu de la branche en cours (`https://kairo-git-<branche>-kairo-2aa2.vercel.app`). Elle ne sert que de repli : le code donne toujours l'adresse de retour.
+  - **Redirect URLs** : `https://kairo-*-kairo-2aa2.vercel.app/**` (tous les aperçus de l'équipe, et seulement eux : le suffixe `-kairo-2aa2` est réservé à l'équipe par Vercel). **Préproduction seulement** : en production, l'adresse exacte de chaque communauté suivie de `/**`, jamais de joker.
+- [x] **Authentication → Emails → SMTP** : brancher Resend (hôte `smtp.resend.com`, port 465, utilisateur `resend`, mot de passe = la clé Resend). Sans lui, Supabase n'envoie que quelques courriels par heure, et seulement aux membres de l'équipe Supabase. *Fait le 18 novembre 2026.*
+- [ ] **Authentication → Rate Limits** : « Rate limit for sending emails » à **30** par heure (la valeur par défaut avec un SMTP personnel est plus basse) ; le reste par défaut.
 
 **4. Resend**
-- [ ] Ajouter et **vérifier le domaine d'envoi** (enregistrements SPF, DKIM et DMARC chez le registraire du domaine, décision 6).
+- [x] Ajouter et **vérifier le domaine d'envoi** (enregistrements SPF, DKIM et DMARC chez le registraire du domaine, décision 6). *Fait : `notifications.othran.com`, vérifié, région `eu-west-1` (Irlande).*
+- [ ] **Loi 25** : Resend n'offre pas de région au Canada ; les courriels (adresse, nom, code) transitent par l'Europe. Acceptable en préproduction (données fictives) ; **à décider et à noter dans DECISIONS avant la production**, comme pour Sentry (évaluation des facteurs relatifs à la vie privée).
 
-**5. Vérifier sur l'aperçu de `main`**
-- [ ] La page de connexion s'affiche (et non « Service indisponible ») : les migrations sont passées.
+**5. Vérifier sur un aperçu**
+- [x] La page de connexion s'affiche (et non « Service indisponible ») : les migrations sont passées. *Vérifié le 18 novembre 2026 (fidèles et administration, aux couleurs d'« Église test »).*
 - [ ] Une connexion par code arrive dans une vraie boîte de courriel.
-- [ ] Inviter, activer et se connecter avec un compte de l'administration demande d'abord un **premier super admin** dans la communauté de test : le script `pnpm admin:invite-first` n'existe pas encore (V02-09, à faire avant la 0.8.0). En attendant, on peut l'inviter par l'éditeur SQL avec `create_first_invitation` (voir la migration `invitations`).
+- [ ] **Premier super admin** de la communauté de test : le script `pnpm admin:invite-first` n'existe pas encore (V02-09, à faire avant la 0.8.0). En attendant, dans l'éditeur SQL de `kairo-staging` (remplacer l'adresse, le prénom, le nom et l'adresse de l'aperçu) :
+
+  ```sql
+  -- Le jeton (32 octets aléatoires, base64url, 43 caractères) n'est jamais stocké : seule son empreinte l'est.
+  -- Le lien affiché n'apparaît qu'une fois : l'ouvrir dans les 72 heures, sur un aperçu de la préproduction.
+  with jeton as (
+    select rtrim(translate(encode(extensions.gen_random_bytes(32), 'base64'), '+/', '-_'), '=') as valeur
+  )
+  select
+    public.create_first_invitation(
+      '0c000000-0000-4000-8000-000000000002',  -- Église test (seed-preprod.sql)
+      'premier.admin@exemple.test',            -- À REMPLACER : votre adresse
+      'Prénom',                                -- À REMPLACER
+      'Nom',                                   -- À REMPLACER
+      encode(sha256(convert_to(valeur, 'UTF8')), 'hex')
+    ) as invitation,
+    'https://kairo-git-<branche>-kairo-2aa2.vercel.app/admin/invitation?jeton=' || valeur as lien  -- À REMPLACER
+  from jeton;
+  ```
+
+  Ouvrir le lien, choisir un mot de passe (12 caractères au moins), configurer la double authentification, **garder les 10 codes de secours**, puis se connecter par `/admin/connexion`.
