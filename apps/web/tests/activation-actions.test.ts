@@ -73,7 +73,7 @@ beforeEach(() => {
       : { data: COMMUNAUTE.id, error: null },
   );
   session.auth.signInWithPassword.mockResolvedValue({ error: null });
-  session.auth.mfa.listFactors.mockResolvedValue({ data: { totp: [], all: [] } });
+  session.auth.mfa.listFactors.mockResolvedValue({ data: { totp: [], all: [] }, error: null });
   session.auth.mfa.enroll.mockResolvedValue({
     data: {
       id: "fa000000-0000-4000-8000-000000000001",
@@ -124,6 +124,7 @@ describe("étape 1 : le mot de passe", () => {
   it("double authentification déjà vérifiée : elle est demandée, pas réinscrite", async () => {
     session.auth.mfa.listFactors.mockResolvedValue({
       data: { totp: [{ id: "fa000000-0000-4000-8000-000000000009" }], all: [] },
+      error: null,
     });
     expect(await actionActivation({ etape: "motDePasse" }, motDePasse(BON))).toEqual({
       etape: "totp",
@@ -142,6 +143,7 @@ describe("étape 1 : le mot de passe", () => {
           { id: "fa000000-0000-4000-8000-00000000000a", factor_type: "totp", status: "unverified" },
         ],
       },
+      error: null,
     });
     await actionActivation({ etape: "motDePasse" }, motDePasse(BON));
     expect(session.auth.mfa.unenroll).toHaveBeenCalledWith({
@@ -242,4 +244,97 @@ it("le journal ne contient ni mot de passe, ni courriel, ni jeton", async () => 
   expect(journal).toContain("unexpected_failure");
   for (const secret of ["mot de passe secret", "nouvelle@test.local", JETON])
     expect(journal).not.toContain(secret);
+});
+
+// Une ligne du journal, relue (JSON)
+function lignes(): Record<string, unknown>[] {
+  return vi.mocked(console.warn).mock.calls.map(([texte]) => JSON.parse(String(texte)));
+}
+
+describe("reprise et journal (activation qui échoue en préproduction)", () => {
+  it("exception : le journal dit l'ÉTAPE et le message nettoyé, sans courriel, mot de passe ni jeton", async () => {
+    createAdminClient.mockImplementation(() => {
+      throw new Error("Configuration invalide : SUPABASE_SECRET_KEY est manquante");
+    });
+    expect(await actionActivation({ etape: "motDePasse" }, motDePasse(BON))).toEqual({
+      etape: "motDePasse",
+      erreur: "technique",
+    });
+    expect(lignes()).toContainEqual({
+      evenement: "activation.exception",
+      code: "Error",
+      etape: "cle_secrete",
+      message: "Configuration invalide : SUPABASE_SECRET_KEY est manquante",
+    });
+  });
+
+  it("le message d'une erreur de Supabase est écrit, mais le courriel et le jeton y sont masqués", async () => {
+    admin.auth.admin.createUser.mockResolvedValue({
+      error: Object.assign(new Error(`nouvelle@test.local rejected, token ${JETON}`), {
+        code: "unexpected_failure",
+        status: 500,
+      }),
+    });
+    await actionActivation({ etape: "motDePasse" }, motDePasse(BON));
+    const ligne = lignes().find((l) => l.evenement === "activation.compte_refuse");
+    expect(ligne).toMatchObject({
+      code: "unexpected_failure",
+      status: 500,
+      etape: "creation_compte",
+    });
+    const journal = JSON.stringify(lignes());
+    for (const secret of ["nouvelle@test.local", JETON, BON]) expect(journal).not.toContain(secret);
+  });
+
+  it("le compte a été créé par un essai précédent : il est REPRIS (mot de passe redonné), pas recréé", async () => {
+    admin.rpc.mockResolvedValue({ data: "ab000000-0000-4000-8000-00000000000b", error: null });
+    expect(await actionActivation({ etape: "motDePasse" }, motDePasse(BON))).toEqual(TOTP);
+    expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+    expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith(
+      "ab000000-0000-4000-8000-00000000000b",
+      { password: BON, email_confirm: true },
+    );
+  });
+
+  it("le compte apparaît entre la recherche et la création (email_exists) : on le retrouve et on le reprend", async () => {
+    admin.rpc
+      .mockResolvedValueOnce({ data: null, error: null })
+      .mockResolvedValueOnce({ data: "ab000000-0000-4000-8000-00000000000c", error: null });
+    admin.auth.admin.createUser.mockResolvedValue({ error: { code: "email_exists", status: 422 } });
+    expect(await actionActivation({ etape: "motDePasse" }, motDePasse(BON))).toEqual(TOTP);
+    expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith(
+      "ab000000-0000-4000-8000-00000000000c",
+      { password: BON, email_confirm: true },
+    );
+  });
+
+  it("la recherche du compte échoue : on s'arrête (pas de création à l'aveugle), étape journalisée", async () => {
+    admin.rpc.mockResolvedValue({
+      data: null,
+      error: { code: "42501", message: "permission denied" },
+    });
+    expect(await actionActivation({ etape: "motDePasse" }, motDePasse(BON))).toEqual({
+      etape: "motDePasse",
+      erreur: "technique",
+    });
+    expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+    expect(lignes()).toContainEqual({
+      evenement: "activation.recherche_refusee",
+      code: "42501",
+      etape: "recherche_compte",
+      message: "permission denied",
+    });
+  });
+
+  it("la liste des facteurs échoue : erreur technique journalisée, pas d'inscription à l'aveugle", async () => {
+    session.auth.mfa.listFactors.mockResolvedValue({
+      data: null,
+      error: { code: "x", status: 500 },
+    });
+    expect(await actionActivation({ etape: "motDePasse" }, motDePasse(BON))).toEqual({
+      etape: "motDePasse",
+      erreur: "technique",
+    });
+    expect(session.auth.mfa.enroll).not.toHaveBeenCalled();
+  });
 });
