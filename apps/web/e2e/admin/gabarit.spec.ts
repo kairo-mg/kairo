@@ -19,6 +19,8 @@ test("pasteur : barre du haut, menu, élément actif ; pas d'« Invitations » (
     "page",
   );
   await expect(menu.getByRole("link", { name: "Invitations" })).toHaveCount(0);
+  // Une seule église : son nom, sans sélecteur (V02-13)
+  await expect(barre.getByRole("combobox", { name: "Église active" })).toHaveCount(0);
   await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(
     "Tableau de bord",
   );
@@ -90,4 +92,47 @@ test("se déconnecter depuis le menu", async ({ page }) => {
   await expect(page).toHaveURL("http://vdh.localhost:3000/admin/connexion");
   await page.goto("http://vdh.localhost:3000/admin");
   await expect(page).toHaveURL("http://vdh.localhost:3000/admin/connexion");
+});
+
+test("deux églises : choisir l'église active ; le menu, les invitations et le nom suivent ce choix (V02-13)", async ({
+  page,
+}, info) => {
+  // multi@test.local : super admin à Montréal, média à Saint-Hyacinthe (seed.sql)
+  await seConnecterAdmin(page, "multi@test.local");
+  const barre = page.getByRole("banner");
+  const choix = barre.getByRole("combobox", { name: "Église active" });
+  const menu = page.getByRole("navigation", { name: "Administration" });
+
+  // Par défaut, la première par ordre alphabétique : Montréal, où il est super admin
+  await expect(choix.locator("option:checked")).toHaveText("Vases d'honneur Montréal");
+  await expect(menu.getByRole("link", { name: "Invitations" })).toBeVisible();
+  if (info.project.name === "desktop" || info.project.name === "tablette") {
+    await expect(page).toHaveScreenshot("admin-gabarit-deux-eglises.png");
+  }
+
+  // Choisir une option ne change rien tant qu'on n'a pas appuyé sur « Changer » (WCAG 3.2.2)
+  await choix.selectOption({ label: "Vases d'honneur Saint-Hyacinthe" });
+  await expect(menu.getByRole("link", { name: "Invitations" })).toBeVisible();
+  await barre.getByRole("button", { name: "Changer" }).click();
+
+  // Saint-Hyacinthe, où il est média : plus d'« Invitations »
+  await expect(page).toHaveURL("http://vdh.localhost:3000/admin");
+  await expect(choix.locator("option:checked")).toHaveText("Vases d'honneur Saint-Hyacinthe");
+  await expect(menu.getByRole("link", { name: "Invitations" })).toHaveCount(0);
+
+  // Mémorisé : après un rechargement, toujours Saint-Hyacinthe
+  await page.reload();
+  await expect(choix.locator("option:checked")).toHaveText("Vases d'honneur Saint-Hyacinthe");
+
+  // Un lien tapé à la main vers les invitations : l'écran suit l'église active (et la base refuserait de toute façon)
+  await page.goto("http://vdh.localhost:3000/admin/invitations");
+  await expect(
+    page.getByText("Seul le super admin de l'église invite de nouveaux responsables."),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Envoyer l'invitation" })).toHaveCount(0);
+
+  // Retour à Montréal : les invitations reviennent
+  await choix.selectOption({ label: "Vases d'honneur Montréal" });
+  await barre.getByRole("button", { name: "Changer" }).click();
+  await expect(menu.getByRole("link", { name: "Invitations" })).toBeVisible();
 });

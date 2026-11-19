@@ -80,7 +80,7 @@ export function AdminTopBar({ logo, organization, context, actions }: TopBarProp
         {context !== undefined && (
           <>
             <span aria-hidden="true" className="mx-1 h-4.5 w-px rotate-12 bg-muted-foreground/40" />
-            <span className="min-w-0 truncate">{context}</span>
+            <div className="min-w-0 truncate">{context}</div>
           </>
         )}
       </div>
