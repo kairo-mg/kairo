@@ -2,11 +2,8 @@ import { getPublicStorageUrl } from "@kairo/core";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import {
-  etapeDeLaDoubleAuthentification,
-  getAdminChurchIds,
-  getSessionUser,
-} from "../../../lib/auth";
+import { estRefusInattendu, verifierAccesAdmin } from "../../../lib/admin/acces";
+import { etapeDeLaDoubleAuthentification } from "../../../lib/auth";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import type { EtatConnexionAdmin } from "./actions";
 import { getCurrentCommunity } from "../../../lib/community";
@@ -36,18 +33,16 @@ export default async function ConnexionAdminPage() {
   // L'état de départ du formulaire. JAMAIS de redirection d'ici : après la configuration d'un TOTP, la session passe en
   // aal2 et Next.js recharge cette page ; une redirection ferait perdre les nouveaux codes de secours (leçon de V02-10).
   // Le formulaire garde son état au rechargement ; « connecte » ne sert qu'à une visite neuve (il va alors à /admin).
-  const [utilisateur, eglises, supabase] = await Promise.all([
-    getSessionUser(),
-    getAdminChurchIds(),
-    getServerSupabase(),
-  ]);
+  // La MÊME vérification que le gabarit de /admin (lib/admin/acces.ts) : « connecte » seulement si /admin s'ouvrira
+  const acces = await verifierAccesAdmin();
   let etatInitial: EtatConnexionAdmin = { etape: "formulaire" };
-  if (utilisateur !== null && eglises.length > 0 && supabase !== null) {
-    if (utilisateur.aal === "aal2") etatInitial = { etape: "connecte" };
-    else {
-      const etape = await etapeDeLaDoubleAuthentification(supabase);
-      if (etape !== null) etatInitial = { etape };
-    }
+  if (acces.ok) etatInitial = { etape: "connecte" };
+  else if (acces.raison === "aal1") {
+    const supabase = await getServerSupabase();
+    const etape = supabase === null ? null : await etapeDeLaDoubleAuthentification(supabase);
+    if (etape !== null) etatInitial = { etape };
+  } else if (estRefusInattendu(acces.raison)) {
+    etatInitial = { etape: "formulaire", erreur: "technique" };
   }
 
   const t = await getTranslations("admin.connexion");

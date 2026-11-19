@@ -2,6 +2,7 @@ import { toSessionUser, type SessionUser } from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
 import { cache } from "react";
 import { getCurrentCommunity } from "./community";
+import { journaliserErreur, journaliserException } from "./journal";
 import { getServerSupabase } from "./supabase/server";
 
 // La personne connectée sur cette requête, ou null (V02-01).
@@ -43,9 +44,15 @@ export async function findPersonInCommunity(
       .eq("community_id", communityId)
       .eq("user_id", userId)
       .maybeSingle();
-    if (error !== null || data === null) return null;
+    // Une ERREUR (pas une absence de fiche) est journalisée : sinon elle passerait pour « pas de fiche »
+    if (error !== null) {
+      journaliserErreur("auth.fiche_illisible", error, "persons");
+      return null;
+    }
+    if (data === null) return null;
     return { id: data.id, firstName: data.first_name, lastName: data.last_name };
-  } catch {
+  } catch (erreur) {
+    journaliserException("auth.fiche_illisible", erreur, "persons");
     return null;
   }
 }
@@ -96,14 +103,19 @@ export const getAdminChurches = cache(async (): Promise<AdminChurch[]> => {
   if (community === null || supabase === null) return [];
   try {
     const { data, error } = await supabase.rpc("admin_churches", { p_community: community.id });
-    if (error !== null || !Array.isArray(data)) return [];
+    if (error !== null) {
+      journaliserErreur("auth.eglises_illisibles", error, "admin_churches");
+      return [];
+    }
+    if (!Array.isArray(data)) return [];
     return data.map((e) => ({
       id: e.id,
       name: e.name,
       timezone: e.timezone,
       isSuperAdmin: e.is_super_admin === true,
     }));
-  } catch {
+  } catch (erreur) {
+    journaliserException("auth.eglises_illisibles", erreur, "admin_churches");
     return [];
   }
 });

@@ -1,0 +1,52 @@
+import type { SessionUser } from "@kairo/core";
+import { cache } from "react";
+import {
+  getActiveChurch,
+  getAdminChurchIds,
+  getCurrentPerson,
+  getSessionUser,
+  type AdminChurch,
+  type CurrentPerson,
+} from "../auth";
+import { journaliser } from "../journal";
+
+// L'accès à l'administration, décidé à UN SEUL endroit : le gabarit (layout de /admin) et la page de connexion posent
+// la même question. Sans cela, la connexion pouvait dire « connecté » pendant que le gabarit renvoyait à la connexion :
+// une boucle sans fin, sans message (vu en préproduction, 18 novembre 2026).
+//
+// Dans l'ordre :
+//   session      : personne n'est connecté ;
+//   aucune_eglise : connecté, sans rôle d'administration dans cette communauté ;
+//   aal1         : mot de passe seulement, le code de la double authentification manque (V02-11) ;
+//   eglise_active : un rôle existe (admin_church_ids), mais l'église active ne se lit pas (admin_churches) ;
+//   fiche        : la fiche de la personne dans cette communauté ne se lit pas.
+// Les deux dernières ne devraient JAMAIS arriver : elles sont journalisées, et la connexion affiche une erreur
+// technique au lieu de « connecté ».
+// Rappel (règle 2) : ceci protège l'ÉCRAN ; la base protège les données (has_role exige aal2).
+export type RaisonRefus = "session" | "aucune_eglise" | "aal1" | "eglise_active" | "fiche";
+
+export type AccesAdmin =
+  | { ok: true; utilisateur: SessionUser; eglise: AdminChurch; personne: CurrentPerson }
+  | { ok: false; raison: RaisonRefus };
+
+export const verifierAccesAdmin = cache(async (): Promise<AccesAdmin> => {
+  const [utilisateur, eglises] = await Promise.all([getSessionUser(), getAdminChurchIds()]);
+  if (utilisateur === null) return { ok: false, raison: "session" };
+  if (eglises.length === 0) return { ok: false, raison: "aucune_eglise" };
+  if (utilisateur.aal !== "aal2") return { ok: false, raison: "aal1" };
+
+  const [eglise, personne] = await Promise.all([getActiveChurch(), getCurrentPerson()]);
+  if (eglise === null) return refusInattendu("eglise_active");
+  if (personne === null) return refusInattendu("fiche");
+  return { ok: true, utilisateur, eglise, personne };
+});
+
+function refusInattendu(raison: "eglise_active" | "fiche"): AccesAdmin {
+  journaliser("admin.acces_incoherent", { code: raison });
+  return { ok: false, raison };
+}
+
+// Les refus qui ne sont PAS la faute de la personne : la connexion les montre comme une erreur technique
+export function estRefusInattendu(raison: RaisonRefus): boolean {
+  return raison === "eglise_active" || raison === "fiche";
+}
