@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { journaliser } from "../lib/journal";
+import { journaliser, journaliserException, masquerSecrets } from "../lib/journal";
 
 // Le journal des actions : de quoi diagnostiquer (code, statut HTTP), jamais de donnée personnelle.
 describe("journaliser", () => {
@@ -32,12 +32,32 @@ describe("journaliser", () => {
     expect(derniere()).toEqual({ evenement: "x", code: "inconnu" });
   });
 
-  it("le MESSAGE d'une erreur n'est jamais écrit (il peut contenir un courriel)", () => {
-    const erreur = Object.assign(new Error("User marie@exemple.test already registered"), {
-      code: "email_exists",
-      status: 422,
+  it("le message est écrit NETTOYÉ : ni courriel, ni clé, ni jeton, ni longue suite de caractères", () => {
+    journaliser("activation.compte_refuse", {
+      code: "x",
+      message:
+        "User marie@exemple.test failed with sb_secret_abc123 and eyJhbGciOi.eyJzdWIi.sig, jeton " +
+        "a".repeat(43),
+      etape: "creation_compte",
     });
-    journaliser("activation.compte_refuse", erreur);
-    expect(String(avertir.mock.calls.at(-1)?.[0])).not.toContain("marie@exemple.test");
+    const texte = String(avertir.mock.calls.at(-1)?.[0]);
+    for (const secret of ["marie@exemple.test", "sb_secret_abc123", "eyJhbGciOi", "a".repeat(43)])
+      expect(texte).not.toContain(secret);
+    expect(derniere()).toMatchObject({ etape: "creation_compte" });
+    expect(texte).toContain("[courriel]");
+  });
+
+  it("un message trop long est coupé (200 caractères)", () => {
+    expect(masquerSecrets("mot ".repeat(100))).toHaveLength(200);
+  });
+
+  it("une exception : son nom, son message et l'étape", () => {
+    journaliserException("activation.exception", new TypeError("fetch failed"), "connexion");
+    expect(derniere()).toEqual({
+      evenement: "activation.exception",
+      code: "TypeError",
+      etape: "connexion",
+      message: "fetch failed",
+    });
   });
 });

@@ -11,7 +11,7 @@ import {
 import { getCurrentCommunity } from "../../../lib/community";
 import { createAdminClient } from "../../../lib/supabase/admin";
 import { getServerSupabase } from "../../../lib/supabase/server";
-import { journaliser } from "../../../lib/journal";
+import { journaliserErreur, journaliserException } from "../../../lib/journal";
 
 // V02-10 · Activation d'un compte invité, en trois étapes :
 //   1. le mot de passe (12 caractères) : le compte est créé, ou reçoit ce mot de passe s'il existe déjà, puis la
@@ -83,25 +83,48 @@ async function choisirMotDePasse(formulaire: FormData): Promise<EtatActivation> 
   const [supabase, community] = await Promise.all([getServerSupabase(), getCurrentCommunity()]);
   if (supabase === null || community === null) return { etape: "motDePasse", erreur: "technique" };
 
+  // L'étape en cours, pour le journal : une exception dit OÙ elle est arrivée
+  let etape = "cle_secrete";
   try {
-    // 1. Le compte : créé, ou mot de passe donné au compte existant de ce courriel (clé secrète, voir admin.ts)
+    // 1. Le compte : créé, ou mot de passe donné au compte existant de ce courriel (clé secrète, voir admin.ts).
+    //    REPRENABLE : si un essai précédent a déjà créé le compte (puis échoué plus loin), on le retrouve et on lui
+    //    redonne le mot de passe, au lieu d'en créer un second.
     const admin = createAdminClient(community.cell);
-    const { data: existant } = await admin.rpc("auth_user_id_by_email", {
-      p_email: invitation.email,
-    });
-    const resultat =
-      typeof existant === "string"
-        ? await admin.auth.admin.updateUserById(existant, {
-            password: saisie.data.password,
-            email_confirm: true,
-          })
-        : await admin.auth.admin.createUser({
+    const chercher = async (): Promise<string | null | "erreur"> => {
+      const { data, error } = await admin.rpc("auth_user_id_by_email", {
+        p_email: invitation.email,
+      });
+      if (error !== null) {
+        journaliserErreur("activation.recherche_refusee", error, etape);
+        return "erreur";
+      }
+      return typeof data === "string" ? data : null;
+    };
+    const donnerLeMotDePasse = (id: string) =>
+      admin.auth.admin.updateUserById(id, { password: saisie.data.password, email_confirm: true });
+
+    etape = "recherche_compte";
+    const existant = await chercher();
+    if (existant === "erreur") return { etape: "motDePasse", erreur: "technique" };
+
+    etape = existant === null ? "creation_compte" : "reprise_compte";
+    let resultat =
+      existant === null
+        ? await admin.auth.admin.createUser({
             email: invitation.email,
             password: saisie.data.password,
             email_confirm: true,
-          });
+          })
+        : await donnerLeMotDePasse(existant);
+    // Le compte existe déjà alors que la recherche ne l'a pas vu (deux essais en même temps) : on le reprend
+    if (existant === null && resultat.error?.code === "email_exists") {
+      etape = "reprise_compte";
+      const retrouve = await chercher();
+      if (typeof retrouve === "string" && retrouve !== "erreur")
+        resultat = await donnerLeMotDePasse(retrouve);
+    }
     if (resultat.error !== null) {
-      journaliser("activation.compte_refuse", resultat.error);
+      journaliserErreur("activation.compte_refuse", resultat.error, etape);
       // Un mot de passe jugé faible par Supabase Auth
       return {
         etape: "motDePasse",
@@ -110,31 +133,39 @@ async function choisirMotDePasse(formulaire: FormData): Promise<EtatActivation> 
     }
 
     // 2. La personne est connectée (aal1), avec sa session à elle (clé publique)
+    etape = "connexion";
     const connexion = await supabase.auth.signInWithPassword({
       email: invitation.email,
       password: saisie.data.password,
     });
     if (connexion.error !== null) {
-      journaliser("activation.connexion_refusee", connexion.error);
+      journaliserErreur("activation.connexion_refusee", connexion.error, etape);
       return { etape: "motDePasse", erreur: "technique" };
     }
 
-    // 3. La double authentification : déjà vérifiée (compte existant) → on la demande ; sinon on en prépare une
+    // 3. La double authentification : déjà vérifiée (essai précédent allé jusqu'au code) → on la demande ; sinon on en
+    //    prépare une, après avoir retiré une inscription inachevée d'un essai précédent
+    etape = "facteurs";
     const facteurs = await supabase.auth.mfa.listFactors();
-    const verifie = facteurs.data?.totp[0];
+    if (facteurs.error !== null) {
+      journaliserErreur("activation.facteurs_refuses", facteurs.error, etape);
+      return { etape: "motDePasse", erreur: "technique" };
+    }
+    const verifie = facteurs.data.totp[0];
     if (verifie) return { etape: "totp", factorId: verifie.id, qrCode: null, secret: null };
-    for (const facteur of facteurs.data?.all ?? []) {
+    for (const facteur of facteurs.data.all) {
       if (facteur.factor_type === "totp" && facteur.status === "unverified") {
         await supabase.auth.mfa.unenroll({ factorId: facteur.id });
       }
     }
+    etape = "inscription_totp";
     const inscription = await supabase.auth.mfa.enroll({
       factorType: "totp",
       issuer: community.name,
       friendlyName: "Kaïro",
     });
     if (inscription.error !== null) {
-      journaliser("activation.totp_refuse", inscription.error);
+      journaliserErreur("activation.totp_refuse", inscription.error, etape);
       return { etape: "motDePasse", erreur: "technique" };
     }
     return {
@@ -144,7 +175,7 @@ async function choisirMotDePasse(formulaire: FormData): Promise<EtatActivation> 
       secret: inscription.data.totp.secret,
     };
   } catch (erreur) {
-    journaliser("activation.exception", erreur instanceof Error ? erreur.name : undefined);
+    journaliserException("activation.exception", erreur, etape);
     return { etape: "motDePasse", erreur: "technique" };
   }
 }
@@ -162,6 +193,7 @@ async function verifierCode(
   const supabase = await getServerSupabase();
   if (supabase === null) return { ...sansErreur, erreur: "technique" };
 
+  let etape = "verification_code";
   try {
     // La session passe en aal2
     const verification = await supabase.auth.mfa.challengeAndVerify({
@@ -169,30 +201,32 @@ async function verifierCode(
       code: code.data,
     });
     if (verification.error !== null) {
-      journaliser("activation.code_refuse", verification.error);
+      journaliserErreur("activation.code_refuse", verification.error, etape);
       return { ...sansErreur, erreur: "code" };
     }
 
     // ALORS seulement : la fiche, l'appartenance et le rôle (la base revérifie aal2, le courriel et l'invitation)
+    etape = "acceptation_invitation";
     const acceptation = await supabase.rpc("accept_invitation", {
       p_token_hash: trouvee.empreinte,
     });
     if (acceptation.error !== null) {
-      journaliser("activation.invitation_refusee", acceptation.error);
+      journaliserErreur("activation.invitation_refusee", acceptation.error, etape);
       return { ...sansErreur, erreur: "invitation" };
     }
 
+    etape = "codes_de_secours";
     const codes = generateRecoveryCodes();
     const enregistrement = await supabase.rpc("store_recovery_codes", {
       p_code_hashes: await Promise.all(codes.map(hashRecoveryCode)),
     });
     if (enregistrement.error !== null) {
-      journaliser("activation.codes_refuses", enregistrement.error);
+      journaliserErreur("activation.codes_refuses", enregistrement.error, etape);
       return { ...sansErreur, erreur: "technique" };
     }
     return { etape: "codes", codes };
   } catch (erreur) {
-    journaliser("activation.exception", erreur instanceof Error ? erreur.name : undefined);
+    journaliserException("activation.exception", erreur, etape);
     return { ...sansErreur, erreur: "technique" };
   }
 }
