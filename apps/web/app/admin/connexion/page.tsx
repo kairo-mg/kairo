@@ -1,8 +1,14 @@
 import { getPublicStorageUrl } from "@kairo/core";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { notFound, redirect } from "next/navigation";
-import { getAdminChurchIds } from "../../../lib/auth";
+import { notFound } from "next/navigation";
+import {
+  etapeDeLaDoubleAuthentification,
+  getAdminChurchIds,
+  getSessionUser,
+} from "../../../lib/auth";
+import { getServerSupabase } from "../../../lib/supabase/server";
+import type { EtatConnexionAdmin } from "./actions";
 import { getCurrentCommunity } from "../../../lib/community";
 import { FormulaireConnexionAdmin } from "./formulaire-connexion-admin";
 
@@ -10,8 +16,7 @@ import { FormulaireConnexionAdmin } from "./formulaire-connexion-admin";
 // Planche v1.6, écran « login-admin » (authShell) : à gauche une carte (420 px au plus, 28 px de marge intérieure,
 // 18 px entre les blocs), à droite le panneau de l'église sur sa couleur foncée. Écarts voulus avec la planche :
 //   - pas de verset : un contenu propre à une église, et la page ne montre rien au-delà du nom et du logo (décision 19) ;
-//   - pas d'« Étape 1 sur 3 » tant que les étapes 2 (double authentification, V02-10) et 3 (choix de l'église, V02-13)
-//     n'existent pas ;
+//   - « Étape 1 sur 2 », « Étape 2 sur 2 » (V02-11) ; l'étape 3 de la planche (choix de l'église) viendra avec V02-13 ;
 //   - pas de « lien de connexion à la place » : l'administration se connecte par mot de passe (puis code TOTP).
 // Une personne déjà connectée avec un rôle d'administration est renvoyée à /admin.
 
@@ -27,7 +32,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ConnexionAdminPage() {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  if ((await getAdminChurchIds()).length > 0) redirect("/admin");
+
+  // L'état de départ du formulaire. JAMAIS de redirection d'ici : après la configuration d'un TOTP, la session passe en
+  // aal2 et Next.js recharge cette page ; une redirection ferait perdre les nouveaux codes de secours (leçon de V02-10).
+  // Le formulaire garde son état au rechargement ; « connecte » ne sert qu'à une visite neuve (il va alors à /admin).
+  const [utilisateur, eglises, supabase] = await Promise.all([
+    getSessionUser(),
+    getAdminChurchIds(),
+    getServerSupabase(),
+  ]);
+  let etatInitial: EtatConnexionAdmin = { etape: "formulaire" };
+  if (utilisateur !== null && eglises.length > 0 && supabase !== null) {
+    if (utilisateur.aal === "aal2") etatInitial = { etape: "connecte" };
+    else {
+      const etape = await etapeDeLaDoubleAuthentification(supabase);
+      if (etape !== null) etatInitial = { etape };
+    }
+  }
 
   const t = await getTranslations("admin.connexion");
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core
@@ -38,7 +59,7 @@ export default async function ConnexionAdminPage() {
       <div className="flex flex-1 items-center justify-center bg-surface-muted/40 px-5 py-10">
         <div className="flex w-full max-w-105 flex-col gap-4.5 rounded-card bg-card p-7 shadow-sm">
           <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
-          <FormulaireConnexionAdmin eglise={community.name} />
+          <FormulaireConnexionAdmin eglise={community.name} etatInitial={etatInitial} />
           <p className="text-meta text-muted-foreground">{t("pasDeCompte")}</p>
         </div>
       </div>

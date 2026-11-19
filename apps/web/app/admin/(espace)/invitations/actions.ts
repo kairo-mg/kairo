@@ -8,10 +8,10 @@ import {
 } from "@kairo/core";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
-import { getAdminChurches } from "../../../lib/auth";
-import { getCurrentCommunity } from "../../../lib/community";
-import { echapperHtml, sendEmail } from "../../../lib/email";
-import { getServerSupabase } from "../../../lib/supabase/server";
+import { getAdminChurches } from "../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../lib/community";
+import { echapperHtml, sendEmail } from "../../../../lib/email";
+import { getServerSupabase } from "../../../../lib/supabase/server";
 
 // V02-09 · Inviter un responsable, et annuler une invitation.
 //   - L'église est choisie par le SERVEUR (la première où la personne est super admin ; V02-13 ajoutera le choix),

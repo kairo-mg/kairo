@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getAdminChurchIds, getCurrentPerson } from "../../lib/auth";
-import { getCurrentCommunity } from "../../lib/community";
+import { getAdminChurchIds, getCurrentPerson } from "../../../lib/auth";
+import { getCurrentCommunity } from "../../../lib/community";
 
 // V02-08 · Entrée de l'administration, MINIMALE : sans rôle d'administration dans cette communauté, on va à
 // /admin/connexion. Le gabarit (barre du haut, menu) arrive avec V02-12, le choix de l'église avec V02-13.

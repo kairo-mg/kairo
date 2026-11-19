@@ -67,7 +67,29 @@
       "logo": "Logo de {eglise}",
       "marque": "Administration",
       "reserve": "Accès réservé aux personnes invitées par un administrateur.",
-      "erreurBloque": "Trop d'essais. La connexion de ce compte est bloquée pendant 15 minutes ; le super admin de l'église est prévenu."
+      "erreurBloque": "Trop d'essais. La connexion de ce compte est bloquée pendant 15 minutes ; le super admin de l'église est prévenu.",
+      "etape1": "Étape 1 sur 2",
+      "etape2": "Étape 2 sur 2",
+      "titreCode": "Code de vérification",
+      "texteCode": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+      "champCode": "Code",
+      "boutonCode": "Vérifier",
+      "erreurCode": "Ce code n'est pas valide. Vérifiez l'heure de votre téléphone, puis saisissez le nouveau code.",
+      "lienSecours": "J'ai perdu mon téléphone : utiliser un code de secours",
+      "titreSecours": "Code de secours",
+      "texteSecours": "Saisissez l'un de vos 10 codes de secours. Il ne servira qu'une fois ; vous configurerez ensuite une nouvelle double authentification, et le super admin sera prévenu.",
+      "champSecours": "Code de secours",
+      "boutonSecours": "Utiliser ce code",
+      "erreurSecours": "Ce code de secours n'est pas valide ou a déjà servi.",
+      "retourCode": "Revenir au code de l'application",
+      "titreInscription": "Configurer la double authentification",
+      "texteInscription": "L'administration exige une double authentification. Avec une application d'authentification (Google Authenticator, Microsoft Authenticator, 1Password…), scannez ce code, puis saisissez le code à 6 chiffres qu'elle affiche.",
+      "boutonPreparer": "Configurer maintenant",
+      "qr": "Code QR à scanner avec votre application d'authentification",
+      "cleManuelle": "Ou saisissez cette clé dans l'application :",
+      "titreCodes": "Vos nouveaux codes de secours",
+      "texteCodes": "Chacun de ces codes permet une connexion si vous perdez votre téléphone. Notez-les et gardez-les en lieu sûr : ils ne seront plus jamais affichés. Les anciens codes ne servent plus.",
+      "boutonFin": "J'ai noté mes codes, entrer dans l'administration"
     },
     "accueil": {
       "titreOnglet": "Administration · {eglise}",
@@ -143,6 +165,11 @@
         "bonjour": "Bonjour {prenom},",
         "texte": "Après 5 essais manqués, la connexion à l'administration de {eglise} avec le courriel {email} est bloquée pendant 15 minutes.",
         "conseil": "Si cette personne n'essayait pas de se connecter, prévenez-la et vérifiez ses accès. Personne d'autre n'est averti."
+      },
+      "secours": {
+        "sujet": "Code de secours utilisé · {eglise}",
+        "texte": "Un code de secours vient d'être utilisé pour se connecter à l'administration de {eglise} avec le courriel {email}. La double authentification de ce compte a été réinitialisée.",
+        "conseil": "Si cette personne n'a pas perdu son téléphone, prévenez-la et vérifiez ses accès."
       }
     }
   }

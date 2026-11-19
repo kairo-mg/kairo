@@ -30,7 +30,7 @@ vi.mock("next-intl/server", () => ({
   }),
 }));
 
-import { annulerInvitation, inviter } from "../app/admin/invitations/actions";
+import { annulerInvitation, inviter } from "../app/admin/(espace)/invitations/actions";
 
 const ST_HYACINTHE = {
   id: "0c000000-0000-4000-8000-000000000001",

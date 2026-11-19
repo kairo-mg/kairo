@@ -60,3 +60,18 @@ export async function destinatairesDeLAlerte(
   if (error !== null || !Array.isArray(data)) return [];
   return data.map((d) => ({ email: d.email, prenom: d.first_name }));
 }
+
+// Plafond des alertes (V02-11, remarque de l'équipe sur V02-17) : au plus une alerte par compte, par communauté et par
+// heure. Sinon, quelqu'un qui déclenche des blocages en boucle remplirait la boîte du super admin.
+export async function alertePermise(
+  cellule: string,
+  communaute: string,
+  email: string,
+): Promise<boolean> {
+  const { data, error } = await createAdminClient(cellule).rpc("claim_lockout_alert", {
+    p_email: email,
+    p_community: communaute,
+  });
+  if (error !== null) return false;
+  return data === true;
+}
