@@ -27,7 +27,7 @@ test("super admin : invite, le courriel part avec un lien personnel, puis il ann
   // Une adresse propre à ce passage et à ce navigateur (les tests tournent en parallèle sur quatre appareils)
   const adresse = `invite-${info.project.name}-${Date.now()}@test.local`;
   await seConnecterAdmin(page, "superadmin@test.local");
-  await page.getByRole("link", { name: "Inviter un responsable" }).click();
+  await page.getByRole("link", { name: "Invitations" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Inviter un responsable" }),
   ).toBeVisible();

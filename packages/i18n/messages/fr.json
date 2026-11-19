@@ -93,10 +93,18 @@
     },
     "accueil": {
       "titreOnglet": "Administration · {eglise}",
-      "titre": "Administration",
-      "texte": "Bonjour, {prenom}. Le tableau de bord de l'administration arrive bientôt.",
-      "deconnexion": "Se déconnecter",
-      "invitations": "Inviter un responsable"
+      "titre": "Tableau de bord",
+      "texte": "Bonjour, {prenom}. Le tableau de bord de l'administration arrive bientôt."
+    },
+    "gabarit": {
+      "menu": "Administration",
+      "allerAuContenu": "Aller au contenu",
+      "tableauDeBord": "Tableau de bord",
+      "invitations": "Invitations",
+      "sectionAdministration": "Administration",
+      "garderOuvert": "Garder le menu ouvert",
+      "replier": "Replier le menu",
+      "deconnexion": "Se déconnecter"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -122,7 +130,6 @@
       "aucune": "Aucune invitation en attente.",
       "expire": "Expire le {date}",
       "annuler": "Annuler l'invitation de {nom}",
-      "retour": "Retour à l'administration",
       "courriel": {
         "sujet": "Invitation à l'administration de {eglise}",
         "bonjour": "Bonjour {prenom},",

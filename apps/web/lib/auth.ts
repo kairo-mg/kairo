@@ -29,7 +29,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
 // Un compte Supabase vit dans la cellule (décision 24) : un même compte peut avoir une fiche dans une autre
 // communauté, et aucune ici. Être connecté ne suffit donc pas : il faut une fiche dans cette communauté.
 // On filtre par user_id : un pasteur voit plusieurs fiches (RLS), mais une seule est la sienne.
-export type CurrentPerson = { id: string; firstName: string };
+export type CurrentPerson = { id: string; firstName: string; lastName: string };
 
 export async function findPersonInCommunity(
   supabase: SessionClient,
@@ -39,12 +39,12 @@ export async function findPersonInCommunity(
   try {
     const { data, error } = await supabase
       .from("persons")
-      .select("id, first_name")
+      .select("id, first_name, last_name")
       .eq("community_id", communityId)
       .eq("user_id", userId)
       .maybeSingle();
     if (error !== null || data === null) return null;
-    return { id: data.id, firstName: data.first_name };
+    return { id: data.id, firstName: data.first_name, lastName: data.last_name };
   } catch {
     return null;
   }
@@ -106,6 +106,13 @@ export const getAdminChurches = cache(async (): Promise<AdminChurch[]> => {
   } catch {
     return [];
   }
+});
+
+// L'église ACTIVE de l'administration : celle du gabarit (barre du haut, menu) et de chaque écran. En attendant le
+// choix de l'église (V02-13), la première par ordre alphabétique (admin_churches les trie par nom). null : aucune.
+export const getActiveChurch = cache(async (): Promise<AdminChurch | null> => {
+  const eglises = await getAdminChurches();
+  return eglises[0] ?? null;
 });
 
 // V02-11 · Après le mot de passe : « totp » si la personne a un TOTP vérifié (on demande son code), sinon « inscrire »
