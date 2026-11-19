@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "test:e2e": "node ../../scripts/run-in-playwright.mjs host node_modules/@playwright/test/cli.js test --config apps/web/playwright.config.ts"
+    "test:e2e": "node ../../scripts/with-supabase-env.mjs node ../../scripts/run-in-playwright.mjs host node_modules/@playwright/test/cli.js test --config apps/web/playwright.config.ts"
   },
   "dependencies": {
     "@kairo/brand": "workspace:*",
