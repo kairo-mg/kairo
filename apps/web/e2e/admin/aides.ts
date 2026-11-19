@@ -13,7 +13,8 @@ export async function etapeMotDePasse(page: Page, email: string, motDePasse = MO
   await page.goto("http://vdh.localhost:3000/admin/connexion", { waitUntil: "domcontentloaded" });
   // Le formulaire met le curseur dans « Courriel » une fois React chargé : sans cette attente, un clic trop tôt (machine
   // chargée, quatre appareils en parallèle) envoie le formulaire avant que l'action soit branchée
-  await expect(page.getByLabel("Courriel")).toBeFocused();
+  // 15 s : le chargement de React peut dépasser les 5 s par défaut quand quatre navigateurs tournent ensemble
+  await expect(page.getByLabel("Courriel")).toBeFocused({ timeout: 15_000 });
   await page.getByLabel("Courriel").fill(email);
   await page.getByLabel("Mot de passe").fill(motDePasse);
   await page.getByRole("button", { name: "Se connecter" }).click();
