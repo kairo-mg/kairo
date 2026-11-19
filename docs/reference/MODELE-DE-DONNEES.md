@@ -35,7 +35,8 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | `member_roles` | `membership_id`, `role` (`app_role`), `scope_type` (`church` sans `scope_id`, `tribe` ou `department` avec), `scope_id` (clé étrangère avec les tribus et départements, 0.3.0), `is_lead` (seulement `pastor` sur toute l'église ; un seul actif par église), `granted_at`, `archived_at` (règle 5 : un rôle retiré est archivé) | 0.2.0 | Super admin ; la personne (ses rôles) |
 | `invitations` | `email`, `role`, `scope_id`, `token_hash`, `expires_at`, `used_at`, `invited_by` | 0.2.0 | Super admin |
 | `mfa_recovery_codes` | `user_id`, `code_hash`, `used_at`, `replaced_at` · **sans `community_id`** (un code appartient au compte, comme `auth.users`) ; empreintes seulement | 0.2.0 | Personne (fonctions seulement) |
-| `mfa_recovery_codes` | `user_id`, `code_hash`, `used_at` | 0.2.0 | Personne (lecture via fonction seulement) |
+| `login_attempts` | `email_hash` (SHA-256 du courriel), `kind` (`password`, `email_code`, `totp`), `failed_at`, `cleared_at` · **sans `community_id`** (V02-17) | 0.2.0 | Personne (clé secrète, fonctions seulement) |
+| `lockout_alerts` | `email_hash`, `community_id`, `sent_at` · une alerte de blocage par compte, communauté et heure (V02-11) | 0.2.0 | Personne (clé secrète, fonctions seulement) |
 | `households` | `responsible_person_id` | 0.3.0 | Parent ; accueil ; pasteur |
 | `household_members` | `household_id`, `person_id`, `relation`, `parental_consent_at` | 0.3.0 | Idem |
 | `transfers` | `person_id`, `from_church_id`, `to_church_id`, `status` | **P** · 2027 | — |

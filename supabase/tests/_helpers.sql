@@ -1,7 +1,9 @@
 -- Aides des tests pgTAP (V02-05) : se mettre dans la peau d'un compte de test, puis en sortir.
 --
---   select tests.authenticate_as('pasteur@test.local');          -- connecté, aal1
---   select tests.authenticate_as('pasteur@test.local', 'aal2');  -- connecté avec double authentification
+--   select tests.authenticate_as('pasteur@test.local');          -- connecté AVEC double authentification (aal2)
+--   select tests.authenticate_as('pasteur@test.local', 'aal1');  -- mot de passe seulement : aucun droit d'administration
+-- aal2 par défaut (V02-11) : c'est le cas réel d'un responsable connecté ; un fidèle (connexion par code) est en aal1,
+-- mais ses droits sur ses propres données ne dépendent pas d'aal.
 --   select tests.clear_authentication();                         -- redevenir le propriétaire de la base
 --
 -- Comment ça marche : ce fichier commence par « _ » ; « supabase test db » exécute les fichiers dans l'ordre
@@ -17,7 +19,7 @@ grant usage on schema tests to anon, authenticated;
 
 -- Se mettre dans la peau d'un compte : les revendications du jeton (comme Supabase Auth les poserait), puis le rôle
 -- « authenticated ». Le compte doit exister (données de test) : sinon, erreur, plutôt qu'un test qui passerait à vide.
-create or replace function tests.authenticate_as(p_email text, p_aal text default 'aal1')
+create or replace function tests.authenticate_as(p_email text, p_aal text default 'aal2')
 returns void
 language plpgsql
 as $$

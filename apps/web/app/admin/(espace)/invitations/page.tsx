@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getAdminChurches } from "../../../lib/auth";
-import { getCurrentCommunity } from "../../../lib/community";
-import { getServerSupabase } from "../../../lib/supabase/server";
+import { getAdminChurches } from "../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../lib/community";
+import { getServerSupabase } from "../../../../lib/supabase/server";
 import { BoutonAnnuler, FormulaireInvitation } from "./formulaire-invitation";
 
 // V02-09 · Inviter un responsable (super admin de l'église seulement) et voir les invitations en attente.

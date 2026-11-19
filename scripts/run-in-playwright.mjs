@@ -52,6 +52,14 @@ const commande = [
       ]),
   // La CI le pose : les tests de parcours y refusent alors de créer une capture de référence (V01-17)
   ...(process.env.CI ? ["-e", `CI=${process.env.CI}`] : []),
+  // La clé PUBLIQUE de la base locale (V02-11 : un test appelle l'API comme le ferait un voleur de mot de passe).
+  // Jamais la clé secrète : elle ne passe pas dans le conteneur.
+  ...(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    ? [
+        "-e",
+        `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}`,
+      ]
+    : []),
   // Les fichiers créés appartiennent à la personne qui lance la commande, pas à root
   "--user",
   utilisateur,

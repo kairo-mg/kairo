@@ -174,3 +174,14 @@ select ('af000000-0000-4000-8000-0000000000' || n)::uuid,
        ('ae000000-0000-4000-8000-0000000000' || n)::uuid, role, scope_type, scope_id, is_lead
 from comptes_de_test
 where role is not null;
+
+-- ---------------------------------------------------------------------------
+-- Double authentification des comptes de test de l'administration (V02-11) : toute l'administration exige aal2.
+-- Une clé TOTP FICTIVE, connue de tous, en local seulement : les tests de parcours calculent le code comme le ferait
+-- le téléphone (apps/web/e2e/totp.ts). Elle ne protège rien, comme le mot de passe de test.
+-- Les fidèles (fidele@, fidele-test@, connexion@) n'en ont pas : ils se connectent par code envoyé par courriel.
+-- ---------------------------------------------------------------------------
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+select ('ab000000-0000-4000-8000-0000000002' || n)::uuid, ('ab000000-0000-4000-8000-0000000000' || n)::uuid,
+       'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR'
+from unnest(array['02', '03', '04', '05', '06', '07', '08', '0a']) as n;

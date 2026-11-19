@@ -6,7 +6,11 @@ import { describe, expect, it } from "vitest";
 // le module de la clé secrète, et seuls les fichiers prévus l'importent (une nouvelle utilisation doit être justifiée).
 const RACINE = join(import.meta.dirname, "..");
 // Chaque ajout doit être justifié dans le fichier concerné (règle 3)
-const AUTORISES = ["app/admin/invitation/actions.ts", "lib/securite/blocage.ts"];
+const AUTORISES = [
+  "app/admin/invitation/actions.ts",
+  "lib/securite/blocage.ts",
+  "lib/securite/double-authentification.ts",
+];
 
 function fichiers(dossier: string): string[] {
   return readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {

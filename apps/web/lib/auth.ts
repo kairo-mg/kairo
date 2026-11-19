@@ -107,3 +107,18 @@ export const getAdminChurches = cache(async (): Promise<AdminChurch[]> => {
     return [];
   }
 });
+
+// V02-11 · Après le mot de passe : « totp » si la personne a un TOTP vérifié (on demande son code), sinon « inscrire »
+// (l'administration exige un TOTP : elle doit en configurer un). null si Supabase ne répond pas.
+// Ici, et PAS dans un fichier « use server » : exportée de là, elle deviendrait une action appelable par le navigateur.
+export async function etapeDeLaDoubleAuthentification(
+  supabase: SessionClient,
+): Promise<"totp" | "inscrire" | null> {
+  try {
+    const { data, error } = await supabase.auth.mfa.listFactors();
+    if (error !== null) return null;
+    return data.totp.length > 0 ? "totp" : "inscrire";
+  } catch {
+    return null;
+  }
+}
