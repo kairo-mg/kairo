@@ -15,7 +15,7 @@ import { getServerSupabase } from "../../../../lib/supabase/server";
 import { journaliser } from "../../../../lib/journal";
 
 // V02-09 · Inviter un responsable, et annuler une invitation.
-//   - L'église est choisie par le SERVEUR (la première où la personne est super admin ; V02-13 ajoutera le choix),
+//   - L'église est choisie par le SERVEUR : l'église ACTIVE (V02-13), si la personne y est super admin ;
 //     jamais par le formulaire. La base revérifie tout (create_invitation : super admin, jamais un rôle sensible).
 //   - Le jeton (32 octets) est créé ici, envoyé dans le lien, JAMAIS stocké : la base ne reçoit que son empreinte.
 //   - Si le courriel ne part pas, l'invitation est annulée aussitôt : pas d'invitation fantôme.

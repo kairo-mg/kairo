@@ -68,3 +68,13 @@ export {
   normalizeRecoveryCode,
 } from "./activation";
 export { activeChurchChoiceSchema, chooseActiveChurch } from "./active-church";
+export {
+  CHURCH_WIDE_ROLES,
+  canRevokeRole,
+  manageableRoles,
+  principalTransferSchema,
+  proposalDecisionSchema,
+  roleGrantSchema,
+  roleIdSchema,
+} from "./role-management";
+export type { ChurchWideRole, RoleAuthority } from "./role-management";

@@ -16,7 +16,7 @@ import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { RAIL_COOKIE, RAIL_COOKIE_PATH, adminMenu, initials } from "../../../lib/admin/menu";
 import { verifierAccesAdmin } from "../../../lib/admin/acces";
-import { getAdminChurches } from "../../../lib/auth";
+import { getActiveChurchAuthority, getAdminChurches } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
 import { MenuAdministration } from "./menu-administration";
 import { SelecteurEglise } from "./selecteur-eglise";
@@ -36,10 +36,11 @@ export default async function EspaceAdministrationLayout({ children }: { childre
   if (!acces.ok) redirect("/admin/connexion");
   const { eglise, personne } = acces;
 
-  const [community, jar, eglises] = await Promise.all([
+  const [community, jar, eglises, autorite] = await Promise.all([
     getCurrentCommunity(),
     cookies(),
     getAdminChurches(),
+    getActiveChurchAuthority(),
   ]);
   if (community === null) notFound();
 
@@ -76,7 +77,10 @@ export default async function EspaceAdministrationLayout({ children }: { childre
       }
       rail={
         <>
-          {adminMenu(eglise).map((groupe) => (
+          {adminMenu({
+            isSuperAdmin: eglise.isSuperAdmin,
+            isPrincipalPastor: autorite?.isPrincipalPastor === true,
+          }).map((groupe) => (
             <div key={groupe.title ?? "principal"} className="flex flex-col gap-1">
               {groupe.title !== undefined && <RailSection title={t(groupe.title)} />}
               <MenuAdministration
