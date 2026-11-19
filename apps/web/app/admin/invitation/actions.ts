@@ -11,6 +11,7 @@ import {
 import { getCurrentCommunity } from "../../../lib/community";
 import { createAdminClient } from "../../../lib/supabase/admin";
 import { getServerSupabase } from "../../../lib/supabase/server";
+import { journaliser } from "../../../lib/journal";
 
 // V02-10 · Activation d'un compte invité, en trois étapes :
 //   1. le mot de passe (12 caractères) : le compte est créé, ou reçoit ce mot de passe s'il existe déjà, puis la
@@ -37,10 +38,6 @@ export type EtatActivation =
   | { etape: "codes"; codes: string[] };
 
 type Invitation = { id: string; email: string; community_id: string };
-
-function journaliser(evenement: string, code: string | undefined) {
-  console.warn(JSON.stringify({ evenement, code: code ?? "inconnu" }));
-}
 
 // L'invitation en attente de ce jeton, pour CETTE communauté, ou null
 async function invitationEnAttente(
@@ -104,7 +101,7 @@ async function choisirMotDePasse(formulaire: FormData): Promise<EtatActivation> 
             email_confirm: true,
           });
     if (resultat.error !== null) {
-      journaliser("activation.compte_refuse", resultat.error.code);
+      journaliser("activation.compte_refuse", resultat.error);
       // Un mot de passe jugé faible par Supabase Auth
       return {
         etape: "motDePasse",
@@ -118,7 +115,7 @@ async function choisirMotDePasse(formulaire: FormData): Promise<EtatActivation> 
       password: saisie.data.password,
     });
     if (connexion.error !== null) {
-      journaliser("activation.connexion_refusee", connexion.error.code);
+      journaliser("activation.connexion_refusee", connexion.error);
       return { etape: "motDePasse", erreur: "technique" };
     }
 
@@ -137,7 +134,7 @@ async function choisirMotDePasse(formulaire: FormData): Promise<EtatActivation> 
       friendlyName: "Kaïro",
     });
     if (inscription.error !== null) {
-      journaliser("activation.totp_refuse", inscription.error.code);
+      journaliser("activation.totp_refuse", inscription.error);
       return { etape: "motDePasse", erreur: "technique" };
     }
     return {
@@ -172,7 +169,7 @@ async function verifierCode(
       code: code.data,
     });
     if (verification.error !== null) {
-      journaliser("activation.code_refuse", verification.error.code);
+      journaliser("activation.code_refuse", verification.error);
       return { ...sansErreur, erreur: "code" };
     }
 
@@ -181,7 +178,7 @@ async function verifierCode(
       p_token_hash: trouvee.empreinte,
     });
     if (acceptation.error !== null) {
-      journaliser("activation.invitation_refusee", acceptation.error.code);
+      journaliser("activation.invitation_refusee", acceptation.error);
       return { ...sansErreur, erreur: "invitation" };
     }
 
@@ -190,7 +187,7 @@ async function verifierCode(
       p_code_hashes: await Promise.all(codes.map(hashRecoveryCode)),
     });
     if (enregistrement.error !== null) {
-      journaliser("activation.codes_refuses", enregistrement.error.code);
+      journaliser("activation.codes_refuses", enregistrement.error);
       return { ...sansErreur, erreur: "technique" };
     }
     return { etape: "codes", codes };

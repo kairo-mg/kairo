@@ -24,6 +24,7 @@ import {
   supprimerLesTotp,
 } from "../../../lib/securite/double-authentification";
 import { getServerSupabase } from "../../../lib/supabase/server";
+import { journaliser } from "../../../lib/journal";
 
 // V02-08, V02-11, V02-17 · Connexion de l'administration, en deux étapes :
 //   1. courriel et mot de passe (aal1) ; un rôle d'administration dans CETTE communauté est exigé ;
@@ -57,10 +58,6 @@ export type EtatConnexionAdmin =
 
 type Communaute = { id: string; name: string; cell: string };
 type Contexte = { supabase: SessionClient; community: Communaute };
-
-function journaliser(evenement: string, code: string | undefined) {
-  console.warn(JSON.stringify({ evenement, code: code ?? "inconnu" }));
-}
 
 export async function actionConnexionAdmin(
   precedent: EtatConnexionAdmin,
@@ -112,7 +109,7 @@ async function seConnecter(
       password: motDePasse.data,
     });
     if (error !== null) {
-      journaliser("admin.connexion_refusee", error.code);
+      journaliser("admin.connexion_refusee", error);
       // Trop d'essais (limite de Supabase, par adresse IP) : ce n'est pas une information sur le compte
       if (error.status === 429) return { etape: "formulaire", erreur: "technique" };
       const vientDeBloquer = await noterEchec(community.cell, email.data, "password");
@@ -163,7 +160,7 @@ async function verifierTotp(contexte: Contexte, formulaire: FormData): Promise<E
       code: code.data,
     });
     if (verification.error !== null) {
-      journaliser("admin.totp_refuse", verification.error.code);
+      journaliser("admin.totp_refuse", verification.error);
       const vientDeBloquer = await noterEchec(community.cell, personne.email, "totp");
       if (vientDeBloquer) await prevenirLeSuperAdmin(community, personne.email, "blocage");
       return { etape: "totp", erreur: vientDeBloquer ? "bloque" : "code" };
@@ -230,7 +227,7 @@ async function preparerTotp(contexte: Contexte): Promise<EtatConnexionAdmin> {
       friendlyName: "Kaïro",
     });
     if (inscription.error !== null) {
-      journaliser("admin.totp_inscription_refusee", inscription.error.code);
+      journaliser("admin.totp_inscription_refusee", inscription.error);
       return { etape: "inscrire", erreur: "technique" };
     }
     return {
@@ -265,7 +262,7 @@ async function terminerInscription(
       code: code.data,
     });
     if (verification.error !== null) {
-      journaliser("admin.totp_inscription_code_refuse", verification.error.code);
+      journaliser("admin.totp_inscription_code_refuse", verification.error);
       const vientDeBloquer = await noterEchec(community.cell, personne.email, "totp");
       return { ...sansErreur, erreur: vientDeBloquer ? "bloque" : "code" };
     }
@@ -276,7 +273,7 @@ async function terminerInscription(
       p_code_hashes: await Promise.all(codes.map(hashRecoveryCode)),
     });
     if (enregistrement.error !== null) {
-      journaliser("admin.codes_refuses", enregistrement.error.code);
+      journaliser("admin.codes_refuses", enregistrement.error);
       return { ...sansErreur, erreur: "technique" };
     }
     return { etape: "codes", codes };
