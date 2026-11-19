@@ -6,6 +6,7 @@ import { findPersonInCommunity } from "../../../lib/auth";
 import { effacerEchecs, estBloque, noterEchec } from "../../../lib/securite/blocage";
 import { getCurrentCommunity } from "../../../lib/community";
 import { getServerSupabase } from "../../../lib/supabase/server";
+import { journaliser } from "../../../lib/journal";
 
 // V02-07 · Connexion des fidèles par courriel : un code à 6 chiffres (et un lien, dans le même courriel).
 //
@@ -22,10 +23,6 @@ export type EtatConnexion =
   | { etape: "courriel"; erreur?: "courriel" | "technique" }
   | { etape: "code"; email: string; erreur?: "code" | "fiche" | "bloque" | "technique" }
   | { etape: "connecte" };
-
-function journaliser(evenement: string, code: string | undefined) {
-  console.warn(JSON.stringify({ evenement, code: code ?? "inconnu" }));
-}
 
 // L'unique point d'entrée du formulaire : l'intention dit quelle étape est envoyée. Une intention inconnue ramène à la
 // première étape, sans erreur.
@@ -58,7 +55,7 @@ async function demanderCode(formulaire: FormData): Promise<EtatConnexion> {
     });
     // Courriel inconnu (otp_disabled), limite d'envoi, panne : la personne voit la MÊME suite. Seul le code d'erreur
     // est journalisé, pour l'équipe.
-    if (error !== null) journaliser("connexion.envoi_code", error.code);
+    if (error !== null) journaliser("connexion.envoi_code", error);
   } catch {
     journaliser("connexion.envoi_code", "exception");
   }
@@ -89,7 +86,7 @@ async function verifierCode(formulaire: FormData): Promise<EtatConnexion> {
       type: "email",
     });
     if (error !== null) {
-      journaliser("connexion.code_refuse", error.code);
+      journaliser("connexion.code_refuse", error);
       const vientDeBloquer = await noterEchec(community.cell, email.data, "email_code");
       return { etape: "code", email: email.data, erreur: vientDeBloquer ? "bloque" : "code" };
     }

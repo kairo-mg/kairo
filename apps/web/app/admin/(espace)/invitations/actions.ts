@@ -12,6 +12,7 @@ import { getAdminChurches } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { echapperHtml, sendEmail } from "../../../../lib/email";
 import { getServerSupabase } from "../../../../lib/supabase/server";
+import { journaliser } from "../../../../lib/journal";
 
 // V02-09 · Inviter un responsable, et annuler une invitation.
 //   - L'église est choisie par le SERVEUR (la première où la personne est super admin ; V02-13 ajoutera le choix),
@@ -26,10 +27,6 @@ export type EtatInvitation =
   | { etat: "erreur"; erreur: "formulaire" | "refus" | "technique" };
 
 const CLE_DU_ROLE = { welcome: "welcome", media: "media", super_admin: "superAdmin" } as const;
-
-function journaliser(evenement: string, code: string | undefined) {
-  console.warn(JSON.stringify({ evenement, code: code ?? "inconnu" }));
-}
 
 export async function inviter(
   _precedent: EtatInvitation,
@@ -65,7 +62,7 @@ export async function inviter(
     p_token_hash: await hashInvitationToken(jeton),
   });
   if (error !== null || typeof id !== "string") {
-    journaliser("invitation.creation_refusee", error?.code);
+    journaliser("invitation.creation_refusee", error);
     return { etat: "erreur", erreur: error?.code === "42501" ? "refus" : "technique" };
   }
 
@@ -125,5 +122,5 @@ export async function annulerInvitation(formulaire: FormData): Promise<void> {
   if (supabase === null) return;
   // La base vérifie que c'est le super admin de l'église de cette invitation
   const { error } = await supabase.rpc("revoke_invitation", { p_invitation: id });
-  if (error !== null) journaliser("invitation.annulation_refusee", error.code);
+  if (error !== null) journaliser("invitation.annulation_refusee", error);
 }
