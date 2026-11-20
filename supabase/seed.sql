@@ -339,3 +339,26 @@ insert into public.group_members (id, community_id, church_id, membership_id, gr
 insert into kairo.community_modules (community_id, module_key, enabled)
 select '0a000000-0000-4000-8000-000000000001', cle, cle not in ('birthdays', 'streak')
 from unnest(array['presences', 'pastoral_care', 'donations', 'live', 'announcements', 'agenda', 'birthdays', 'streak']) as cle;
+
+-- ---------------------------------------------------------------------------
+-- V03-05 · Un foyer fictif : fidele@test.local (ad…09) et son enfant « Enfant Test » (7 ans, sans compte), inscrit avec
+-- le consentement du parent.
+-- ---------------------------------------------------------------------------
+insert into public.persons (id, community_id, user_id, first_name, last_name, birth_date) values
+  ('ad000002-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', null, 'Enfant', 'Test',
+   (current_date - interval '7 years')::date);
+
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church, consent_version, consent_at,
+                                consent_by_person_id) values
+  ('ae000002-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ad000002-0000-4000-8000-000000000001', 'child', true, 'v1', now(), 'ad000000-0000-4000-8000-000000000009');
+
+insert into public.households (id, community_id, church_id, responsible_person_id) values
+  ('a7000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ad000000-0000-4000-8000-000000000009');
+
+insert into public.household_members (id, community_id, church_id, household_id, person_id, relation, parental_consent_at) values
+  ('a8000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'a7000000-0000-4000-8000-000000000001', 'ad000000-0000-4000-8000-000000000009', 'responsible', null),
+  ('a8000000-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'a7000000-0000-4000-8000-000000000001', 'ad000002-0000-4000-8000-000000000001', 'child', now());

@@ -124,9 +124,11 @@ export type { QrScope } from "./qr";
 export {
   CONSENT_VERSION,
   HEARD_FROM,
+  MAX_ENFANTS,
   OTHER_CHURCH,
   ageAu,
   etapeConsentementSchema,
+  etapeFoyerSchema,
   etapeIdentiteSchema,
   inscriptionSchema,
 } from "./inscription";

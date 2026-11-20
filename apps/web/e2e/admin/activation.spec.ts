@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { codeTotp } from "../totp";
+import { codeTotp, codeTotpFaux } from "../totp";
 import { etapeMotDePasse, seConnecterAdmin } from "./aides";
 
 // V02-10 · Le parcours complet : le super admin invite → le courriel arrive (Mailpit) → la personne choisit son mot de
@@ -84,7 +84,7 @@ test("invitation → mot de passe → double authentification → codes de secou
   ).toBeVisible();
   const cle = (await page.getByTestId("cle-totp").textContent())?.trim() ?? "";
   expect(cle).toMatch(/^[A-Z2-7]{16,}$/);
-  await page.getByLabel("Code à 6 chiffres").fill("000000");
+  await page.getByLabel("Code à 6 chiffres").fill(codeTotpFaux(cle));
   await page.getByRole("button", { name: "Vérifier" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "Ce code n'est pas valide.",
