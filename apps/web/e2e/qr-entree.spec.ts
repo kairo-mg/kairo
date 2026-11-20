@@ -17,9 +17,9 @@ test("un QR valable : bienvenue, et l'entrée reste ouverte pendant 20 minutes",
   });
   await expect(page).toHaveURL("http://vdh.localhost:3000/entree");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue à Vases d'honneur");
-  await expect(
-    page.getByRole("link", { name: "J'ai déjà un compte : me connecter" }),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Oui, me connecter" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Non, créer ma fiche" })).toBeVisible();
+  await expect(page).toHaveScreenshot("entree.png");
   // Le cookie d'entrée est HttpOnly : invisible au JavaScript de la page
   expect(await page.evaluate(() => document.cookie)).not.toContain("kairo-entree");
 });

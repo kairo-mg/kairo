@@ -20,3 +20,9 @@ export async function lireEntree(
   const entree = await verifyEntryCookie(secret, valeur, Date.now());
   return entree !== null && entree.community === communauteId ? entree : null;
 }
+
+// Après une inscription, le cookie d'entrée est REMPLACÉ par cette marque (un scan, une inscription). Elle n'est jamais
+// un cookie valable (lireEntree la refuse : pas de signature) ; elle garde seulement la page /inscription ouverte pour
+// afficher la fin du parcours (l'action rafraîchit la page quand elle change un cookie).
+export const ENTREE_UTILISEE = "utilisee";
+export const ENTREE_UTILISEE_SECONDES = 10 * 60;

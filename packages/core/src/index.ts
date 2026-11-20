@@ -121,3 +121,13 @@ export {
   verifyQrToken,
 } from "./qr";
 export type { QrScope } from "./qr";
+export {
+  CONSENT_VERSION,
+  HEARD_FROM,
+  OTHER_CHURCH,
+  ageAu,
+  etapeConsentementSchema,
+  etapeIdentiteSchema,
+  inscriptionSchema,
+} from "./inscription";
+export type { Inscription } from "./inscription";

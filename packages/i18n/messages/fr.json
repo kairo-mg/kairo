@@ -82,12 +82,84 @@
     "entree": {
       "titreOnglet": "Bienvenue · {eglise}",
       "titre": "Bienvenue à {eglise}",
-      "texte": "Merci d'être là. Vous avez déjà un compte ? Connectez-vous. Vous venez pour la première fois ? L'accueil vous aide à créer votre fiche.",
-      "connexion": "J'ai déjà un compte : me connecter",
+      "texte": "Merci d'être là. Créez votre fiche en deux minutes, ou connectez-vous si vous avez déjà un compte.",
+      "connexion": "Oui, me connecter",
       "titreScan": "Scannez le code affiché à l'entrée",
       "texteScan": "Ce lien n'est plus valable. Pour vous inscrire, scannez le code affiché à l'entrée de l'église, ou demandez un lien personnel à l'accueil.",
       "titreIndisponible": "Entrée momentanément indisponible",
-      "texteIndisponible": "Adressez-vous à l'accueil de l'église."
+      "texteIndisponible": "Adressez-vous à l'accueil de l'église.",
+      "question": "Avez-vous déjà un compte {communaute} ?",
+      "creer": "Non, créer ma fiche",
+      "unSeulCompte": "Un seul compte pour toutes les églises {communaute}.",
+      "quitter": "Quitter l'inscription",
+      "etape": "Étape {n} sur {total}"
+    },
+    "inscription": {
+      "titreOnglet": "Inscription · {eglise}",
+      "retour": "Retour à l'étape précédente",
+      "etape": "Étape {n} sur {total}",
+      "fiche": {
+        "titre": "Votre fiche",
+        "prenom": "Prénom",
+        "nom": "Nom",
+        "sexe": "Sexe",
+        "femme": "Femme",
+        "homme": "Homme",
+        "sexeAide": "Sert uniquement aux statistiques et aux ministères.",
+        "contact": "Courriel ou téléphone",
+        "contactAide": "Avec un courriel, vous recevez un code pour vous connecter à l'application.",
+        "naissance": "Date de naissance (facultatif)",
+        "connu": "Comment avez-vous connu l'église ?",
+        "choisir": "Choisissez une réponse",
+        "connuOptions": {
+          "friend": "Un ami ou une amie",
+          "family": "Un membre de ma famille",
+          "social": "Les réseaux sociaux (Facebook, YouTube…)",
+          "passingBy": "En passant devant",
+          "event": "Un événement de l'église",
+          "other": "Autre"
+        },
+        "autre": "Êtes-vous membre d'une autre église {communaute} ?",
+        "autreNon": "Non",
+        "autreOui": "Oui",
+        "aujourdhui": "Aujourd'hui, vous êtes…",
+        "passing": "De passage : mon église reste la mienne",
+        "joining": "Je veux faire de cette église mon église",
+        "passingAide": "Vous êtes enregistré comme visiteur : votre église d'origine reste la vôtre.",
+        "joiningAide": "Le transfert entre églises arrive en 2027. D'ici là, vous êtes enregistré comme nouveau venu ici.",
+        "continuer": "Continuer",
+        "erreurNom": "Indiquez votre prénom et votre nom.",
+        "erreurSexe": "Choisissez une réponse.",
+        "erreurContact": "Indiquez un courriel valable (nom@exemple.com) ou un numéro de téléphone.",
+        "erreurNaissance": "Vérifiez la date de naissance.",
+        "erreurMineur": "Avant 14 ans, c'est un parent ou un tuteur qui vous inscrit. Adressez-vous à l'accueil avec lui.",
+        "erreurConnu": "Choisissez une réponse.",
+        "erreurAutre": "Dites-nous si vous êtes de passage ou si vous voulez faire de cette église votre église."
+      },
+      "donnees": {
+        "titre": "Vos données",
+        "carteTitre": "Ce que l'église conserve",
+        "accepter": "J'accepte que {eglise} conserve ma fiche pour m'accompagner.",
+        "erreurAccepter": "Cochez la case pour créer votre fiche. Sans votre accord, rien n'est enregistré.",
+        "bouton": "Créer ma fiche",
+        "enCours": "Création en cours…",
+        "questions": "Une question sur vos renseignements ? Adressez-vous à l'accueil de l'église."
+      },
+      "consentement": {
+        "v1": "Votre fiche sert à vous accompagner : présences, tribu, départements. Seuls les responsables concernés la voient (le pasteur, l'accueil, le responsable de votre tribu ou de votre département). Votre sexe sert uniquement aux statistiques et aux ministères. Vos renseignements restent au Canada et ne sont jamais vendus ni partagés hors de l'église. Vous pouvez consulter, corriger ou faire supprimer votre fiche à tout moment, depuis « Moi » ou auprès de l'accueil."
+      },
+      "erreurs": {
+        "formulaire": "Certaines réponses ne sont pas valables. Revenez aux étapes précédentes pour les vérifier.",
+        "mineur": "Avant 14 ans, c'est un parent ou un tuteur qui vous inscrit. Adressez-vous à l'accueil avec lui.",
+        "entree": "Le code de l'entrée a expiré. Scannez à nouveau le code affiché à l'entrée de l'église.",
+        "technique": "Nous n'avons pas pu créer votre fiche pour le moment. Réessayez dans quelques instants."
+      },
+      "fin": {
+        "titreCourriel": "Vérifiez vos courriels",
+        "texteCourriel": "Merci, {prenom}. Pour terminer, saisissez le code reçu par courriel : vous serez connecté à l'application de {eglise}.",
+        "titreSansCourriel": "Bienvenue, {prenom} !",
+        "texteSansCourriel": "Votre fiche est créée. Pour utiliser l'application, il vous faudra un courriel : l'accueil de l'église vous aidera à l'ajouter."
+      }
     }
   },
   "admin": {

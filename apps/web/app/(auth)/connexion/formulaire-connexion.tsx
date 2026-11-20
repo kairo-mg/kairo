@@ -12,13 +12,14 @@ import { actionConnexion, type EtatConnexion } from "./actions";
 // Accessibilité : un libellé par champ, les erreurs reliées au champ (aria-describedby, aria-invalid) et annoncées
 // (role="alert"), le focus placé sur le champ du code quand il apparaît, boutons de 44 px (h-button).
 
-type Props = { eglise: string; erreurInitiale?: "lien" | "fiche" };
+// etatInitial : la fin de l'inscription (V03-03) ouvre directement l'étape du code, avec le courriel saisi
+type Props = { eglise: string; erreurInitiale?: "lien" | "fiche"; etatInitial?: EtatConnexion };
 
 const ETAT_INITIAL: EtatConnexion = { etape: "courriel" };
 
-export function FormulaireConnexion({ eglise, erreurInitiale }: Props) {
+export function FormulaireConnexion({ eglise, erreurInitiale, etatInitial }: Props) {
   const t = useTranslations("auth.connexion");
-  const [etat, envoyer, enCours] = useActionState(actionConnexion, ETAT_INITIAL);
+  const [etat, envoyer, enCours] = useActionState(actionConnexion, etatInitial ?? ETAT_INITIAL);
   const champCode = useRef<HTMLInputElement>(null);
 
   // Le champ du code reçoit le focus quand il apparaît (et après un code refusé). Une fois connecté, le navigateur
