@@ -19,7 +19,8 @@ export type AdminMenuLabel =
   | "parametres"
   | "acces"
   | "demandes"
-  | "fideles";
+  | "fideles"
+  | "qr";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
 
@@ -37,6 +38,10 @@ export function adminMenu(church: {
     ["pastor", "welcome", "tribe_leader", "dept_leader"].some((r) => roles.includes(r))
   ) {
     principal.push({ href: "/admin/fideles", label: "fideles", icon: "user" });
+  }
+  // V03-01 : le QR de l'entrée, pour qui l'affiche (accueil, pasteur, super admin)
+  if (church.isSuperAdmin || ["pastor", "welcome"].some((r) => roles.includes(r))) {
+    principal.push({ href: "/admin/qr", label: "qr", icon: "qr" });
   }
   // V03-11 : les demandes d'adhésion aux départements, pour qui en décide
   if (church.isSuperAdmin || roles.includes("dept_leader") || roles.includes("pastor")) {

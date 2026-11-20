@@ -110,3 +110,14 @@ export {
   tribeAssignSchema,
 } from "./people";
 export type { PeopleFilter } from "./people";
+export {
+  ENTRY_COOKIE_SECONDS,
+  QR_WINDOW_SECONDS,
+  isUsableQrSecret,
+  qrToken,
+  qrWindow,
+  signEntryCookie,
+  verifyEntryCookie,
+  verifyQrToken,
+} from "./qr";
+export type { QrScope } from "./qr";

@@ -316,6 +316,9 @@ isOneToOne: false
 "check_role_scope":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_scope_id": string,"p_scope_type": string }; Returns: undefined
                            },
+"church_entry_slug":
+{ Args: { "p_church": string }; Returns: string
+                           },
 "church_modules":
 { Args: { "p_church": string }; Returns: {
               "enabled": boolean,"module_key": string
