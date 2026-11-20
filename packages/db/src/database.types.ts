@@ -143,14 +143,14 @@ isOneToOne: false
                   ]
                 },"memberships": {
                   Row: {
-                    "archived_at": string | null,"church_id": string,"community_id": string,"consent_at": string | null,"consent_version": string | null,"created_at": string,"id": string,"is_home_church": boolean,"joined_at": string,"person_id": string,"status": Database["public"]['Enums']["membership_status"]
+                    "archived_at": string | null,"church_id": string,"community_id": string,"consent_at": string | null,"consent_version": string | null,"created_at": string,"heard_from": string | null,"id": string,"is_home_church": boolean,"joined_at": string,"person_id": string,"status": Database["public"]['Enums']["membership_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"church_id": string,"community_id": string,"consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"id"?: string,"is_home_church"?: boolean,"joined_at"?: string,"person_id": string,"status": Database["public"]['Enums']["membership_status"]
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"heard_from"?: string | null,"id"?: string,"is_home_church"?: boolean,"joined_at"?: string,"person_id": string,"status": Database["public"]['Enums']["membership_status"]
                   }
                   Update: {
-                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"id"?: string,"is_home_church"?: boolean,"joined_at"?: string,"person_id"?: string,"status"?: Database["public"]['Enums']["membership_status"]
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"heard_from"?: string | null,"id"?: string,"is_home_church"?: boolean,"joined_at"?: string,"person_id"?: string,"status"?: Database["public"]['Enums']["membership_status"]
                   }
                   Relationships: [
                     {
@@ -272,6 +272,7 @@ isOneToOne: false
 "consent_at": string | null,
 "consent_version": string | null,
 "created_at": string,
+"heard_from": string | null,
 "id": string,
 "is_home_church": boolean,
 "joined_at": string,
@@ -318,6 +319,9 @@ isOneToOne: false
                            },
 "church_entry_slug":
 { Args: { "p_church": string }; Returns: string
+                           },
+"church_id_by_slug":
+{ Args: { "p_community": string,"p_slug": string }; Returns: string
                            },
 "church_modules":
 { Args: { "p_church": string }; Returns: {
@@ -423,6 +427,9 @@ isOneToOne: false
                            },
 "register_login_failure":
 { Args: { "p_email": string,"p_kind": string }; Returns: boolean
+                           },
+"register_newcomer":
+{ Args: { "p_birth_date": string,"p_church": string,"p_consent_version": string,"p_email": string,"p_first_name": string,"p_heard_from": string,"p_last_name": string,"p_phone": string,"p_sex": string,"p_status": Database["public"]['Enums']["membership_status"],"p_user": string }; Returns: string
                            },
 "rename_group":
 { Args: { "p_group": string,"p_name": string,"p_type": string }; Returns: undefined
