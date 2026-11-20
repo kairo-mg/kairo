@@ -101,6 +101,10 @@ Personne ne lance `supabase db push` sur la préproduction ou la production depu
 - [x] **Authentication → Emails → SMTP** : brancher Resend (hôte `smtp.resend.com`, port 465, utilisateur `resend`, mot de passe = la clé Resend). Sans lui, Supabase n'envoie que quelques courriels par heure, et seulement aux membres de l'équipe Supabase. *Fait le 18 novembre 2026.*
 - [ ] **Authentication → Rate Limits** : « Rate limit for sending emails » à **30** par heure (la valeur par défaut avec un SMTP personnel est plus basse) ; le reste par défaut.
 
+**3 bis. Le crochet d'envoi (V02-15) : production seulement, pour l'instant**
+- [ ] **Pas en préproduction tant qu'il n'y a pas d'adresse stable** : les aperçus changent à chaque branche et peuvent être protégés par l'authentification de Vercel (Supabase serait refusé, plus aucun code ne partirait). La préproduction garde le modèle du tableau de bord (`connexion.html`) et le SMTP Resend.
+- [ ] **En production (0.8.0)** : Supabase → Authentication → **Hooks** → **Send Email** → HTTPS, adresse `https://<domaine de l'église>/api/auth/courriel` ; **générer** le secret dans ce même écran, puis le copier dans Vercel (`SEND_EMAIL_HOOK_SECRET`, Production, type **Secret**) et dans le coffre. Redéployer, puis vérifier qu'un code de connexion arrive, au nom de l'église.
+
 **4. Resend**
 - [x] Ajouter et **vérifier le domaine d'envoi** (enregistrements SPF, DKIM et DMARC chez le registraire du domaine, décision 6). *Fait : `notifications.othran.com`, vérifié, région `eu-west-1` (Irlande).*
 - [ ] **Loi 25** : Resend n'offre pas de région au Canada ; les courriels (adresse, nom, code) transitent par l'Europe. Acceptable en préproduction (données fictives) ; **à décider et à noter dans DECISIONS avant la production**, comme pour Sentry (évaluation des facteurs relatifs à la vie privée).
