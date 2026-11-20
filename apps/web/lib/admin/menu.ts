@@ -12,7 +12,14 @@ import type { IconName } from "@kairo/ui/components/icon";
 
 // Les libellés sont des clés de admin.gabarit dans fr.json (règle 14)
 export type AdminMenuLabel =
-  "tableauDeBord" | "invitations" | "roles" | "structures" | "parametres" | "acces" | "demandes";
+  | "tableauDeBord"
+  | "invitations"
+  | "roles"
+  | "structures"
+  | "parametres"
+  | "acces"
+  | "demandes"
+  | "fideles";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
 
@@ -23,15 +30,22 @@ export function adminMenu(church: {
   roles?: readonly string[];
 }): AdminMenuGroup[] {
   const principal: AdminMenuItem[] = [{ href: "/admin", label: "tableauDeBord", icon: "grid" }];
-  // V03-11 : les demandes d'adhésion aux départements, pour qui en décide
   const roles = church.roles ?? [];
+  // V03-08 : les fidèles, pour qui voit des fiches (la RLS montre à chacun son périmètre)
+  if (
+    church.isSuperAdmin ||
+    ["pastor", "welcome", "tribe_leader", "dept_leader"].some((r) => roles.includes(r))
+  ) {
+    principal.push({ href: "/admin/fideles", label: "fideles", icon: "user" });
+  }
+  // V03-11 : les demandes d'adhésion aux départements, pour qui en décide
   if (church.isSuperAdmin || roles.includes("dept_leader") || roles.includes("pastor")) {
     principal.push({ href: "/admin/demandes", label: "demandes", icon: "check" });
   }
   const groupes: AdminMenuGroup[] = [{ items: principal }];
   const administration: AdminMenuItem[] = [];
   if (church.isSuperAdmin) {
-    administration.push({ href: "/admin/invitations", label: "invitations", icon: "user" });
+    administration.push({ href: "/admin/invitations", label: "invitations", icon: "mail" });
   }
   // V02-14 : les rôles, pour le super admin (rôles non sensibles, propositions) et le pasteur principal (tous)
   if (church.isSuperAdmin || church.isPrincipalPastor) {

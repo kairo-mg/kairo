@@ -18,7 +18,7 @@ describe("adminMenu", () => {
     expect(menu[1]).toEqual({
       title: "sectionAdministration",
       items: [
-        { href: "/admin/invitations", label: "invitations", icon: "user" },
+        { href: "/admin/invitations", label: "invitations", icon: "mail" },
         { href: "/admin/roles", label: "roles", icon: "lock" },
         { href: "/admin/structures", label: "structures", icon: "users" },
         { href: "/admin/parametres", label: "parametres", icon: "sliders" },
@@ -34,6 +34,7 @@ describe("adminMenu", () => {
       {
         items: [
           { href: "/admin", label: "tableauDeBord", icon: "grid" },
+          { href: "/admin/fideles", label: "fideles", icon: "user" },
           { href: "/admin/demandes", label: "demandes", icon: "check" },
         ],
       },
