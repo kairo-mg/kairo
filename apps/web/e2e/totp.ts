@@ -24,3 +24,13 @@ export function codeTotp(secret: string, instant = Date.now()): string {
   const nombre = (hmac.readUInt32BE(decalage) & 0x7fffffff) % 1_000_000;
   return nombre.toString().padStart(6, "0");
 }
+
+// Un code FAUX à coup sûr : différent des codes acceptés (fenêtre courante et voisines). Un code fixe comme « 000000 »
+// peut, une fois sur des centaines de milliers, être le bon.
+export function codeTotpFaux(secret: string, instant = Date.now()): string {
+  const valables = new Set([-1, 0, 1].map((d) => codeTotp(secret, instant + d * 30_000)));
+  for (let n = 0; ; n++) {
+    const code = n.toString().padStart(6, "0");
+    if (!valables.has(code)) return code;
+  }
+}

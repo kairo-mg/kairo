@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { codeTotp } from "../totp";
+import { codeTotp, codeTotpFaux } from "../totp";
 import { CLE_TOTP_TEST, MOT_DE_PASSE_TEST, etapeMotDePasse, seConnecterAdmin } from "./aides";
 
 // V02-08, V02-11, V02-17 · Connexion de l'administration (/admin/connexion), distincte de celle des fidèles :
@@ -91,7 +91,7 @@ test("mot de passe seulement (aal1) : l'API ne donne aucune fiche, même appelé
 
 test("code de vérification faux : refusé ; le bon ouvre l'administration", async ({ page }) => {
   await etapeMotDePasse(page, "media@test.local");
-  await page.getByLabel("Code", { exact: true }).fill("000000");
+  await page.getByLabel("Code", { exact: true }).fill(codeTotpFaux(CLE_TOTP_TEST));
   await page.getByRole("button", { name: "Vérifier" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "Ce code n'est pas valide.",
