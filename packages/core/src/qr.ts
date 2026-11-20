@@ -1,0 +1,117 @@
+// V03-01 · Le QR tournant de l'église (décision 19) : le jeton change toutes les 30 secondes. C'est un HMAC de
+// (communauté, église, fenêtre de 30 s) avec une clé secrète du serveur (QR_SIGNING_SECRET) : il n'est JAMAIS stocké,
+// on le recalcule pour le vérifier. On accepte la fenêtre courante et la précédente : un QR de plus d'une minute est
+// refusé (une photo partagée ne sert plus à rien).
+// Un scan valide pose un cookie d'ENTRÉE signé, valable 20 minutes, qui ouvre l'inscription (V03-02).
+// Sans dépendance : l'API Web Crypto (HMAC-SHA256), comparaisons en temps constant.
+
+export const QR_WINDOW_SECONDS = 30;
+export const ENTRY_COOKIE_SECONDS = 20 * 60;
+// Une clé trop courte se devine : 32 caractères au moins, sinon tout est refusé (fermé par défaut)
+export const QR_SECRET_MIN_LENGTH = 32;
+
+// Ce paquet n'a pas les types du DOM : le peu dont on a besoin de Web Crypto et de base64
+type WebCrypto = {
+  subtle: {
+    importKey(
+      format: "raw",
+      cle: Uint8Array,
+      algorithme: { name: "HMAC"; hash: "SHA-256" },
+      extractible: false,
+      usages: ["sign"],
+    ): Promise<unknown>;
+    sign(algorithme: "HMAC", cle: unknown, donnees: Uint8Array): Promise<ArrayBuffer>;
+  };
+};
+const g = globalThis as unknown as {
+  crypto: WebCrypto;
+  btoa(texte: string): string;
+  TextEncoder: new () => { encode(texte: string): Uint8Array };
+};
+
+export type QrScope = { community: string; slug: string };
+
+export function qrWindow(nowMs: number): number {
+  return Math.floor(nowMs / 1000 / QR_WINDOW_SECONDS);
+}
+
+export function isUsableQrSecret(secret: string | undefined | null): secret is string {
+  return typeof secret === "string" && secret.length >= QR_SECRET_MIN_LENGTH;
+}
+
+async function hmac(secret: string, message: string): Promise<string> {
+  const encodeur = new g.TextEncoder();
+  const cle = await g.crypto.subtle.importKey(
+    "raw",
+    encodeur.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signe = new Uint8Array(await g.crypto.subtle.sign("HMAC", cle, encodeur.encode(message)));
+  // base64url, sans remplissage
+  return g
+    .btoa(String.fromCharCode(...signe))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+function egaux(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let difference = 0;
+  for (let i = 0; i < a.length; i++) difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return difference === 0;
+}
+
+// Le jeton d'une fenêtre : 32 caractères base64url (192 bits)
+export async function qrToken(secret: string, scope: QrScope, window: number): Promise<string> {
+  return (await hmac(secret, `qr:${scope.community}:${scope.slug}:${window}`)).slice(0, 32);
+}
+
+export async function verifyQrToken(
+  secret: string,
+  scope: QrScope,
+  token: string | null | undefined,
+  nowMs: number,
+): Promise<boolean> {
+  if (
+    !isUsableQrSecret(secret) ||
+    typeof token !== "string" ||
+    !/^[A-Za-z0-9_-]{32}$/.test(token)
+  ) {
+    return false;
+  }
+  const courante = qrWindow(nowMs);
+  // Les deux fenêtres sont toujours calculées : le temps de réponse ne dit pas laquelle était la bonne
+  const [actuel, precedent] = await Promise.all([
+    qrToken(secret, scope, courante),
+    qrToken(secret, scope, courante - 1),
+  ]);
+  return egaux(token, actuel) || egaux(token, precedent);
+}
+
+// Le cookie d'entrée : « communauté.slug.expiration.signature »
+export async function signEntryCookie(
+  secret: string,
+  scope: QrScope,
+  nowMs: number,
+): Promise<string> {
+  const expiration = Math.floor(nowMs / 1000) + ENTRY_COOKIE_SECONDS;
+  const charge = `${scope.community}.${scope.slug}.${expiration}`;
+  return `${charge}.${await hmac(secret, `entree:${charge}`)}`;
+}
+
+export async function verifyEntryCookie(
+  secret: string,
+  value: string | null | undefined,
+  nowMs: number,
+): Promise<QrScope | null> {
+  if (!isUsableQrSecret(secret) || typeof value !== "string") return null;
+  const morceaux = value.split(".");
+  if (morceaux.length !== 4) return null;
+  const [community, slug, expiration, signature] = morceaux as [string, string, string, string];
+  if (!/^\d{1,12}$/.test(expiration) || Number(expiration) * 1000 <= nowMs) return null;
+  const attendue = await hmac(secret, `entree:${community}.${slug}.${expiration}`);
+  return egaux(signature, attendue) ? { community, slug } : null;
+}

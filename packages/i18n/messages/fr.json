@@ -78,6 +78,16 @@
         "technique": "La demande n'a pas pu partir. Réessayez dans quelques instants.",
         "enCours": "Un instant…"
       }
+    },
+    "entree": {
+      "titreOnglet": "Bienvenue · {eglise}",
+      "titre": "Bienvenue à {eglise}",
+      "texte": "Merci d'être là. Vous avez déjà un compte ? Connectez-vous. Vous venez pour la première fois ? L'accueil vous aide à créer votre fiche.",
+      "connexion": "J'ai déjà un compte : me connecter",
+      "titreScan": "Scannez le code affiché à l'entrée",
+      "texteScan": "Ce lien n'est plus valable. Pour vous inscrire, scannez le code affiché à l'entrée de l'église, ou demandez un lien personnel à l'accueil.",
+      "titreIndisponible": "Entrée momentanément indisponible",
+      "texteIndisponible": "Adressez-vous à l'accueil de l'église."
     }
   },
   "admin": {
@@ -143,7 +153,8 @@
       "parametres": "Paramètres de l'église",
       "acces": "Accès et modules",
       "demandes": "Demandes d'adhésion",
-      "fideles": "Fidèles"
+      "fideles": "Fidèles",
+      "qr": "QR de l'entrée"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -470,6 +481,15 @@
       "assigner": "Assigner la tribu",
       "assignerAide": "La personne entre dans cette tribu ; son responsable voit alors sa fiche.",
       "succes": "Tribu enregistrée."
+    },
+    "qr": {
+      "titreOnglet": "QR de l'entrée · {eglise}",
+      "titre": "QR de l'entrée",
+      "texte": "Affichez ce code à l'entrée de l'église (écran ou projecteur). Il change toutes les 30 secondes : une photo partagée ne sert plus à rien après une minute.",
+      "image": "Code QR de l'entrée de {eglise}",
+      "reserve": "Seuls l'accueil, le pasteur et le super admin affichent le QR de l'entrée.",
+      "indisponible": "Le QR de l'entrée n'est pas configuré. Prévenez l'équipe Kaïro.",
+      "renouvele": "Renouvelé automatiquement"
     },
     "appareils": {
       "titreOnglet": "Mes appareils · {eglise}",

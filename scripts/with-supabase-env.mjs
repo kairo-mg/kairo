@@ -31,6 +31,8 @@ if (status.status === 0) {
     env.EMAIL_FROM ??= "Kaïro (local) <no-reply@kairo.local>";
     // Crochet d'envoi de Supabase Auth (V02-15) : la valeur de TEST de supabase/config.toml, pour la base locale seulement
     env.SEND_EMAIL_HOOK_SECRET ??= "v1,whsec_a2Fpcm8tbG9jYWwtc2VuZC1lbWFpbC1ob29rLTAwMDE=";
+    // QR tournant (V03-01) : une clé de TEST, connue de tous, pour la base locale et les tests seulement
+    env.QR_SIGNING_SECRET ??= "kairo-local-qr-secret-de-test-0123456789";
   }
 } else {
   console.warn(
