@@ -294,6 +294,18 @@ max_frequency = "5s"
 # Force log out if the user has been inactive longer than the specified duration.
 # inactivity_timeout = "8h"
 
+# V02-15 · Crochet d'envoi (« Send Email Hook ») : Supabase Auth n'envoie plus lui-même le courriel de connexion, il
+# appelle l'application (apps/web/app/api/auth/courriel), qui l'envoie aux couleurs de la communauté (Mailpit en local).
+# L'application doit donc tourner (pnpm dev, ou next start) pour qu'un code de connexion parte.
+# host.docker.internal : l'ordinateur, vu depuis le conteneur de Supabase Auth.
+# Le secret est une valeur de TEST, connue de tous, pour la base locale seulement (comme le mot de passe et la clé TOTP
+# des comptes de test) ; scripts/with-supabase-env.mjs donne la même à l'application. La préproduction et la production
+# ont le leur (tableau de bord Supabase et Vercel, docs/guides/ENVIRONNEMENTS.md).
+[auth.hook.send_email]
+enabled = true
+uri = "http://host.docker.internal:3000/api/auth/courriel"
+secrets = "v1,whsec_a2Fpcm8tbG9jYWwtc2VuZC1lbWFpbC1ob29rLTAwMDE="
+
 # This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
 # [auth.hook.before_user_created]
 # enabled = true
