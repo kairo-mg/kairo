@@ -10,7 +10,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | --- | --- | --- |
 | `communities` | `slug`, `name`, `status` (`active`, `suspended`, `archived`), `logo_path`, `primary_color` (`#rrggbb`), `theme jsonb`, `default_locale`, `plan`, `archived_at` | Le client. `theme` : dix-huit rôles de couleur facultatifs (`brand-primary`, `brand-primary-light`, `brand-primary-dark`, `brand-secondary`, `surface`, `surface-muted`, `text-body`, `text-strong`, `success`, `danger`, `info`, `warning`, `accent-1` à `accent-6`), valeurs `#rrggbb` seulement. Les clés sont **exactement** les noms des variables CSS. `primary_color` est la source unique de `brand-primary` : la base refuse les deux à la fois |
 | `community_domains` | `community_id`, `host` (unique, en minuscules, sans port), `is_primary` (un seul par communauté), `dns_status` (`pending`, `verified`, `failed`) | Domaine → communauté |
-| `community_modules` | `community_id`, `module_key`, `enabled`, `settings jsonb` · clé primaire (`community_id`, `module_key`) | Modules activés |
+| `community_modules` | `id` (pour le journal, V03-13), `community_id`, `module_key` (liste de `public.module_keys()`), `enabled`, `settings jsonb` · clé primaire (`community_id`, `module_key`) ; écrite par `set_church_module` | Membres de l'église, par `church_modules` |
 | `cells` | `region` (unique), `label` | Une seule ligne au pilote : `ca-central`, insérée par la migration. Aucune adresse de base ici (variables d'environnement) |
 | `churches` | `community_id`, `territory_id`, `cell_id`, `slug` (unique par communauté), `name`, `city`, `country`, `locale`, `timezone`, `currency`, `is_training`, `archived_at` | Église locale. `timezone` et `currency` sans valeur par défaut. `territory_id` reçoit sa clé étrangère avec V01-06 |
 | `billing_accounts` | `community_id`, `currency`, `payment_method` | **P** · vide au pilote |
@@ -48,7 +48,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | --- | --- | --- |
 | `tribes` | `community_id`, `church_id`, `name` (unique parmi les actifs), `description`, `archived_at` · écrite par les fonctions seulement (V03-10) | Tous les membres de l'église |
 | `departments` | Idem | Tous les membres de l'église |
-| `group_members` | `membership_id`, `group_type` (`tribe`, `department`), `group_id` (vérifié par déclencheur : même église, non archivé), `status` (`pending`, `active`, `left`), `requested_at`, `decided_by_person_id`, `decided_at` · une seule tribu active par personne | La personne ; responsable de son groupe ; pasteur, super admin, accueil |
+| `group_members` | `membership_id`, `group_type` (`tribe`, `department`), `group_id` (vérifié par déclencheur : même église, non archivé), `status` (`pending`, `active`, `left`, `rejected` depuis V03-11), `requested_at`, `decided_by_person_id`, `decided_at` · une seule tribu active par personne | La personne ; responsable de son groupe ; pasteur, super admin, accueil |
 
 ## Présences (0.4.0)
 

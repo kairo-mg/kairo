@@ -12,27 +12,35 @@ import type { IconName } from "@kairo/ui/components/icon";
 
 // Les libellés sont des clés de admin.gabarit dans fr.json (règle 14)
 export type AdminMenuLabel =
-  "tableauDeBord" | "invitations" | "roles" | "structures" | "parametres";
+  "tableauDeBord" | "invitations" | "roles" | "structures" | "parametres" | "acces" | "demandes";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
 
 export function adminMenu(church: {
   isSuperAdmin: boolean;
   isPrincipalPastor: boolean;
+  // V03-11 : ses rôles dans l'église active (responsable de département, pasteur…)
+  roles?: readonly string[];
 }): AdminMenuGroup[] {
-  const groupes: AdminMenuGroup[] = [
-    { items: [{ href: "/admin", label: "tableauDeBord", icon: "grid" }] },
-  ];
+  const principal: AdminMenuItem[] = [{ href: "/admin", label: "tableauDeBord", icon: "grid" }];
+  // V03-11 : les demandes d'adhésion aux départements, pour qui en décide
+  const roles = church.roles ?? [];
+  if (church.isSuperAdmin || roles.includes("dept_leader") || roles.includes("pastor")) {
+    principal.push({ href: "/admin/demandes", label: "demandes", icon: "check" });
+  }
+  const groupes: AdminMenuGroup[] = [{ items: principal }];
   const administration: AdminMenuItem[] = [];
   if (church.isSuperAdmin) {
     administration.push({ href: "/admin/invitations", label: "invitations", icon: "user" });
   }
   // V02-14 : les rôles, pour le super admin (rôles non sensibles, propositions) et le pasteur principal (tous)
   if (church.isSuperAdmin || church.isPrincipalPastor) {
-    administration.push({ href: "/admin/roles", label: "roles", icon: "shield" });
+    administration.push({ href: "/admin/roles", label: "roles", icon: "lock" });
     // V03-10, V03-14 : les groupes et les paramètres de l'église (icônes de la planche)
     administration.push({ href: "/admin/structures", label: "structures", icon: "users" });
     administration.push({ href: "/admin/parametres", label: "parametres", icon: "sliders" });
+    // V03-13 : les modules (le super admin les règle) et le tableau des permissions (icône de la planche)
+    administration.push({ href: "/admin/acces", label: "acces", icon: "shield" });
   }
   if (administration.length > 0) {
     groupes.push({ title: "sectionAdministration", items: administration });

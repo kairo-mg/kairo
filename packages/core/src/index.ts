@@ -90,9 +90,15 @@ export {
   DEPT_JOIN_POLICIES,
   GROUP_TYPES,
   churchSettingsSchema,
+  departmentDecisionSchema,
+  departmentIdSchema,
   groupArchiveSchema,
   groupCreateSchema,
   groupNameSchema,
   groupRenameSchema,
 } from "./groups";
 export type { ChurchSettingsForm, GroupType } from "./groups";
+export { MODULE_DEPENDENCIES, MODULE_KEYS, hasModule, moduleToggleSchema } from "./modules";
+export type { ModuleKey } from "./modules";
+export { PERMISSION_MATRIX, PERMISSION_ROLES } from "./permissions";
+export type { PermissionCell, PermissionScope } from "./permissions";
