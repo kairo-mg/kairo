@@ -26,7 +26,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function ConnexionAdminPage() {
+// V02-16 · « raison=inactivite » : la personne vient d'être déconnectée après 30 minutes sans activité. Liste fermée :
+// une autre valeur n'affiche rien (jamais un texte venu de l'adresse).
+type Props = { searchParams: Promise<{ raison?: string | string[] }> };
+
+export default async function ConnexionAdminPage({ searchParams }: Props) {
+  const inactivite = (await searchParams).raison === "inactivite";
   const community = await getCurrentCommunity();
   if (community === null) notFound();
 
@@ -54,6 +59,14 @@ export default async function ConnexionAdminPage() {
       <div className="flex flex-1 items-center justify-center bg-surface-muted/40 px-5 py-10">
         <div className="flex w-full max-w-105 flex-col gap-4.5 rounded-card bg-card p-7 shadow-sm">
           <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
+          {inactivite && (
+            <p
+              role="status"
+              className="rounded-field bg-surface-muted/40 p-3 text-small text-foreground"
+            >
+              {t("inactivite")}
+            </p>
+          )}
           <FormulaireConnexionAdmin eglise={community.name} etatInitial={etatInitial} />
           <p className="text-meta text-muted-foreground">{t("pasDeCompte")}</p>
         </div>

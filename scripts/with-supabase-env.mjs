@@ -29,6 +29,8 @@ if (status.status === 0) {
     // Clé secrète de la base LOCALE seulement (activation des comptes invités, V02-10) ; jamais affichée
     if (lu.secrete) env.SUPABASE_SECRET_KEY ??= lu.secrete;
     env.EMAIL_FROM ??= "Kaïro (local) <no-reply@kairo.local>";
+    // Crochet d'envoi de Supabase Auth (V02-15) : la valeur de TEST de supabase/config.toml, pour la base locale seulement
+    env.SEND_EMAIL_HOOK_SECRET ??= "v1,whsec_a2Fpcm8tbG9jYWwtc2VuZC1lbWFpbC1ob29rLTAwMDE=";
   }
 } else {
   console.warn(

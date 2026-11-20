@@ -11,10 +11,9 @@ export async function etapeMotDePasse(page: Page, email: string, motDePasse = MO
   // « domcontentloaded » : l'attente qui compte est celle du formulaire prêt, juste en dessous. Attendre « load » (logo,
   // police) a parfois dépassé 30 s sous WebKit, la machine chargée
   await page.goto("http://vdh.localhost:3000/admin/connexion", { waitUntil: "domcontentloaded" });
-  // Le formulaire met le curseur dans « Courriel » une fois React chargé : sans cette attente, un clic trop tôt (machine
-  // chargée, quatre appareils en parallèle) envoie le formulaire avant que l'action soit branchée
-  // 15 s : le chargement de React peut dépasser les 5 s par défaut quand quatre navigateurs tournent ensemble
-  await expect(page.getByLabel("Courriel")).toBeFocused({ timeout: 15_000 });
+  // Le formulaire porte data-pret une fois React chargé : sans cette attente, un clic trop tôt (machine chargée, quatre
+  // appareils en parallèle) envoie le formulaire avant que l'action soit branchée
+  await expect(page.locator('form[data-pret="oui"]')).toBeVisible({ timeout: 15_000 });
   await page.getByLabel("Courriel").fill(email);
   await page.getByLabel("Mot de passe").fill(motDePasse);
   await page.getByRole("button", { name: "Se connecter" }).click();

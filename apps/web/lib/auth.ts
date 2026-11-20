@@ -166,3 +166,22 @@ export const getActiveChurchAuthority = cache(async (): Promise<ActiveChurchAuth
     return { eglise, isSuperAdmin: eglise.isSuperAdmin, isPrincipalPastor: false };
   }
 });
+
+// V02-16 · La session de ce jeton existe-t-elle encore ? Non si l'appareil a été déconnecté à distance (« Mes
+// appareils ») : son jeton reste valable jusqu'à une heure, mais sa session est supprimée. FERMÉ par défaut : une
+// erreur donne « non » (la personne se reconnecte), et elle est journalisée.
+export const isCurrentSessionActive = cache(async (): Promise<boolean> => {
+  const supabase = await getServerSupabase();
+  if (supabase === null) return false;
+  try {
+    const { data, error } = await supabase.rpc("my_session_is_active");
+    if (error !== null) {
+      journaliserErreur("auth.session_illisible", error, "my_session_is_active");
+      return false;
+    }
+    return data === true;
+  } catch (erreur) {
+    journaliserException("auth.session_illisible", erreur, "my_session_is_active");
+    return false;
+  }
+});

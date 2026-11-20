@@ -57,6 +57,8 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Tout, sauf les fichiers qui n'ont pas besoin de savoir de quelle communauté il s'agit
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+    // Sauf aussi le crochet d'envoi de Supabase Auth (V02-15) : appelé par le serveur de Supabase, à une adresse qui n'est
+    // celle d'aucune communauté ; il vérifie lui-même la signature de l'appel
+    "/((?!_next/static|_next/image|favicon\\.ico|api/auth/courriel$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
   ],
 };

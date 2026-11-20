@@ -20,6 +20,7 @@ import { getActiveChurchAuthority, getAdminChurches } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
 import { MenuAdministration } from "./menu-administration";
 import { SelecteurEglise } from "./selecteur-eglise";
+import { SurveillanceInactivite } from "./surveillance-inactivite";
 
 // V02-11 · Le garde de TOUTE l'administration (sauf /admin/connexion et /admin/invitation, hors de ce groupe) :
 //   - une session avec un rôle d'administration dans cette communauté ;
@@ -89,6 +90,10 @@ export default async function EspaceAdministrationLayout({ children }: { childre
             </div>
           ))}
           <RailFooter person={nom}>
+            {/* V02-16 : ses appareils connectés, et la déconnexion à distance */}
+            <MenuAdministration
+              items={[{ href: "/admin/appareils", label: t("appareils"), icon: "device" }]}
+            />
             <RailPinButton
               initialOpen={ouvert}
               openLabel={t("garderOuvert")}
@@ -108,6 +113,8 @@ export default async function EspaceAdministrationLayout({ children }: { childre
       }
     >
       {children}
+      {/* V02-16 : avertissement à 25 minutes sans activité, déconnexion à 30 */}
+      <SurveillanceInactivite />
     </AdminShell>
   );
 }

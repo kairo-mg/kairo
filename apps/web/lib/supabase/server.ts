@@ -19,7 +19,8 @@ export const getServerSupabase = cache(async (): Promise<SessionClient | null> =
 
   const { url, publishableKey } = getCellConfig(community.cell);
   const magasin = await cookies();
-  const host = (await headers()).get("host");
+  const entetes = await headers();
+  const host = entetes.get("host");
 
   return createSessionClient(
     url,
@@ -34,6 +35,7 @@ export const getServerSupabase = cache(async (): Promise<SessionClient | null> =
         }
       },
     },
-    { secure: !isLocalHost(host) },
+    // V02-16 : la signature du navigateur, pour que « Mes appareils » reconnaisse l'appareil
+    { secure: !isLocalHost(host), userAgent: entetes.get("user-agent") },
   );
 });

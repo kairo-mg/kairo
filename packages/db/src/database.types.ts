@@ -315,6 +315,14 @@ isOneToOne: false
               "lock_duration": string,"max_failures": number,"window_duration": string
             }[]
                            },
+"my_session_is_active":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"my_sessions":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"id": string,"is_current": boolean,"last_active_at": string,"user_agent": string
+            }[]
+                           },
 "person_in_scope":
 { Args: { "p_person": string }; Returns: boolean
                            },
@@ -326,6 +334,9 @@ isOneToOne: false
                            },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
+                           },
+"revoke_my_session":
+{ Args: { "p_session": string }; Returns: undefined
                            },
 "revoke_role":
 { Args: { "p_role_id": string }; Returns: undefined

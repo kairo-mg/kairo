@@ -41,6 +41,17 @@
       "erreurTechnique": "Nous n'avons pas pu vous connecter pour le moment. Réessayez dans quelques instants.",
       "continuer": "Connexion réussie. Continuer vers l'accueil",
       "erreurBloque": "Trop d'essais. Attendez 15 minutes, puis demandez un nouveau code."
+    },
+    "courrielConnexion": {
+      "sujet": "Votre code de connexion · {eglise}",
+      "sujetNeutre": "Votre code de connexion",
+      "bonjour": "Bonjour,",
+      "code": "Voici votre code pour vous connecter à {eglise} :",
+      "codeNeutre": "Voici votre code de connexion :",
+      "validite": "Saisissez-le dans l'application. Il est valable 10 minutes.",
+      "lien": "Vous pouvez aussi vous connecter avec ce lien, depuis cet appareil :",
+      "bouton": "Me connecter",
+      "ignorer": "Vous n'avez rien demandé ? Ignorez ce courriel : personne ne peut se connecter sans ce code."
     }
   },
   "fidele": {
@@ -89,7 +100,8 @@
       "cleManuelle": "Ou saisissez cette clé dans l'application :",
       "titreCodes": "Vos nouveaux codes de secours",
       "texteCodes": "Chacun de ces codes permet une connexion si vous perdez votre téléphone. Notez-les et gardez-les en lieu sûr : ils ne seront plus jamais affichés. Les anciens codes ne servent plus.",
-      "boutonFin": "J'ai noté mes codes, entrer dans l'administration"
+      "boutonFin": "J'ai noté mes codes, entrer dans l'administration",
+      "inactivite": "Vous avez été déconnecté après 30 minutes sans activité. Reconnectez-vous pour continuer."
     },
     "accueil": {
       "titreOnglet": "Administration · {eglise}",
@@ -107,7 +119,8 @@
       "deconnexion": "Se déconnecter",
       "egliseActive": "Église active",
       "changerEglise": "Changer",
-      "roles": "Rôles"
+      "roles": "Rôles",
+      "appareils": "Mes appareils"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -200,6 +213,43 @@
         "transfere": "{nom} est désormais pasteur principal de {eglise}.",
         "conseil": "Ce changement vous surprend ? Prévenez sans attendre le pasteur principal ou le super admin de l'église."
       }
+    },
+    "appareils": {
+      "titreOnglet": "Mes appareils · {eglise}",
+      "titre": "Mes appareils",
+      "texte": "Les appareils où votre compte est connecté. Un appareil que vous ne reconnaissez pas ? Déconnectez-le, puis changez votre mot de passe.",
+      "titreListe": "Appareils connectés",
+      "appareil": "{navigateur} sur {systeme}",
+      "cetAppareil": "Cet appareil",
+      "activite": "Dernière activité : {date}",
+      "depuis": "Connecté depuis le {date}",
+      "deconnecter": "Déconnecter",
+      "deconnecterNom": "Déconnecter {appareil}",
+      "deconnecterAutres": "Déconnecter tous les autres appareils",
+      "enCours": "Un instant…",
+      "erreur": "La déconnexion n'a pas pu se faire. Réessayez dans quelques instants.",
+      "navigateurs": {
+        "edge": "Edge",
+        "samsung": "Samsung Internet",
+        "firefox": "Firefox",
+        "chrome": "Chrome",
+        "safari": "Safari",
+        "autre": "Un navigateur"
+      },
+      "systemes": {
+        "iphone": "iPhone",
+        "ipad": "iPad",
+        "android": "Android",
+        "windows": "Windows",
+        "macos": "Mac",
+        "linux": "Linux",
+        "autre": "un appareil inconnu"
+      }
+    },
+    "inactivite": {
+      "titre": "Toujours là ?",
+      "texte": "Pour protéger les données de l'église, vous serez déconnecté dans 5 minutes sans activité.",
+      "rester": "Rester connecté"
     },
     "activation": {
       "titreOnglet": "Activer mon compte · {eglise}",

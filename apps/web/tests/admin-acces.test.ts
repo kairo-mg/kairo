@@ -7,6 +7,7 @@ const auth = vi.hoisted(() => ({
   getAdminChurchIds: vi.fn(),
   getActiveChurch: vi.fn(),
   getCurrentPerson: vi.fn(),
+  isCurrentSessionActive: vi.fn(),
 }));
 vi.mock("../lib/auth", () => auth);
 
@@ -28,6 +29,7 @@ beforeEach(() => {
   auth.getAdminChurchIds.mockResolvedValue([EGLISE.id]);
   auth.getActiveChurch.mockResolvedValue(EGLISE);
   auth.getCurrentPerson.mockResolvedValue(PERSONNE);
+  auth.isCurrentSessionActive.mockResolvedValue(true);
 });
 
 describe("verifierAccesAdmin", () => {
@@ -51,6 +53,11 @@ describe("verifierAccesAdmin", () => {
       "mot de passe seulement (aal1)",
       "aal1",
       () => auth.getSessionUser.mockResolvedValue({ ...UTILISATEUR, aal: "aal1" }),
+    ],
+    [
+      "cet appareil a été déconnecté à distance (V02-16)",
+      "session",
+      () => auth.isCurrentSessionActive.mockResolvedValue(false),
     ],
     [
       "l'église active ne se lit pas",
