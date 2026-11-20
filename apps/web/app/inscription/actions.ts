@@ -41,6 +41,15 @@ function consommerEntree(
   });
 }
 
+function lireListe(valeur: string | undefined): unknown {
+  if (valeur === undefined || valeur === "") return [];
+  try {
+    return JSON.parse(valeur) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 export async function inscrire(
   _precedent: EtatInscription,
   formulaire: FormData,
@@ -58,6 +67,11 @@ export async function inscrire(
       naissance: champ("naissance") ?? "",
       connu: champ("connu"),
       autreEglise: champ("autreEglise"),
+    },
+    // V03-05 : les enfants arrivent en JSON (une liste) ; illisible = refusé par le schéma
+    foyer: {
+      enfants: lireListe(champ("enfants")),
+      consentementParental: champ("consentementParental") ?? "",
     },
     consentement: { consentement: champ("consentement"), version: champ("version") },
   });
@@ -104,6 +118,8 @@ export async function inscrire(
         p_heard_from: fiche.connu,
         p_status: fiche.statut,
         p_consent_version: fiche.consentVersion,
+        // V03-05 : les enfants, dans la MÊME transaction que le parent (tout ou rien), avec son consentement
+        p_children: fiche.enfants.map((e) => ({ first_name: e.prenom, birth_date: e.naissance })),
       });
 
     // Téléphone seulement : la fiche, sans compte (la connexion par texto arrive plus tard ; l'accueil aide)

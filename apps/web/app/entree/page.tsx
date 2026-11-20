@@ -50,7 +50,7 @@ export default async function EntreePage({ searchParams }: Props) {
             >
               <Icon name="close" className="size-5" />
             </Link>
-            <Etapes n={1} libelle={t("etape", { n: 1, total: 3 })} />
+            <Etapes n={1} libelle={t("etape", { n: 1, total: 4 })} />
             <span className="size-11" />
           </div>
           {logo !== null && (

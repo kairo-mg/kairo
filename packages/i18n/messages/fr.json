@@ -159,6 +159,27 @@
         "texteCourriel": "Merci, {prenom}. Pour terminer, saisissez le code reçu par courriel : vous serez connecté à l'application de {eglise}.",
         "titreSansCourriel": "Bienvenue, {prenom} !",
         "texteSansCourriel": "Votre fiche est créée. Pour utiliser l'application, il vous faudra un courriel : l'accueil de l'église vous aidera à l'ajouter."
+      },
+      "foyer": {
+        "titre": "Votre foyer",
+        "interrupteur": "Inscrire aussi mes enfants",
+        "interrupteurAide": "Ils n'ont pas besoin de téléphone : vous les pointez avec vous.",
+        "plusTard": "Vous pourrez ajouter vos enfants plus tard, avec l'accueil.",
+        "enfant": "Enfant {n}",
+        "prenom": "Prénom",
+        "naissance": "Date de naissance",
+        "retirer": "Retirer l'enfant {n}",
+        "ajouter": "Ajouter un enfant",
+        "nomAide": "Vos enfants prennent votre nom de famille. L'accueil peut le corriger.",
+        "maximum": "Dix enfants au plus. Pour un foyer plus grand, l'accueil vous aide.",
+        "continuer": "Continuer",
+        "erreurPrenom": "Indiquez son prénom.",
+        "erreurNaissance": "Vérifiez la date de naissance.",
+        "erreurAutonome": "À partir de 14 ans, le jeune crée sa propre fiche, en scannant le code lui aussi.",
+        "erreurParental": "Cochez la case pour inscrire vos enfants. Sans votre accord, leur fiche n'est pas créée."
+      },
+      "consentementParental": {
+        "v1": "Je suis le parent ou le tuteur légal de ces enfants, et j'accepte que l'église conserve leur fiche pour les accompagner. Obligatoire pour un enfant de moins de 14 ans."
       }
     }
   },
@@ -552,7 +573,16 @@
       "departements": "Départements",
       "assigner": "Assigner la tribu",
       "assignerAide": "La personne entre dans cette tribu ; son responsable voit alors sa fiche.",
-      "succes": "Tribu enregistrée."
+      "succes": "Tribu enregistrée.",
+      "foyer": "Foyer",
+      "foyerAucun": "Aucun foyer enregistré.",
+      "relations": {
+        "responsible": "Responsable du foyer",
+        "child": "Enfant"
+      },
+      "age": "{age} ans",
+      "cetteFiche": "cette fiche",
+      "consentementParent": "Donné par {parent}, le {date}"
     },
     "qr": {
       "titreOnglet": "QR de l'entrée · {eglise}",

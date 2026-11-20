@@ -174,6 +174,39 @@ describe("V03-03 : un courriel déjà connu ne révèle jamais son existence", (
   });
 });
 
+describe("V03-05 : avec des enfants", () => {
+  const enfant = {
+    prenom: "Noah",
+    naissance: new Date(Date.now() - 6 * 365.25 * 86400e3).toISOString().slice(0, 10),
+  };
+  it("les enfants partent avec le parent, dans le même appel", async () => {
+    await inscrire(
+      SAISIE,
+      formulaire({ enfants: JSON.stringify([enfant]), consentementParental: "oui" }),
+    );
+    expect(appels("register_newcomer")[0]?.[1]).toMatchObject({
+      p_children: [{ first_name: "Noah", birth_date: enfant.naissance }],
+    });
+  });
+  it.each([
+    ["sans le consentement du parent", { enfants: JSON.stringify([enfant]) }],
+    ["une liste illisible", { enfants: "{pas du json", consentementParental: "oui" }],
+    [
+      "un jeune de 15 ans",
+      {
+        enfants: JSON.stringify([{ prenom: "Ado", naissance: "2000-01-01" }]),
+        consentementParental: "oui",
+      },
+    ],
+  ])("%s : refusé, rien n'est écrit", async (_cas, modif) => {
+    expect(await inscrire(SAISIE, formulaire(modif))).toEqual({
+      etat: "saisie",
+      erreur: "formulaire",
+    });
+    expect(createAdminClient).not.toHaveBeenCalled();
+  });
+});
+
 describe("téléphone seulement", () => {
   it("la fiche sans compte, sans code", async () => {
     expect(await inscrire(SAISIE, formulaire({ contact: "450 555-0142" }))).toEqual({

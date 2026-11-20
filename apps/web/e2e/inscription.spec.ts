@@ -28,6 +28,9 @@ async function remplirLesChamps(page: Page, contact: string) {
 async function remplirLaFiche(page: Page, contact: string) {
   await remplirLesChamps(page, contact);
   await page.getByRole("button", { name: "Continuer" }).click();
+  // V03-05 : « Votre foyer », sans enfant
+  await expect(page.getByRole("heading", { level: 1, name: "Votre foyer" })).toBeFocused();
+  await page.getByRole("button", { name: "Continuer" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Vos données" })).toBeFocused();
 }
 
@@ -35,7 +38,7 @@ test("les étapes : erreurs reliées aux champs, retour, consentement exigé", a
   await scanner(page);
   await page.getByRole("link", { name: "Non, créer ma fiche" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Votre fiche" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Étape 2 sur 3" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Étape 2 sur 4" })).toBeVisible();
   await expect(page).toHaveScreenshot("inscription-fiche.png");
 
   // Rien de rempli : chaque erreur est annoncée et reliée à son champ
@@ -65,6 +68,31 @@ test("les étapes : erreurs reliées aux champs, retour, consentement exigé", a
   await page.getByLabel("De passage : mon église reste la mienne").check();
   await page.getByRole("button", { name: "Continuer" }).click();
 
+  // V03-05 · Votre foyer : un enfant, ses erreurs, le consentement du parent exigé
+  await expect(page.getByRole("heading", { level: 1, name: "Votre foyer" })).toBeFocused();
+  await expect(page.getByRole("img", { name: "Étape 3 sur 4" })).toBeVisible();
+  await page.getByRole("switch", { name: "Inscrire aussi mes enfants" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(page.getByText("Indiquez son prénom.")).toBeVisible();
+  await expect(
+    page.getByText("Cochez la case pour inscrire vos enfants.", { exact: false }),
+  ).toBeVisible();
+  await page.getByLabel("Prénom").fill("Noah");
+  await page.getByLabel("Date de naissance").fill("2000-01-01");
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(
+    page.getByText("À partir de 14 ans, le jeune crée sa propre fiche", { exact: false }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Ajouter un enfant" }).click();
+  await page.getByRole("button", { name: "Retirer l'enfant 1" }).click();
+  await expect(page.getByLabel("Prénom")).toHaveValue("");
+  await page.getByRole("switch", { name: "Inscrire aussi mes enfants" }).click();
+  await expect(page.getByRole("switch", { name: "Inscrire aussi mes enfants" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
+  await page.getByRole("button", { name: "Continuer" }).click();
+
   // Vos données : le texte du consentement, la case à cocher obligatoire
   await expect(page.getByRole("heading", { level: 1, name: "Vos données" })).toBeFocused();
   await expect(
@@ -76,6 +104,8 @@ test("les étapes : erreurs reliées aux champs, retour, consentement exigé", a
   ).toBeVisible();
 
   // Retour : les réponses sont gardées ; retour encore : la bienvenue
+  await page.getByRole("button", { name: "Retour à l'étape précédente" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Votre foyer" })).toBeVisible();
   await page.getByRole("button", { name: "Retour à l'étape précédente" }).click();
   await expect(page.getByLabel("Prénom")).toHaveValue("Test");
   await page.getByRole("link", { name: "Retour à l'étape précédente" }).click();
@@ -120,6 +150,24 @@ test.describe("jusqu'à la connexion", () => {
     expect((await page.context().cookies()).find((c) => c.name === "kairo-entree")?.value).toBe(
       "utilisee",
     );
+  });
+
+  test("V03-05 : un parent (téléphone seulement) et son enfant", async ({ page }) => {
+    await scanner(page);
+    await page.getByRole("link", { name: "Non, créer ma fiche" }).click();
+    await remplirLesChamps(page, "450 555-0199");
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("switch", { name: "Inscrire aussi mes enfants" }).click();
+    await page.getByLabel("Prénom").fill("Petit");
+    const naissance = new Date(Date.now() - 5 * 365.25 * 86400e3).toISOString().slice(0, 10);
+    await page.getByLabel("Date de naissance").fill(naissance);
+    await page.getByLabel("Je suis le parent ou le tuteur légal", { exact: false }).check();
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await page
+      .getByLabel("J'accepte que Vases d'honneur conserve ma fiche", { exact: false })
+      .check();
+    await page.getByRole("button", { name: "Créer ma fiche" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Bienvenue, Test !" })).toBeVisible();
   });
 
   test("un courriel déjà connu : le MÊME écran, et un code de connexion", async ({ page }) => {

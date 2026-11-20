@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { membershipIdSchema } from "@kairo/core";
+import { ageAu, membershipIdSchema } from "@kairo/core";
 import { getActiveChurchAuthority } from "../../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../../lib/community";
 import { getServerSupabase } from "../../../../../lib/supabase/server";
@@ -11,7 +11,7 @@ import { FormulaireAdmin } from "../../formulaire-admin";
 import { assignerTribu } from "../actions";
 
 // V03-09, V03-12 · La fiche d'un fidèle dans l'église ACTIVE (planche v1.6, écran « fiche-admin ») : identité et
-// coordonnées, appartenance, consentement, tribu et départements ; l'accueil, le pasteur et le super admin assignent la
+// coordonnées, appartenance, consentement, tribu et départements, foyer (V03-05) ; l'accueil, le pasteur et le super admin assignent la
 // tribu (la base décide : assign_tribe). La RLS décide de ce qui se lit : une fiche hors de son périmètre est introuvable.
 // Cartes de la planche qui arrivent avec leurs données : « Présences » (0.4.0), « Suivi pastoral » (0.5.0) ; boutons
 // « Modifier », « Officialiser », « Archiver » (0.5.0).
@@ -23,7 +23,7 @@ async function lireFiche(id: string) {
   if (supabase === null || autorite === null) return null;
   const { data: appartenance } = await supabase
     .from("memberships")
-    .select("id, person_id, status, consent_at, church_id")
+    .select("id, person_id, status, consent_at, consent_by_person_id, church_id")
     .eq("id", id)
     .eq("church_id", autorite.eglise.id)
     .is("archived_at", null)
@@ -90,6 +90,52 @@ export default async function FichePage({ params }: Props) {
       .order("name"),
     supabase.from("departments").select("id, name").eq("church_id", eglise.id),
   ]);
+  // V03-05 · Le foyer : ses membres, avec un lien vers leur fiche dans cette église (la RLS filtre ce qui se lit)
+  const { data: liens } = await supabase
+    .from("household_members")
+    .select("household_id")
+    .eq("person_id", appartenance.person_id)
+    .eq("church_id", eglise.id)
+    .is("archived_at", null);
+  const foyers = (liens ?? []).map((l) => l.household_id);
+  const { data: membresFoyer } =
+    foyers.length > 0
+      ? await supabase
+          .from("household_members")
+          .select("person_id, relation")
+          .in("household_id", foyers)
+          .is("archived_at", null)
+          .order("relation", { ascending: false })
+      : { data: [] };
+  const idsFoyer = [
+    ...new Set([
+      ...(membresFoyer ?? []).map((m) => m.person_id),
+      ...(appartenance.consent_by_person_id ? [appartenance.consent_by_person_id] : []),
+    ]),
+  ];
+  const [{ data: personnesFoyer }, { data: appartenancesFoyer }] =
+    idsFoyer.length > 0
+      ? await Promise.all([
+          supabase
+            .from("persons")
+            .select("id, first_name, last_name, birth_date")
+            .in("id", idsFoyer),
+          supabase
+            .from("memberships")
+            .select("id, person_id")
+            .in("person_id", idsFoyer)
+            .eq("church_id", eglise.id)
+            .is("archived_at", null),
+        ])
+      : [{ data: [] }, { data: [] }];
+  const nomDe = (personId: string) => {
+    const p = (personnesFoyer ?? []).find((x) => x.id === personId);
+    return p ? `${p.first_name} ${p.last_name}` : null;
+  };
+  const parentConsentant = appartenance.consent_by_person_id
+    ? nomDe(appartenance.consent_by_person_id)
+    : null;
+
   const tribu = (adhesions ?? []).find((g) => g.group_type === "tribe")?.group_id ?? null;
   const nomTribu = tribu ? (tribus ?? []).find((g) => g.id === tribu)?.name : undefined;
   const nomsDepartements = (adhesions ?? [])
@@ -148,14 +194,22 @@ export default async function FichePage({ params }: Props) {
             <div className={LIGNE}>
               <dt className="text-muted-foreground">{t("consentement")}</dt>
               <dd className="text-foreground">
-                {appartenance.consent_at
-                  ? t("consentementDonne", {
+                {appartenance.consent_at && parentConsentant
+                  ? t("consentementParent", {
+                      parent: parentConsentant,
                       date: format.dateTime(new Date(appartenance.consent_at), {
                         dateStyle: "long",
                         timeZone: eglise.timezone,
                       }),
                     })
-                  : t("consentementAbsent")}
+                  : appartenance.consent_at
+                    ? t("consentementDonne", {
+                        date: format.dateTime(new Date(appartenance.consent_at), {
+                          dateStyle: "long",
+                          timeZone: eglise.timezone,
+                        }),
+                      })
+                    : t("consentementAbsent")}
               </dd>
             </div>
           </dl>
@@ -210,6 +264,48 @@ export default async function FichePage({ params }: Props) {
               </label>
               <p className="text-small text-muted-foreground">{t("assignerAide")}</p>
             </FormulaireAdmin>
+          )}
+        </section>
+
+        <section aria-labelledby="fiche-foyer" className={CARTE}>
+          <h2 id="fiche-foyer" className="text-title font-bold text-foreground">
+            {t("foyer")}
+          </h2>
+          {(membresFoyer ?? []).length === 0 ? (
+            <p className="text-item text-muted-foreground">{t("foyerAucun")}</p>
+          ) : (
+            <ul className="text-item">
+              {(membresFoyer ?? []).map((m) => {
+                const p = (personnesFoyer ?? []).find((x) => x.id === m.person_id);
+                if (p === undefined) return null;
+                const lien = (appartenancesFoyer ?? []).find((a) => a.person_id === m.person_id);
+                const estCetteFiche = m.person_id === appartenance.person_id;
+                const details = [
+                  t(`relations.${m.relation as "responsible" | "child"}`),
+                  p.birth_date && m.relation === "child"
+                    ? t("age", { age: ageAu(p.birth_date, new Date()) })
+                    : null,
+                  estCetteFiche ? t("cetteFiche") : null,
+                ].filter(Boolean);
+                return (
+                  <li key={m.person_id} className={LIGNE}>
+                    {lien && !estCetteFiche ? (
+                      <Link
+                        href={`/admin/fideles/${lien.id}`}
+                        className="flex min-h-button items-center font-semibold text-primary hover:underline"
+                      >
+                        {p.first_name} {p.last_name}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold text-foreground">
+                        {p.first_name} {p.last_name}
+                      </span>
+                    )}
+                    <span className="text-muted-foreground">{details.join(" · ")}</span>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </section>
       </div>

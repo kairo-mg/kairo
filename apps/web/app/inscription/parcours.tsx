@@ -10,9 +10,11 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { FormulaireConnexion } from "../(auth)/connexion/formulaire-connexion";
 import { inscrire, type EtatInscription } from "./actions";
+import { EtapeFoyer, FOYER_VIDE, foyerAEnvoyer, type Foyer } from "./etape-foyer";
 import { Etapes } from "./etapes";
 
-// V03-02 · Le parcours en étapes : « Votre fiche », puis « Vos données » (consentement). Les réponses restent dans le
+// V03-02 · Le parcours en étapes : « Votre fiche », « Votre foyer » (V03-05, les enfants), puis « Vos données »
+// (consentement). Les réponses restent dans le
 // navigateur (état React, jamais dans le stockage du navigateur) ; elles ne partent au serveur qu'avec le consentement,
 // qui revalide tout avec les MÊMES schémas (packages/core). Bouton retour en haut de chaque étape.
 // V03-03 · À la fin, avec un courriel : « Vérifiez vos courriels » et le code de connexion, que le courriel soit nouveau
@@ -55,7 +57,8 @@ const autreEglise = (s: Saisie) => (s.autre === "non" ? "none" : s.intention);
 
 export function Parcours({ eglise }: { eglise: string }) {
   const t = useTranslations("fidele.inscription");
-  const [etape, setEtape] = useState<"fiche" | "donnees">("fiche");
+  const [etape, setEtape] = useState<"fiche" | "foyer" | "donnees">("fiche");
+  const [foyer, setFoyer] = useState<Foyer>(FOYER_VIDE);
   const [saisie, setSaisie] = useState<Saisie>(VIDE);
   const [erreurs, setErreurs] = useState<Partial<Record<Champ, string>>>({});
   const [accepte, setAccepte] = useState(false);
@@ -85,7 +88,7 @@ export function Parcours({ eglise }: { eglise: string }) {
     const r = etapeIdentiteSchema.safeParse({ ...saisie, autreEglise: autreEglise(saisie) });
     if (r.success) {
       setErreurs({});
-      setEtape("donnees");
+      setEtape("foyer");
       return;
     }
     const trouvees: Partial<Record<Champ, string>> = {};
@@ -133,24 +136,24 @@ export function Parcours({ eglise }: { eglise: string }) {
     );
   }
 
-  const n = etape === "fiche" ? 2 : 3;
+  const n = etape === "fiche" ? 2 : etape === "foyer" ? 3 : 4;
   const enTete = (
     <div className="flex items-center justify-between">
       {etape === "fiche" ? (
         <Link href="/entree" aria-label={t("retour")} className={BOUTON_ICONE}>
-          <Icon name="chevronLeft" className="size-5" />
+          <Icon name="chevron-left" className="size-5" />
         </Link>
       ) : (
         <button
           type="button"
           aria-label={t("retour")}
-          onClick={() => setEtape("fiche")}
+          onClick={() => setEtape(etape === "donnees" ? "foyer" : "fiche")}
           className={BOUTON_ICONE}
         >
-          <Icon name="chevronLeft" className="size-5" />
+          <Icon name="chevron-left" className="size-5" />
         </button>
       )}
-      <Etapes n={n} libelle={t("etape", { n, total: 3 })} />
+      <Etapes n={n} libelle={t("etape", { n, total: 4 })} />
       <span className="size-11" />
     </div>
   );
@@ -323,6 +326,17 @@ export function Parcours({ eglise }: { eglise: string }) {
     );
   }
 
+  if (etape === "foyer") {
+    return (
+      <>
+        {enTete}
+        {titreEtape(t("foyer.titre"))}
+        <EtapeFoyer foyer={foyer} onChange={setFoyer} onContinuer={() => setEtape("donnees")} />
+      </>
+    );
+  }
+
+  const envoi = foyerAEnvoyer(foyer);
   const erreurServeur =
     etat.etat === "saisie" && etat.erreur !== undefined ? t(`erreurs.${etat.erreur}`) : null;
   return (
@@ -354,6 +368,8 @@ export function Parcours({ eglise }: { eglise: string }) {
         <input type="hidden" name="connu" value={saisie.connu} />
         <input type="hidden" name="autreEglise" value={autreEglise(saisie)} />
         <input type="hidden" name="version" value={CONSENT_VERSION} />
+        <input type="hidden" name="enfants" value={JSON.stringify(envoi.enfants)} />
+        <input type="hidden" name="consentementParental" value={envoi.consentementParental} />
         <label className="flex items-start gap-3 text-item text-foreground">
           <input
             type="checkbox"
