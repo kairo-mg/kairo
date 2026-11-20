@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  leaderNominationSchema,
   principalTransferSchema,
   proposalDecisionSchema,
   roleGrantSchema,
@@ -9,7 +10,7 @@ import {
 } from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
 import { getTranslations } from "next-intl/server";
-import { getAdminChurches } from "../../../../lib/auth";
+import { getActiveChurchAuthority, getAdminChurches } from "../../../../lib/auth";
 import { journaliserErreur } from "../../../../lib/journal";
 import { prevenirDuChangement, type ChangementDeRole } from "../../../../lib/roles/avis";
 import { CLE_DU_NOM_DE_ROLE } from "../../../../lib/roles/noms";
@@ -66,11 +67,17 @@ async function avertir(
   changement: ChangementDeRole,
   membershipId: string,
   role: AppRole,
+  groupe?: string,
 ): Promise<void> {
   const cible = await personneDeLAppartenance(supabase, membershipId);
   if (cible === null) return;
-  const t = await getTranslations("admin.roles.nomsRoles");
-  await prevenirDuChangement(supabase, { changement, ...cible, role: t(CLE_DU_NOM_DE_ROLE[role]) });
+  const t = await getTranslations("admin.roles");
+  const nom = t(`nomsRoles.${CLE_DU_NOM_DE_ROLE[role]}`);
+  await prevenirDuChangement(supabase, {
+    changement,
+    ...cible,
+    role: groupe ? t("roleAvecGroupe", { role: nom, groupe }) : nom,
+  });
 }
 
 export async function donnerRole(_precedent: EtatRole, formulaire: FormData): Promise<EtatRole> {
@@ -194,4 +201,40 @@ export async function transfererPasteurPrincipal(
   }
   await avertir(supabase, "transfere", saisie.data.membershipId, "pastor");
   return { etat: "fait", message: "succes" };
+}
+
+// V03-10 · Nommer le responsable d'une tribu ou d'un département. Le pasteur principal nomme ; le super admin nomme un
+// responsable de département et PROPOSE un responsable de tribu (rôle sensible : il lit les notes de sa tribu). La base
+// décide (grant_role, propose_role : le groupe doit exister dans l'église, et jamais soi-même).
+export async function nommerResponsable(
+  _precedent: EtatRole,
+  formulaire: FormData,
+): Promise<EtatRole> {
+  const saisie = leaderNominationSchema.safeParse({
+    membershipId: formulaire.get("membershipId"),
+    groupe: formulaire.get("groupe"),
+  });
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const [supabase, autorite] = await Promise.all([getServerSupabase(), getActiveChurchAuthority()]);
+  if (supabase === null || autorite === null) return { etat: "erreur", erreur: "technique" };
+  const { membershipId, type, groupId, role } = saisie.data;
+  const proposer = type === "tribe" && !autorite.isPrincipalPastor;
+
+  const { error } = await supabase.rpc(proposer ? "propose_role" : "grant_role", {
+    p_membership: membershipId,
+    p_role: role,
+    p_scope_type: type,
+    p_scope_id: groupId,
+  });
+  if (error !== null) {
+    journaliserErreur("roles.nomination_refusee", error, proposer ? "propose_role" : "grant_role");
+    return erreurDeLaBase(error.code);
+  }
+  const { data: groupe } = await supabase
+    .from(type === "tribe" ? "tribes" : "departments")
+    .select("name")
+    .eq("id", groupId)
+    .maybeSingle();
+  await avertir(supabase, proposer ? "propose" : "attribue", membershipId, role, groupe?.name);
+  return { etat: "fait", message: proposer ? "succesProposition" : "succes" };
 }

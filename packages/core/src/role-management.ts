@@ -64,3 +64,21 @@ export const principalTransferSchema = z.object({
   membershipId: z.uuid(),
   confirmation: z.literal("oui"),
 });
+
+// V03-10 · Nommer un responsable de tribu ou de département : la personne, et le groupe (« tribe:<id> » ou
+// « department:<id> », une seule liste dans le formulaire). Le rôle en découle : tribe_leader ou dept_leader.
+export const leaderNominationSchema = z
+  .object({
+    membershipId: z.uuid(),
+    groupe: z.string().regex(/^(tribe|department):[0-9a-f-]{36}$/),
+  })
+  .transform(({ membershipId, groupe }) => {
+    const [type, groupId] = groupe.split(":") as ["tribe" | "department", string];
+    return {
+      membershipId,
+      type,
+      groupId,
+      role: type === "tribe" ? ("tribe_leader" as const) : ("dept_leader" as const),
+    };
+  })
+  .refine((n) => z.uuid().safeParse(n.groupId).success);

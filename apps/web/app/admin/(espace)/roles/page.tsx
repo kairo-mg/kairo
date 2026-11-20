@@ -9,6 +9,7 @@ import { getServerSupabase } from "../../../../lib/supabase/server";
 import {
   deciderProposition,
   donnerRole,
+  nommerResponsable,
   proposerRole,
   retirerRole,
   transfererPasteurPrincipal,
@@ -38,7 +39,7 @@ type Membre = {
   membershipId: string;
   personId: string;
   nom: string;
-  roles: { id: string; role: AppRole; isLead: boolean }[];
+  roles: { id: string; role: AppRole; isLead: boolean; groupe: string | null }[];
 };
 
 export default async function RolesPage() {
@@ -63,7 +64,13 @@ export default async function RolesPage() {
     );
   }
 
-  const [{ data: appartenances }, { data: roles }, { data: propositions }] = await Promise.all([
+  const [
+    { data: appartenances },
+    { data: roles },
+    { data: propositions },
+    { data: tribus },
+    { data: departements },
+  ] = await Promise.all([
     supabase
       .from("memberships")
       .select("id, person_id")
@@ -71,16 +78,36 @@ export default async function RolesPage() {
       .is("archived_at", null),
     supabase
       .from("member_roles")
-      .select("id, membership_id, role, is_lead")
+      .select("id, membership_id, role, is_lead, scope_id")
       .eq("church_id", eglise.id)
       .is("archived_at", null),
     supabase
       .from("role_proposals")
-      .select("id, membership_id, role")
+      .select("id, membership_id, role, scope_id")
       .eq("church_id", eglise.id)
       .eq("status", "pending")
       .order("created_at", { ascending: true }),
+    // V03-10 : les groupes, pour nommer leurs responsables et afficher le périmètre des rôles
+    supabase
+      .from("tribes")
+      .select("id, name")
+      .eq("church_id", eglise.id)
+      .is("archived_at", null)
+      .order("name"),
+    supabase
+      .from("departments")
+      .select("id, name")
+      .eq("church_id", eglise.id)
+      .is("archived_at", null)
+      .order("name"),
   ]);
+  const nomDuGroupe = new Map(
+    [...(tribus ?? []), ...(departements ?? [])].map((g) => [g.id, g.name] as const),
+  );
+  const libelle = (role: AppRole, scopeId: string | null) => {
+    const groupe = scopeId ? nomDuGroupe.get(scopeId) : undefined;
+    return groupe ? t("roleAvecGroupe", { role: nomDuRole(role), groupe }) : nomDuRole(role);
+  };
   const { data: fiches } = await supabase
     .from("persons")
     .select("id, first_name, last_name")
@@ -99,7 +126,12 @@ export default async function RolesPage() {
       nom: noms.get(a.person_id) ?? "",
       roles: (roles ?? [])
         .filter((r) => r.membership_id === a.id)
-        .map((r) => ({ id: r.id, role: r.role, isLead: r.is_lead })),
+        .map((r) => ({
+          id: r.id,
+          role: r.role,
+          isLead: r.is_lead,
+          groupe: r.scope_id,
+        })),
     }))
     .filter((m) => m.nom !== "")
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
@@ -160,7 +192,7 @@ export default async function RolesPage() {
                   {m.roles.map((r) => (
                     <li key={r.id} className="flex items-center gap-2">
                       <span className="rounded-chip bg-surface-muted/40 px-2 py-1 text-small font-medium text-foreground">
-                        {nomDuRole(r.role)}
+                        {libelle(r.role, r.groupe)}
                         {r.isLead ? ` · ${t("principal")}` : ""}
                       </span>
                       {canRevokeRole(
@@ -174,7 +206,10 @@ export default async function RolesPage() {
                         <FormulaireRole
                           action={retirerRole}
                           bouton={t("retirer")}
-                          boutonNom={t("retirerNom", { role: nomDuRole(r.role), nom: m.nom })}
+                          boutonNom={t("retirerNom", {
+                            role: libelle(r.role, r.groupe),
+                            nom: m.nom,
+                          })}
                           variant="outline"
                           enLigne
                         >
@@ -215,6 +250,50 @@ export default async function RolesPage() {
         </section>
       )}
 
+      {(tribus ?? []).length + (departements ?? []).length > 0 && (
+        <section aria-labelledby="roles-responsable" className={CARTE}>
+          <h2 id="roles-responsable" className={TITRE}>
+            {t("titreResponsable")}
+          </h2>
+          <p className="text-small leading-normal text-muted-foreground">{t("texteResponsable")}</p>
+          <FormulaireRole action={nommerResponsable} bouton={t("boutonNommer")}>
+            {choixPersonne("responsable-personne")}
+            <label htmlFor="responsable-groupe" className={CHAMP}>
+              {t("champGroupe")}
+              <select
+                id="responsable-groupe"
+                name="groupe"
+                required
+                defaultValue=""
+                className={LISTE}
+              >
+                <option value="" disabled>
+                  {t("choisirGroupe")}
+                </option>
+                {(tribus ?? []).length > 0 && (
+                  <optgroup label={t("groupesTribus")}>
+                    {(tribus ?? []).map((g) => (
+                      <option key={g.id} value={`tribe:${g.id}`}>
+                        {g.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {(departements ?? []).length > 0 && (
+                  <optgroup label={t("groupesDepartements")}>
+                    {(departements ?? []).map((g) => (
+                      <option key={g.id} value={`department:${g.id}`}>
+                        {g.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+            </label>
+          </FormulaireRole>
+        </section>
+      )}
+
       <section aria-labelledby="roles-propositions" className={CARTE}>
         <h2 id="roles-propositions" className={TITRE}>
           {t("titrePropositions")}
@@ -225,7 +304,7 @@ export default async function RolesPage() {
           <ul className="flex flex-col divide-y divide-border">
             {(propositions ?? []).map((p) => {
               const valeurs = {
-                role: nomDuRole(p.role),
+                role: libelle(p.role, p.scope_id),
                 nom: parAppartenance.get(p.membership_id)?.nom ?? "",
               };
               return (

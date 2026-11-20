@@ -120,7 +120,9 @@
       "egliseActive": "Église active",
       "changerEglise": "Changer",
       "roles": "Rôles",
-      "appareils": "Mes appareils"
+      "appareils": "Mes appareils",
+      "structures": "Tribus et départements",
+      "parametres": "Paramètres de l'église"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -212,7 +214,76 @@
         "refuse": "La proposition du rôle « {role} » pour {nom} dans {eglise} a été refusée.",
         "transfere": "{nom} est désormais pasteur principal de {eglise}.",
         "conseil": "Ce changement vous surprend ? Prévenez sans attendre le pasteur principal ou le super admin de l'église."
-      }
+      },
+      "titreResponsable": "Nommer un responsable de groupe",
+      "texteResponsable": "Un responsable de tribu lit les notes pastorales de sa tribu : le pasteur principal le nomme ; le super admin peut le proposer. Un responsable de département est nommé par le super admin ou le pasteur principal.",
+      "champGroupe": "Groupe",
+      "choisirGroupe": "Choisir une tribu ou un département",
+      "groupesTribus": "Tribus",
+      "groupesDepartements": "Départements",
+      "boutonNommer": "Nommer",
+      "roleAvecGroupe": "{role} · {groupe}",
+      "propositionGroupe": "{role} ({groupe}) pour {nom}"
+    },
+    "formulaires": {
+      "enCours": "Un instant…",
+      "erreurFormulaire": "Vérifiez les champs : une valeur manque ou sort des limites.",
+      "erreurRefus": "Vous n'avez pas le droit de faire ce changement.",
+      "erreurDeja": "Ce nom est déjà utilisé par un groupe actif de l'église.",
+      "erreurLie": "Ce groupe a encore un responsable : retirez-le d'abord, dans « Rôles ».",
+      "erreurTechnique": "Le changement n'a pas pu se faire. Réessayez dans quelques instants."
+    },
+    "structures": {
+      "titreOnglet": "Tribus et départements · {eglise}",
+      "titre": "Tribus et départements",
+      "texte": "Ajoutez, renommez ou archivez sans toucher au code. L'historique d'un élément archivé est conservé.",
+      "reserve": "Seuls le super admin et le pasteur principal gèrent les tribus et départements.",
+      "tribus": "Tribus",
+      "departements": "Départements",
+      "actifs": "{nombre, plural, one {# actif} other {# actifs}}",
+      "aucun": "Aucun pour l'instant.",
+      "resp": "Resp. : {nom} · {membres, plural, =0 {aucun membre} one {# membre} other {# membres}}",
+      "sansResp": "Sans responsable · {membres, plural, =0 {aucun membre} one {# membre} other {# membres}}",
+      "renommer": "Renommer",
+      "renommerNom": "Renommer {nom}",
+      "champNom": "Nom",
+      "enregistrer": "Enregistrer",
+      "archiver": "Archiver",
+      "archiverNom": "Archiver {nom}",
+      "confirmerArchivage": "Confirmer l'archivage",
+      "confirmerArchivageNom": "Confirmer l'archivage de {nom}",
+      "texteArchivage": "Le groupe disparaît des listes ; son historique reste. Ses membres le quittent.",
+      "nouvelleTribu": "Nouvelle tribu",
+      "nouveauDepartement": "Nouveau département",
+      "ajouter": "Ajouter",
+      "succes": "C'est fait.",
+      "responsables": "Les responsables se nomment dans « Rôles » : celui d'une tribu, par le pasteur principal seulement."
+    },
+    "parametres": {
+      "titreOnglet": "Paramètres · {eglise}",
+      "titre": "Paramètres de l'église",
+      "texte": "Tout se règle ici, sans toucher au code. Chaque modification est journalisée.",
+      "reserve": "Seuls le super admin et le pasteur principal modifient les paramètres de l'église.",
+      "eglise": "Église",
+      "nom": "Nom",
+      "fuseau": "Fuseau horaire",
+      "suivi": "Suivi pastoral",
+      "seuil": "Alerter le responsable de tribu après",
+      "seuilOption": "{n, plural, one {# dimanche d'absence} other {# dimanches d'absence de suite}}",
+      "seuilAide": "Une présence dans une autre église de la communauté ne compte jamais comme une absence.",
+      "adhesion": "Adhésion aux départements",
+      "politique": "Qui peut demander à entrer dans un département",
+      "politiques": {
+        "all": "Tout le monde, visiteurs compris",
+        "assemblyAndMembers": "L'assemblée et les membres",
+        "members": "Les membres seulement"
+      },
+      "conservation": "Conservation des notes pastorales",
+      "conservationChamp": "Durée de conservation après l'archivage d'une fiche",
+      "conservationOption": "{n, plural, one {# an} other {# ans}}",
+      "conservationAide": "Seul le pasteur principal la modifie. La nouvelle durée ne vaut que pour les fiches archivées ensuite.",
+      "enregistrer": "Enregistrer les paramètres",
+      "succes": "Paramètres enregistrés."
     },
     "appareils": {
       "titreOnglet": "Mes appareils · {eglise}",

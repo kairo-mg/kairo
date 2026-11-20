@@ -18,8 +18,10 @@ describe("adminMenu", () => {
     expect(menu[1]).toEqual({
       title: "sectionAdministration",
       items: [
-        { href: "/admin/invitations", label: "invitations", icon: "users" },
+        { href: "/admin/invitations", label: "invitations", icon: "user" },
         { href: "/admin/roles", label: "roles", icon: "shield" },
+        { href: "/admin/structures", label: "structures", icon: "users" },
+        { href: "/admin/parametres", label: "parametres", icon: "sliders" },
       ],
     });
   });
@@ -27,7 +29,11 @@ describe("adminMenu", () => {
   it("pasteur principal (V02-14) : « Rôles », sans « Invitations » (réservées au super admin)", () => {
     expect(adminMenu({ isSuperAdmin: false, isPrincipalPastor: true })[1]).toEqual({
       title: "sectionAdministration",
-      items: [{ href: "/admin/roles", label: "roles", icon: "shield" }],
+      items: [
+        { href: "/admin/roles", label: "roles", icon: "shield" },
+        { href: "/admin/structures", label: "structures", icon: "users" },
+        { href: "/admin/parametres", label: "parametres", icon: "sliders" },
+      ],
     });
   });
 

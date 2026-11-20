@@ -1,0 +1,80 @@
+"use server";
+
+import { groupArchiveSchema, groupCreateSchema, groupRenameSchema } from "@kairo/core";
+import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
+import { getActiveChurch } from "../../../../lib/auth";
+import { journaliserErreur } from "../../../../lib/journal";
+import { getServerSupabase } from "../../../../lib/supabase/server";
+
+// V03-10 · Créer, renommer, archiver une tribu ou un département de l'église ACTIVE. Formulaire validé par Zod
+// (règle 4) ; la base décide (create_group, rename_group, archive_group : super admin ou pasteur principal, aal2 ;
+// un groupe qui a encore un responsable ne s'archive pas). Jamais de redirection (V02-07).
+
+export async function creerGroupe(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const saisie = groupCreateSchema.safeParse({
+    type: formulaire.get("type"),
+    name: formulaire.get("name"),
+  });
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const [supabase, eglise] = await Promise.all([getServerSupabase(), getActiveChurch()]);
+  if (supabase === null || eglise === null) return { etat: "erreur", erreur: "technique" };
+  const { error } = await supabase.rpc("create_group", {
+    p_church: eglise.id,
+    p_type: saisie.data.type,
+    p_name: saisie.data.name,
+  });
+  if (error !== null) {
+    journaliserErreur("groupes.creation_refusee", error, "create_group");
+    return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}
+
+export async function renommerGroupe(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const saisie = groupRenameSchema.safeParse({
+    type: formulaire.get("type"),
+    groupId: formulaire.get("groupId"),
+    name: formulaire.get("name"),
+  });
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const supabase = await getServerSupabase();
+  if (supabase === null) return { etat: "erreur", erreur: "technique" };
+  const { error } = await supabase.rpc("rename_group", {
+    p_type: saisie.data.type,
+    p_group: saisie.data.groupId,
+    p_name: saisie.data.name,
+  });
+  if (error !== null) {
+    journaliserErreur("groupes.renommage_refuse", error, "rename_group");
+    return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}
+
+export async function archiverGroupe(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const saisie = groupArchiveSchema.safeParse({
+    type: formulaire.get("type"),
+    groupId: formulaire.get("groupId"),
+  });
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const supabase = await getServerSupabase();
+  if (supabase === null) return { etat: "erreur", erreur: "technique" };
+  const { error } = await supabase.rpc("archive_group", {
+    p_type: saisie.data.type,
+    p_group: saisie.data.groupId,
+  });
+  if (error !== null) {
+    journaliserErreur("groupes.archivage_refuse", error, "archive_group");
+    return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}

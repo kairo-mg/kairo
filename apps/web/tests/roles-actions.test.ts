@@ -4,13 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // V02-14 · Les actions des rôles : formulaire validé (Zod) AVANT la base, une seule fonction de la base appelée, erreurs
 // de la base traduites (refus, doublon), avis au pasteur principal et à la personne, avis manqué sans effet sur le
 // changement, rien de personnel dans le journal.
-const { getServerSupabase, getAdminChurches, sendEmail } = vi.hoisted(() => ({
-  getServerSupabase: vi.fn(),
-  getAdminChurches: vi.fn(),
-  sendEmail: vi.fn(),
-}));
+const { getServerSupabase, getAdminChurches, getActiveChurchAuthority, sendEmail } = vi.hoisted(
+  () => ({
+    getActiveChurchAuthority: vi.fn(),
+    getServerSupabase: vi.fn(),
+    getAdminChurches: vi.fn(),
+    sendEmail: vi.fn(),
+  }),
+);
 vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
-vi.mock("../lib/auth", () => ({ getAdminChurches }));
+vi.mock("../lib/auth", () => ({ getAdminChurches, getActiveChurchAuthority }));
 vi.mock("../lib/email", async (original) => ({
   ...(await original<typeof EmailModule>()),
   sendEmail,
@@ -23,6 +26,7 @@ vi.mock("next-intl/server", () => ({
 import {
   deciderProposition,
   donnerRole,
+  nommerResponsable,
   proposerRole,
   retirerRole,
   transfererPasteurPrincipal,
@@ -38,6 +42,8 @@ const PROPOSITION = "e0000000-0000-4000-8000-000000000001";
 const LIGNES: Record<string, unknown> = {
   memberships: { person_id: PERSONNE, church_id: EGLISE },
   persons: { first_name: "Fidèle", last_name: "Test" },
+  tribes: { name: "Tribu 1" },
+  departments: { name: "Chantres (fictif)" },
   member_roles: { membership_id: APPARTENANCE, role: "treasurer" },
   role_proposals: { membership_id: APPARTENANCE, role: "treasurer" },
 };
@@ -83,6 +89,7 @@ beforeEach(() => {
       : { data: "af000000-0000-4000-8000-0000000000aa", error: null },
   );
   sendEmail.mockResolvedValue(undefined);
+  getActiveChurchAuthority.mockResolvedValue({ isSuperAdmin: false, isPrincipalPastor: true });
 });
 
 describe("donnerRole", () => {
@@ -175,7 +182,7 @@ describe("proposerRole, retirerRole, deciderProposition, transfererPasteurPrinci
     });
     expect(rpc).toHaveBeenCalledWith("revoke_role", { p_role_id: ROLE });
     expect(sendEmail.mock.calls[0]![0].text).toContain("courriel.retire");
-    expect(sendEmail.mock.calls[0]![0].text).toContain(`"role":"treasurer"`);
+    expect(sendEmail.mock.calls[0]![0].text).toContain(`"role":"nomsRoles.treasurer"`);
   });
 
   it("retirer un rôle mal désigné : « formulaire », la base n'est pas appelée", async () => {
@@ -229,4 +236,59 @@ it("le journal ne contient ni courriel ni nom", async () => {
   const journal = JSON.stringify(vi.mocked(console.warn).mock.calls);
   expect(journal).toContain("roles.attribution_refusee");
   for (const secret of ["fidele@test.local", "Fidèle Test"]) expect(journal).not.toContain(secret);
+});
+
+describe("nommerResponsable (V03-10)", () => {
+  const TRIBU = "d1000000-0000-4000-8000-000000000001";
+  const DEPT = "df000000-0000-4000-8000-000000000001";
+
+  it("pasteur principal, une tribu : grant_role(tribe_leader, tribu), avis avec le nom du groupe", async () => {
+    expect(
+      await nommerResponsable(
+        PRET,
+        formulaire({ membershipId: APPARTENANCE, groupe: `tribe:${TRIBU}` }),
+      ),
+    ).toEqual({ etat: "fait", message: "succes" });
+    expect(rpc).toHaveBeenCalledWith("grant_role", {
+      p_membership: APPARTENANCE,
+      p_role: "tribe_leader",
+      p_scope_type: "tribe",
+      p_scope_id: TRIBU,
+    });
+    expect(sendEmail.mock.calls[0]![0].text).toContain("Tribu 1");
+  });
+
+  it("super admin, une tribu : il PROPOSE (rôle sensible)", async () => {
+    getActiveChurchAuthority.mockResolvedValue({ isSuperAdmin: true, isPrincipalPastor: false });
+    expect(
+      await nommerResponsable(
+        PRET,
+        formulaire({ membershipId: APPARTENANCE, groupe: `tribe:${TRIBU}` }),
+      ),
+    ).toEqual({ etat: "fait", message: "succesProposition" });
+    expect(rpc).toHaveBeenCalledWith(
+      "propose_role",
+      expect.objectContaining({ p_role: "tribe_leader" }),
+    );
+    expect(rpc).not.toHaveBeenCalledWith("grant_role", expect.anything());
+  });
+
+  it("super admin, un département : il nomme directement", async () => {
+    getActiveChurchAuthority.mockResolvedValue({ isSuperAdmin: true, isPrincipalPastor: false });
+    await nommerResponsable(
+      PRET,
+      formulaire({ membershipId: APPARTENANCE, groupe: `department:${DEPT}` }),
+    );
+    expect(rpc).toHaveBeenCalledWith(
+      "grant_role",
+      expect.objectContaining({ p_role: "dept_leader", p_scope_id: DEPT }),
+    );
+  });
+
+  it("un groupe mal formé : « formulaire », la base n'est pas appelée", async () => {
+    expect(
+      await nommerResponsable(PRET, formulaire({ membershipId: APPARTENANCE, groupe: "club:x" })),
+    ).toEqual({ etat: "erreur", erreur: "formulaire" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
 });
