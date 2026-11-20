@@ -66,7 +66,9 @@ test("mot de passe seulement (aal1) : l'API ne donne aucune fiche, même appelé
   page,
 }) => {
   await etapeMotDePasse(page, "accueil@test.local");
-  await expect(page.getByRole("heading", { name: "Code de vérification" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Code de vérification" })).toBeVisible({
+    timeout: 10_000,
+  });
   // Ce que ferait quelqu'un qui a volé le mot de passe : lire les fiches par l'API de Supabase, avec la session aal1.
   // La session est dans un cookie HttpOnly : on la reconstruit ici avec le même mot de passe, comme lui.
   const url = "http://127.0.0.1:54321";

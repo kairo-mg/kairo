@@ -98,10 +98,11 @@ test("modules : le super admin active puis désactive « Anniversaires » ; le t
   await expect(ligne.getByRole("cell").nth(4)).toHaveText("Protégé");
 });
 
-test("l'accueil : ni « Accès et modules » ni « Demandes d'adhésion » dans le menu", async ({
+test("le média : ni « Accès et modules » ni « Demandes d'adhésion » dans le menu", async ({
   page,
 }) => {
-  await seConnecterAdmin(page, "accueil@test.local");
+  // media@ plutôt que accueil@ : moins de connexions simultanées sur le même compte de test
+  await seConnecterAdmin(page, "media@test.local");
   const menu = page.getByRole("navigation", { name: "Administration" });
   await expect(menu.getByRole("link", { name: "Accès et modules" })).toHaveCount(0);
   await expect(menu.getByRole("link", { name: "Demandes d'adhésion" })).toHaveCount(0);

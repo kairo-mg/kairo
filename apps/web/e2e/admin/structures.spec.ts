@@ -52,6 +52,8 @@ test("paramètres : le super admin règle le seuil ; la durée de conservation e
   browser,
 }, info) => {
   test.skip(info.project.name !== "desktop", "change des réglages partagés : un seul appareil");
+  // Deux connexions complètes à la suite (super admin, puis pasteur principal)
+  test.slow();
   const superAdmin = await browser.newPage();
   await seConnecterAdmin(superAdmin, "superadmin@test.local");
   await superAdmin.goto("http://vdh.localhost:3000/admin/parametres");
@@ -84,10 +86,11 @@ test("paramètres : le super admin règle le seuil ; la durée de conservation e
   await pasteur.close();
 });
 
-test("l'accueil : ni « Tribus et départements » ni « Paramètres » dans le menu, et rien à modifier", async ({
+test("le média : ni « Tribus et départements » ni « Paramètres » dans le menu, et rien à modifier", async ({
   page,
 }) => {
-  await seConnecterAdmin(page, "accueil@test.local");
+  // media@ plutôt que accueil@ : moins de connexions simultanées sur le même compte de test
+  await seConnecterAdmin(page, "media@test.local");
   const menu = page.getByRole("navigation", { name: "Administration" });
   await expect(menu.getByRole("link", { name: "Tribus et départements" })).toHaveCount(0);
   await expect(menu.getByRole("link", { name: "Paramètres de l'église" })).toHaveCount(0);
