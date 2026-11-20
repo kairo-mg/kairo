@@ -51,8 +51,12 @@ test("« garder le menu ouvert » : mémorisé après un rechargement, puis repl
   const menu = page.getByRole("navigation", { name: "Administration" });
   await expect(menu).not.toHaveAttribute("data-open");
 
-  await menu.getByRole("button", { name: "Garder le menu ouvert" }).click();
-  await expect(menu).toHaveAttribute("data-open", "");
+  // Le bouton est un composant client : un clic avant le chargement de React ne fait rien. On réessaie jusqu'à ce que le
+  // menu change d'état (un clic arrivé trop tôt est sans effet, donc sans risque de double bascule)
+  await expect(async () => {
+    await menu.getByRole("button", { name: "Garder le menu ouvert" }).click({ timeout: 2_000 });
+    await expect(menu).toHaveAttribute("data-open", "", { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await expect(menu.getByRole("button", { name: "Replier le menu" })).toBeVisible();
 
   // Mémorisé : le serveur rend le menu ouvert dès le premier affichage

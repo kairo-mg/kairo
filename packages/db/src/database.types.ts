@@ -304,11 +304,19 @@ isOneToOne: false
 "authorize_role_change":
 { Args: { "p_church": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
                            },
+"can_join_department":
+{ Args: { "p_policy": string,"p_status": Database["public"]['Enums']["membership_status"] }; Returns: boolean
+                           },
 "can_read_audit_row":
 { Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
                            },
 "check_role_scope":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_scope_id": string,"p_scope_type": string }; Returns: undefined
+                           },
+"church_modules":
+{ Args: { "p_church": string }; Returns: {
+              "enabled": boolean,"module_key": string
+            }[]
                            },
 "claim_lockout_alert":
 { Args: { "p_community": string,"p_email": string }; Returns: boolean
@@ -331,6 +339,9 @@ isOneToOne: false
 "current_person_id":
 { Args: { "p_community": string }; Returns: string
                            },
+"decide_department_request":
+{ Args: { "p_accept": boolean,"p_request": string }; Returns: undefined
+                           },
 "decide_role_proposal":
 { Args: { "p_confirm": boolean,"p_proposal": string }; Returns: string
                            },
@@ -347,6 +358,9 @@ isOneToOne: false
                            },
 "has_aal2":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"has_module":
+{ Args: { "p_church": string,"p_key": string }; Returns: boolean
                            },
 "has_role":
 { Args: { "p_church": string,"p_roles": (Database["public"]['Enums']["app_role"])[],"p_scope_id"?: string }; Returns: boolean
@@ -368,6 +382,9 @@ isOneToOne: false
 "is_sensitive_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"] }; Returns: boolean
                            },
+"leave_department":
+{ Args: { "p_department": string }; Returns: undefined
+                           },
 "lockout_notification_recipients":
 { Args: { "p_community": string,"p_email": string }; Returns: {
               "email": string,"first_name": string
@@ -380,6 +397,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "lock_duration": string,"max_failures": number,"window_duration": string
             }[]
+                           },
+"module_keys":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
 "my_session_is_active":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -401,6 +421,9 @@ isOneToOne: false
 "rename_group":
 { Args: { "p_group": string,"p_name": string,"p_type": string }; Returns: undefined
                            },
+"request_department":
+{ Args: { "p_department": string }; Returns: string
+                           },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
                            },
@@ -414,6 +437,9 @@ isOneToOne: false
 { Args: { "p_church": string,"p_person": string }; Returns: {
               "email": string,"first_name": string,"kind": string
             }[]
+                           },
+"set_church_module":
+{ Args: { "p_church": string,"p_enabled": boolean,"p_key": string }; Returns: undefined
                            },
 "store_recovery_codes":
 { Args: { "p_code_hashes": (string)[] }; Returns: undefined

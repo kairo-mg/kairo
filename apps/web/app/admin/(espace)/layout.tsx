@@ -81,6 +81,7 @@ export default async function EspaceAdministrationLayout({ children }: { childre
           {adminMenu({
             isSuperAdmin: eglise.isSuperAdmin,
             isPrincipalPastor: autorite?.isPrincipalPastor === true,
+            roles: autorite?.roles ?? [],
           }).map((groupe) => (
             <div key={groupe.title ?? "principal"} className="flex flex-col gap-1">
               {groupe.title !== undefined && <RailSection title={t(groupe.title)} />}

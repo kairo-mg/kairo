@@ -59,7 +59,25 @@
       "titreOnglet": "Accueil · {eglise}",
       "bonjour": "Bonjour, {prenom}",
       "texte": "Votre session est ouverte à {eglise}. Votre espace arrive très bientôt.",
-      "deconnexion": "Se déconnecter"
+      "deconnexion": "Se déconnecter",
+      "departements": {
+        "titre": "Départements",
+        "texte": "Demandez à rejoindre un département : son responsable vous répondra.",
+        "aucun": "Aucun département pour l'instant.",
+        "demander": "Demander à rejoindre",
+        "demanderNom": "Demander à rejoindre {departement}",
+        "enAttente": "Demande envoyée",
+        "membre": "Vous en faites partie",
+        "quitter": "Quitter",
+        "quitterNom": "Quitter {departement}",
+        "retirer": "Retirer ma demande",
+        "retirerNom": "Retirer ma demande pour {departement}",
+        "succes": "C'est noté.",
+        "refus": "La politique de votre église ne permet pas encore cette demande. Parlez-en à l'accueil.",
+        "deja": "Une demande est déjà en cours pour ce département.",
+        "technique": "La demande n'a pas pu partir. Réessayez dans quelques instants.",
+        "enCours": "Un instant…"
+      }
     }
   },
   "admin": {
@@ -122,7 +140,9 @@
       "roles": "Rôles",
       "appareils": "Mes appareils",
       "structures": "Tribus et départements",
-      "parametres": "Paramètres de l'église"
+      "parametres": "Paramètres de l'église",
+      "acces": "Accès et modules",
+      "demandes": "Demandes d'adhésion"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -284,6 +304,117 @@
       "conservationAide": "Seul le pasteur principal la modifie. La nouvelle durée ne vaut que pour les fiches archivées ensuite.",
       "enregistrer": "Enregistrer les paramètres",
       "succes": "Paramètres enregistrés."
+    },
+    "acces": {
+      "titreOnglet": "Accès et modules · {eglise}",
+      "titre": "Accès et modules",
+      "texte": "Choisissez ce que l'église utilise. Chaque changement est journalisé.",
+      "reserve": "Seuls le super admin et le pasteur principal de l'église voient cette page.",
+      "titreModules": "Modules de l'église",
+      "texteModules": "Un module désactivé disparaît pour tout le monde ; ses données sont conservées.",
+      "seulSuperAdmin": "Seul le super admin active ou désactive un module.",
+      "actif": "Activé",
+      "inactif": "Désactivé",
+      "basculer": "{module} : {action}",
+      "succes": "Module mis à jour.",
+      "modules": {
+        "presences": {
+          "nom": "Présences par QR",
+          "description": "QR tournant, carte personnelle et pointage par l'accueil."
+        },
+        "pastoralCare": {
+          "nom": "Suivi pastoral",
+          "description": "Alertes d'absence, notes confidentielles et visites."
+        },
+        "donations": {
+          "nom": "Registre des dons",
+          "description": "Saisie des quêtes et des dons nominatifs."
+        },
+        "live": {
+          "nom": "Direct",
+          "description": "Bouton « On est en direct » et notifications."
+        },
+        "announcements": {
+          "nom": "Annonces ciblées",
+          "description": "Toute l'église, une tribu ou un département."
+        },
+        "agenda": {
+          "nom": "Agenda",
+          "description": "Programmes, vue mois et synchronisation du calendrier."
+        },
+        "birthdays": {
+          "nom": "Anniversaires",
+          "description": "Rappel hebdomadaire aux responsables de tribu et de département."
+        },
+        "streak": {
+          "nom": "Série de présences",
+          "description": "Les dimanches de suite, sans classement. Demande le module des présences."
+        }
+      },
+      "titrePermissions": "Rôles et permissions",
+      "textePermissions": "Ce que chaque rôle peut faire. Le cadenas protège les données sensibles : elles ne s'ouvrent jamais à ce rôle sans une délégation du pasteur principal. Ce tableau se lit ; il ne se modifie pas.",
+      "colonnePermission": "Permission",
+      "roles": {
+        "pastor": "Pasteur",
+        "treasurer": "Trésorier",
+        "tribeLeader": "Resp. de tribu",
+        "deptLeader": "Resp. de département",
+        "welcome": "Accueil",
+        "media": "Média",
+        "member": "Fidèle"
+      },
+      "groupes": {
+        "fiches": "Fiches des fidèles",
+        "suivi": "Suivi pastoral",
+        "presences": "Présences",
+        "dons": "Dons",
+        "communication": "Communication",
+        "administration": "Administration"
+      },
+      "permissions": {
+        "voirFiches": "Voir les fiches",
+        "modifierFiches": "Modifier les fiches",
+        "lireNotes": "Lire les notes confidentielles",
+        "noterVisite": "Noter une visite",
+        "pointer": "Pointer les présences",
+        "saisirDon": "Saisir un don",
+        "voirDonsNominatifs": "Voir les dons nominatifs",
+        "envoyerAnnonce": "Envoyer une annonce",
+        "lancerDirect": "Lancer le direct",
+        "gererAgenda": "Gérer l'agenda",
+        "gererGroupes": "Gérer tribus, départements et réglages"
+      },
+      "acces": {
+        "oui": "Oui",
+        "non": "Non",
+        "verrou": "Protégé",
+        "sansObjet": "Sans objet"
+      },
+      "precisions": {
+        "saTribu": "sa tribu",
+        "sonDepartement": "son département",
+        "nomEtContact": "nom et contact",
+        "saFiche": "sa fiche",
+        "laSienne": "la sienne",
+        "lesSiens": "les siens",
+        "touteEglise": "toute l'église",
+        "principal": "pasteur principal"
+      },
+      "activer": "Activer",
+      "desactiver": "Désactiver"
+    },
+    "demandes": {
+      "titreOnglet": "Demandes d'adhésion · {eglise}",
+      "titre": "Demandes d'adhésion",
+      "texte": "Les personnes qui demandent à entrer dans un département. Le responsable du département décide ; sans responsable, le pasteur ou le super admin.",
+      "aucune": "Aucune demande en attente.",
+      "demande": "{nom} · {departement}",
+      "depuis": "Demandée le {date}",
+      "accepter": "Accepter",
+      "refuser": "Refuser",
+      "accepterNom": "Accepter : {nom}, {departement}",
+      "refuserNom": "Refuser : {nom}, {departement}",
+      "succes": "C'est fait."
     },
     "appareils": {
       "titreOnglet": "Mes appareils · {eglise}",

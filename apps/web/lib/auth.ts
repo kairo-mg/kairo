@@ -1,4 +1,4 @@
-import { chooseActiveChurch, toSessionUser, type SessionUser } from "@kairo/core";
+import { chooseActiveChurch, toSessionUser, type AppRole, type SessionUser } from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
 import { cookies } from "next/headers";
 import { cache } from "react";
@@ -151,21 +151,57 @@ export type ActiveChurchAuthority = {
   eglise: AdminChurch;
   isSuperAdmin: boolean;
   isPrincipalPastor: boolean;
+  // V03-11 : ses propres rôles actifs dans l'église active (pasteur, responsable de département…), pour l'écran
+  roles: AppRole[];
 };
 
 export const getActiveChurchAuthority = cache(async (): Promise<ActiveChurchAuthority | null> => {
-  const [eglise, supabase] = await Promise.all([getActiveChurch(), getServerSupabase()]);
+  const [eglise, supabase, personne] = await Promise.all([
+    getActiveChurch(),
+    getServerSupabase(),
+    getCurrentPerson(),
+  ]);
   if (eglise === null || supabase === null) return null;
   try {
-    const { data, error } = await supabase.rpc("is_principal_pastor", { p_church: eglise.id });
+    const [{ data: principal, error }, roles] = await Promise.all([
+      supabase.rpc("is_principal_pastor", { p_church: eglise.id }),
+      personne === null ? Promise.resolve([]) : sesRoles(supabase, eglise.id, personne.id),
+    ]);
     if (error !== null)
       journaliserErreur("auth.pasteur_principal_illisible", error, "is_principal_pastor");
-    return { eglise, isSuperAdmin: eglise.isSuperAdmin, isPrincipalPastor: data === true };
+    return {
+      eglise,
+      isSuperAdmin: eglise.isSuperAdmin,
+      isPrincipalPastor: principal === true,
+      roles,
+    };
   } catch (erreur) {
     journaliserException("auth.pasteur_principal_illisible", erreur, "is_principal_pastor");
-    return { eglise, isSuperAdmin: eglise.isSuperAdmin, isPrincipalPastor: false };
+    return { eglise, isSuperAdmin: eglise.isSuperAdmin, isPrincipalPastor: false, roles: [] };
   }
 });
+
+// Ses rôles actifs dans une église : son appartenance (politique « self »), puis ses rôles (politique « self »)
+async function sesRoles(
+  supabase: SessionClient,
+  egliseId: string,
+  personneId: string,
+): Promise<AppRole[]> {
+  const { data: appartenance } = await supabase
+    .from("memberships")
+    .select("id")
+    .eq("church_id", egliseId)
+    .eq("person_id", personneId)
+    .is("archived_at", null)
+    .maybeSingle();
+  if (appartenance === null) return [];
+  const { data } = await supabase
+    .from("member_roles")
+    .select("role")
+    .eq("membership_id", appartenance.id)
+    .is("archived_at", null);
+  return [...new Set((data ?? []).map((r) => r.role))];
+}
 
 // V02-16 · La session de ce jeton existe-t-elle encore ? Non si l'appareil a été déconnecté à distance (« Mes
 // appareils ») : son jeton reste valable jusqu'à une heure, mais sa session est supprimée. FERMÉ par défaut : une

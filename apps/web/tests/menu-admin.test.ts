@@ -19,20 +19,35 @@ describe("adminMenu", () => {
       title: "sectionAdministration",
       items: [
         { href: "/admin/invitations", label: "invitations", icon: "user" },
-        { href: "/admin/roles", label: "roles", icon: "shield" },
+        { href: "/admin/roles", label: "roles", icon: "lock" },
         { href: "/admin/structures", label: "structures", icon: "users" },
         { href: "/admin/parametres", label: "parametres", icon: "sliders" },
+        { href: "/admin/acces", label: "acces", icon: "shield" },
       ],
     });
+  });
+
+  it("responsable de département (V03-11) : « Demandes d'adhésion » près du tableau de bord", () => {
+    expect(
+      adminMenu({ isSuperAdmin: false, isPrincipalPastor: false, roles: ["dept_leader"] }),
+    ).toEqual([
+      {
+        items: [
+          { href: "/admin", label: "tableauDeBord", icon: "grid" },
+          { href: "/admin/demandes", label: "demandes", icon: "check" },
+        ],
+      },
+    ]);
   });
 
   it("pasteur principal (V02-14) : « Rôles », sans « Invitations » (réservées au super admin)", () => {
     expect(adminMenu({ isSuperAdmin: false, isPrincipalPastor: true })[1]).toEqual({
       title: "sectionAdministration",
       items: [
-        { href: "/admin/roles", label: "roles", icon: "shield" },
+        { href: "/admin/roles", label: "roles", icon: "lock" },
         { href: "/admin/structures", label: "structures", icon: "users" },
         { href: "/admin/parametres", label: "parametres", icon: "sliders" },
+        { href: "/admin/acces", label: "acces", icon: "shield" },
       ],
     });
   });
