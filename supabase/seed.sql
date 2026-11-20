@@ -331,3 +331,11 @@ insert into public.group_members (id, community_id, church_id, membership_id, gr
    'ae000000-0000-4000-8000-000000000008', 'tribe', 'd1000000-0000-4000-8000-000000000002', 'active'),
   ('a6000000-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
    'ae000001-0000-4000-8000-000000000004', 'tribe', 'd1000000-0000-4000-8000-000000000001', 'active');
+
+-- ---------------------------------------------------------------------------
+-- V03-13 · Les modules de Vases d'honneur (comme la planche « Accès et modules ») : tous actifs, sauf les anniversaires
+-- et la série de présences. Église test : aucun module.
+-- ---------------------------------------------------------------------------
+insert into kairo.community_modules (community_id, module_key, enabled)
+select '0a000000-0000-4000-8000-000000000001', cle, cle not in ('birthdays', 'streak')
+from unnest(array['presences', 'pastoral_care', 'donations', 'live', 'announcements', 'agenda', 'birthdays', 'streak']) as cle;
