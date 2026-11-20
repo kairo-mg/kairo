@@ -64,8 +64,8 @@ from (values
 -- ---------------------------------------------------------------------------
 -- 1. Les politiques existent, en lecture seulement
 -- ---------------------------------------------------------------------------
-select policies_are('public', 'persons', array['persons_select_self', 'persons_select_in_scope'], 'persons : deux politiques de lecture');
-select policies_are('public', 'memberships', array['memberships_select_self', 'memberships_select_in_scope'], 'memberships : deux politiques de lecture');
+select policies_are('public', 'persons', array['persons_select_self', 'persons_select_in_scope', 'persons_select_household_child'], 'persons : trois politiques de lecture (V03-05 : le parent)');
+select policies_are('public', 'memberships', array['memberships_select_self', 'memberships_select_in_scope', 'memberships_select_household_child'], 'memberships : trois politiques de lecture (V03-05 : le parent)');
 select policies_are('public', 'member_roles', array['member_roles_select_self', 'member_roles_select_church_admins'], 'member_roles : deux politiques de lecture');
 select is(
   (select count(*)::int from pg_policies where schemaname = 'public' and tablename in ('persons', 'memberships', 'member_roles') and cmd <> 'SELECT'),

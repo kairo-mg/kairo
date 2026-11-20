@@ -4,9 +4,9 @@
 begin;
 select plan(15);
 
-select is(has_function_privilege('anon', 'public.register_newcomer(uuid, uuid, text, text, text, text, text, date, text, public.membership_status, text)', 'execute'),
+select is(has_function_privilege('anon', 'public.register_newcomer(uuid, uuid, text, text, text, text, text, date, text, public.membership_status, text, jsonb)', 'execute'),
   false, 'anon ne crée pas de fiche');
-select is(has_function_privilege('authenticated', 'public.register_newcomer(uuid, uuid, text, text, text, text, text, date, text, public.membership_status, text)', 'execute'),
+select is(has_function_privilege('authenticated', 'public.register_newcomer(uuid, uuid, text, text, text, text, text, date, text, public.membership_status, text, jsonb)', 'execute'),
   false, 'un compte connecté non plus (le serveur le fait, après le QR)');
 select is(has_function_privilege('anon', 'public.church_id_by_slug(uuid, text)', 'execute'), false,
   'anon ne cherche pas une église par son adresse (décision 19)');

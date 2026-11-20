@@ -54,8 +54,8 @@ select set_config('request.jwt.claims', '', true);
 -- 2. Le fidèle (connexion par code, aal1) : ses propres données, comme avant
 -- ---------------------------------------------------------------------------
 select tests.authenticate_as('fidele@test.local', 'aal1');
-select results_eq($$ select email from public.persons $$, array['fidele@test.local'], 'fidèle, aal1 : sa fiche');
-select results_eq($$ select person_id from public.memberships $$, array['ad000000-0000-4000-8000-000000000009'::uuid], 'fidèle, aal1 : son appartenance');
+select results_eq($$ select coalesce(email, first_name) from public.persons order by email nulls last $$, array['fidele@test.local', 'Enfant'], 'fidèle, aal1 : sa fiche et celle de son enfant (V03-05)');
+select results_eq($$ select person_id from public.memberships order by person_id $$, array['ad000000-0000-4000-8000-000000000009'::uuid, 'ad000002-0000-4000-8000-000000000001'::uuid], 'fidèle, aal1 : son appartenance et celle de son enfant (V03-05)');
 select tests.clear_authentication();
 
 -- admin_church_ids reste en aal1 : la connexion en a besoin AVANT le code de la double authentification
