@@ -31,3 +31,10 @@ export const churchSettingsSchema = z.object({
   notesRetentionYears: z.coerce.number().int().min(1).max(10),
 });
 export type ChurchSettingsForm = z.infer<typeof churchSettingsSchema>;
+
+// V03-11 · Demander à entrer dans un département, le quitter ; décider d'une demande
+export const departmentIdSchema = z.uuid();
+export const departmentDecisionSchema = z.object({
+  requestId: z.uuid(),
+  decision: z.enum(["accepter", "refuser"]),
+});
