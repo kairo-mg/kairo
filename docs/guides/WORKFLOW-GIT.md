@@ -56,10 +56,22 @@ Lire le `--dry-run` dans le journal, puis vérifier la préproduction. Seul un h
 
 1. **On ne pousse jamais directement sur `main`**. Attention : rien ne l'empêche techniquement (pas de protection de branche sur notre offre, décision 23) ; c'est une règle d'équipe.
 2. **On ne fusionne jamais sa propre demande sans l'approbation de l'autre.**
-3. **Petites demandes de fusion** : moins de 400 lignes modifiées si possible. Une grosse tâche se découpe (d'abord la migration et ses tests, puis l'écran).
-4. **Une migration par demande de fusion** et un seul développeur à la fois sur les migrations, pour éviter deux horodatages qui se croisent. Annoncez « je prends une migration » dans le canal.
+3. **Des demandes de fusion relisibles** : moins de 400 lignes modifiées pour une tâche seule ; environ 1 000 lignes au plus (hors tests et captures) pour un **lot** (voir plus bas). Au-delà, la relecture devient superficielle : on découpe (d'abord la migration et ses tests, puis l'écran).
+4. **Une migration par tâche, trois au plus par lot**, et un seul développeur à la fois sur les migrations, pour éviter deux horodatages qui se croisent. Annoncez « je prends une migration » dans le canal.
 5. Une demande de fusion en brouillon (« Draft ») peut être ouverte tôt pour montrer l'avancement et demander de l'aide.
 6. On ne réécrit pas l'historique d'une branche que l'autre utilise (`push --force` interdit sur une branche partagée ; `--force-with-lease` toléré sur sa propre branche après un rebase).
+
+## Travailler par lots (décidé le 19 novembre 2026)
+
+Pour aller plus vite **sans** baisser la garde, plusieurs tâches d'une même version partent ensemble : une branche, une demande de fusion, une CI, une relecture, une fusion, une seule migration en préproduction.
+
+1. **Un lot = un thème cohérent** : mêmes tables, mêmes écrans ou même parcours. Jamais deux versions dans un lot.
+2. **Environ 8 h estimées au plus**, soit environ 1 000 lignes hors tests et captures, et trois migrations au plus.
+3. **Les sujets sensibles restent seuls ou en petit lot** : RLS d'une nouvelle donnée personnelle, notes pastorales, dons nominatifs, enfants de moins de 14 ans, consentements (Loi 25). Ils méritent une relecture concentrée.
+4. **Un commit par tâche** (avec `Refs: Vxx-yy`), et **une section par tâche** dans la description de la demande de fusion (Quoi, Comment tester). La colonne « État » de chaque tâche du lot passe à « En relecture (#N) », puis « Fait (#N) ».
+5. **Rien ne change dans les exigences** : tests de chaque tâche, preuve par l'erreur pour la RLS, CI verte (règle 21), fiche à jour.
+6. **Fusion par écrasement, comme toujours** (règle 21) : on annule un lot entier, pas une tâche seule. C'est acceptable parce que le lot est cohérent.
+7. Nom de la branche : `feat/lot-<lettre ou numéro>-<thème>` (par exemple `feat/lot-A-fin-comptes`).
 
 ## Ouvrir une bonne demande de fusion
 
