@@ -8,7 +8,10 @@ import { CLE_TOTP_TEST, MOT_DE_PASSE_TEST, etapeMotDePasse, seConnecterAdmin } f
 // sur la tablette (règle 15).
 
 test("la page : son nom, son logo, « Administration », sans indexation", async ({ page }, info) => {
-  const reponse = await page.goto("http://vdh.localhost:3000/admin/connexion");
+  // « domcontentloaded » : attendre « load » a dépassé 30 s sous charge (tablette) ; la capture attend déjà les polices
+  const reponse = await page.goto("http://vdh.localhost:3000/admin/connexion", {
+    waitUntil: "domcontentloaded",
+  });
   expect(reponse?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
   await expect(page).toHaveTitle("Connexion de l'administration · Vases d'honneur");
   await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();

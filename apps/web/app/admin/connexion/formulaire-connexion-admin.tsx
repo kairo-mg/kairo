@@ -4,7 +4,7 @@ import { Button } from "@kairo/ui/components/button";
 import { Input } from "@kairo/ui/components/input";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useActionState, useEffect, useRef, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { actionConnexionAdmin, type EtatConnexionAdmin } from "./actions";
 
 // V02-08, V02-11 · Le formulaire de connexion de l'administration : mot de passe, puis double authentification (code,
@@ -14,11 +14,19 @@ import { actionConnexionAdmin, type EtatConnexionAdmin } from "./actions";
 // Accessibilité : libellés, autocomplete, erreurs annoncées et reliées, focus sur le premier champ de chaque étape.
 
 type Props = { eglise: string; etatInitial: EtatConnexionAdmin };
+const sansAbonnement = () => () => {};
 
 export function FormulaireConnexionAdmin({ eglise, etatInitial }: Props) {
   const t = useTranslations("admin.connexion");
   const [etat, envoyer, enCours] = useActionState(actionConnexionAdmin, etatInitial);
   const premierChamp = useRef<HTMLInputElement>(null);
+  // Vrai une fois React chargé : un envoi avant ce moment partirait sans l'action branchée. Exposé en data-pret, que les
+  // tests de parcours attendent avant de remplir (le focus n'est pas un signal fiable sous WebKit).
+  const pret = useSyncExternalStore(
+    sansAbonnement,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     if (etat.etape === "connecte") window.location.replace("/admin");
@@ -193,7 +201,12 @@ export function FormulaireConnexionAdmin({ eglise, etatInitial }: Props) {
   }
 
   return (
-    <form action={envoyer} className="flex flex-col gap-4" noValidate>
+    <form
+      action={envoyer}
+      className="flex flex-col gap-4"
+      noValidate
+      data-pret={pret ? "oui" : undefined}
+    >
       {etapeLabel(t("etape1"))}
       <input type="hidden" name="intention" value="motDePasse" />
       <label htmlFor="admin-courriel" className={champ}>
