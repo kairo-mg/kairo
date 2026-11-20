@@ -1,0 +1,181 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { getActiveChurchAuthority } from "../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../lib/community";
+import { journaliserErreur } from "../../../../lib/journal";
+import { getServerSupabase } from "../../../../lib/supabase/server";
+import { FormulaireAdmin } from "../formulaire-admin";
+import { enregistrerReglages } from "./actions";
+
+// V03-14 · Paramètres de l'église ACTIVE (planche v1.6, écran « parametres ») : le seul endroit où l'église règle ses
+// seuils (décision 21 ; jamais la console, décision 20). Seuil d'absence, adhésion aux départements, et durée de
+// conservation des notes : modifiable par le PASTEUR PRINCIPAL seulement (désactivée pour les autres ; la base le
+// refuse de toute façon, par un déclencheur).
+// Les cartes de la planche qui viennent avec leur module (catégories de dons, plateformes du direct, cultes réguliers)
+// s'ajouteront ici avec leur tâche (V07-01, V06-11, agenda).
+export async function generateMetadata(): Promise<Metadata> {
+  const community = await getCurrentCommunity();
+  const t = await getTranslations("admin.parametres");
+  return {
+    title: t("titreOnglet", { eglise: community?.name ?? "" }),
+    robots: { index: false, follow: false },
+  };
+}
+
+const CARTE = "flex flex-col gap-4 rounded-card border border-border bg-card p-6";
+const CHAMP = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
+const LISTE =
+  "h-button rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+const CLE_POLITIQUE = {
+  all: "all",
+  assembly_and_members: "assemblyAndMembers",
+  members: "members",
+} as const;
+
+export default async function ParametresPage() {
+  const [autorite, supabase] = await Promise.all([getActiveChurchAuthority(), getServerSupabase()]);
+  if (autorite === null || supabase === null) redirect("/admin/connexion");
+  const { eglise } = autorite;
+  const [t, tf] = await Promise.all([
+    getTranslations("admin.parametres"),
+    getTranslations("admin.formulaires"),
+  ]);
+
+  const { data: reglages, error } = await supabase
+    .from("church_settings")
+    .select("absence_threshold, dept_join_policy, notes_retention_years")
+    .eq("church_id", eglise.id)
+    .maybeSingle();
+  if (error !== null) journaliserErreur("reglages.lecture_refusee", error, "church_settings");
+
+  if ((!autorite.isSuperAdmin && !autorite.isPrincipalPastor) || reglages === null) {
+    return (
+      <>
+        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+        <section className={CARTE}>
+          <p className="text-item text-muted-foreground">{t("reserve")}</p>
+        </section>
+      </>
+    );
+  }
+
+  const politique = reglages.dept_join_policy as keyof typeof CLE_POLITIQUE;
+  const seuils = Array.from({ length: 12 }, (_, i) => i + 1);
+  const durees = Array.from({ length: 10 }, (_, i) => i + 1);
+
+  return (
+    <>
+      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+      <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
+
+      <section aria-labelledby="parametres-eglise" className={CARTE}>
+        <h2 id="parametres-eglise" className="text-title font-bold text-foreground">
+          {t("eglise")}
+        </h2>
+        <dl className="grid grid-cols-1 gap-3 text-item sm:grid-cols-2">
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-small text-muted-foreground">{t("nom")}</dt>
+            <dd className="font-semibold text-foreground">{eglise.name}</dd>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-small text-muted-foreground">{t("fuseau")}</dt>
+            <dd className="font-semibold text-foreground">{eglise.timezone}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <FormulaireAdmin
+        action={enregistrerReglages}
+        bouton={t("enregistrer")}
+        reinitialiser={false}
+        messages={{
+          succes: t("succes"),
+          formulaire: tf("erreurFormulaire"),
+          refus: tf("erreurRefus"),
+          deja: tf("erreurTechnique"),
+          lie: tf("erreurTechnique"),
+          technique: tf("erreurTechnique"),
+          enCours: tf("enCours"),
+        }}
+      >
+        <section aria-labelledby="parametres-suivi" className={CARTE}>
+          <h2 id="parametres-suivi" className="text-title font-bold text-foreground">
+            {t("suivi")}
+          </h2>
+          <label htmlFor="parametres-seuil" className={CHAMP}>
+            {t("seuil")}
+            <select
+              id="parametres-seuil"
+              name="absenceThreshold"
+              defaultValue={reglages.absence_threshold}
+              className={LISTE}
+            >
+              {seuils.map((n) => (
+                <option key={n} value={n}>
+                  {t("seuilOption", { n })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="text-small text-muted-foreground">{t("seuilAide")}</p>
+        </section>
+
+        <section aria-labelledby="parametres-adhesion" className={CARTE}>
+          <h2 id="parametres-adhesion" className="text-title font-bold text-foreground">
+            {t("adhesion")}
+          </h2>
+          <label htmlFor="parametres-politique" className={CHAMP}>
+            {t("politique")}
+            <select
+              id="parametres-politique"
+              name="deptJoinPolicy"
+              defaultValue={politique}
+              className={LISTE}
+            >
+              {(Object.keys(CLE_POLITIQUE) as (keyof typeof CLE_POLITIQUE)[]).map((cle) => (
+                <option key={cle} value={cle}>
+                  {t(`politiques.${CLE_POLITIQUE[cle]}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </section>
+
+        <section aria-labelledby="parametres-conservation" className={CARTE}>
+          <h2 id="parametres-conservation" className="text-title font-bold text-foreground">
+            {t("conservation")}
+          </h2>
+          <label htmlFor="parametres-duree" className={CHAMP}>
+            {t("conservationChamp")}
+            <select
+              id="parametres-duree"
+              // Désactivée pour les autres : un champ désactivé n'est pas envoyé ; la valeur actuelle l'est (ci-dessous)
+              name={autorite.isPrincipalPastor ? "notesRetentionYears" : undefined}
+              defaultValue={reglages.notes_retention_years}
+              disabled={!autorite.isPrincipalPastor}
+              aria-describedby="parametres-duree-aide"
+              className={LISTE}
+            >
+              {durees.map((n) => (
+                <option key={n} value={n}>
+                  {t("conservationOption", { n })}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!autorite.isPrincipalPastor && (
+            <input
+              type="hidden"
+              name="notesRetentionYears"
+              value={reglages.notes_retention_years}
+            />
+          )}
+          <p id="parametres-duree-aide" className="text-small text-muted-foreground">
+            {t("conservationAide")}
+          </p>
+        </section>
+      </FormulaireAdmin>
+    </>
+  );
+}

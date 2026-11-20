@@ -19,7 +19,7 @@ select ok(not has_table_privilege('authenticated', 'public.invitations', 'insert
 -- 2. anon ne lit rien ; les tables sans politique sont fermées
 select ok(not has_table_privilege('anon', 'public.persons', 'select'), 'anon ne lit pas persons');
 select ok(not has_table_privilege('anon', 'public.invitations', 'select'), 'anon ne lit pas invitations');
-select ok(not has_table_privilege('authenticated', 'public.church_settings', 'select,insert,update,delete'), 'church_settings fermée à authenticated');
+select ok(not has_table_privilege('authenticated', 'public.church_settings', 'insert,update,delete'), 'church_settings : aucune écriture directe (V03-14 : lecture par la RLS, écriture par update_church_settings)');
 select ok(not has_table_privilege('authenticated', 'public.territories', 'select,insert,update,delete'), 'territories fermée à authenticated');
 select ok(not has_table_privilege('authenticated', 'public.login_attempts', 'select'), 'login_attempts fermée à authenticated');
 
