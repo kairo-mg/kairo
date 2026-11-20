@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canRevokeRole,
+  leaderNominationSchema,
   manageableRoles,
   principalTransferSchema,
   proposalDecisionSchema,
@@ -89,4 +90,25 @@ describe("schémas des formulaires", () => {
       principalTransferSchema.safeParse({ membershipId: UUID, confirmation: null }).success,
     ).toBe(false);
   });
+});
+
+describe("leaderNominationSchema (V03-10)", () => {
+  const TRIBU = "d1000000-0000-4000-8000-000000000001";
+  it("une tribu : responsable de tribu ; un département : responsable de département", () => {
+    expect(leaderNominationSchema.parse({ membershipId: UUID, groupe: `tribe:${TRIBU}` })).toEqual({
+      membershipId: UUID,
+      type: "tribe",
+      groupId: TRIBU,
+      role: "tribe_leader",
+    });
+    expect(
+      leaderNominationSchema.parse({ membershipId: UUID, groupe: `department:${TRIBU}` }).role,
+    ).toBe("dept_leader");
+  });
+  it.each(["club:" + UUID, "tribe:pas-un-identifiant", "tribe", ""])(
+    "« %s » : refusé",
+    (groupe) => {
+      expect(leaderNominationSchema.safeParse({ membershipId: UUID, groupe }).success).toBe(false);
+    },
+  );
 });

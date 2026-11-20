@@ -72,6 +72,12 @@ insert into public.memberships (id, community_id, church_id, person_id, status)
 values ('00000000-0000-0000-0000-0000000002a2', '00000000-0000-0000-0000-00000000aa01',
         '00000000-0000-0000-0000-00000000aa12', '00000000-0000-0000-0000-0000000001f7', 'visitor');
 
+-- V03-10 : un périmètre de tribu ou de département désigne un VRAI groupe de la même église (déclencheur)
+insert into public.tribes (id, community_id, church_id, name) values
+  ('00000000-0000-0000-0000-0000000007a1', '00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-00000000aa11', 'Tribu A');
+insert into public.departments (id, community_id, church_id, name) values
+  ('00000000-0000-0000-0000-0000000007d1', '00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-00000000aa11', 'Département A');
+
 insert into public.member_roles (community_id, church_id, membership_id, role, scope_type, scope_id, is_lead, archived_at)
 select v.community_id::uuid, v.church_id::uuid, ('00000000-0000-0000-0000-0000000002' || v.s)::uuid,
        v.role::public.app_role, v.scope_type, v.scope_id::uuid, v.is_lead, v.archived_at

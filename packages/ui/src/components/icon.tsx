@@ -33,6 +33,20 @@ const PATHS = {
       <path d="m9 12 2 2 4-4" />
     </>
   ),
+  sliders: (
+    <>
+      <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="10" cy="17" r="2" />
+    </>
+  ),
+  edit: <path d="M4 20h4L19 9l-4-4L4 16z" />,
+  archive: (
+    <>
+      <rect x="3" y="4" width="18" height="5" rx="1" />
+      <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4" />
+    </>
+  ),
   "chevron-right": <path d="m9 6 6 6-6 6" />,
   "chevron-left": <path d="m15 6-6 6 6 6" />,
   // Absente de la planche (son « phone » est un combiné) : un téléphone portable, pour « Mes appareils » (V02-16)

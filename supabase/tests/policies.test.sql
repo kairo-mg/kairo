@@ -43,6 +43,10 @@ select ('00000000-0000-0000-0000-0000000002' || s)::uuid,
        ('00000000-0000-0000-0000-0000000001' || s)::uuid, 'member'
 from unnest(array['f1','f2','f3','f4','f5','f6','f7','f8','f9']) as s;
 
+-- V03-10 : un périmètre de tribu ou de département désigne un VRAI groupe de la même église (déclencheur)
+insert into public.tribes (id, community_id, church_id, name) values
+  ('00000000-0000-0000-0000-0000000007a1', '00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-00000000aa11', 'Tribu A');
+
 insert into public.member_roles (community_id, church_id, membership_id, role, scope_type, scope_id, is_lead)
 select v.community_id::uuid, v.church_id::uuid, ('00000000-0000-0000-0000-0000000002' || v.s)::uuid,
        v.role::public.app_role, v.scope_type, v.scope_id::uuid, v.is_lead

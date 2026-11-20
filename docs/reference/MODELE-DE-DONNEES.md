@@ -23,7 +23,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | Table | Colonnes clés | Lecteurs |
 | --- | --- | --- |
 | `territories` | `parent_id`, `name`, `level` | Administration ; supervision en 2027 |
-| `church_settings` | `absence_threshold`, `membership_requirements jsonb`, `dept_join_policy`, `notes_retention_years` (5 par défaut, de 1 à 10, modifiable par le pasteur principal seulement), `streak jsonb`, `youth_autonomy_age` | Administration de l'église |
+| `church_settings` | `absence_threshold`, `membership_requirements jsonb`, `dept_join_policy`, `notes_retention_years` (5 par défaut, de 1 à 10, modifiable par le pasteur principal seulement : déclencheur `guard_notes_retention`, V03-14), `streak jsonb`, `youth_autonomy_age` | Administration de l'église |
 
 ## Personnes et accès (0.2.0, 0.3.0)
 
@@ -46,9 +46,9 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 
 | Table | Colonnes clés | Lecteurs |
 | --- | --- | --- |
-| `tribes` | `name`, `description`, `archived_at` | Tous les membres de l'église |
-| `departments` | `name`, `description`, `archived_at` | Tous les membres de l'église |
-| `group_members` | `membership_id`, `group_type` (`tribe`, `department`), `group_id`, `status` (`pending`, `active`, `left`), `decided_by`, `decided_at` | La personne ; responsable du groupe ; pasteur |
+| `tribes` | `community_id`, `church_id`, `name` (unique parmi les actifs), `description`, `archived_at` · écrite par les fonctions seulement (V03-10) | Tous les membres de l'église |
+| `departments` | Idem | Tous les membres de l'église |
+| `group_members` | `membership_id`, `group_type` (`tribe`, `department`), `group_id` (vérifié par déclencheur : même église, non archivé), `status` (`pending`, `active`, `left`), `requested_at`, `decided_by_person_id`, `decided_at` · une seule tribu active par personne | La personne ; responsable de son groupe ; pasteur, super admin, accueil |
 
 ## Présences (0.4.0)
 

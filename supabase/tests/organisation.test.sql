@@ -195,7 +195,7 @@ reset role;
 set local role authenticated;
 
 select throws_ok($$ select * from public.territories $$, '42501', null, 'authenticated ne lit pas territories (aucun droit)');
-select throws_ok($$ select * from public.church_settings $$, '42501', null, 'authenticated ne lit pas church_settings (aucun droit)');
+select is_empty($$ select * from public.church_settings $$, 'church_settings : un fidèle sans rôle n''en lit aucune ligne (V03-14 : lecture réservée au pasteur et au super admin)');
 select throws_ok(
   $$ insert into public.territories (community_id, name, level) values ('00000000-0000-0000-0000-0000000000a1', 'Pirate', 'pays') $$,
   '42501', null, 'authenticated ne peut pas créer de territoire'

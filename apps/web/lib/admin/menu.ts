@@ -11,7 +11,8 @@ import type { IconName } from "@kairo/ui/components/icon";
 // hasModule (règle 11), en plus du serveur et de la RLS.
 
 // Les libellés sont des clés de admin.gabarit dans fr.json (règle 14)
-export type AdminMenuLabel = "tableauDeBord" | "invitations" | "roles";
+export type AdminMenuLabel =
+  "tableauDeBord" | "invitations" | "roles" | "structures" | "parametres";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
 
@@ -24,11 +25,14 @@ export function adminMenu(church: {
   ];
   const administration: AdminMenuItem[] = [];
   if (church.isSuperAdmin) {
-    administration.push({ href: "/admin/invitations", label: "invitations", icon: "users" });
+    administration.push({ href: "/admin/invitations", label: "invitations", icon: "user" });
   }
   // V02-14 : les rôles, pour le super admin (rôles non sensibles, propositions) et le pasteur principal (tous)
   if (church.isSuperAdmin || church.isPrincipalPastor) {
     administration.push({ href: "/admin/roles", label: "roles", icon: "shield" });
+    // V03-10, V03-14 : les groupes et les paramètres de l'église (icônes de la planche)
+    administration.push({ href: "/admin/structures", label: "structures", icon: "users" });
+    administration.push({ href: "/admin/parametres", label: "parametres", icon: "sliders" });
   }
   if (administration.length > 0) {
     groupes.push({ title: "sectionAdministration", items: administration });

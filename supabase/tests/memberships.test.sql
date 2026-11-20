@@ -214,6 +214,9 @@ select throws_ok(
              '00000000-0000-0000-0000-0000000000e1', 'media', '00000000-0000-0000-0000-000000000099') $$,
   '23514', null, 'un périmètre « church » avec un scope_id est refusé'
 );
+-- V03-10 : un périmètre de tribu désigne un VRAI groupe de la même église (déclencheur)
+insert into public.tribes (id, community_id, church_id, name) values
+  ('00000000-0000-0000-0000-000000000077', '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'Tribu test');
 select lives_ok(
   $$ insert into public.member_roles (community_id, church_id, membership_id, role, scope_type, scope_id)
      values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2',

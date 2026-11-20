@@ -70,6 +70,20 @@ select '0c000000-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-00000000
 from kairo.cells where region = 'ca-central';
 
 -- ---------------------------------------------------------------------------
+-- Tribus et départements de Saint-Hyacinthe (V03-10, décision 21), fictifs. Avant les rôles : le responsable de
+-- département (departement@) a pour périmètre « Chantres (fictif) » (df…01), et la base vérifie que ce groupe existe.
+-- ---------------------------------------------------------------------------
+insert into public.tribes (id, community_id, church_id, name) values
+  ('d1000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'Tribu 1'),
+  ('d1000000-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'Tribu 2'),
+  ('d1000000-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'Tribu 3');
+
+insert into public.departments (id, community_id, church_id, name) values
+  ('df000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'Chantres (fictif)'),
+  ('df000000-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'Communication (fictif)'),
+  ('df000000-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'Assainissement (fictif)');
+
+-- ---------------------------------------------------------------------------
 -- Comptes de test (Supabase Auth), fictifs, en local seulement (V02-01).
 -- L'inscription libre est fermée (décision 19, enable_signup = false) : les comptes de test sont créés ici.
 -- Mot de passe connu de tous, pour les tests seulement : il ne protège rien (aucune donnée réelle en local).
@@ -271,3 +285,49 @@ insert into public.memberships (id, community_id, church_id, person_id, status, 
 insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
   ('af000001-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
    'ae000001-0000-4000-8000-000000000003', 'welcome', 'church', null, false);
+
+-- ---------------------------------------------------------------------------
+-- V03-10 · Un responsable de tribu, et des membres dans deux tribus, pour l'isolation par tribu (in_scope) :
+--   tribu@test.local : responsable de « Tribu 1 » ; fidele@ est dans « Tribu 1 », media@ dans « Tribu 2 ».
+-- Identifiants à part (…000001-) : les tests qui comptent les personnes « une par rôle » ne le voient pas.
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000001-0000-4000-8000-000000000003', 'authenticated', 'authenticated',
+  'tribu@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000001-0000-4000-8000-000000000103', 'ab000001-0000-4000-8000-000000000003', 'ab000001-0000-4000-8000-000000000003',
+  '{"sub": "ab000001-0000-4000-8000-000000000003", "email": "tribu@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values ('ab000001-0000-4000-8000-000000000203', 'ab000001-0000-4000-8000-000000000003',
+        'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR');
+
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000001-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', 'ab000001-0000-4000-8000-000000000003',
+   'Tribu', 'Test', 'tribu@test.local');
+
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000001-0000-4000-8000-000000000004', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ad000001-0000-4000-8000-000000000003', 'member', true);
+
+insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
+  ('af000001-0000-4000-8000-000000000004', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ae000001-0000-4000-8000-000000000004', 'tribe_leader', 'tribe', 'd1000000-0000-4000-8000-000000000001', false);
+
+insert into public.group_members (id, community_id, church_id, membership_id, group_type, group_id, status) values
+  ('a6000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ae000000-0000-4000-8000-000000000009', 'tribe', 'd1000000-0000-4000-8000-000000000001', 'active'),
+  ('a6000000-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ae000000-0000-4000-8000-000000000008', 'tribe', 'd1000000-0000-4000-8000-000000000002', 'active'),
+  ('a6000000-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ae000001-0000-4000-8000-000000000004', 'tribe', 'd1000000-0000-4000-8000-000000000001', 'active');

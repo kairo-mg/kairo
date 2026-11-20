@@ -76,6 +76,12 @@ test("le super admin propose « Trésorier », le pasteur principal confirme pui
   await pasteur.goto("http://vdh.localhost:3000/admin/roles");
   const propositions = pasteur.getByRole("region", { name: "Propositions en attente" });
   await expect(propositions.getByText("Trésorier pour Fidèle Test")).toBeVisible();
+  // V03-10 : le périmètre d'un rôle de groupe est affiché
+  await expect(
+    pasteur
+      .getByRole("region", { name: "Qui a quel rôle" })
+      .getByText("Responsable de tribu · Tribu 1"),
+  ).toBeVisible();
   await expect(pasteur).toHaveScreenshot("admin-roles-pasteur-principal.png");
   await propositions
     .getByRole("button", { name: "Confirmer : Trésorier pour Fidèle Test" })

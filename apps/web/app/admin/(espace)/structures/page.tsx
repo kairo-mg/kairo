@@ -1,0 +1,229 @@
+import type { GroupType } from "@kairo/core";
+import { Icon } from "@kairo/ui/components/icon";
+import { Input } from "@kairo/ui/components/input";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { getActiveChurchAuthority } from "../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../lib/community";
+import { getServerSupabase } from "../../../../lib/supabase/server";
+import { FormulaireAdmin } from "../formulaire-admin";
+import { archiverGroupe, creerGroupe, renommerGroupe } from "./actions";
+
+// V03-10 · Tribus et départements de l'église ACTIVE (planche v1.6, écran « structures ») : chaque groupe avec son
+// responsable et son nombre de membres ; renommer, archiver (avec confirmation) ; ajouter.
+// Écart voulu avec la planche : pas de champ « Responsable » dans « Nouvelle tribu ». Nommer un responsable de tribu
+// est réservé au pasteur principal (décision 21) : la nomination passe par l'écran « Rôles ».
+// La base décide de tout (create_group, rename_group, archive_group) ; les données viennent de la session (RLS).
+export async function generateMetadata(): Promise<Metadata> {
+  const community = await getCurrentCommunity();
+  const t = await getTranslations("admin.structures");
+  return {
+    title: t("titreOnglet", { eglise: community?.name ?? "" }),
+    robots: { index: false, follow: false },
+  };
+}
+
+const CARTE = "flex flex-col gap-4 rounded-card border border-border bg-card p-6";
+
+type Groupe = { id: string; name: string; responsable: string | null; membres: number };
+
+export default async function StructuresPage() {
+  const [autorite, supabase] = await Promise.all([getActiveChurchAuthority(), getServerSupabase()]);
+  if (autorite === null || supabase === null) redirect("/admin/connexion");
+  const { eglise } = autorite;
+  const [t, tf] = await Promise.all([
+    getTranslations("admin.structures"),
+    getTranslations("admin.formulaires"),
+  ]);
+  if (!autorite.isSuperAdmin && !autorite.isPrincipalPastor) {
+    return (
+      <>
+        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+        <section className={CARTE}>
+          <p className="text-item text-muted-foreground">{t("reserve")}</p>
+        </section>
+      </>
+    );
+  }
+
+  const [{ data: tribus }, { data: departements }, { data: adhesions }, { data: responsables }] =
+    await Promise.all([
+      supabase
+        .from("tribes")
+        .select("id, name")
+        .eq("church_id", eglise.id)
+        .is("archived_at", null)
+        .order("name"),
+      supabase
+        .from("departments")
+        .select("id, name")
+        .eq("church_id", eglise.id)
+        .is("archived_at", null)
+        .order("name"),
+      supabase
+        .from("group_members")
+        .select("group_id")
+        .eq("church_id", eglise.id)
+        .eq("status", "active"),
+      supabase
+        .from("member_roles")
+        .select("scope_id, membership_id")
+        .eq("church_id", eglise.id)
+        .in("role", ["tribe_leader", "dept_leader"])
+        .is("archived_at", null),
+    ]);
+  // Les noms des responsables : leur appartenance, puis leur fiche (la RLS montre celles de l'église)
+  const appartenances = (responsables ?? []).map((r) => r.membership_id);
+  const { data: liens } = await supabase
+    .from("memberships")
+    .select("id, person_id")
+    .in("id", appartenances);
+  const { data: fiches } = await supabase
+    .from("persons")
+    .select("id, first_name, last_name")
+    .in(
+      "id",
+      (liens ?? []).map((l) => l.person_id),
+    );
+  const nomParPersonne = new Map(
+    (fiches ?? []).map((f) => [f.id, `${f.first_name} ${f.last_name}`.trim()] as const),
+  );
+  const personneParAppartenance = new Map((liens ?? []).map((l) => [l.id, l.person_id] as const));
+  const responsableDe = new Map(
+    (responsables ?? []).map(
+      (r) =>
+        [
+          r.scope_id ?? "",
+          nomParPersonne.get(personneParAppartenance.get(r.membership_id) ?? "") ?? null,
+        ] as const,
+    ),
+  );
+  const membresDe = (id: string) => (adhesions ?? []).filter((a) => a.group_id === id).length;
+  const enGroupes = (lignes: { id: string; name: string }[] | null): Groupe[] =>
+    (lignes ?? []).map((g) => ({
+      id: g.id,
+      name: g.name,
+      responsable: responsableDe.get(g.id) ?? null,
+      membres: membresDe(g.id),
+    }));
+
+  const messages = (succes: string) => ({
+    succes,
+    formulaire: tf("erreurFormulaire"),
+    refus: tf("erreurRefus"),
+    deja: tf("erreurDeja"),
+    lie: tf("erreurLie"),
+    technique: tf("erreurTechnique"),
+    enCours: tf("enCours"),
+  });
+
+  const carte = (type: GroupType, titre: string, nouveau: string, groupes: Groupe[]) => (
+    <section aria-labelledby={`groupes-${type}`} className={CARTE}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id={`groupes-${type}`} className="text-title font-bold text-foreground">
+          {titre}
+        </h2>
+        <span className="text-meta text-muted-foreground">
+          {t("actifs", { nombre: groupes.length })}
+        </span>
+      </div>
+      {groupes.length === 0 ? (
+        <p className="text-small text-muted-foreground">{t("aucun")}</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-border">
+          {groupes.map((g) => (
+            <li key={g.id} className="flex flex-col gap-2 py-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-item font-semibold text-foreground">{g.name}</span>
+                  <span className="text-small text-muted-foreground">
+                    {g.responsable
+                      ? t("resp", { nom: g.responsable, membres: g.membres })
+                      : t("sansResp", { membres: g.membres })}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <details className="group/renommer">
+                    <summary
+                      aria-label={t("renommerNom", { nom: g.name })}
+                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-background px-3 text-small font-medium text-foreground hover:bg-muted"
+                    >
+                      <Icon name="edit" className="size-4" />
+                      {t("renommer")}
+                    </summary>
+                    <div className="mt-2">
+                      <FormulaireAdmin
+                        action={renommerGroupe}
+                        bouton={t("enregistrer")}
+                        reinitialiser={false}
+                        messages={messages(t("succes"))}
+                        enLigne
+                      >
+                        <input type="hidden" name="type" value={type} />
+                        <input type="hidden" name="groupId" value={g.id} />
+                        <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+                          {t("champNom")}
+                          <Input name="name" defaultValue={g.name} required maxLength={80} />
+                        </label>
+                      </FormulaireAdmin>
+                    </div>
+                  </details>
+                  <details>
+                    <summary
+                      aria-label={t("archiverNom", { nom: g.name })}
+                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-destructive/40 bg-background px-3 text-small font-medium text-destructive hover:bg-destructive/10"
+                    >
+                      <Icon name="archive" className="size-4" />
+                      {t("archiver")}
+                    </summary>
+                    <div className="mt-2 flex max-w-xs flex-col gap-2">
+                      <p className="text-small text-muted-foreground">{t("texteArchivage")}</p>
+                      <FormulaireAdmin
+                        action={archiverGroupe}
+                        bouton={t("confirmerArchivage")}
+                        boutonNom={t("confirmerArchivageNom", { nom: g.name })}
+                        messages={messages(t("succes"))}
+                        variant="destructive"
+                      >
+                        <input type="hidden" name="type" value={type} />
+                        <input type="hidden" name="groupId" value={g.id} />
+                      </FormulaireAdmin>
+                    </div>
+                  </details>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex flex-col gap-3 rounded-card bg-surface-muted/25 p-4">
+        <h3 className="text-item font-bold text-foreground">{nouveau}</h3>
+        <FormulaireAdmin
+          action={creerGroupe}
+          bouton={t("ajouter")}
+          messages={messages(t("succes"))}
+          enLigne
+        >
+          <input type="hidden" name="type" value={type} />
+          <label className="flex min-w-48 flex-1 flex-col gap-1 text-small font-semibold text-foreground">
+            {t("champNom")}
+            <Input name="name" required maxLength={80} />
+          </label>
+        </FormulaireAdmin>
+      </div>
+    </section>
+  );
+
+  return (
+    <>
+      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+      <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
+      <div className="grid gap-5 lg:grid-cols-2">
+        {carte("tribe", t("tribus"), t("nouvelleTribu"), enGroupes(tribus))}
+        {carte("department", t("departements"), t("nouveauDepartement"), enGroupes(departements))}
+      </div>
+      <p className="text-small text-muted-foreground">{t("responsables")}</p>
+    </>
+  );
+}

@@ -33,6 +33,46 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"departments": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"description": string | null,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"group_members": {
+                  Row: {
+                    "church_id": string,"community_id": string,"created_at": string,"decided_at": string | null,"decided_by_person_id": string | null,"group_id": string,"group_type": string,"id": string,"membership_id": string,"requested_at": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by_person_id"?: string | null,"group_id": string,"group_type": string,"id"?: string,"membership_id": string,"requested_at"?: string,"status"?: string
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by_person_id"?: string | null,"group_id"?: string,"group_type"?: string,"id"?: string,"membership_id"?: string,"requested_at"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "group_members_community_id_church_id_membership_id_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "group_members_community_id_decided_by_person_id_fkey"
+      columns: ["community_id","decided_by_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"invitations": {
                   Row: {
                     "church_id": string,"community_id": string,"created_at": string,"email": string,"expires_at": string,"first_name": string,"id": string,"invited_by_person_id": string | null,"last_name": string,"revoked_at": string | null,"role": Database["public"]['Enums']["app_role"],"scope_id": string | null,"scope_type": string,"token_hash": string,"used_at": string | null
@@ -201,6 +241,20 @@ isOneToOne: false
       referencedColumns: ["community_id","id"]
     }
                   ]
+                },"tribes": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"description": string | null,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -238,8 +292,14 @@ isOneToOne: false
               "id": string,"is_super_admin": boolean,"name": string,"timezone": string
             }[]
                            },
+"archive_group":
+{ Args: { "p_group": string,"p_type": string }; Returns: undefined
+                           },
 "auth_user_id_by_email":
 { Args: { "p_email": string }; Returns: string
+                           },
+"authorize_group_change":
+{ Args: { "p_church": string }; Returns: undefined
                            },
 "authorize_role_change":
 { Args: { "p_church": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
@@ -261,6 +321,9 @@ isOneToOne: false
                            },
 "create_first_invitation":
 { Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string }; Returns: string
+                           },
+"create_group":
+{ Args: { "p_church": string,"p_description"?: string,"p_name": string,"p_type": string }; Returns: string
                            },
 "create_invitation":
 { Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_role": Database["public"]['Enums']["app_role"],"p_token_hash": string }; Returns: string
@@ -295,6 +358,9 @@ isOneToOne: false
 { Args: { "p_token_hash": string }; Returns: {
               "church_id": string,"community_id": string,"email": string,"expires_at": string,"first_name": string,"id": string,"last_name": string,"role": Database["public"]['Enums']["app_role"]
             }[]
+                           },
+"is_church_member":
+{ Args: { "p_church": string }; Returns: boolean
                            },
 "is_principal_pastor":
 { Args: { "p_church": string }; Returns: boolean
@@ -332,6 +398,9 @@ isOneToOne: false
 "register_login_failure":
 { Args: { "p_email": string,"p_kind": string }; Returns: boolean
                            },
+"rename_group":
+{ Args: { "p_group": string,"p_name": string,"p_type": string }; Returns: undefined
+                           },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
                            },
@@ -351,6 +420,9 @@ isOneToOne: false
                            },
 "transfer_principal_pastor":
 { Args: { "p_membership": string }; Returns: string
+                           },
+"update_church_settings":
+{ Args: { "p_absence_threshold": number,"p_church": string,"p_dept_join_policy": string,"p_notes_retention_years": number }; Returns: undefined
                            }
           }
           Enums: {

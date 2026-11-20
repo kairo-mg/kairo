@@ -7,8 +7,9 @@ import { cn } from "../lib/utils";
 // Partagé : il servira aussi à la console Kaïro (2027). Il ne connaît NI les liens de l'application, NI ses textes :
 // l'application lui passe tout (next/link, next-intl), pour que ce paquet ne dépende pas de Next.js.
 //
-// Sans JavaScript : l'ouverture au survol et au focus est en CSS (groupe « rail ») ; seul le bouton « garder ouvert »
-// est un composant client (rail-pin-button.tsx). L'état « gardé ouvert » est l'attribut data-open du menu, que le
+// Sans JavaScript : l'ouverture au survol et au focus CLAVIER (:focus-visible) est en CSS (groupe « rail »). Pas au simple
+// focus : après un clic de souris sur un lien, le focus reste dans le menu, qui resterait ouvert par-dessus la nouvelle
+// page (corrigé avec V03-10). Seul le bouton « garder ouvert » est un composant client (rail-pin-button.tsx). L'état « gardé ouvert » est l'attribut data-open du menu, que le
 // serveur pose d'après la préférence mémorisée : pas de clignement au chargement.
 //
 // Écarts voulus avec la planche : éléments de 44 px au lieu de 36 (règle 15, la tablette est tactile) ; le contenu
@@ -46,7 +47,7 @@ export function AdminShell({ topBar, navLabel, railOpen, rail, skipLabel, childr
           data-open={railOpen ? "" : undefined}
           className="group/rail relative z-10 w-13 shrink-0 data-open:w-58"
         >
-          <div className="absolute inset-y-0 left-0 flex w-13 flex-col gap-1 overflow-x-hidden overflow-y-auto border-r border-border bg-surface px-2 py-2.5 transition-all duration-150 group-focus-within/rail:w-58 group-focus-within/rail:shadow-lg group-hover/rail:w-58 group-hover/rail:shadow-lg group-data-open/rail:w-58 group-data-open/rail:shadow-none">
+          <div className="absolute inset-y-0 left-0 flex w-13 flex-col gap-1 overflow-x-hidden overflow-y-auto border-r border-border bg-surface px-2 py-2.5 transition-all duration-150 group-has-focus-visible/rail:w-58 group-has-focus-visible/rail:shadow-lg group-hover/rail:w-58 group-hover/rail:shadow-lg group-data-open/rail:w-58 group-data-open/rail:shadow-none">
             {rail}
           </div>
         </nav>
@@ -122,7 +123,7 @@ export function railIconClass(active: boolean) {
 // Le libellé d'un élément : caché quand le menu est replié, visible au survol, au focus ou quand il est gardé ouvert.
 // Caché par l'opacité seulement : les lecteurs d'écran le lisent toujours (c'est le nom du lien).
 const revealed =
-  "opacity-0 transition-opacity duration-100 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100 group-data-open/rail:opacity-100";
+  "opacity-0 transition-opacity duration-100 group-has-focus-visible/rail:opacity-100 group-hover/rail:opacity-100 group-data-open/rail:opacity-100";
 
 export function RailLabel({ children, className }: { children: ReactNode; className?: string }) {
   return (
