@@ -8,6 +8,7 @@ const RACINE = join(import.meta.dirname, "..");
 // Chaque ajout doit être justifié dans le fichier concerné (règle 3)
 const AUTORISES = [
   "app/admin/invitation/actions.ts",
+  "app/inscription/actions.ts",
   "lib/securite/blocage.ts",
   "lib/securite/double-authentification.ts",
 ];

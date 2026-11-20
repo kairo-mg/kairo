@@ -1,0 +1,234 @@
+import { CONSENT_VERSION } from "@kairo/core";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// V03-02, V03-03, V03-04 · L'inscription : cookie d'entrée exigé, tout revalidé, consentement versionné, un courriel
+// déjà connu ne révèle jamais son existence (rien n'est écrit, même réponse), aucun renseignement dans le journal.
+const { getServerSupabase, getCurrentCommunity, createAdminClient, lireEntree, cookies, headers } =
+  vi.hoisted(() => ({
+    getServerSupabase: vi.fn(),
+    getCurrentCommunity: vi.fn(),
+    createAdminClient: vi.fn(),
+    lireEntree: vi.fn(),
+    cookies: vi.fn(),
+    headers: vi.fn(),
+  }));
+vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
+vi.mock("../lib/community", () => ({ getCurrentCommunity }));
+vi.mock("../lib/supabase/admin", () => ({ createAdminClient }));
+vi.mock("../lib/qr", () => ({
+  COOKIE_ENTREE: "kairo-entree",
+  ENTREE_UTILISEE: "utilisee",
+  ENTREE_UTILISEE_SECONDES: 600,
+  lireEntree,
+}));
+vi.mock("next/headers", () => ({ cookies, headers }));
+
+import { inscrire, type EtatInscription } from "../app/inscription/actions";
+
+const COMMUNAUTE = {
+  id: "0a000000-0000-4000-8000-000000000001",
+  name: "Vases d'honneur",
+  cell: "ca-central",
+};
+const EGLISE = "0c000000-0000-4000-8000-000000000001";
+const NOUVEAU = "ab0000ff-0000-4000-8000-000000000001";
+const SAISIE: EtatInscription = { etat: "saisie" };
+
+const session = { auth: { signInWithOtp: vi.fn() } };
+const admin = {
+  rpc: vi.fn(),
+  auth: { admin: { createUser: vi.fn(), deleteUser: vi.fn() } },
+};
+const jar = { get: vi.fn(), set: vi.fn() };
+
+function formulaire(modif: Record<string, string> = {}) {
+  const f = new FormData();
+  const valeurs = {
+    prenom: "Grâce",
+    nom: "Koffi",
+    sexe: "female",
+    contact: "Grace.K@Exemple.Test",
+    naissance: "1990-04-12",
+    connu: "friend",
+    autreEglise: "none",
+    consentement: "oui",
+    version: CONSENT_VERSION,
+    ...modif,
+  };
+  for (const [k, v] of Object.entries(valeurs)) f.set(k, v);
+  return f;
+}
+// Les réponses de la base, par fonction
+function base(reponses: Partial<Record<string, { data: unknown; error: unknown }>> = {}) {
+  admin.rpc.mockImplementation(
+    async (fonction: string) =>
+      reponses[fonction] ??
+      {
+        church_id_by_slug: { data: EGLISE, error: null },
+        auth_user_id_by_email: { data: null, error: null },
+        register_newcomer: { data: "a0000000-0000-4000-8000-0000000000ff", error: null },
+      }[fonction],
+  );
+}
+const appels = (fonction: string) => admin.rpc.mock.calls.filter(([f]) => f === fonction);
+
+let journal: { mock: { calls: unknown[][] } };
+beforeEach(() => {
+  vi.clearAllMocks();
+  journal = vi.spyOn(console, "warn").mockImplementation(() => {});
+  getServerSupabase.mockResolvedValue(session);
+  getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
+  createAdminClient.mockReturnValue(admin);
+  cookies.mockResolvedValue(jar);
+  headers.mockResolvedValue(new Headers({ host: "vdh.localhost:3000" }));
+  jar.get.mockReturnValue({ value: "cookie-signe" });
+  lireEntree.mockResolvedValue({ community: COMMUNAUTE.id, slug: "saint-hyacinthe" });
+  session.auth.signInWithOtp.mockResolvedValue({ error: null });
+  admin.auth.admin.createUser.mockResolvedValue({ data: { user: { id: NOUVEAU } }, error: null });
+  admin.auth.admin.deleteUser.mockResolvedValue({ error: null });
+  base();
+});
+
+describe("une nouvelle personne, avec un courriel", () => {
+  it("compte créé, fiche avec la version du consentement, code envoyé, cookie effacé", async () => {
+    expect(await inscrire(SAISIE, formulaire())).toEqual({
+      etat: "courriel",
+      email: "grace.k@exemple.test",
+    });
+    expect(admin.auth.admin.createUser).toHaveBeenCalledWith({
+      email: "grace.k@exemple.test",
+      email_confirm: true,
+    });
+    expect(appels("church_id_by_slug")[0]?.[1]).toEqual({
+      p_community: COMMUNAUTE.id,
+      p_slug: "saint-hyacinthe",
+    });
+    expect(appels("register_newcomer")[0]?.[1]).toMatchObject({
+      p_church: EGLISE,
+      p_user: NOUVEAU,
+      p_email: "grace.k@exemple.test",
+      p_phone: null,
+      p_status: "newcomer",
+      p_consent_version: CONSENT_VERSION,
+      p_heard_from: "friend",
+    });
+    expect(session.auth.signInWithOtp).toHaveBeenCalledWith({
+      email: "grace.k@exemple.test",
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: "http://vdh.localhost:3000/auth/confirmer",
+      },
+    });
+    expect(jar.set).toHaveBeenCalledWith(
+      "kairo-entree",
+      "utilisee",
+      expect.objectContaining({ httpOnly: true, maxAge: 600 }),
+    );
+  });
+
+  it("« de passage » : visiteur", async () => {
+    await inscrire(SAISIE, formulaire({ autreEglise: "passing" }));
+    expect(appels("register_newcomer")[0]?.[1]).toMatchObject({ p_status: "visitor" });
+  });
+});
+
+describe("V03-03 : un courriel déjà connu ne révèle jamais son existence", () => {
+  it("un compte existe : rien n'est écrit, MÊME réponse, code envoyé", async () => {
+    base({ auth_user_id_by_email: { data: "ab000000-0000-4000-8000-000000000001", error: null } });
+    const nouveau = await inscrire(SAISIE, formulaire());
+    expect(nouveau).toEqual({ etat: "courriel", email: "grace.k@exemple.test" });
+    expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+    expect(appels("register_newcomer")).toHaveLength(0);
+    expect(session.auth.signInWithOtp).toHaveBeenCalledOnce();
+  });
+
+  it("une fiche de cette communauté a ce courriel (sans compte) : le compte créé est retiré, même réponse", async () => {
+    base({ register_newcomer: { data: null, error: null } });
+    expect(await inscrire(SAISIE, formulaire())).toEqual({
+      etat: "courriel",
+      email: "grace.k@exemple.test",
+    });
+    expect(admin.auth.admin.deleteUser).toHaveBeenCalledWith(NOUVEAU);
+  });
+
+  it("compte créé entre-temps (email_exists) : rien n'est écrit, même réponse", async () => {
+    admin.auth.admin.createUser.mockResolvedValue({
+      data: { user: null },
+      error: { code: "email_exists" },
+    });
+    expect(await inscrire(SAISIE, formulaire())).toEqual({
+      etat: "courriel",
+      email: "grace.k@exemple.test",
+    });
+    expect(appels("register_newcomer")).toHaveLength(0);
+  });
+
+  it("l'envoi du code échoue (limite) : même réponse", async () => {
+    session.auth.signInWithOtp.mockResolvedValue({
+      error: { code: "over_email_send_rate_limit", status: 429 },
+    });
+    expect(await inscrire(SAISIE, formulaire())).toEqual({
+      etat: "courriel",
+      email: "grace.k@exemple.test",
+    });
+  });
+});
+
+describe("téléphone seulement", () => {
+  it("la fiche sans compte, sans code", async () => {
+    expect(await inscrire(SAISIE, formulaire({ contact: "450 555-0142" }))).toEqual({
+      etat: "sansCourriel",
+    });
+    expect(appels("register_newcomer")[0]?.[1]).toMatchObject({
+      p_user: null,
+      p_email: null,
+      p_phone: "450 555-0142",
+    });
+    expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+    expect(session.auth.signInWithOtp).not.toHaveBeenCalled();
+  });
+});
+
+describe("refus : rien n'est écrit", () => {
+  it.each([
+    ["sans consentement", { consentement: "" }, "formulaire"],
+    ["une ancienne version du consentement", { version: "v0" }, "formulaire"],
+    [
+      "un enfant de moins de 14 ans",
+      { naissance: new Date(Date.now() - 10 * 365.25 * 86400e3).toISOString().slice(0, 10) },
+      "mineur",
+    ],
+    ["un statut inventé", { autreEglise: "member" }, "formulaire"],
+  ])("%s", async (_cas, modif, erreur) => {
+    expect(await inscrire(SAISIE, formulaire(modif))).toEqual({ etat: "saisie", erreur });
+    expect(createAdminClient).not.toHaveBeenCalled();
+  });
+
+  it("sans cookie d'entrée valable (pas de scan, expiré, autre communauté)", async () => {
+    lireEntree.mockResolvedValue(null);
+    expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "saisie", erreur: "entree" });
+    expect(createAdminClient).not.toHaveBeenCalled();
+  });
+
+  it("l'église du cookie n'existe plus", async () => {
+    base({ church_id_by_slug: { data: null, error: null } });
+    expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "saisie", erreur: "entree" });
+    expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+  });
+
+  it("la fiche est refusée par la base : le compte vide est retiré, erreur technique", async () => {
+    base({ register_newcomer: { data: null, error: { code: "23514", message: "x" } } });
+    expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "saisie", erreur: "technique" });
+    expect(admin.auth.admin.deleteUser).toHaveBeenCalledWith(NOUVEAU);
+    expect(jar.set).not.toHaveBeenCalled();
+  });
+});
+
+it("le journal ne contient ni nom, ni courriel, ni téléphone", async () => {
+  base({ register_newcomer: { data: null, error: { code: "23514", message: "x" } } });
+  await inscrire(SAISIE, formulaire());
+  await inscrire(SAISIE, formulaire({ contact: "450 555-0142" }));
+  const lignes = journal.mock.calls.map((c) => String(c[0])).join("\n");
+  expect(lignes).not.toMatch(/grace|koffi|exemple|555/i);
+  expect(lignes).toContain("inscription.fiche_refusee");
+});
