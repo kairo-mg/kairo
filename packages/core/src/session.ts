@@ -26,3 +26,6 @@ export function toSessionUser(claims: unknown): SessionUser | null {
   if (!lu.success) return null;
   return { userId: lu.data.sub, aal: lu.data.aal, sessionId: lu.data.session_id };
 }
+
+// V02-16 · L'identifiant d'une session (un appareil), envoyé par le formulaire « Déconnecter » de « Mes appareils »
+export const sessionIdSchema = z.uuid();

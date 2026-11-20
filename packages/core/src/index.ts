@@ -35,7 +35,7 @@ export {
   scrubText,
   scrubUrl,
 } from "./observability";
-export { toSessionUser } from "./session";
+export { sessionIdSchema, toSessionUser } from "./session";
 export type { SessionUser } from "./session";
 export {
   APP_ROLES,
@@ -78,3 +78,10 @@ export {
   roleIdSchema,
 } from "./role-management";
 export type { ChurchWideRole, RoleAuthority } from "./role-management";
+export {
+  HOOK_EMAIL_TYPES,
+  HOOK_TOLERANCE_SECONDS,
+  sendEmailHookSchema,
+  verifyHookSignature,
+} from "./send-email-hook";
+export type { SendEmailHookPayload } from "./send-email-hook";

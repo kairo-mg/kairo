@@ -26,6 +26,10 @@ export type SessionCookies = {
 export type SessionClientOptions = {
   // Cookie « Secure » (HTTPS seulement). Faux uniquement en local (localhost, *.localhost), en HTTP.
   secure: boolean;
+  // V02-16 · La signature du NAVIGATEUR de la personne (en-tête User-Agent). Sans elle, Supabase Auth enregistre celle
+  // du serveur qui l'appelle, et « Mes appareils » ne reconnaît aucun appareil. Pour l'affichage seulement : elle vient
+  // du navigateur et ne décide de rien. Coupée à 512 caractères.
+  userAgent?: string | null;
   timeoutMs?: number;
   log?: (entree: SlowCallLog) => void;
   fetch?: Fetch;
@@ -66,6 +70,7 @@ export function createSessionClient(
     // Même délai maximal que les autres clients (V01-22) : une base qui ne répond pas devient une erreur
     global: {
       fetch: fetchWithTimeout(base, { timeoutMs, log: options.log }) as unknown as SupabaseFetch,
+      ...(options.userAgent ? { headers: { "User-Agent": options.userAgent.slice(0, 512) } } : {}),
     },
   });
 }

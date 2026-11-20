@@ -35,6 +35,13 @@ const PATHS = {
   ),
   "chevron-right": <path d="m9 6 6 6-6 6" />,
   "chevron-left": <path d="m15 6-6 6 6 6" />,
+  // Absente de la planche (son « phone » est un combiné) : un téléphone portable, pour « Mes appareils » (V02-16)
+  device: (
+    <>
+      <rect x="7" y="3" width="10" height="18" rx="2" />
+      <path d="M11 18h2" />
+    </>
+  ),
   // Absente de la planche : une porte, et une flèche qui en sort
   "sign-out": (
     <>

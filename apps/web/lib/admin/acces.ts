@@ -5,6 +5,7 @@ import {
   getAdminChurchIds,
   getCurrentPerson,
   getSessionUser,
+  isCurrentSessionActive,
   type AdminChurch,
   type CurrentPerson,
 } from "../auth";
@@ -15,7 +16,7 @@ import { journaliser } from "../journal";
 // une boucle sans fin, sans message (vu en préproduction, 18 novembre 2026).
 //
 // Dans l'ordre :
-//   session      : personne n'est connecté ;
+//   session      : personne n'est connecté, ou cet appareil a été déconnecté à distance (V02-16) ;
 //   aucune_eglise : connecté, sans rôle d'administration dans cette communauté ;
 //   aal1         : mot de passe seulement, le code de la double authentification manque (V02-11) ;
 //   eglise_active : un rôle existe (admin_church_ids), mais l'église active ne se lit pas (admin_churches) ;
@@ -34,6 +35,8 @@ export const verifierAccesAdmin = cache(async (): Promise<AccesAdmin> => {
   if (utilisateur === null) return { ok: false, raison: "session" };
   if (eglises.length === 0) return { ok: false, raison: "aucune_eglise" };
   if (utilisateur.aal !== "aal2") return { ok: false, raison: "aal1" };
+  // V02-16 : un appareil déconnecté à distance garde un jeton valable, mais plus de session
+  if (!(await isCurrentSessionActive())) return { ok: false, raison: "session" };
 
   const [eglise, personne] = await Promise.all([getActiveChurch(), getCurrentPerson()]);
   if (eglise === null) return refusInattendu("eglise_active");

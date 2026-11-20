@@ -43,6 +43,25 @@ describe("createSessionClient", () => {
     expect(appels).toBe(0);
   });
 
+  it("V02-16 : la signature du navigateur part avec chaque appel (pour « Mes appareils »)", async () => {
+    const vues: (string | null)[] = [];
+    const client = createSessionClient("http://127.0.0.1:54321", "cle-publique", cookies, {
+      secure: false,
+      userAgent: "Mozilla/5.0 (iPhone) Safari/604.1",
+      fetch: async (_entree, init) => {
+        // Ce paquet n'a pas les types du DOM : le peu dont on a besoin des en-têtes et de la réponse
+        const entetes = init?.headers as unknown as { get(nom: string): string | null };
+        vues.push(entetes.get("user-agent"));
+        const Reponse = (
+          globalThis as unknown as { Response: new (corps: string, init: object) => never }
+        ).Response;
+        return new Reponse("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+      },
+    });
+    await client.rpc("get_community_theme", { p_host: "vdh.localhost" });
+    expect(vues).toEqual(["Mozilla/5.0 (iPhone) Safari/604.1"]);
+  });
+
   it("un appel passe par le délai maximal : une base muette devient une erreur, pas une attente sans fin", async () => {
     const client = createSessionClient("http://127.0.0.1:54321", "cle-publique", cookies, {
       secure: false,

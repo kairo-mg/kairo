@@ -234,3 +234,40 @@ insert into public.member_roles (id, community_id, church_id, membership_id, rol
    'ae000001-0000-4000-8000-000000000001', 'media', 'church', null, false),
   ('af000001-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
    'ae000001-0000-4000-8000-000000000002', 'super_admin', 'church', null, false);
+
+-- ---------------------------------------------------------------------------
+-- V02-16 · Un compte pour le test des appareils : « déconnecter tous les autres appareils » ne doit pas couper les
+-- sessions des autres tests, qui tournent en parallèle sur les comptes partagés. Accueil à Montréal (0c…03).
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000001-0000-4000-8000-000000000002', 'authenticated', 'authenticated',
+  'appareils@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000001-0000-4000-8000-000000000102', 'ab000001-0000-4000-8000-000000000002', 'ab000001-0000-4000-8000-000000000002',
+  '{"sub": "ab000001-0000-4000-8000-000000000002", "email": "appareils@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values ('ab000001-0000-4000-8000-000000000202', 'ab000001-0000-4000-8000-000000000002',
+        'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR');
+
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000001-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', 'ab000001-0000-4000-8000-000000000002',
+   'Appareils', 'Test', 'appareils@test.local');
+
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000001-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000001-0000-4000-8000-000000000002', 'member', true);
+
+insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
+  ('af000001-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ae000001-0000-4000-8000-000000000003', 'welcome', 'church', null, false);
