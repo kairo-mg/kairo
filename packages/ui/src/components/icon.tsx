@@ -53,6 +53,8 @@ const PATHS = {
       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </>
   ),
+  chevronLeft: <path d="m15 6-6 6 6 6" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
   check: <path d="m5 12.5 4.5 4.5L19 7" />,
   // Absente de la planche : une enveloppe, pour les invitations
   mail: (
