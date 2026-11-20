@@ -54,6 +54,13 @@ const PATHS = {
     </>
   ),
   check: <path d="m5 12.5 4.5 4.5L19 7" />,
+  // Absente de la planche : une enveloppe, pour les invitations
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </>
+  ),
   "chevron-right": <path d="m9 6 6 6-6 6" />,
   "chevron-left": <path d="m15 6-6 6 6 6" />,
   // Absente de la planche (son « phone » est un combiné) : un téléphone portable, pour « Mes appareils » (V02-16)

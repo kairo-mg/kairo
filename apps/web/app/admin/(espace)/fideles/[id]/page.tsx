@@ -1,0 +1,218 @@
+import { Icon } from "@kairo/ui/components/icon";
+import type { Metadata } from "next";
+import { getFormatter, getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { membershipIdSchema } from "@kairo/core";
+import { getActiveChurchAuthority } from "../../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../../lib/community";
+import { getServerSupabase } from "../../../../../lib/supabase/server";
+import { FormulaireAdmin } from "../../formulaire-admin";
+import { assignerTribu } from "../actions";
+
+// V03-09, V03-12 · La fiche d'un fidèle dans l'église ACTIVE (planche v1.6, écran « fiche-admin ») : identité et
+// coordonnées, appartenance, consentement, tribu et départements ; l'accueil, le pasteur et le super admin assignent la
+// tribu (la base décide : assign_tribe). La RLS décide de ce qui se lit : une fiche hors de son périmètre est introuvable.
+// Cartes de la planche qui arrivent avec leurs données : « Présences » (0.4.0), « Suivi pastoral » (0.5.0) ; boutons
+// « Modifier », « Officialiser », « Archiver » (0.5.0).
+type Props = { params: Promise<{ id: string }> };
+
+async function lireFiche(id: string) {
+  if (!membershipIdSchema.safeParse(id).success) return null;
+  const [supabase, autorite] = await Promise.all([getServerSupabase(), getActiveChurchAuthority()]);
+  if (supabase === null || autorite === null) return null;
+  const { data: appartenance } = await supabase
+    .from("memberships")
+    .select("id, person_id, status, consent_at, church_id")
+    .eq("id", id)
+    .eq("church_id", autorite.eglise.id)
+    .is("archived_at", null)
+    .maybeSingle();
+  if (appartenance === null) return null;
+  const { data: personne } = await supabase
+    .from("persons")
+    .select("first_name, last_name, sex, email, phone")
+    .eq("id", appartenance.person_id)
+    .maybeSingle();
+  if (personne === null) return null;
+  return { supabase, autorite, appartenance, personne };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const [community, t, lu] = await Promise.all([
+    getCurrentCommunity(),
+    getTranslations("admin.fideles"),
+    params.then(({ id }) => lireFiche(id)),
+  ]);
+  return {
+    title: lu
+      ? t("titreFiche", {
+          nom: `${lu.personne.first_name} ${lu.personne.last_name}`,
+          eglise: community?.name ?? "",
+        })
+      : t("titreOnglet", { eglise: community?.name ?? "" }),
+    robots: { index: false, follow: false },
+  };
+}
+
+const CARTE = "flex flex-col gap-3 rounded-card border border-border bg-card p-6";
+const LIGNE =
+  "flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-2.5 last:border-b-0";
+
+export default async function FichePage({ params }: Props) {
+  const { id } = await params;
+  const lu = await lireFiche(id);
+  if (lu === null) {
+    // Hors de son périmètre ou inexistante : la même réponse (rien n'est révélé)
+    const autorite = await getActiveChurchAuthority();
+    if (autorite === null) redirect("/admin/connexion");
+    notFound();
+  }
+  const { supabase, autorite, appartenance, personne } = lu;
+  const { eglise } = autorite;
+  const [t, tf, format] = await Promise.all([
+    getTranslations("admin.fideles"),
+    getTranslations("admin.formulaires"),
+    getFormatter(),
+  ]);
+
+  const [{ data: adhesions }, { data: tribus }, { data: departements }] = await Promise.all([
+    supabase
+      .from("group_members")
+      .select("group_type, group_id")
+      .eq("membership_id", appartenance.id)
+      .eq("status", "active"),
+    supabase
+      .from("tribes")
+      .select("id, name")
+      .eq("church_id", eglise.id)
+      .is("archived_at", null)
+      .order("name"),
+    supabase.from("departments").select("id, name").eq("church_id", eglise.id),
+  ]);
+  const tribu = (adhesions ?? []).find((g) => g.group_type === "tribe")?.group_id ?? null;
+  const nomTribu = tribu ? (tribus ?? []).find((g) => g.id === tribu)?.name : undefined;
+  const nomsDepartements = (adhesions ?? [])
+    .filter((g) => g.group_type === "department")
+    .map((g) => (departements ?? []).find((d) => d.id === g.group_id)?.name)
+    .filter((n): n is string => Boolean(n));
+  const peutAssigner =
+    autorite.isSuperAdmin || autorite.roles.some((r) => r === "welcome" || r === "pastor");
+  const nom = `${personne.first_name} ${personne.last_name}`;
+
+  return (
+    <>
+      <Link
+        href="/admin/fideles"
+        className="flex min-h-button items-center gap-1 self-start text-small font-semibold text-primary hover:underline"
+      >
+        <Icon name="chevron-left" className="size-4" />
+        {t("retour")}
+      </Link>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-display font-semibold text-foreground">{nom}</h1>
+        <p className="text-small text-muted-foreground">
+          {[nomTribu, ...nomsDepartements].filter(Boolean).join(" · ") || t("aucun")}
+        </p>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section aria-labelledby="fiche-identite" className={CARTE}>
+          <h2 id="fiche-identite" className="text-title font-bold text-foreground">
+            {t("identite")}
+          </h2>
+          <dl className="text-item">
+            <div className={LIGNE}>
+              <dt className="text-muted-foreground">{t("sexe")}</dt>
+              <dd className="text-foreground">
+                {personne.sex ? t(`sexes.${personne.sex as "male" | "female"}`) : t("nonRenseigne")}
+              </dd>
+            </div>
+            <div className={LIGNE}>
+              <dt className="text-muted-foreground">{t("appartenance")}</dt>
+              <dd className="text-right text-foreground">
+                {t("appartenanceEglise", {
+                  statut: t(`statuts.${appartenance.status}`),
+                  eglise: eglise.name,
+                })}
+              </dd>
+            </div>
+            <div className={LIGNE}>
+              <dt className="text-muted-foreground">{t("telephone")}</dt>
+              <dd className="text-foreground">{personne.phone ?? t("nonRenseigne")}</dd>
+            </div>
+            <div className={LIGNE}>
+              <dt className="text-muted-foreground">{t("courriel")}</dt>
+              <dd className="break-all text-foreground">{personne.email ?? t("nonRenseigne")}</dd>
+            </div>
+            <div className={LIGNE}>
+              <dt className="text-muted-foreground">{t("consentement")}</dt>
+              <dd className="text-foreground">
+                {appartenance.consent_at
+                  ? t("consentementDonne", {
+                      date: format.dateTime(new Date(appartenance.consent_at), {
+                        dateStyle: "long",
+                        timeZone: eglise.timezone,
+                      }),
+                    })
+                  : t("consentementAbsent")}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="fiche-groupes" className={CARTE}>
+          <h2 id="fiche-groupes" className="text-title font-bold text-foreground">
+            {t("groupes")}
+          </h2>
+          <dl className="text-item">
+            <div className={LIGNE}>
+              <dt className="text-muted-foreground">{t("tribu")}</dt>
+              <dd className="text-foreground">{nomTribu ?? t("aucun")}</dd>
+            </div>
+            <div className={LIGNE}>
+              <dt className="text-muted-foreground">{t("departements")}</dt>
+              <dd className="text-right text-foreground">
+                {nomsDepartements.length > 0 ? nomsDepartements.join(", ") : t("aucun")}
+              </dd>
+            </div>
+          </dl>
+          {peutAssigner && (
+            <FormulaireAdmin
+              action={assignerTribu}
+              bouton={t("assigner")}
+              reinitialiser={false}
+              messages={{
+                succes: t("succes"),
+                formulaire: tf("erreurFormulaire"),
+                refus: tf("erreurRefus"),
+                deja: tf("erreurTechnique"),
+                lie: tf("erreurTechnique"),
+                technique: tf("erreurTechnique"),
+                enCours: tf("enCours"),
+              }}
+            >
+              <input type="hidden" name="membershipId" value={appartenance.id} />
+              <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+                {t("tribu")}
+                <select
+                  name="tribu"
+                  defaultValue={tribu ?? "aucune"}
+                  className="h-button rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {(tribus ?? []).map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                  <option value="aucune">{t("sansTribu")}</option>
+                </select>
+              </label>
+              <p className="text-small text-muted-foreground">{t("assignerAide")}</p>
+            </FormulaireAdmin>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}

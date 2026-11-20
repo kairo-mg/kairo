@@ -295,6 +295,9 @@ isOneToOne: false
 "archive_group":
 { Args: { "p_group": string,"p_type": string }; Returns: undefined
                            },
+"assign_tribe":
+{ Args: { "p_membership": string,"p_tribe": string }; Returns: undefined
+                           },
 "auth_user_id_by_email":
 { Args: { "p_email": string }; Returns: string
                            },

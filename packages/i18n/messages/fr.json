@@ -142,7 +142,8 @@
       "structures": "Tribus et départements",
       "parametres": "Paramètres de l'église",
       "acces": "Accès et modules",
-      "demandes": "Demandes d'adhésion"
+      "demandes": "Demandes d'adhésion",
+      "fideles": "Fidèles"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -415,6 +416,60 @@
       "accepterNom": "Accepter : {nom}, {departement}",
       "refuserNom": "Refuser : {nom}, {departement}",
       "succes": "C'est fait."
+    },
+    "fideles": {
+      "titreOnglet": "Fidèles · {eglise}",
+      "titre": "Fidèles",
+      "compte": "{affichees, plural, one {# fiche affichée} other {# fiches affichées}} sur {total} · ouvrez une fiche par son nom",
+      "recherche": "Rechercher un nom",
+      "tribu": "Tribu",
+      "toutes": "Toutes",
+      "sansTribu": "Sans tribu",
+      "appartenance": "Appartenance",
+      "tous": "Tous",
+      "filtrer": "Filtrer",
+      "aucune": "Aucune fiche ne correspond.",
+      "colonnes": {
+        "nom": "Nom",
+        "sexe": "Sexe",
+        "appartenance": "Appartenance",
+        "tribu": "Tribu",
+        "departements": "Départements"
+      },
+      "sexesCourts": {
+        "male": "H",
+        "female": "F"
+      },
+      "sexes": {
+        "male": "Homme",
+        "female": "Femme"
+      },
+      "statuts": {
+        "visitor": "Visiteur",
+        "newcomer": "Nouveau venu",
+        "assembly": "Assemblée",
+        "member": "Membre",
+        "child": "Enfant",
+        "transferred": "Transféré",
+        "left": "Parti"
+      },
+      "aucun": "—",
+      "retour": "Retour aux fidèles",
+      "titreFiche": "{nom} · Fidèles · {eglise}",
+      "identite": "Identité et coordonnées",
+      "sexe": "Sexe",
+      "appartenanceEglise": "{statut} · {eglise}",
+      "telephone": "Téléphone",
+      "courriel": "Courriel",
+      "consentement": "Consentement",
+      "consentementDonne": "Donné le {date}",
+      "consentementAbsent": "Pas encore donné",
+      "nonRenseigne": "Non renseigné",
+      "groupes": "Tribu et départements",
+      "departements": "Départements",
+      "assigner": "Assigner la tribu",
+      "assignerAide": "La personne entre dans cette tribu ; son responsable voit alors sa fiche.",
+      "succes": "Tribu enregistrée."
     },
     "appareils": {
       "titreOnglet": "Mes appareils · {eglise}",
