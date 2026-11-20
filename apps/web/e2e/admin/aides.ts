@@ -26,9 +26,21 @@ export async function seConnecterAdmin(
   cle = CLE_TOTP_TEST,
   motDePasse = MOT_DE_PASSE_TEST,
 ) {
-  await etapeMotDePasse(page, email, motDePasse);
-  await expect(page.getByRole("heading", { name: "Code de vérification" })).toBeVisible();
-  await page.getByLabel("Code", { exact: true }).fill(codeTotp(cle));
-  await page.getByRole("button", { name: "Vérifier" }).click();
-  await expect(page).toHaveURL("http://vdh.localhost:3000/admin");
+  // Jusqu'à trois essais. Quand un compte valide son code, Supabase Auth supprime ses AUTRES sessions encore en aal1
+  // (entre le mot de passe et le code) : c'est voulu. Ici, les quatre appareils de test connectent le même compte en
+  // même temps ; l'un peut couper la connexion en cours d'un autre. Une personne réelle recommencerait, comme ici.
+  for (let essai = 1; ; essai++) {
+    try {
+      await etapeMotDePasse(page, email, motDePasse);
+      await expect(page.getByRole("heading", { name: "Code de vérification" })).toBeVisible({
+        timeout: 10_000,
+      });
+      await page.getByLabel("Code", { exact: true }).fill(codeTotp(cle));
+      await page.getByRole("button", { name: "Vérifier" }).click();
+      await expect(page).toHaveURL("http://vdh.localhost:3000/admin", { timeout: 10_000 });
+      return;
+    } catch (erreur) {
+      if (essai >= 3) throw erreur;
+    }
+  }
 }
