@@ -149,6 +149,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"role_proposals": {
+                  Row: {
+                    "church_id": string,"community_id": string,"created_at": string,"decided_at": string | null,"decided_by_person_id": string | null,"id": string,"membership_id": string,"proposed_by_person_id": string,"role": Database["public"]['Enums']["app_role"],"scope_id": string | null,"scope_type": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by_person_id"?: string | null,"id"?: string,"membership_id": string,"proposed_by_person_id": string,"role": Database["public"]['Enums']["app_role"],"scope_id"?: string | null,"scope_type"?: string,"status"?: string
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by_person_id"?: string | null,"id"?: string,"membership_id"?: string,"proposed_by_person_id"?: string,"role"?: Database["public"]['Enums']["app_role"],"scope_id"?: string | null,"scope_type"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "role_proposals_community_id_church_id_membership_id_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "role_proposals_community_id_decided_by_person_id_fkey"
+      columns: ["community_id","decided_by_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "role_proposals_community_id_proposed_by_person_id_fkey"
+      columns: ["community_id","proposed_by_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"territories": {
                   Row: {
                     "archived_at": string | null,"community_id": string,"created_at": string,"id": string,"level": string,"name": string,"parent_id": string | null
@@ -178,6 +210,26 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_token_hash": string }; Returns: string
                            },
+"active_membership":
+{ Args: { "p_membership": string }; Returns: {
+              "archived_at": string | null,
+"church_id": string,
+"community_id": string,
+"consent_at": string | null,
+"consent_version": string | null,
+"created_at": string,
+"id": string,
+"is_home_church": boolean,
+"joined_at": string,
+"person_id": string,
+"status": Database["public"]['Enums']["membership_status"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "memberships"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "admin_church_ids":
 { Args: { "p_community": string }; Returns: string[]
                            },
@@ -189,8 +241,14 @@ isOneToOne: false
 "auth_user_id_by_email":
 { Args: { "p_email": string }; Returns: string
                            },
+"authorize_role_change":
+{ Args: { "p_church": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
+                           },
 "can_read_audit_row":
 { Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
+                           },
+"check_role_scope":
+{ Args: { "p_role": Database["public"]['Enums']["app_role"],"p_scope_id": string,"p_scope_type": string }; Returns: undefined
                            },
 "claim_lockout_alert":
 { Args: { "p_community": string,"p_email": string }; Returns: boolean
@@ -210,10 +268,19 @@ isOneToOne: false
 "current_person_id":
 { Args: { "p_community": string }; Returns: string
                            },
+"decide_role_proposal":
+{ Args: { "p_confirm": boolean,"p_proposal": string }; Returns: string
+                           },
+"designate_first_principal_pastor":
+{ Args: { "p_church": string,"p_person": string }; Returns: string
+                           },
 "get_community_theme":
 { Args: { "p_host": string }; Returns: {
               "cell": string,"default_locale": string,"id": string,"logo_path": string,"name": string,"primary_color": string,"slug": string,"theme": Json
             }[]
+                           },
+"grant_role":
+{ Args: { "p_membership": string,"p_role": Database["public"]['Enums']["app_role"],"p_scope_id"?: string,"p_scope_type"?: string }; Returns: string
                            },
 "has_aal2":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -232,6 +299,9 @@ isOneToOne: false
 "is_principal_pastor":
 { Args: { "p_church": string }; Returns: boolean
                            },
+"is_sensitive_role":
+{ Args: { "p_role": Database["public"]['Enums']["app_role"] }; Returns: boolean
+                           },
 "lockout_notification_recipients":
 { Args: { "p_community": string,"p_email": string }; Returns: {
               "email": string,"first_name": string
@@ -248,14 +318,28 @@ isOneToOne: false
 "person_in_scope":
 { Args: { "p_person": string }; Returns: boolean
                            },
+"propose_role":
+{ Args: { "p_membership": string,"p_role": Database["public"]['Enums']["app_role"],"p_scope_id"?: string,"p_scope_type"?: string }; Returns: string
+                           },
 "register_login_failure":
 { Args: { "p_email": string,"p_kind": string }; Returns: boolean
                            },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
                            },
+"revoke_role":
+{ Args: { "p_role_id": string }; Returns: undefined
+                           },
+"role_change_recipients":
+{ Args: { "p_church": string,"p_person": string }; Returns: {
+              "email": string,"first_name": string,"kind": string
+            }[]
+                           },
 "store_recovery_codes":
 { Args: { "p_code_hashes": (string)[] }; Returns: undefined
+                           },
+"transfer_principal_pastor":
+{ Args: { "p_membership": string }; Returns: string
                            }
           }
           Enums: {

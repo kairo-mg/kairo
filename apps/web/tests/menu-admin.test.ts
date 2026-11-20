@@ -7,30 +7,40 @@ import { adminMenu, initials, isActiveItem } from "../lib/admin/menu";
 
 describe("adminMenu", () => {
   it("tout rôle d'administration : le tableau de bord, et rien d'autre tant que les écrans n'existent pas", () => {
-    expect(adminMenu({ isSuperAdmin: false })).toEqual([
+    expect(adminMenu({ isSuperAdmin: false, isPrincipalPastor: false })).toEqual([
       { items: [{ href: "/admin", label: "tableauDeBord", icon: "grid" }] },
     ]);
   });
 
-  it("super admin : en plus, « Invitations » dans le groupe Administration", () => {
-    const menu = adminMenu({ isSuperAdmin: true });
+  it("super admin : en plus, « Invitations » et « Rôles » dans le groupe Administration", () => {
+    const menu = adminMenu({ isSuperAdmin: true, isPrincipalPastor: false });
     expect(menu).toHaveLength(2);
     expect(menu[1]).toEqual({
       title: "sectionAdministration",
-      items: [{ href: "/admin/invitations", label: "invitations", icon: "users" }],
+      items: [
+        { href: "/admin/invitations", label: "invitations", icon: "users" },
+        { href: "/admin/roles", label: "roles", icon: "shield" },
+      ],
+    });
+  });
+
+  it("pasteur principal (V02-14) : « Rôles », sans « Invitations » (réservées au super admin)", () => {
+    expect(adminMenu({ isSuperAdmin: false, isPrincipalPastor: true })[1]).toEqual({
+      title: "sectionAdministration",
+      items: [{ href: "/admin/roles", label: "roles", icon: "shield" }],
     });
   });
 
   it("chaque libellé et chaque titre de groupe existe dans fr.json (règle 14)", () => {
     const gabarit = fr.admin.gabarit as Record<string, string>;
-    for (const groupe of adminMenu({ isSuperAdmin: true })) {
+    for (const groupe of adminMenu({ isSuperAdmin: true, isPrincipalPastor: false })) {
       if (groupe.title !== undefined) expect(gabarit[groupe.title]).toBeTruthy();
       for (const element of groupe.items) expect(gabarit[element.label]).toBeTruthy();
     }
   });
 
   it("chaque lien reste dans l'administration", () => {
-    for (const groupe of adminMenu({ isSuperAdmin: true })) {
+    for (const groupe of adminMenu({ isSuperAdmin: true, isPrincipalPastor: false })) {
       for (const element of groupe.items) expect(element.href).toMatch(/^\/admin(\/|$)/);
     }
   });

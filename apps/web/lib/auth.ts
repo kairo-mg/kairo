@@ -144,3 +144,25 @@ export async function etapeDeLaDoubleAuthentification(
     return null;
   }
 }
+
+// V02-14 · Ce que la personne peut faire sur les rôles de l'église ACTIVE : super admin, pasteur principal.
+// Pour l'écran seulement : la base revérifie chaque changement (grant_role, revoke_role…). Une erreur donne « non ».
+export type ActiveChurchAuthority = {
+  eglise: AdminChurch;
+  isSuperAdmin: boolean;
+  isPrincipalPastor: boolean;
+};
+
+export const getActiveChurchAuthority = cache(async (): Promise<ActiveChurchAuthority | null> => {
+  const [eglise, supabase] = await Promise.all([getActiveChurch(), getServerSupabase()]);
+  if (eglise === null || supabase === null) return null;
+  try {
+    const { data, error } = await supabase.rpc("is_principal_pastor", { p_church: eglise.id });
+    if (error !== null)
+      journaliserErreur("auth.pasteur_principal_illisible", error, "is_principal_pastor");
+    return { eglise, isSuperAdmin: eglise.isSuperAdmin, isPrincipalPastor: data === true };
+  } catch (erreur) {
+    journaliserException("auth.pasteur_principal_illisible", erreur, "is_principal_pastor");
+    return { eglise, isSuperAdmin: eglise.isSuperAdmin, isPrincipalPastor: false };
+  }
+});
