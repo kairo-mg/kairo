@@ -85,6 +85,7 @@ Personne ne lance `supabase db push` sur la préproduction ou la production depu
 | `SUPABASE_SECRET_KEY` | Une clé **secrète** de `kairo-staging`, **dédiée** (nommée `vercel-preview`) : révocable seule si elle fuit | Supabase → Project Settings → API Keys → *Secret keys*. **Serveur seulement** : jamais de préfixe `NEXT_PUBLIC_` (le test de V01-16 le refuse dans le code ; dans Vercel, c'est à vous d'y veiller). Type **Secret** |
 | `RESEND_API_KEY` | Une clé Resend **d'envoi seulement** (« Sending access »), limitée au domaine d'envoi | Resend → API Keys. Type **Secret** |
 | `EMAIL_FROM` | `Kaïro <noreply@notifications.othran.com>` : **avec les chevrons** `< >` autour de l'adresse | Un domaine **vérifié** chez Resend (étape 4). Sans chevrons, Resend refuse l'envoi (422) et l'invitation est annulée |
+| `QR_SIGNING_SECRET` | Une clé **aléatoire** de 32 caractères au moins (par exemple `openssl rand -base64 48`), propre à la préproduction | Générée par vous ; **Secret**, Preview seulement. Sans elle, l'entrée par QR (V03-01) est fermée |
 
 - [x] Les trois variables ajoutées, puis **redéployer** l'aperçu (Deployments → Redeploy, **sans** « Use existing Build Cache ») : une variable n'est lue qu'au déploiement. *Fait le 18 novembre 2026.*
 - **Piège** : pour l'environnement Preview, une variable peut être liée à **une seule branche**. Choisir **All Preview branches**, sinon les autres aperçus ne la voient pas (vu le 18 novembre 2026 : « SUPABASE_SECRET_KEY est manquante » dans le journal).
