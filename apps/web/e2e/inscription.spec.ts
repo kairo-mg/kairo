@@ -139,6 +139,25 @@ test.describe("jusqu'à la connexion", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Vérifiez vos courriels" }),
     ).toBeVisible();
+    // Le navigateur reste maître de l'installation : l'événement propose le bouton natif.
+    await page.evaluate(() => {
+      const event = new Event("beforeinstallprompt");
+      Object.assign(event, {
+        prompt: async () => {
+          document.documentElement.dataset.installPrompt = "called";
+        },
+        userChoice: Promise.resolve({ outcome: "dismissed" }),
+      });
+      window.dispatchEvent(event);
+    });
+    await page.getByRole("button", { name: "Ajouter à l’écran d’accueil", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-install-prompt", "called");
+    await page.getByRole("button", { name: "Comment ajouter cette page ?" }).click();
+    await expect(page.getByText("Sur iPhone :", { exact: false })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Retrouver votre église facilement" }),
+    ).toHaveScreenshot("install-prompt.png");
+    await page.getByRole("button", { name: "Plus tard" }).click();
     const courriel = await dernierCourriel(adresse, depuis);
     expect(courriel, "le code de connexion arrive dans Mailpit").not.toBeNull();
     await page.getByLabel("Code de connexion").fill(courriel!.code);

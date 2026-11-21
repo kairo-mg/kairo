@@ -185,6 +185,15 @@
         "title": "Votre demande a été reçue",
         "text": "L’accueil doit encore valider votre inscription avant l’ouverture de votre compte. Il vous indiquera quand vous pourrez vous connecter avec votre courriel."
       }
+    },
+    "install": {
+      "title": "Retrouver votre église facilement",
+      "intro": "Ajoutez cette page à votre écran d’accueil pour la retrouver. Vous pouvez aussi le faire plus tard.",
+      "install": "Ajouter à l’écran d’accueil",
+      "how": "Comment ajouter cette page ?",
+      "iphone": "Sur iPhone : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil » et « Ajouter ».",
+      "android": "Sur Android : ouvrez le menu du navigateur, puis « Ajouter à l’écran d’accueil » ou « Installer l’application », si cette option est proposée.",
+      "later": "Plus tard"
     }
   },
   "admin": {

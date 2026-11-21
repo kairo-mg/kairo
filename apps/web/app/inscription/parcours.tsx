@@ -11,6 +11,7 @@ import { useActionState, useEffect, useRef, useState, type ReactNode } from "rea
 import { FormulaireConnexion } from "../(auth)/connexion/formulaire-connexion";
 import { inscrire, type EtatInscription } from "./actions";
 import { EtapeFoyer, FOYER_VIDE, foyerAEnvoyer, type Foyer } from "./etape-foyer";
+import { InstallPrompt } from "./install-prompt";
 import { Etapes } from "./etapes";
 
 // V03-02 · Le parcours en étapes : « Votre fiche », « Votre foyer » (V03-05, les enfants), puis « Vos données »
@@ -104,6 +105,7 @@ export function Parcours({ eglise, invitedEmail }: { eglise: string; invitedEmai
       <div role="status" className="flex flex-col gap-4 pt-10">
         <h1 className="text-display font-bold">{t("validation.title")}</h1>
         <p className="text-item text-muted-foreground">{t("validation.text")}</p>
+        <InstallPrompt />
       </div>
     );
 
@@ -121,6 +123,7 @@ export function Parcours({ eglise, invitedEmail }: { eglise: string; invitedEmai
           {t("fin.texteCourriel", { prenom: saisie.prenom.trim(), eglise })}
         </p>
         <FormulaireConnexion eglise={eglise} etatInitial={{ etape: "code", email: etat.email }} />
+        <InstallPrompt />
       </>
     );
   }
@@ -140,6 +143,7 @@ export function Parcours({ eglise, invitedEmail }: { eglise: string; invitedEmai
         <p className="text-center text-item leading-normal text-muted-foreground">
           {t("fin.texteSansCourriel")}
         </p>
+        <InstallPrompt />
       </div>
     );
   }

@@ -42,6 +42,12 @@ test("invitation : saisie puis validation par l'accueil avant connexion", async 
   await member.getByRole("checkbox").check();
   await member.getByRole("button", { name: "Créer ma fiche" }).click();
   await expect(member.getByRole("heading", { name: "Votre demande a été reçue" })).toBeVisible();
+  await member.getByRole("button", { name: "Comment ajouter cette page ?" }).click();
+  await expect(member.getByText("Sur iPhone :", { exact: false })).toBeVisible();
+  await member.getByRole("button", { name: "Plus tard" }).click();
+  await expect(
+    member.getByRole("region", { name: "Retrouver votre église facilement" }),
+  ).toHaveCount(0);
   await page.reload();
   const row = page.getByRole("listitem").filter({ hasText: email });
   await expect(row).toContainText("Fiche saisie, compte en attente de validation.");
