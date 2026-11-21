@@ -480,7 +480,7 @@ export function Parcours({
 const BOUTON_ICONE =
   "inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 const CHAMP_LISTE =
-  "h-button rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive";
+  "h-button w-full min-w-0 rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive";
 
 function Erreur({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -509,7 +509,7 @@ function ChampTexte(props: {
   // Le prénom et le nom partagent un seul message d'erreur (affiché sous les deux champs)
   const enLigne = props.id === "prenom" || props.id === "nom";
   return (
-    <div className={cn("flex flex-col gap-1.5", enLigne && "flex-1")}>
+    <div className={cn("flex flex-col gap-1.5", enLigne && "min-w-0 flex-1")}>
       <label
         htmlFor={props.id}
         className="flex flex-col gap-1.5 text-small font-semibold text-foreground"

@@ -10,7 +10,15 @@ export const CLE_TOTP_TEST = "KAIROTESTLOCALKAIROTESTLOCALKAIR";
 export async function etapeMotDePasse(page: Page, email: string, motDePasse = MOT_DE_PASSE_TEST) {
   // « domcontentloaded » : l'attente qui compte est celle du formulaire prêt, juste en dessous. Attendre « load » (logo,
   // police) a parfois dépassé 30 s sous WebKit, la machine chargée
-  await page.goto("http://vdh.localhost:3000/admin/connexion", { waitUntil: "domcontentloaded" });
+  const navigationOptions = { waitUntil: "domcontentloaded" as const, timeout: 10_000 };
+  try {
+    await page.goto("http://vdh.localhost:3000/admin/connexion", navigationOptions);
+  } catch (error) {
+    // Une connexion locale peut rester sans réponse avant même le HTML. Une seule reprise bornée
+    // évite de consommer tout le délai du test ; une erreur persistante fait toujours échouer le parcours.
+    if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
+    await page.goto("http://vdh.localhost:3000/admin/connexion", navigationOptions);
+  }
   // Le formulaire porte data-pret une fois React chargé : sans cette attente, un clic trop tôt (machine chargée, quatre
   // appareils en parallèle) envoie le formulaire avant que l'action soit branchée
   try {

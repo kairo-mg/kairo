@@ -148,14 +148,6 @@ export function EtapeFoyer({
                     erreur={erreur?.prenom}
                     onChange={(v) => changerEnfant(enfant.cle, "prenom", v)}
                   />
-                  <Champ
-                    id={`enfant-${enfant.cle}-naissance`}
-                    type="date"
-                    libelle={t("foyer.naissance")}
-                    valeur={enfant.naissance}
-                    erreur={erreur?.naissance}
-                    onChange={(v) => changerEnfant(enfant.cle, "naissance", v)}
-                  />
                   <button
                     type="button"
                     aria-label={t("foyer.retirer", { n: i + 1 })}
@@ -170,6 +162,15 @@ export function EtapeFoyer({
                     <Icon name="trash" className="size-5" />
                   </button>
                 </div>
+                {/* Une ligne entière évite de tronquer le sélecteur de date natif sur un petit écran. */}
+                <Champ
+                  id={`enfant-${enfant.cle}-naissance`}
+                  type="date"
+                  libelle={t("foyer.naissance")}
+                  valeur={enfant.naissance}
+                  erreur={erreur?.naissance}
+                  onChange={(v) => changerEnfant(enfant.cle, "naissance", v)}
+                />
                 {erreur?.prenom && (
                   <Erreur id={`erreur-enfant-${enfant.cle}-prenom`}>{erreur.prenom}</Erreur>
                 )}

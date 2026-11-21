@@ -199,6 +199,26 @@
   }
 }
 
+/* Sur un petit écran ou un appareil tactile (y compris en paysage), les saisies ont un plancher
+   lisible. Hors couche : les variantes locales à 13–15 px ne réintroduisent pas le zoom au focus.
+   text-base suit la taille racine ; 1em conserve un parent agrandi. Le zoom manuel reste disponible. */
+@media (width < 48rem), (hover: none) and (pointer: coarse) {
+  input:not(
+    [type="hidden"],
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"]
+  ),
+  select,
+  textarea {
+    font-size: max(var(--text-base), 1em);
+  }
+}
+
 /* Format ISO/IEC 7810 ID-1 : unité physique nécessaire à l'impression, pas à un composant. */
 @media print {
   body:has(> .member-card-print) > :not(.member-card-print) {
