@@ -143,4 +143,5 @@ export {
   recurrenceRule,
   occurrenceDates,
 } from "./services";
+export { attendanceSchema, ATTENDANCE_PROOF_SECONDS, isAttendanceProofFresh } from "./attendance";
 

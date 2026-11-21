@@ -5,7 +5,39 @@ export type Database = {
   
   "public": {
           Tables: {
-            "audit_log": {
+            "attendances": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"client_id": string | null,"community_id": string,"created_at": string,"id": string,"is_visitor": boolean,"method": string,"person_id": string,"recorded_at": string,"recorded_by": string | null,"service_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"client_id"?: string | null,"community_id": string,"created_at"?: string,"id"?: string,"is_visitor": boolean,"method": string,"person_id": string,"recorded_at"?: string,"recorded_by"?: string | null,"service_id": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"client_id"?: string | null,"community_id"?: string,"created_at"?: string,"id"?: string,"is_visitor"?: boolean,"method"?: string,"person_id"?: string,"recorded_at"?: string,"recorded_by"?: string | null,"service_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendances_community_id_church_id_service_id_fkey"
+      columns: ["community_id","church_id","service_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "attendances_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "attendances_community_id_recorded_by_fkey"
+      columns: ["community_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
+                },"audit_log": {
                   Row: {
                     "action": string,"actor_db_role": string,"actor_person_id": string | null,"actor_user_id": string | null,"after": Json | null,"at": string,"before": Json | null,"church_id": string | null,"community_id": string,"id": string,"masked": boolean,"row_id": string,"table_name": string
                   }
@@ -485,7 +517,9 @@ isOneToOne: false
 "can_join_department":
 { Args: { "p_policy": string,"p_status": Database["public"]['Enums']["membership_status"] }; Returns: boolean
                            },
-
+"can_manage_attendance":
+{ Args: { "p_church": string,"p_person": string }; Returns: boolean
+                           },
 "can_manage_services":
 { Args: { "p_church": string }; Returns: boolean
                            },
@@ -571,7 +605,9 @@ isOneToOne: false
 "in_scope":
 { Args: { "p_membership": string }; Returns: boolean
                            },
-
+"insert_attendance":
+{ Args: { "p_client"?: string,"p_method": string,"p_person": string,"p_recorder": string,"p_service": string }; Returns: string
+                           },
 "invitation_by_token":
 { Args: { "p_token_hash": string }; Returns: {
               "church_id": string,"community_id": string,"email": string,"expires_at": string,"first_name": string,"id": string,"last_name": string,"role": Database["public"]['Enums']["app_role"]
@@ -635,8 +671,12 @@ isOneToOne: false
 "propose_role":
 { Args: { "p_membership": string,"p_role": Database["public"]['Enums']["app_role"],"p_scope_id"?: string,"p_scope_type"?: string }; Returns: string
                            },
-
-
+"record_attendance":
+{ Args: { "p_client"?: string,"p_method"?: string,"p_person": string,"p_service": string }; Returns: string
+                           },
+"record_proven_attendance":
+{ Args: { "p_actor": string,"p_person": string,"p_scanned_at": string,"p_service": string }; Returns: string
+                           },
 "register_login_failure":
 { Args: { "p_email": string,"p_kind": string }; Returns: boolean
                            },
