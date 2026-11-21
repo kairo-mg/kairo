@@ -39,6 +39,7 @@ export async function GET(
   if (!valable || communaute === null) return vers("/entree?raison=scan");
 
   const reponse = vers("/entree");
+  reponse.cookies.delete("kairo-invitation-fidele");
   reponse.cookies.set(
     COOKIE_ENTREE,
     await signEntryCookie(secret, { community: communaute.id, slug: churchSlug }, Date.now()),

@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../lib/auth";
 import { getCurrentCommunity } from "../../lib/community";
 import { COOKIE_ENTREE, ENTREE_UTILISEE, lireEntree } from "../../lib/qr";
+import { MEMBER_INVITATION_COOKIE, readMemberInvitation } from "../../lib/member-invitations";
 import { Parcours } from "./parcours";
 
 // V03-02, V03-03, V03-04 · L'inscription d'un nouveau venu, après le scan du QR de l'entrée (planche « inscription »,
@@ -30,10 +31,14 @@ export default async function InscriptionPage() {
   if (valeur !== ENTREE_UTILISEE && (await lireEntree(valeur, community.id)) === null)
     redirect("/entree");
 
+  const invitationToken = jar.get(MEMBER_INVITATION_COOKIE)?.value;
+  const invitation = invitationToken
+    ? await readMemberInvitation(community.cell, community.id, invitationToken)
+    : null;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-safe pb-safe">
       <div className="flex flex-col gap-4.5 py-6">
-        <Parcours eglise={community.name} />
+        <Parcours eglise={community.name} invitedEmail={invitation?.email} />
       </div>
     </main>
   );

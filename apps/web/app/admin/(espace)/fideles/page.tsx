@@ -131,6 +131,16 @@ export default async function FidelesPage({ searchParams }: Props) {
             {(await getTranslations("admin.welcome"))("title")}
           </Link>
         )}
+
+        {(autorite?.isSuperAdmin ||
+          autorite?.roles.some((r) => r === "welcome" || r === "pastor")) && (
+          <Link
+            href="/admin/fideles/inviter"
+            className="flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {(await getTranslations("admin.memberInvitation"))("title")}
+          </Link>
+        )}
       </div>
 
       <form method="get" className="flex flex-wrap items-end gap-3" role="search">

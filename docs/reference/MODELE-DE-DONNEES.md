@@ -34,6 +34,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | `membership_status_history` | `membership_id`, `from_status`, `to_status`, `changed_by`, `reason`, `changed_at` | 0.5.0 | Pasteur, super admin |
 | `member_roles` | `membership_id`, `role` (`app_role`), `scope_type` (`church` sans `scope_id`, `tribe` ou `department` avec), `scope_id` (clé étrangère avec les tribus et départements, 0.3.0), `is_lead` (seulement `pastor` sur toute l'église ; un seul actif par église), `granted_at`, `archived_at` (règle 5 : un rôle retiré est archivé) | 0.2.0 | Super admin ; la personne (ses rôles) |
 | `invitations` | `email`, `role`, `scope_id`, `token_hash`, `expires_at`, `used_at`, `invited_by` | 0.2.0 | Super admin |
+| `member_invitations` | `email`, `token_hash` (SHA-256 seulement), `requires_approval`, `approved_at`, `approved_by_person_id`, `membership_id`, `invited_by_person_id`, `expires_at` (72 h au plus), `used_at`, `revoked_at` ; nouvelle invitation = révocation de l'ancienne en attente | 0.3.0 | Accueil, pasteur et super admin de l'église, aal2 ; lien lu par une fonction serveur minimale |
 | `member_cards` | `membership_id`, `token_hash` (SHA-256 du jeton opaque de 256 bits), `revoked_at` ; une seule carte active par appartenance ; réémettre révoque l'ancienne | 0.3.0 | Aucune lecture directe ; émission par `issue_member_card` (accueil, pasteur, super admin, aal2), audit masqué |
 | `mfa_recovery_codes` | `user_id`, `code_hash`, `used_at`, `replaced_at` · **sans `community_id`** (un code appartient au compte, comme `auth.users`) ; empreintes seulement | 0.2.0 | Personne (fonctions seulement) |
 | `login_attempts` | `email_hash` (SHA-256 du courriel), `kind` (`password`, `email_code`, `totp`), `failed_at`, `cleared_at` · **sans `community_id`** (V02-17) | 0.2.0 | Personne (clé secrète, fonctions seulement) |
@@ -157,3 +158,10 @@ persons ────────────────────────
    ├─ attendances ◄─────────────────────────────────────────────┘   │
    └─ group_members (via memberships) ◄─────────────────────────────┘
 ```
+
+## Invitations et accueil (lot 6b, V03-06 et V03-07)
+
+- `create_welcome_membership` : fiche sans compte, courriel ni téléphone ; l'accueil atteste le consentement `v1` de la personne présente. Statut `newcomer`, aucun rôle administratif. L'identité et le consentement sont journalisés par les déclencheurs existants.
+- `submit_member_invitation` (serveur seulement) consomme le lien et crée la fiche consentie sans compte, dans une transaction. Le courriel vient de l'invitation, jamais du formulaire. Si une fiche porte déjà ce courriel dans la communauté, aucune nouvelle fiche n'est créée.
+- Si `requires_approval`, l'accueil examine la fiche puis appelle `review_member_invitation`. Le serveur n'obtient les données d'activation qu'après cette validation (`member_invitation_activation`), puis crée ou réutilise le compte Auth. `attach_invited_user` vérifie le courriel du compte et ne remplace jamais une identité existante.
+- Les tables d'invitations et de cartes ont une RLS et des droits explicites ; aucune écriture directe. Leur audit est masqué pour garder les empreintes hors du journal. La carte est destinée au pointage (0.4.0), jamais à l'authentification.

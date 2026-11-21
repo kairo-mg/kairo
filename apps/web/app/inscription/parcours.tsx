@@ -55,11 +55,11 @@ const CLE_CONNU = {
 
 const autreEglise = (s: Saisie) => (s.autre === "non" ? "none" : s.intention);
 
-export function Parcours({ eglise }: { eglise: string }) {
+export function Parcours({ eglise, invitedEmail }: { eglise: string; invitedEmail?: string }) {
   const t = useTranslations("fidele.inscription");
   const [etape, setEtape] = useState<"fiche" | "foyer" | "donnees">("fiche");
   const [foyer, setFoyer] = useState<Foyer>(FOYER_VIDE);
-  const [saisie, setSaisie] = useState<Saisie>(VIDE);
+  const [saisie, setSaisie] = useState<Saisie>({ ...VIDE, contact: invitedEmail ?? "" });
   const [erreurs, setErreurs] = useState<Partial<Record<Champ, string>>>({});
   const [accepte, setAccepte] = useState(false);
   const [refusConsentement, setRefusConsentement] = useState(false);
@@ -98,6 +98,14 @@ export function Parcours({ eglise }: { eglise: string }) {
     }
     setErreurs(trouvees);
   }
+
+  if (etat.etat === "validation")
+    return (
+      <div role="status" className="flex flex-col gap-4 pt-10">
+        <h1 className="text-display font-bold">{t("validation.title")}</h1>
+        <p className="text-item text-muted-foreground">{t("validation.text")}</p>
+      </div>
+    );
 
   if (etat.etat === "courriel") {
     return (

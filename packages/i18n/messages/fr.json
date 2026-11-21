@@ -180,6 +180,10 @@
       },
       "consentementParental": {
         "v1": "Je suis le parent ou le tuteur légal de ces enfants, et j'accepte que l'église conserve leur fiche pour les accompagner. Obligatoire pour un enfant de moins de 14 ans."
+      },
+      "validation": {
+        "title": "Votre demande a été reçue",
+        "text": "L’accueil doit encore valider votre inscription avant l’ouverture de votre compte. Il vous indiquera quand vous pourrez vous connecter avec votre courriel."
       }
     }
   },
@@ -695,6 +699,27 @@
       "caption": "À présenter à l’accueil",
       "qrAlt": "Code QR personnel pour le pointage",
       "print": "Imprimer la carte"
+    },
+    "memberInvitation": {
+      "title": "Inviter un fidèle",
+      "intro": "Le lien personnel reste valable 72 heures. La personne saisit sa fiche et donne son consentement avant toute création de compte.",
+      "email": "Courriel",
+      "validation": "Validation après saisie",
+      "noApproval": "Ouvrir le compte après le consentement",
+      "approval": "Attendre la validation de l’accueil",
+      "send": "Envoyer l’invitation",
+      "success": "Demande traitée.",
+      "emailSubject": "Votre invitation — {church}",
+      "emailBody": "{church} vous invite à créer votre fiche. Ce lien personnel est valable 72 heures : {link}",
+      "pendingTitle": "Invitations et validations",
+      "empty": "Aucune invitation.",
+      "approved": "Validation accordée.",
+      "waitingApproval": "Fiche saisie, compte en attente de validation.",
+      "waitingSubmission": "En attente de la saisie.",
+      "approve": "Valider et ouvrir le compte",
+      "revoke": "Annuler l’invitation",
+      "retryHelp": "La validation peut être relancée si la création du compte a échoué.",
+      "reviewFile": "Consulter la fiche avant validation"
     }
   }
 }
