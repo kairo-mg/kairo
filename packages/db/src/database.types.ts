@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "attendances": {
                   Row: {
-                    "archived_at": string | null,"church_id": string,"client_id": string | null,"community_id": string,"created_at": string,"id": string,"is_visitor": boolean,"method": string,"person_id": string,"recorded_at": string,"recorded_by": string | null,"service_id": string
+                    "archived_at": string | null,"church_id": string,"client_id": string | null,"community_id": string,"correction_reason": string | null,"created_at": string,"id": string,"is_visitor": boolean,"method": string,"person_id": string,"recorded_at": string,"recorded_by": string | null,"service_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"church_id": string,"client_id"?: string | null,"community_id": string,"created_at"?: string,"id"?: string,"is_visitor": boolean,"method": string,"person_id": string,"recorded_at"?: string,"recorded_by"?: string | null,"service_id": string
+                    "archived_at"?: string | null,"church_id": string,"client_id"?: string | null,"community_id": string,"correction_reason"?: string | null,"created_at"?: string,"id"?: string,"is_visitor": boolean,"method": string,"person_id": string,"recorded_at"?: string,"recorded_by"?: string | null,"service_id": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"church_id"?: string,"client_id"?: string | null,"community_id"?: string,"created_at"?: string,"id"?: string,"is_visitor"?: boolean,"method"?: string,"person_id"?: string,"recorded_at"?: string,"recorded_by"?: string | null,"service_id"?: string
+                    "archived_at"?: string | null,"church_id"?: string,"client_id"?: string | null,"community_id"?: string,"correction_reason"?: string | null,"created_at"?: string,"id"?: string,"is_visitor"?: boolean,"method"?: string,"person_id"?: string,"recorded_at"?: string,"recorded_by"?: string | null,"service_id"?: string
                   }
                   Relationships: [
                     {
@@ -505,6 +505,19 @@ isOneToOne: false
 "attach_invited_user":
 { Args: { "p_community": string,"p_invitation": string,"p_user": string }; Returns: undefined
                            },
+"attendance_services":
+{ Args: { "p_church": string }; Returns: {
+              "id": string,"is_open": boolean,"starts_at": string,"title": string
+            }[]
+                           },
+"attendance_summary":
+{ Args: { "p_church": string,"p_service": string }; Returns: Json
+                           },
+"attendance_visits":
+{ Args: { "p_church": string,"p_membership": string }; Returns: {
+              "church_name": string,"person_id": string,"visited_on": string
+            }[]
+                           },
 "auth_user_id_by_email":
 { Args: { "p_email": string }; Returns: string
                            },
@@ -570,6 +583,9 @@ isOneToOne: false
                            },
 "consume_recovery_code":
 { Args: { "p_code_hash": string,"p_user": string }; Returns: boolean
+                           },
+"correct_attendance":
+{ Args: { "p_church": string,"p_person": string,"p_present": boolean,"p_reason": string,"p_service": string }; Returns: string
                            },
 "create_first_invitation":
 { Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string }; Returns: string

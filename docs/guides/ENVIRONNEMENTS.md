@@ -40,6 +40,7 @@ Le fichier `apps/web/.env.example` (versionné) liste toutes les variables **san
 | `CONTROL_PLANE_TIMEOUT_MS` | Serveur | Délai maximal des appels au plan de contrôle (V01-22), facultatif |
 | `PREVIEW_COMMUNITY_HOST` | Serveur | **Preview seulement** : la communauté de test montrée par les adresses `*.vercel.app` du déploiement (V01-14) |
 | `DEV_FALLBACK_HOST` | Serveur | **Local seulement** : la communauté montrée sur `localhost:3000` et `127.0.0.1:3000` (V01-09). Ignorée hors de `NODE_ENV=development` et sur Vercel |
+| `DOCKER_HOST` | Outil local seulement | Variable système Docker facultative, utilisée par le test de charge des présences : vide ou socket Unix local uniquement ; une adresse TCP distante est refusée. Aucun réglage Vercel |
 
 `apps/web/.env.example` doit lister **chaque** variable de ce tableau, sous le même nom, et chaque variable lue par le code. Un secret y reste **toujours vide**. Un test de `pnpm test:scripts` (V01-16), lancé par la CI, le vérifie.
 

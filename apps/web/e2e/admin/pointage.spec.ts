@@ -199,6 +199,68 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     ).toBe(true);
     await welcome.getByRole("button", { name: "Confirmer le pointage", exact: true }).click();
     await expect(welcome.getByRole("status")).toHaveText("Présence enregistrée. Bon culte !");
+    // Une seconde page observe les agrégats sans rechargement lors d’une correction.
+    const observer = await welcomeContext.newPage();
+    await observer.goto(`${BASE}/admin/pointage?culte=${service}&q=Média`, {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(observer.getByTestId("attendance-total")).toHaveText("6");
+    await expect(observer.getByTestId("attendance-children")).toHaveText("3");
+    const live = welcome.getByRole("region", { name: "Présences en direct", exact: true });
+    await live.getByText("Corriger une présence", { exact: true }).click();
+    const removal = live
+      .locator("details")
+      .filter({
+        has: welcome.locator("summary").filter({ hasText: "Retirer la présence de Média Test" }),
+      })
+      .last();
+    await removal.locator("summary").click();
+    await removal.getByLabel("Motif de la correction").fill("Erreur de pointage (fictif)");
+    await removal.getByRole("button", { name: "Confirmer la correction", exact: true }).click();
+    await observer.bringToFront();
+    await expect(observer.getByTestId("attendance-total")).toHaveText("5");
+    await welcome.bringToFront();
+    const restoration = live
+      .locator("details")
+      .filter({
+        has: welcome.locator("summary").filter({ hasText: "Ajouter la présence de Média Test" }),
+      })
+      .last();
+    await restoration.locator("summary").click();
+    await restoration.getByLabel("Motif de la correction").fill("Présence vérifiée (fictif)");
+    await restoration.getByRole("button", { name: "Confirmer la correction", exact: true }).click();
+    await observer.bringToFront();
+    await expect(observer.getByTestId("attendance-total")).toHaveText("6");
+    await observer.route("**/admin/pointage**", (route) =>
+      route.request().method() === "POST" ? route.abort() : route.continue(),
+    );
+    await expect(
+      observer
+        .getByRole("alert")
+        .filter({ hasText: "Les présences en direct sont momentanément indisponibles" }),
+    ).toBeVisible({ timeout: 10000 });
+    await expect(observer.getByTestId("attendance-total")).toHaveCount(0);
+    await observer.unroute("**/admin/pointage**");
+    await expect(observer.getByTestId("attendance-total")).toHaveText("6", { timeout: 10000 });
+    for (const width of [360, 768, 1058]) {
+      await observer.setViewportSize({ width, height: 738 });
+      expect(
+        await observer.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      expect(
+        await observer
+          .getByRole("button", { name: "Rechercher", exact: true })
+          .evaluate((element) => element.getBoundingClientRect().height),
+      ).toBeGreaterThanOrEqual(44);
+      if (width === 360) await expect(observer).toHaveScreenshot("pointage-mobile.png");
+      if (width === 360)
+        expect(
+          await observer
+            .getByLabel("Rechercher un fidèle")
+            .evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
+        ).toBeGreaterThanOrEqual(16);
+    }
+    await observer.close();
     await welcome.evaluate(() =>
       Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
         configurable: true,
@@ -240,10 +302,16 @@ async function fakeCamera(page: Page, source: string) {
     const image = new Image();
     image.src = src;
     await image.decode();
+    // Des modules sur des pixels entiers évitent de flouter le QR dans la fausse caméra.
+    const svg = new DOMParser().parseFromString(atob(src.split(",")[1]!), "image/svg+xml");
+    const modules = Number(svg.documentElement.getAttribute("viewBox")?.trim().split(/\s+/)[2]);
+    if (!Number.isInteger(modules) || modules < 1) throw new Error("Format de QR fictif inattendu");
+    const size = modules * Math.max(1, Math.floor(400 / modules));
+    ctx.imageSmoothingEnabled = false;
     const paint = () => {
       ctx.fillStyle = "white";
       ctx.fillRect(0, 0, 640, 480);
-      ctx.drawImage(image, 160, 80, 320, 320);
+      ctx.drawImage(image, Math.floor((640 - size) / 2), Math.floor((480 - size) / 2), size, size);
     };
     paint();
     const stream = canvas.captureStream(10);

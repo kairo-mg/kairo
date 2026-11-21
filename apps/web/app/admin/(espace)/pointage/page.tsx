@@ -1,3 +1,5 @@
+import { LiveAttendance } from "./live-attendance";
+import { loadAttendanceSummary } from "./summary-actions";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -41,7 +43,7 @@ export default async function CheckinPage({
     )
   )
     notFound();
-  const { data: services } = await db.rpc("checkin_services", { p_church: church.id });
+  const { data: services } = await db.rpc("attendance_services", { p_church: church.id });
   const service =
     (services ?? []).find((item) => item.id === filters.data.serviceId) ??
     (!filters.data.serviceId ? services?.[0] : undefined);
@@ -58,6 +60,7 @@ export default async function CheckinPage({
     });
     if (!result.error && result.data) family = result.data;
   }
+  const summary = service ? await loadAttendanceSummary(service.id) : null;
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -67,15 +70,16 @@ export default async function CheckinPage({
             {church.name}
             {service ? ` · ${service.title}` : ""}
           </p>
+          {service && (
+            <Link
+              href={`/admin/qr?culte=${service.id}`}
+              className="inline-flex min-h-button items-center text-small text-primary underline"
+            >
+              {t("showQr")}
+            </Link>
+          )}
         </div>
-        {service && (
-          <Link
-            href={`/admin/qr?culte=${service.id}`}
-            className="inline-flex min-h-button items-center text-small text-primary underline"
-          >
-            {t("showQr")}
-          </Link>
-        )}
+        {service && <LiveAttendance key={service.id} serviceId={service.id} initial={summary} />}
       </header>
       <form className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-2 text-small font-semibold">
@@ -103,7 +107,7 @@ export default async function CheckinPage({
         <p className="text-item text-muted-foreground">{t("noService")}</p>
       ) : (
         <>
-          <CardScanner key={service.id} serviceId={service.id} />
+          {service.is_open && <CardScanner key={service.id} serviceId={service.id} />}
           <section className="flex flex-col gap-3">
             <h2 className="text-title font-bold">{t("manualTitle")}</h2>
             <p className="text-small text-muted-foreground">{t("manualHelp")}</p>
@@ -113,6 +117,7 @@ export default async function CheckinPage({
                 serviceId={service.id}
                 membershipId={params.fiche}
                 people={family}
+                canRecord={service.is_open}
               />
             )}
             {error && <p role="alert">{t("unavailable")}</p>}
@@ -124,7 +129,9 @@ export default async function CheckinPage({
                   href={`/admin/pointage?culte=${service.id}&q=${encodeURIComponent(query)}&fiche=${person.membership_id}`}
                   className="flex min-h-button items-center rounded-card border border-border bg-card p-4 text-item font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {person.first_name} {person.last_name}
+                  <span className="min-w-0 break-words">
+                    {person.first_name} {person.last_name}
+                  </span>
                 </Link>
               ))}
             </div>

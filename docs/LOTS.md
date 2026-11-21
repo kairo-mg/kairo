@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 21 novembre 2026, après la fusion du lot 8 (#96). Lot 9 en relecture (#97).*
+*Mis à jour le 21 novembre 2026, après la fusion du lot 8 (#96). Lot 9 fait (#97), lot 10 en relecture (#98).*
 
 ## Les règles d'un lot, en bref
 
@@ -16,11 +16,11 @@ L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 d�
 
 | | Tâches | Estimation |
 | --- | --- | --- |
-| Faites (0.0.0 à 0.4.0 en cours) | 73 | |
-| **Restantes jusqu'au pilote** | **93** (80 E, 13 S ou P) | **≈ 223 h** |
-| Lots restants | **30** (dont 3 lots facultatifs S) | |
+| Faites (0.0.0 à 0.4.0 en cours) | 76 | |
+| **Restantes jusqu'au pilote** | **90** (80 E, 13 S ou P) | **≈ 215 h** |
+| Lots restants | **29** (dont 3 lots facultatifs S) | |
 
-Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 9 à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 11, 27 et 32) rend le calendrier tenable.
+Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 10 à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 11, 27 et 32) rend le calendrier tenable.
 
 ## Lots faits
 
@@ -36,6 +36,7 @@ Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut te
 | 6b | 0.3.0 | V03-06, V03-07, V03-15 | #92 |
 | 7 🔒 | 0.4.0 | V04-01, V04-02, V04-14 | #94 |
 | 8 | 0.4.0 | V04-03, V04-04, V04-05 | #96 |
+| 9 | 0.4.0 | V04-06, V04-07, V04-08 | #97 |
 
 Avant le 19 novembre (passage aux lots), chaque tâche avait sa demande de fusion (#29 à #83).
 
@@ -49,7 +50,6 @@ La 0.3.0 a toutes ses tâches fusionnées ; sa clôture formelle reste à prépa
 
 | Lot | Thème | Tâches | Est. | Notes |
 | --- | --- | --- | --- | --- |
-| 9 | Pointage par l'accueil | V04-06 le parent coche ses enfants (E) · V04-07 scan de la carte QR (E) · V04-08 pointage manuel, foyer en un geste (E) | 8 h | S'appuie sur les foyers (6a) et la carte (6b) |
 | 10 | Suivi en direct | V04-10 présence dans une autre église (E) · V04-11 compteur en direct (E) · V04-12 correction journalisée (E) · V04-13 test de charge (S) | 7 h | |
 | 11 *(facultatif)* | Hors ligne | V04-09 pointage manuel hors ligne (S) | 5 h | Report proposé en 2027 |
 

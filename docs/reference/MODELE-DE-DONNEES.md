@@ -189,3 +189,11 @@ persons ────────────────────────
 - `record_member_card_attendance` exige accueil, pasteur ou super admin avec `aal2`, un module actif et un culte dans sa fenêtre ; seule l’empreinte du jeton est comparée. Une carte révoquée ne pointe pas. Une carte de la même communauté peut pointer une personne de passage dans l’église visitée. La carte n’authentifie jamais son titulaire.
 - Décision de Melki : l’accueil ne lit plus les lignes complètes des tiers dans `persons`, `memberships`, `households`, `household_members` ou leurs adhésions de groupe. Les droits personnels et ceux des autres rôles restent indépendants. `welcome_directory` projette seulement identifiants techniques, noms et contacts ; `checkin_household` fournit les noms du foyer et l’indicateur opérationnel « déjà présent », jamais une naissance.
 - `checkin_services` utilise l’heure SQL pour sélectionner les cultes accessibles ; `record_checkin_family` valide chaque personne du foyer avant tout écrit et conserve l’unicité et l’audit existants. Aucun droit d’écriture directe n’est ajouté.
+
+
+### Suivi des présences · lot 10
+
+- `attendance_visits(church, membership)` : projection minimale de passage pour l’église d’origine (personne, date dans son fuseau, nom de destination), bornée à 90 jours. Vérifie le périmètre de la fiche, le rattachement d’origine et les modules ; ne donne aucun accès aux lignes de destination. Accueil exclu conformément à la décision 25.
+- `attendance_summary(church, service)` : totaux actifs et noms nécessaires aux corrections. Les enfants sont les personnes inscrites comme enfants dans un foyer actif de la communauté ; ils sont compris dans le total. Membres et visiteurs sont distingués par `is_visitor`, calculé au pointage selon le rattachement à l’église.
+- `correct_attendance` : ajout, retrait par `archived_at`, restauration et motif obligatoire (3 à 500 caractères), avec rôle accueil/pasteur/super admin, `aal2` et module actif. Le déclencheur d’audit conserve avant/après, auteur et motif ; aucune écriture directe n’est accordée. `correction_reason` contient le dernier motif, les motifs précédents restent dans l’audit.
+- Le pointage par une nouvelle preuve valide peut restaurer la même ligne retirée. L’unicité personne/culte et la trace d’audit restent conservées. Tous les indicateurs « déjà enregistré » et les compteurs excluent les retraits.

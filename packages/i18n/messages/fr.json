@@ -825,15 +825,37 @@
       "cameraError": "La caméra ou la carte ne peut pas être utilisée. Vous pouvez rechercher la personne par son nom.",
       "cardRead": "Carte lue. Confirmez le pointage de son titulaire.",
       "confirmCard": "Confirmer le pointage",
-      "service": "Culte en cours",
+      "service": "Culte à consulter",
       "chooseService": "Choisir un culte",
-      "noService": "Aucun culte disponible pour le pointage.",
+      "noService": "Aucun culte disponible dans les 90 derniers jours ou en cours.",
       "showQr": "Afficher le QR du culte",
       "manualTitle": "Pointage manuel",
       "manualHelp": "Choisissez une personne, puis les membres de son foyer qui sont présents.",
       "refresh": "Mettre à jour le foyer",
       "assignTribe": "Tribu à attribuer",
       "chooseTribe": "Choisir une tribu"
+    },
+    "attendanceVisits": {
+      "title": "Présences de passage",
+      "visit": "Présence à {church} le {date}."
+    },
+    "attendanceLive": {
+      "title": "Présences en direct",
+      "total": "Présents",
+      "members": "Membres",
+      "visitors": "Visiteurs",
+      "children": "Enfants",
+      "countsHelp": "Les enfants sont compris dans le total. Membres et visiteurs selon leur rattachement à cette église.",
+      "corrections": "Corriger une présence",
+      "removePerson": "Retirer la présence de {name}",
+      "addPerson": "Ajouter la présence de {name}",
+      "reason": "Motif de la correction",
+      "auditHelp": "La correction, son motif et son auteur seront conservés dans le journal. Ne saisissez aucune information pastorale confidentielle.",
+      "confirm": "Confirmer la correction",
+      "saving": "Enregistrement…",
+      "recorded": "Correction enregistrée.",
+      "error": "La correction n’a pas pu être enregistrée. Vérifiez vos droits et réessayez.",
+      "unavailable": "Les présences en direct sont momentanément indisponibles. Réessayez dans quelques instants."
     }
   }
 }

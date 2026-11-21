@@ -158,3 +158,5 @@ export {
 
 export { cardCheckinSchema, familyCheckinSchema } from "./attendance";
 export { checkinFilterSchema } from "./attendance";
+export { attendanceCorrectionSchema, attendanceSummarySchema } from "./attendance";
+export type { AttendanceSummary } from "./attendance";

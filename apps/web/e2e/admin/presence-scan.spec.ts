@@ -183,7 +183,7 @@ async function createService(page: Page, name: string) {
   return service;
 }
 
-test("autre église : confirmation explicite de passage", async ({ page }, info) => {
+test("autre église : confirmation explicite de passage", async ({ page, browser }, info) => {
   test.skip(info.project.name !== "desktop", "modifie les données partagées sur un seul appareil");
   test.slow();
   await seConnecterAdmin(page, "multi@test.local");
@@ -206,6 +206,22 @@ test("autre église : confirmation explicite de passage", async ({ page }, info)
     await expect(page.getByRole("status")).toHaveText(
       "Votre présence est enregistrée. Bon culte !",
     );
+    const origin = await browser.newContext();
+    try {
+      const pastor = await origin.newPage();
+      await seConnecterAdmin(pastor, "pasteur@test.local");
+      await pastor.goto(
+        "http://vdh.localhost:3000/admin/fideles/ae000001-0000-4000-8000-000000000001",
+        { waitUntil: "domcontentloaded" },
+      );
+      await expect(
+        pastor.getByRole("heading", { name: "Présences de passage", exact: true }),
+      ).toBeVisible();
+      await expect(pastor.getByText(/Présence à Vases d'honneur Montréal le/)).toBeVisible();
+      await expect(pastor.getByText("Passage (fictif)", { exact: true })).toHaveCount(0);
+    } finally {
+      await origin.close();
+    }
   } finally {
     await page.goto("http://vdh.localhost:3000/admin/cultes", { waitUntil: "domcontentloaded" });
     const row = page
