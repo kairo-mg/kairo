@@ -61,7 +61,7 @@ select is_empty($$ select 1 from public.persons where community_id = '0a000000-0
 select tests.clear_authentication();
 
 select tests.authenticate_as('accueil@test.local');
-select is((select count(*)::int from public.persons where id::text like 'ad000000-%'), 9, 'accueil : les 9 fiches de Saint-Hyacinthe');
+select is((select count(*)::int from public.persons where id::text like 'ad000000-%'), 1, 'accueil : sa propre fiche complète seulement');
 select results_eq($$ select role::text from public.member_roles $$, array['welcome'], 'accueil : son propre rôle seulement');
 select is_empty($$ select 1 from public.persons where community_id = '0a000000-0000-4000-8000-000000000002' $$, 'accueil : aucune fiche de l''Église test');
 select tests.clear_authentication();

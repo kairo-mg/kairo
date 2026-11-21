@@ -535,6 +535,16 @@ isOneToOne: false
 "check_role_scope":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_scope_id": string,"p_scope_type": string }; Returns: undefined
                            },
+"checkin_household":
+{ Args: { "p_church": string,"p_membership": string,"p_service": string }; Returns: {
+              "already_recorded": boolean,"first_name": string,"last_name": string,"person_id": string
+            }[]
+                           },
+"checkin_services":
+{ Args: { "p_church": string }; Returns: {
+              "id": string,"starts_at": string,"title": string
+            }[]
+                           },
 "church_entry_slug":
 { Args: { "p_church": string }; Returns: string
                            },
@@ -554,6 +564,9 @@ isOneToOne: false
                            },
 "confirm_scanned_attendance":
 { Args: { "p_community": string,"p_scanned_at": string,"p_service": string,"p_slug": string,"p_user": string }; Returns: string
+                           },
+"confirm_scanned_family":
+{ Args: { "p_children"?: (string)[],"p_community": string,"p_scanned_at": string,"p_service": string,"p_slug": string,"p_user": string }; Returns: string
                            },
 "consume_recovery_code":
 { Args: { "p_code_hash": string,"p_user": string }; Returns: boolean
@@ -677,6 +690,12 @@ isOneToOne: false
 "record_attendance":
 { Args: { "p_client"?: string,"p_method"?: string,"p_person": string,"p_service": string }; Returns: string
                            },
+"record_checkin_family":
+{ Args: { "p_church": string,"p_membership": string,"p_people": (string)[],"p_service": string }; Returns: number
+                           },
+"record_member_card_attendance":
+{ Args: { "p_church": string,"p_service": string,"p_token": string }; Returns: string
+                           },
 "record_proven_attendance":
 { Args: { "p_actor": string,"p_person": string,"p_scanned_at": string,"p_service": string }; Returns: string
                            },
@@ -720,6 +739,11 @@ isOneToOne: false
 "save_service_type":
 { Args: { "p_church": string,"p_id"?: string,"p_name": string }; Returns: string
                            },
+"scanned_children":
+{ Args: { "p_community": string,"p_service": string,"p_slug": string,"p_user": string }; Returns: {
+              "already_recorded": boolean,"first_name": string,"last_name": string,"person_id": string
+            }[]
+                           },
 "scanned_service":
 { Args: { "p_community": string,"p_service": string,"p_slug": string,"p_user": string }; Returns: {
               "already_recorded": boolean,"church_name": string,"is_visitor": boolean,"service_title": string,"starts_at": string,"timezone": string
@@ -741,6 +765,11 @@ isOneToOne: false
                            },
 "update_church_settings":
 { Args: { "p_absence_threshold": number,"p_church": string,"p_dept_join_policy": string,"p_notes_retention_years": number }; Returns: undefined
+                           },
+"welcome_directory":
+{ Args: { "p_church": string,"p_membership"?: string,"p_query"?: string }; Returns: {
+              "email": string,"first_name": string,"last_name": string,"membership_id": string,"person_id": string,"phone": string
+            }[]
                            }
           }
           Enums: {

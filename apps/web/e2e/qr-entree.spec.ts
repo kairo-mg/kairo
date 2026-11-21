@@ -79,6 +79,10 @@ test("l'accueil affiche le QR de l'entrée, qui se renouvelle", async ({ page })
     await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
     // Le plein écran ne doit pas cacher l'avertissement d'inactivité de l'administration.
     await page.getByRole("button", { name: "Afficher en plein écran", exact: true }).click();
+    // L’entrée est asynchrone : avancer l’horloge avant sa fin peut ouvrir le plein écran après l’alerte.
+    await expect
+      .poll(() => page.evaluate(() => document.fullscreenElement?.tagName))
+      .toBe("FIGURE");
     await page.clock.fastForward("26:00");
     await expect(page.getByRole("alertdialog", { name: "Toujours là ?" })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);

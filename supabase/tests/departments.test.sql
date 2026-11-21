@@ -97,9 +97,11 @@ select results_eq(
 select ok(exists (select 1 from public.audit_log where table_name = 'group_members' and action = 'update' and after ->> 'status' = 'active'),
   'audit_log : la décision est journalisée');
 
+-- Connaître un UUID ne donne pas le droit de décider ; la lecture est aussi désormais fermée à l'accueil.
+select set_config('tests.refused_request',(select id::text from public.group_members where group_id='df000000-0000-4000-8000-000000000002' and status='pending'),true);
 select tests.authenticate_as('accueil@test.local');
 select throws_ok(
-  $$ select public.decide_department_request((select id from public.group_members where group_id = 'df000000-0000-4000-8000-000000000002' and status = 'pending'), true) $$,
+  $$ select public.decide_department_request(current_setting('tests.refused_request')::uuid, true) $$,
   '42501', null, 'l''accueil ne décide pas des adhésions');
 select tests.clear_authentication();
 

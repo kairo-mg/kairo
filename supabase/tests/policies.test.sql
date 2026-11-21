@@ -109,8 +109,8 @@ select results_eq($$ select id from public.persons $$, array['00000000-0000-0000
 -- 5. Accueil (f3) : les fiches de son église, pas les rôles des autres
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f3","role":"authenticated","aal":"aal2"}', true);
-select is((select count(*)::int from public.persons), 7, 'accueil : les 7 personnes de son église');
-select is((select count(*)::int from public.memberships), 7, 'accueil : les 7 appartenances de son église');
+select is((select count(*)::int from public.persons), 1, 'accueil : sa propre personne complète seulement');
+select is((select count(*)::int from public.memberships), 1, 'accueil : sa propre appartenance complète seulement');
 select is_empty($$ select 1 from public.persons where id in ('00000000-0000-0000-0000-0000000001f7', '00000000-0000-0000-0000-0000000001f8') $$,
   'accueil : ni l''autre église de sa communauté, ni l''autre communauté');
 select results_eq($$ select role::text from public.member_roles $$, array['welcome'], 'accueil : son rôle seulement, pas ceux des autres');

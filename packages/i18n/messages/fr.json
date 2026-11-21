@@ -215,7 +215,9 @@
       "recorded": "Votre présence est enregistrée. Bon culte !",
       "alreadyRecorded": "Votre présence est déjà enregistrée. Bon culte !",
       "expired": "Ce code a expiré ou ce culte est indisponible. Scannez le code affiché à l’écran.",
-      "unavailable": "L’enregistrement est momentanément indisponible. Veuillez réessayer."
+      "unavailable": "L’enregistrement est momentanément indisponible. Veuillez réessayer.",
+      "children": "Pointer aussi mes enfants",
+      "childAlreadyRecorded": "Présence déjà enregistrée"
     }
   },
   "admin": {
@@ -283,7 +285,8 @@
       "demandes": "Demandes d'adhésion",
       "fideles": "Fidèles",
       "qr": "QR de l'entrée",
-      "cultes": "Cultes"
+      "cultes": "Cultes",
+      "pointage": "Pointage accueil"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -798,6 +801,39 @@
       "separator": "·",
       "typeInUse": "Ce type est encore utilisé. Arrêtez ses séries avant de l’archiver.",
       "shortQr": "QR du culte"
+    },
+    "checkin": {
+      "title": "Pointage accueil",
+      "search": "Rechercher un fidèle",
+      "searchButton": "Rechercher",
+      "newcomer": "Nouveau venu",
+      "invitation": "Inviter un fidèle",
+      "unavailable": "Le service est momentanément indisponible. Veuillez réessayer.",
+      "empty": "Aucun nom ne correspond.",
+      "household": "Membres du foyer",
+      "already": "Déjà présent",
+      "selectHousehold": "Pointer tout le foyer",
+      "record": "Pointer la sélection",
+      "saving": "Enregistrement…",
+      "recorded": "Présence enregistrée. Bon culte !",
+      "error": "Pointage refusé. Vérifiez le culte, la carte ou la sélection, puis réessayez.",
+      "cameraTitle": "Scanner une carte QR",
+      "cameraHelp": "Activez la caméra, puis présentez la carte. Les images restent sur cet appareil.",
+      "cameraPreview": "Aperçu de la caméra pour lire la carte",
+      "startCamera": "Activer la caméra",
+      "stopCamera": "Arrêter la caméra",
+      "cameraError": "La caméra ou la carte ne peut pas être utilisée. Vous pouvez rechercher la personne par son nom.",
+      "cardRead": "Carte lue. Confirmez le pointage de son titulaire.",
+      "confirmCard": "Confirmer le pointage",
+      "service": "Culte en cours",
+      "chooseService": "Choisir un culte",
+      "noService": "Aucun culte disponible pour le pointage.",
+      "showQr": "Afficher le QR du culte",
+      "manualTitle": "Pointage manuel",
+      "manualHelp": "Choisissez une personne, puis les membres de son foyer qui sont présents.",
+      "refresh": "Mettre à jour le foyer",
+      "assignTribe": "Tribu à attribuer",
+      "chooseTribe": "Choisir une tribu"
     }
   }
 }

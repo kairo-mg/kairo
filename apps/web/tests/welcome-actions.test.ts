@@ -85,7 +85,9 @@ describe("carte personnelle", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
   it("produit le QR uniquement après autorisation SQL", async () => {
-    rpc.mockResolvedValue({ data: "jeton-opaque", error: null });
+    rpc
+      .mockResolvedValueOnce({ data: [{ membership_id: id }], error: null })
+      .mockResolvedValueOnce({ data: "jeton-opaque", error: null });
     expect(await issueMemberCard({ state: "ready" }, form({ membershipId: id }))).toMatchObject({
       state: "issued",
       image: expect.stringContaining("data:image/svg+xml;base64,"),

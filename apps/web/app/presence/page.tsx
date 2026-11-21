@@ -16,11 +16,14 @@ export default async function PresencePage() {
     journaliserException("presence.lecture", error, "scanned_service");
     return null;
   });
+  // La lecture dédiée ne renvoie que les noms : aucune date de naissance ne quitte le serveur.
+  const childrenResult = scan ? await scan.admin.rpc("scanned_children", scan.params) : null;
+  const children = childrenResult?.error ? null : (childrenResult?.data ?? []);
   return (
     <main className="mx-auto min-h-dvh w-full max-w-md px-5 pt-safe pb-safe">
       <div className="flex flex-col gap-4.5 py-6">
         <h1 className="text-display font-extrabold text-foreground">{t("title")}</h1>
-        {scan ? (
+        {scan && children !== null ? (
           <section
             className="flex flex-col gap-4 rounded-card border border-border bg-card p-5"
             aria-label={t("recognized")}
@@ -51,6 +54,7 @@ export default async function PresencePage() {
               </div>
             </div>
             <AttendanceConfirmation
+              childOptions={children}
               church={scan.service.church_name}
               visitor={scan.service.is_visitor}
               alreadyRecorded={scan.service.already_recorded}

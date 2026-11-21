@@ -10,15 +10,24 @@ export function AttendanceConfirmation({
   visitor,
   church,
   alreadyRecorded,
+  childOptions = [],
 }: {
   visitor: boolean;
   church: string;
   alreadyRecorded: boolean;
+  childOptions?: {
+    person_id: string;
+    first_name: string;
+    last_name: string;
+    already_recorded: boolean;
+  }[];
 }) {
   const t = useTranslations("fidele.presence");
   const [state, submit, pending] = useActionState(
     confirmAttendance,
-    alreadyRecorded ? "alreadyRecorded" : ("ready" as AttendanceState),
+    alreadyRecorded && !childOptions.some((child) => !child.already_recorded)
+      ? "alreadyRecorded"
+      : ("ready" as AttendanceState),
   );
   if (state !== "ready" && state !== "unavailable")
     return (
@@ -35,6 +44,30 @@ export function AttendanceConfirmation({
       )}
       {visitor && <p className="text-item text-foreground">{t("visitor", { church })}</p>}
       <input type="hidden" name="confirm" value="yes" />
+      {childOptions.length > 0 && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-item font-semibold text-foreground">{t("children")}</legend>
+          {childOptions.map((child) => (
+            <label
+              key={child.person_id}
+              className="flex min-h-button items-center gap-3 text-item text-foreground"
+            >
+              <input
+                type="checkbox"
+                name="children"
+                value={child.person_id}
+                disabled={pending || child.already_recorded}
+                defaultChecked={child.already_recorded}
+                className="size-5 accent-primary"
+              />
+              <span>
+                {child.first_name} {child.last_name}
+                {child.already_recorded ? ` · ${t("childAlreadyRecorded")}` : ""}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="flex flex-wrap gap-2">
         <Link
           href="/"

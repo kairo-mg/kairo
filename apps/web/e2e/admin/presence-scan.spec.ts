@@ -145,10 +145,17 @@ test("un QR photographié deux minutes plus tôt est refusé", async ({ page, co
 // Chaque scénario crée son propre culte, puis l’archive : aucun test ne dépend du pointage d’un autre.
 async function createService(page: Page, name: string) {
   const types = page.getByRole("heading", { name: "Types de cultes", exact: true }).locator("..");
-  await types.getByLabel("Nom du type").fill(name);
+  await types
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "Ajouter le type", exact: true }) })
+    .getByLabel("Nom du type")
+    .fill(name);
   await types.getByRole("button", { name: "Ajouter le type", exact: true }).click();
   const creation = page.getByRole("heading", { name: "Nouveau culte", exact: true }).locator("..");
   await creation.getByLabel("Titre", { exact: true }).fill(name);
+  await creation
+    .getByRole("combobox", { name: "Type de culte", exact: true })
+    .selectOption({ label: name });
   const local = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "America/Toronto",
     year: "numeric",

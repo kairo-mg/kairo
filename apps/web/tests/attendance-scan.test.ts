@@ -86,7 +86,7 @@ describe("preuve du scan et confirmation", () => {
       .mockResolvedValueOnce({ data: "attendance-id", error: null });
     expect(await confirmAttendance("ready", form())).toBe("recorded");
     expect(rpc).toHaveBeenLastCalledWith(
-      "confirm_scanned_attendance",
+      "confirm_scanned_family",
       expect.objectContaining({ p_user: "session-user", p_service: serviceId }),
     );
   });
@@ -115,4 +115,18 @@ describe("preuve du scan et confirmation", () => {
     rpc.mockRejectedValue(new Error("panne fictive"));
     expect(await confirmAttendance("ready", form())).toBe("unavailable");
   });
+});
+
+it("un parent déjà présent peut encore pointer un enfant autorisé", async () => {
+  rpc
+    .mockResolvedValueOnce({ data: [{ already_recorded: true }], error: null })
+    .mockResolvedValueOnce({ data: "record-id", error: null });
+  const f = new FormData();
+  f.set("confirm", "yes");
+  f.append("children", "ad000002-0000-4000-8000-000000000001");
+  expect(await confirmAttendance("ready", f)).toBe("recorded");
+  expect(rpc).toHaveBeenLastCalledWith(
+    "confirm_scanned_family",
+    expect.objectContaining({ p_children: ["ad000002-0000-4000-8000-000000000001"] }),
+  );
 });

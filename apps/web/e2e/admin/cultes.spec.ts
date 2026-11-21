@@ -21,10 +21,17 @@ test("créer huit occurrences, modifier un culte puis arrêter sa série", async
   await expect(page).toHaveScreenshot("admin-cultes-vide.png");
   const name = "Célébration (fictif)";
   const types = page.getByRole("heading", { name: "Types de cultes", exact: true }).locator("..");
-  await types.getByLabel("Nom du type").fill(name);
+  await types
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "Ajouter le type", exact: true }) })
+    .getByLabel("Nom du type")
+    .fill(name);
   await types.getByRole("button", { name: "Ajouter le type", exact: true }).click();
   const creation = page.getByRole("heading", { name: "Nouveau culte", exact: true }).locator("..");
   await creation.getByLabel("Titre", { exact: true }).fill(name);
+  await creation
+    .getByRole("combobox", { name: "Type de culte", exact: true })
+    .selectOption({ label: name });
   await creation.getByLabel("Date et heure", { exact: true }).fill("2027-03-07T10:00");
   await creation.getByLabel("Lieu", { exact: true }).fill("Salle (fictif)");
   await creation.getByRole("combobox", { name: "Répétition", exact: true }).selectOption("weekly");
@@ -61,10 +68,17 @@ test("le nouveau venu termine avec sa présence, puis peut terminer après vingt
   await page.goto("http://vdh.localhost:3000/admin/cultes");
   const name = `Inscription fictive ${Date.now()}`;
   const types = page.getByRole("heading", { name: "Types de cultes", exact: true }).locator("..");
-  await types.getByLabel("Nom du type").fill(name);
+  await types
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "Ajouter le type", exact: true }) })
+    .getByLabel("Nom du type")
+    .fill(name);
   await types.getByRole("button", { name: "Ajouter le type", exact: true }).click();
   const creation = page.getByRole("heading", { name: "Nouveau culte", exact: true }).locator("..");
   await creation.getByLabel("Titre", { exact: true }).fill(name);
+  await creation
+    .getByRole("combobox", { name: "Type de culte", exact: true })
+    .selectOption({ label: name });
   const local = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "America/Toronto",
     year: "numeric",
