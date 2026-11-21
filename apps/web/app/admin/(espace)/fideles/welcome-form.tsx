@@ -14,6 +14,7 @@ export function WelcomeForm() {
   const [state, submit, pending] = useActionState(createWelcomeMembership, {
     state: "ready",
   } as WelcomeState);
+  // Le résultat reste annoncé avant la navigation, qui appartient au client plutôt qu'à la Server Action.
   if (state.state === "created")
     return (
       <div role="status" className="flex flex-col gap-4">

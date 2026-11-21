@@ -17,6 +17,7 @@ export function MemberCard({
 }) {
   const t = useTranslations("admin.memberCard");
   const [state, submit, pending] = useActionState(issueMemberCard, { state: "ready" } as CardState);
+  // Écran et impression partagent le même contenu : le nom et le QR ne peuvent pas diverger entre les deux.
   const cardContent =
     state.state === "issued" ? (
       <>

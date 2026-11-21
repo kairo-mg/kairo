@@ -16,11 +16,13 @@ const subscribeDisplayMode = (notify: () => void) => {
   query.addEventListener("change", notify);
   return () => query.removeEventListener("change", notify);
 };
+// Safari sur iPhone expose aussi navigator.standalone : les deux mécanismes évitent une proposition inutile.
 const standaloneSnapshot = () =>
   window.matchMedia("(display-mode: standalone)").matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 export function InstallPrompt() {
+  // Le serveur ignore le mode du navigateur. Le snapshot serveur reste stable, puis React lit le mode réel.
   const standalone = useSyncExternalStore(subscribeDisplayMode, standaloneSnapshot, () => false);
   const t = useTranslations("fidele.install");
   const [offer, setOffer] = useState<InstallEvent | null>(null);
@@ -28,6 +30,7 @@ export function InstallPrompt() {
   const [help, setHelp] = useState(false);
   useEffect(() => {
     const capture = (event: Event) => {
+      // Conserver l'événement permet d'attendre le clic de la personne avant d'ouvrir la proposition native.
       event.preventDefault();
       setOffer(event as InstallEvent);
     };
@@ -62,6 +65,7 @@ export function InstallPrompt() {
           } catch {
             setHelp(true);
           } finally {
+            // Un événement d'installation ne se réutilise pas, même si la personne refuse la proposition.
             setOffer(null);
           }
         }}
