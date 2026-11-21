@@ -6,9 +6,14 @@ import { qrDeLEntree, type QrEntree } from "./actions";
 // V03-01 · Le QR de l'entrée, renouvelé à CHAQUE changement de fenêtre de 30 secondes (le serveur dit quand), et non à
 // intervalle fixe. Une demande qui échoue garde l'image précédente, qui reste valable jusqu'à une minute ; on réessaie
 // 5 secondes plus tard.
-type Props = { initial: Extract<QrEntree, { etat: "pret" }>; alt: string; aide: string };
+type Props = {
+  initial: Extract<QrEntree, { etat: "pret" }>;
+  alt: string;
+  aide: string;
+  serviceId?: string;
+};
 
-export function QrTournant({ initial, alt, aide }: Props) {
+export function QrTournant({ initial, alt, aide, serviceId }: Props) {
   const [qr, setQr] = useState(initial);
 
   useEffect(() => {
@@ -16,7 +21,7 @@ export function QrTournant({ initial, alt, aide }: Props) {
     let minuterie: ReturnType<typeof setTimeout>;
     const programmer = (dansMs: number) => {
       minuterie = setTimeout(async () => {
-        const suivant = await qrDeLEntree().catch(() => null);
+        const suivant = await qrDeLEntree(serviceId).catch(() => null);
         if (annule) return;
         if (suivant?.etat === "pret") {
           setQr(suivant);
@@ -31,7 +36,7 @@ export function QrTournant({ initial, alt, aide }: Props) {
       annule = true;
       clearTimeout(minuterie);
     };
-  }, [initial]);
+  }, [initial, serviceId]);
 
   return (
     <figure className="flex flex-col items-center gap-3">

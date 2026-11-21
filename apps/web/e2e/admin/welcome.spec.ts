@@ -4,7 +4,7 @@ import { seConnecterAdmin } from "./aides";
 const BASE = "http://vdh.localhost:3000";
 test("accueil : formulaire sans contact et carte imprimable", async ({ page }, info) => {
   await seConnecterAdmin(page, "accueil@test.local");
-  await page.goto(`${BASE}/admin/fideles/ajouter`);
+  await page.goto(`${BASE}/admin/fideles/ajouter`, { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Ajouter une fiche" })).toBeVisible();
   await expect(page.getByLabel("Courriel")).toHaveCount(0);
   await expect(page.getByLabel("Téléphone")).toHaveCount(0);

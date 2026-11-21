@@ -1,4 +1,9 @@
-import { isUsableQrSecret, verifyEntryCookie, type QrScope } from "@kairo/core";
+import {
+  isUsableQrSecret,
+  verifyEntryCookie,
+  verifyRegistrationCookie,
+  type QrScope,
+} from "@kairo/core";
 
 // V03-01 · La clé des jetons du QR tournant et du cookie d'entrée (QR_SIGNING_SECRET, serveur seulement). Absente ou trop
 // courte : null, et l'entrée par QR est fermée (fermé par défaut).
@@ -26,3 +31,19 @@ export async function lireEntree(
 // afficher la fin du parcours (l'action rafraîchit la page quand elle change un cookie).
 export const ENTREE_UTILISEE = "utilisee";
 export const ENTREE_UTILISEE_SECONDES = 10 * 60;
+
+// Créé uniquement à l'ouverture du formulaire avec une entrée encore valable. Il conserve l'heure du scan initial.
+export const COOKIE_INSCRIPTION = "kairo-inscription";
+export async function readRegistrationEntry(
+  entry: string | undefined,
+  continuation: string | undefined,
+  community: string,
+): Promise<QrScope | null> {
+  if (entry === ENTREE_UTILISEE) return null;
+  const fresh = await lireEntree(entry, community);
+  if (fresh) return fresh;
+  const secret = getQrSecret();
+  if (!secret) return null;
+  const scope = await verifyRegistrationCookie(secret, continuation, Date.now());
+  return scope?.community === community ? scope : null;
+}

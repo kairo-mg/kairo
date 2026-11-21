@@ -683,7 +683,11 @@ isOneToOne: false
 "register_newcomer":
 { Args: { "p_birth_date": string,"p_children"?: Json,"p_church": string,"p_consent_version": string,"p_email": string,"p_first_name": string,"p_heard_from": string,"p_last_name": string,"p_phone": string,"p_sex": string,"p_status": Database["public"]['Enums']["membership_status"],"p_user": string }; Returns: string
                            },
-
+"register_newcomer_with_attendance":
+{ Args: { "p_birth_date": string,"p_children"?: Json,"p_church": string,"p_consent_version": string,"p_email": string,"p_first_name": string,"p_heard_from": string,"p_last_name": string,"p_phone": string,"p_scanned_at"?: string,"p_service"?: string,"p_sex": string,"p_status": Database["public"]['Enums']["membership_status"],"p_user": string }; Returns: {
+              "attendance_recorded": boolean,"membership_id": string
+            }[]
+                           },
 "rename_group":
 { Args: { "p_group": string,"p_name": string,"p_type": string }; Returns: undefined
                            },

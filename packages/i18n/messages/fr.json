@@ -184,6 +184,13 @@
       "validation": {
         "title": "Votre demande a été reçue",
         "text": "L’accueil doit encore valider votre inscription avant l’ouverture de votre compte. Il vous indiquera quand vous pourrez vous connecter avec votre courriel."
+      },
+      "presence": {
+        "children": "Quels enfants sont présents à ce culte ?",
+        "child": "{name} est présent·e",
+        "recorded": "Votre présence à ce culte est enregistrée.",
+        "possible": "Si une nouvelle fiche a été créée et que le culte est en cours, votre présence est enregistrée. Sinon, connectez-vous puis scannez le code affiché pour pointer votre présence.",
+        "rescan": "Votre inscription est terminée. Scannez le code affiché pour pointer votre présence."
       }
     },
     "install": {

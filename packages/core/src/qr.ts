@@ -7,6 +7,7 @@
 
 export const QR_WINDOW_SECONDS = 30;
 export const ENTRY_COOKIE_SECONDS = 20 * 60;
+export const REGISTRATION_COOKIE_SECONDS = 60 * 60;
 // Une clé trop courte se devine : 32 caractères au moins, sinon tout est refusé (fermé par défaut)
 export const QR_SECRET_MIN_LENGTH = 32;
 
@@ -29,7 +30,7 @@ const g = globalThis as unknown as {
   TextEncoder: new () => { encode(texte: string): Uint8Array };
 };
 
-export type QrScope = { community: string; slug: string };
+export type QrScope = { community: string; slug: string; service?: string; scannedAt?: number };
 
 export function qrWindow(nowMs: number): number {
   return Math.floor(nowMs / 1000 / QR_WINDOW_SECONDS);
@@ -66,7 +67,14 @@ function egaux(a: string, b: string): boolean {
 
 // Le jeton d'une fenêtre : 32 caractères base64url (192 bits)
 export async function qrToken(secret: string, scope: QrScope, window: number): Promise<string> {
-  return (await hmac(secret, `qr:${scope.community}:${scope.slug}:${window}`)).slice(0, 32);
+  return (
+    await hmac(
+      secret,
+      scope.service
+        ? `qr-service:${scope.community}:${scope.slug}:${scope.service}:${window}`
+        : `qr:${scope.community}:${scope.slug}:${window}`,
+    )
+  ).slice(0, 32);
 }
 
 export async function verifyQrToken(
@@ -92,26 +100,69 @@ export async function verifyQrToken(
 }
 
 // Le cookie d'entrée : « communauté.slug.expiration.signature »
-export async function signEntryCookie(
+async function signScopeCookie(
   secret: string,
   scope: QrScope,
   nowMs: number,
+  purpose: "entree" | "inscription",
+  duration: number,
 ): Promise<string> {
-  const expiration = Math.floor(nowMs / 1000) + ENTRY_COOKIE_SECONDS;
-  const charge = `${scope.community}.${scope.slug}.${expiration}`;
-  return `${charge}.${await hmac(secret, `entree:${charge}`)}`;
+  const expiration = Math.floor(nowMs / 1000) + duration;
+  const charge = scope.service
+    ? `${scope.community}.${scope.slug}.${scope.service}.${Math.floor((scope.scannedAt ?? nowMs) / 1000)}.${expiration}`
+    : `${scope.community}.${scope.slug}.${expiration}`;
+  return `${charge}.${await hmac(secret, `${purpose}:${charge}`)}`;
 }
 
-export async function verifyEntryCookie(
+async function verifyScopeCookie(
   secret: string,
   value: string | null | undefined,
   nowMs: number,
+  purpose: "entree" | "inscription",
 ): Promise<QrScope | null> {
   if (!isUsableQrSecret(secret) || typeof value !== "string") return null;
   const morceaux = value.split(".");
+  if (morceaux.length === 6) {
+    const [community, slug, service, scanned, expiration, signature] = morceaux as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(service) ||
+      !/^\d{1,12}$/.test(scanned) ||
+      !/^\d{1,12}$/.test(expiration) ||
+      Number(expiration) * 1000 <= nowMs ||
+      Number(scanned) * 1000 > nowMs
+    )
+      return null;
+    const expected = await hmac(
+      secret,
+      `${purpose}:${community}.${slug}.${service}.${scanned}.${expiration}`,
+    );
+    return egaux(signature, expected)
+      ? { community, slug, service, scannedAt: Number(scanned) * 1000 }
+      : null;
+  }
   if (morceaux.length !== 4) return null;
   const [community, slug, expiration, signature] = morceaux as [string, string, string, string];
   if (!/^\d{1,12}$/.test(expiration) || Number(expiration) * 1000 <= nowMs) return null;
-  const attendue = await hmac(secret, `entree:${community}.${slug}.${expiration}`);
+  const attendue = await hmac(secret, `${purpose}:${community}.${slug}.${expiration}`);
   return egaux(signature, attendue) ? { community, slug } : null;
 }
+
+// Deux signatures distinctes : le droit de terminer une inscription ne renouvelle pas la preuve de présence.
+export const signEntryCookie = (secret: string, scope: QrScope, now: number) =>
+  signScopeCookie(secret, scope, now, "entree", ENTRY_COOKIE_SECONDS);
+export const verifyEntryCookie = (secret: string, value: string | null | undefined, now: number) =>
+  verifyScopeCookie(secret, value, now, "entree");
+export const signRegistrationCookie = (secret: string, scope: QrScope, now: number) =>
+  signScopeCookie(secret, scope, now, "inscription", REGISTRATION_COOKIE_SECONDS);
+export const verifyRegistrationCookie = (
+  secret: string,
+  value: string | null | undefined,
+  now: number,
+) => verifyScopeCookie(secret, value, now, "inscription");

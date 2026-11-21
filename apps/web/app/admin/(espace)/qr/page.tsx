@@ -17,11 +17,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function QrPage() {
+export default async function QrPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ culte?: string }>;
+}) {
   const autorite = await getActiveChurchAuthority();
   if (autorite === null) redirect("/admin/connexion");
   const t = await getTranslations("admin.qr");
-  const qr = await qrDeLEntree();
+  const { culte } = await searchParams;
+  const qr = await qrDeLEntree(culte);
 
   return (
     <>
@@ -31,6 +36,7 @@ export default async function QrPage() {
         {qr.etat === "pret" ? (
           <QrTournant
             initial={qr}
+            serviceId={culte}
             alt={t("image", { eglise: autorite.eglise.name })}
             aide={t("renouvele")}
           />

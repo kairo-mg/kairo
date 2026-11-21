@@ -145,3 +145,8 @@ export {
 } from "./services";
 export { attendanceSchema, ATTENDANCE_PROOF_SECONDS, isAttendanceProofFresh } from "./attendance";
 
+export {
+  signRegistrationCookie,
+  verifyRegistrationCookie,
+  REGISTRATION_COOKIE_SECONDS,
+} from "./qr";

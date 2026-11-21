@@ -1,10 +1,25 @@
 "use server";
 
-import { inscriptionSchema, originFromHost, hashInvitationToken } from "@kairo/core";
+import {
+  inscriptionSchema,
+  signRegistrationCookie,
+  REGISTRATION_COOKIE_SECONDS,
+  originFromHost,
+  hashInvitationToken,
+  isAttendanceProofFresh,
+} from "@kairo/core";
 import { cookies, headers } from "next/headers";
 import { getCurrentCommunity } from "../../lib/community";
 import { journaliser, journaliserErreur, journaliserException } from "../../lib/journal";
-import { COOKIE_ENTREE, ENTREE_UTILISEE, ENTREE_UTILISEE_SECONDES, lireEntree } from "../../lib/qr";
+import {
+  COOKIE_ENTREE,
+  COOKIE_INSCRIPTION,
+  getQrSecret,
+  readRegistrationEntry,
+  ENTREE_UTILISEE,
+  ENTREE_UTILISEE_SECONDES,
+  lireEntree,
+} from "../../lib/qr";
 import {
   MEMBER_INVITATION_COOKIE,
   activateMemberInvitation,
@@ -29,8 +44,8 @@ import { getServerSupabase } from "../../lib/supabase/server";
 
 export type EtatInscription =
   | { etat: "saisie"; erreur?: "formulaire" | "mineur" | "entree" | "technique" }
-  | { etat: "courriel"; email: string }
-  | { etat: "sansCourriel" }
+  | { etat: "courriel"; email: string; presence?: "possible" | "rescan" }
+  | { etat: "sansCourriel"; presence?: "recorded" | "rescan" }
   | { etat: "validation" };
 
 // Un scan, une inscription : le cookie d'entrée devient la marque « utilisée » (lib/qr.ts), qui n'ouvre plus rien
@@ -38,6 +53,7 @@ function consommerEntree(
   jar: Awaited<ReturnType<typeof cookies>>,
   entetes: Awaited<ReturnType<typeof headers>>,
 ) {
+  jar.delete(COOKIE_INSCRIPTION);
   jar.set(COOKIE_ENTREE, ENTREE_UTILISEE, {
     path: "/",
     httpOnly: true,
@@ -93,7 +109,11 @@ export async function inscrire(
     headers(),
   ]);
   if (community === null) return { etat: "saisie", erreur: "entree" };
-  const entree = await lireEntree(jar.get(COOKIE_ENTREE)?.value, community.id);
+  const entree = await readRegistrationEntry(
+    jar.get(COOKIE_ENTREE)?.value,
+    jar.get(COOKIE_INSCRIPTION)?.value,
+    community.id,
+  );
   if (entree === null) return { etat: "saisie", erreur: "entree" };
 
   let etape = "cle_secrete";
@@ -146,8 +166,8 @@ export async function inscrire(
       return { etat: "courriel", email: fiche.email! };
     }
 
-    const enregistrer = (utilisateur: string | null) =>
-      admin.rpc("register_newcomer", {
+    const enregistrer = async (utilisateur: string | null) => {
+      const params = {
         p_church: eglise,
         // Pas de compte (téléphone seulement) : la fonction accepte null (types générés trop stricts)
         p_user: utilisateur as string,
@@ -162,19 +182,55 @@ export async function inscrire(
         p_consent_version: fiche.consentVersion,
         // V03-05 : les enfants, dans la MÊME transaction que le parent (tout ou rien), avec son consentement
         p_children: fiche.enfants.map((e) => ({ first_name: e.prenom, birth_date: e.naissance })),
+      };
+
+      if (!entree.service) return admin.rpc("register_newcomer", params);
+      const result = await admin.rpc("register_newcomer_with_attendance", {
+        ...params,
+        p_children: fiche.enfants.map((child) => ({
+          first_name: child.prenom,
+          birth_date: child.naissance,
+          present: child.present,
+        })),
+        p_service: entree.service,
+        p_scanned_at:
+          entree.scannedAt === undefined ? undefined : new Date(entree.scannedAt).toISOString(),
       });
+      return {
+        data: result.data?.[0]?.membership_id ?? null,
+        error: result.error,
+        presence: result.data?.[0]?.attendance_recorded ?? false,
+      };
+    };
+    // Avec un courriel, le message ne doit pas révéler si une fiche existait déjà.
+    const publicPresence = entree.service
+      ? entree.scannedAt !== undefined && isAttendanceProofFresh(entree.scannedAt, Date.now())
+        ? ("possible" as const)
+        : ("rescan" as const)
+      : undefined;
 
     // Téléphone seulement : la fiche, sans compte (la connexion par texto arrive plus tard ; l'accueil aide)
     if (fiche.email === null) {
       etape = "fiche_sans_courriel";
-      const { error } = await enregistrer(null);
+      const result = await enregistrer(null);
+      const { error } = result;
       if (error !== null) {
         journaliserErreur("inscription.fiche_refusee", error, etape);
         return { etat: "saisie", erreur: "technique" };
       }
       consommerEntree(jar, entetes);
       journaliser("inscription.fiche_creee");
-      return { etat: "sansCourriel" };
+      return {
+        etat: "sansCourriel",
+        ...(entree.service
+          ? {
+              presence:
+                "presence" in result && result.presence
+                  ? ("recorded" as const)
+                  : ("rescan" as const),
+            }
+          : {}),
+      };
     }
 
     // Avec un courriel : un compte existe-t-il déjà ?
@@ -225,9 +281,34 @@ export async function inscrire(
       if (error !== null) journaliser("inscription.envoi_code", error);
     }
     consommerEntree(jar, entetes);
-    return { etat: "courriel", email: fiche.email };
+    return {
+      etat: "courriel",
+      email: fiche.email,
+      ...(publicPresence ? { presence: publicPresence } : {}),
+    };
   } catch (erreur) {
     journaliserException("inscription.exception", erreur, etape);
     return { etat: "saisie", erreur: "technique" };
   }
+}
+
+// Le formulaire demande sa continuation pendant que l'entrée de vingt minutes est encore valide.
+// Aucun écrit en base et aucune prolongation de l'heure du scan : une présence tardive reste refusée.
+export async function beginRegistration(): Promise<void> {
+  const [community, jar, requestHeaders] = await Promise.all([
+    getCurrentCommunity(),
+    cookies(),
+    headers(),
+  ]);
+  const secret = getQrSecret();
+  if (!community || !secret || jar.get(COOKIE_INSCRIPTION)?.value) return;
+  const entry = await lireEntree(jar.get(COOKIE_ENTREE)?.value, community.id);
+  if (!entry?.service || jar.get(MEMBER_INVITATION_COOKIE)?.value) return;
+  jar.set(COOKIE_INSCRIPTION, await signRegistrationCookie(secret, entry, Date.now()), {
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: originFromHost(requestHeaders.get("host"))?.startsWith("https://") ?? true,
+    maxAge: REGISTRATION_COOKIE_SECONDS,
+  });
 }
