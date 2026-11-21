@@ -4,7 +4,12 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../lib/auth";
 import { getCurrentCommunity } from "../../lib/community";
-import { COOKIE_ENTREE, ENTREE_UTILISEE, lireEntree } from "../../lib/qr";
+import {
+  COOKIE_ENTREE,
+  ENTREE_UTILISEE,
+  COOKIE_INSCRIPTION,
+  readRegistrationEntry,
+} from "../../lib/qr";
 import { MEMBER_INVITATION_COOKIE, readMemberInvitation } from "../../lib/member-invitations";
 import { Parcours } from "./parcours";
 
@@ -28,8 +33,12 @@ export default async function InscriptionPage() {
   // La marque « utilisée » garde la page ouverte pour la fin du parcours ; une nouvelle inscription exige un nouveau scan
   // (l'action la refuse).
   const valeur = jar.get(COOKIE_ENTREE)?.value;
-  if (valeur !== ENTREE_UTILISEE && (await lireEntree(valeur, community.id)) === null)
-    redirect("/entree");
+  const entree = await readRegistrationEntry(
+    valeur,
+    jar.get(COOKIE_INSCRIPTION)?.value,
+    community.id,
+  );
+  if (valeur !== ENTREE_UTILISEE && entree === null) redirect("/entree");
 
   const invitationToken = jar.get(MEMBER_INVITATION_COOKIE)?.value;
   const invitation = invitationToken
@@ -38,7 +47,11 @@ export default async function InscriptionPage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-safe pb-safe">
       <div className="flex flex-col gap-4.5 py-6">
-        <Parcours eglise={community.name} invitedEmail={invitation?.email} />
+        <Parcours
+          eglise={community.name}
+          invitedEmail={invitation?.email}
+          serviceEntry={!!entree?.service && !invitation}
+        />
       </div>
     </main>
   );

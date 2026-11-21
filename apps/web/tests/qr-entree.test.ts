@@ -107,3 +107,31 @@ describe("qrDeLEntree", () => {
     expect(await qrDeLEntree()).toEqual({ etat: "indisponible" });
   });
 });
+
+it("un QR de culte retient le culte et l'heure du scan sans écrire en base", async () => {
+  const service = "ed000000-0000-4000-8000-000000000003";
+  const token = await qrToken(SECRET, { ...SCOPE, service }, qrWindow(Date.now()));
+  const url = `http://vdh.localhost:3000/c/${SCOPE.slug}?t=${token}&service=${service}`;
+  const result = await GET(new NextRequest(url, { headers: { host: "vdh.localhost:3000" } }), {
+    params: Promise.resolve({ churchSlug: SCOPE.slug }),
+  });
+  expect(result.headers.get("location")).toBe("/entree");
+  expect(
+    await verifyEntryCookie(SECRET, result.cookies.get("kairo-entree")?.value, Date.now()),
+  ).toMatchObject({ ...SCOPE, service });
+  expect(getServerSupabase).not.toHaveBeenCalled();
+});
+it("refuse un culte invalide sans consulter la base", async () => {
+  const result = await GET(
+    new NextRequest(`http://vdh.localhost:3000/c/${SCOPE.slug}?service=faux&t=faux`, {
+      headers: { host: "vdh.localhost:3000" },
+    }),
+    { params: Promise.resolve({ churchSlug: SCOPE.slug }) },
+  );
+  expect(result.headers.get("location")).toBe("/entree?raison=scan");
+  expect(getServerSupabase).not.toHaveBeenCalled();
+});
+it("un identifiant de culte invalide est refusé avant le dessin du QR", async () => {
+  expect(await qrDeLEntree("faux")).toEqual({ etat: "refuse" });
+  expect(rpc).not.toHaveBeenCalled();
+});

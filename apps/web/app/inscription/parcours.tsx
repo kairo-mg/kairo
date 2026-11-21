@@ -7,9 +7,16 @@ import { Input } from "@kairo/ui/components/input";
 import { cn } from "@kairo/ui/lib/utils";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { FormulaireConnexion } from "../(auth)/connexion/formulaire-connexion";
-import { inscrire, type EtatInscription } from "./actions";
+import { beginRegistration, inscrire, type EtatInscription } from "./actions";
 import { EtapeFoyer, FOYER_VIDE, foyerAEnvoyer, type Foyer } from "./etape-foyer";
 import { InstallPrompt } from "./install-prompt";
 import { Etapes } from "./etapes";
@@ -56,16 +63,32 @@ const CLE_CONNU = {
 
 const autreEglise = (s: Saisie) => (s.autre === "non" ? "none" : s.intention);
 
-export function Parcours({ eglise, invitedEmail }: { eglise: string; invitedEmail?: string }) {
+export function Parcours({
+  eglise,
+  invitedEmail,
+  serviceEntry = false,
+}: {
+  eglise: string;
+  invitedEmail?: string;
+  serviceEntry?: boolean;
+}) {
   const t = useTranslations("fidele.inscription");
   const [etape, setEtape] = useState<"fiche" | "foyer" | "donnees">("fiche");
   const [foyer, setFoyer] = useState<Foyer>(FOYER_VIDE);
   const [saisie, setSaisie] = useState<Saisie>({ ...VIDE, contact: invitedEmail ?? "" });
   const [erreurs, setErreurs] = useState<Partial<Record<Champ, string>>>({});
+  const [presentChildren, setPresentChildren] = useState<Set<number>>(new Set());
   const [accepte, setAccepte] = useState(false);
   const [refusConsentement, setRefusConsentement] = useState(false);
   const [etat, envoyer, enCours] = useActionState(inscrire, ETAT_INITIAL);
   const titre = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (serviceEntry)
+      startTransition(() => {
+        void beginRegistration();
+      });
+  }, [serviceEntry]);
 
   // Le titre de l'étape reçoit le focus quand l'étape change (lecteurs d'écran)
   useEffect(() => {
@@ -122,6 +145,11 @@ export function Parcours({ eglise, invitedEmail }: { eglise: string; invitedEmai
         <p className="text-item leading-normal text-muted-foreground">
           {t("fin.texteCourriel", { prenom: saisie.prenom.trim(), eglise })}
         </p>
+        {etat.presence && (
+          <p role="status" className="text-item text-muted-foreground">
+            {t(`presence.${etat.presence}`)}
+          </p>
+        )}
         <FormulaireConnexion eglise={eglise} etatInitial={{ etape: "code", email: etat.email }} />
         <InstallPrompt />
       </>
@@ -142,6 +170,7 @@ export function Parcours({ eglise, invitedEmail }: { eglise: string; invitedEmai
         </h1>
         <p className="text-center text-item leading-normal text-muted-foreground">
           {t("fin.texteSansCourriel")}
+          {etat.presence && <> {t(`presence.${etat.presence}`)}</>}
         </p>
         <InstallPrompt />
       </div>
@@ -343,7 +372,14 @@ export function Parcours({ eglise, invitedEmail }: { eglise: string; invitedEmai
       <>
         {enTete}
         {titreEtape(t("foyer.titre"))}
-        <EtapeFoyer foyer={foyer} onChange={setFoyer} onContinuer={() => setEtape("donnees")} />
+        <EtapeFoyer
+          foyer={foyer}
+          onChange={(value) => {
+            setFoyer(value);
+            setPresentChildren(new Set());
+          }}
+          onContinuer={() => setEtape("donnees")}
+        />
       </>
     );
   }
@@ -380,7 +416,38 @@ export function Parcours({ eglise, invitedEmail }: { eglise: string; invitedEmai
         <input type="hidden" name="connu" value={saisie.connu} />
         <input type="hidden" name="autreEglise" value={autreEglise(saisie)} />
         <input type="hidden" name="version" value={CONSENT_VERSION} />
-        <input type="hidden" name="enfants" value={JSON.stringify(envoi.enfants)} />
+        <input
+          type="hidden"
+          name="enfants"
+          value={JSON.stringify(
+            envoi.enfants.map((child, index) => ({
+              ...child,
+              ...(serviceEntry ? { present: presentChildren.has(index) } : {}),
+            })),
+          )}
+        />
+        {serviceEntry && envoi.enfants.length > 0 && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-item font-semibold">{t("presence.children")}</legend>
+            {envoi.enfants.map((child, index) => (
+              <label key={index} className="flex min-h-11 items-center gap-2 text-small">
+                <input
+                  type="checkbox"
+                  checked={presentChildren.has(index)}
+                  onChange={(event) =>
+                    setPresentChildren((previous) => {
+                      const next = new Set(previous);
+                      if (event.target.checked) next.add(index);
+                      else next.delete(index);
+                      return next;
+                    })
+                  }
+                />
+                {t("presence.child", { name: child.prenom })}
+              </label>
+            ))}
+          </fieldset>
+        )}
         <input type="hidden" name="consentementParental" value={envoi.consentementParental} />
         <label className="flex items-start gap-3 text-item text-foreground">
           <input

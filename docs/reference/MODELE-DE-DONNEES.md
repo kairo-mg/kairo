@@ -56,9 +56,10 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 
 | Table | Colonnes clés | Lecteurs |
 | --- | --- | --- |
-| `service_types` | `name`, `archived_at` | Tous |
-| `services` | `service_type_id`, `title`, `starts_at`, `ends_at`, `audience`, `audience_id`, `recurrence_rule`, `location`, `reminder` | Selon l'audience |
-| `attendances` | `service_id`, `person_id`, `method`, `is_visitor`, `recorded_by`, `recorded_at`, `client_id` · **unique** (`service_id`, `person_id`) | La personne ; son responsable de tribu ; pasteur ; accueil pour le pointage |
+| `service_types` | `name`, `archived_at` | Membres de l’église, module Présences ou Agenda actif |
+| `service_schedules` | `service_type_id`, `title`, `local_start` (heure civile), `duration_minutes`, `audience`, `audience_id`, `recurrence_rule`, `location`, `archived_at` | Pasteur et super admin avec `aal2`, module Présences ou Agenda actif |
+| `services` | `service_type_id`, `title`, `starts_at`, `ends_at`, `audience`, `audience_id`, `recurrence_rule`, `location`, `schedule_id`, `occurrence_at`, `archived_at` | Selon l’audience ; accueil, pasteur, super admin avec `aal2` |
+| `attendances` | `service_id`, `person_id`, `method`, `is_visitor`, `recorded_by`, `recorded_at`, `client_id`, `archived_at` · **unique** (`service_id`, `person_id`) et (`church_id`, `client_id`) | La personne et le responsable de son foyer ; responsable de sa tribu ; pasteur, super admin et accueil avec `aal2` ; module Présences actif |
 
 ## Suivi et statuts (0.5.0)
 
@@ -165,3 +166,14 @@ persons ────────────────────────
 - `submit_member_invitation` (serveur seulement) consomme le lien et crée la fiche consentie sans compte, dans une transaction. Le courriel vient de l'invitation, jamais du formulaire. Si une fiche porte déjà ce courriel dans la communauté, aucune nouvelle fiche n'est créée.
 - Si `requires_approval`, l'accueil examine la fiche puis appelle `review_member_invitation`. Le serveur n'obtient les données d'activation qu'après cette validation (`member_invitation_activation`), puis crée ou réutilise le compte Auth. `attach_invited_user` vérifie le courriel du compte et ne remplace jamais une identité existante.
 - Les tables d'invitations et de cartes ont une RLS et des droits explicites ; aucune écriture directe. Leur audit est masqué pour garder les empreintes hors du journal. La carte est destinée au pointage (0.4.0), jamais à l'authentification.
+
+
+## Cultes et présences (lot 7)
+
+- `save_service_type`, `archive_service_type`, `save_service`, `archive_service` : écritures réservées au pasteur et au super admin avec `aal2`. Aucun droit d’écriture directe pour `authenticated`. Chaque nouvelle table a RLS, `GRANT SELECT` explicite et audit. Les publics de groupe sont vérifiés dans la même église.
+- `service_schedules` garde l’heure locale de la série ; `generate_service_occurrences` matérialise 56 jours, au moment de la création puis chaque jour à 03:15 UTC (`pg_cron`, propriétaire seulement). La conversion utilise le fuseau de l’église. Une heure inexistante au printemps est ignorée ; une heure répétée en automne produit une seule occurrence selon PostgreSQL. Un jour absent du mois (31 février) est ignoré.
+- Modifier un culte ne modifie que cette occurrence. Archiver une occurrence ne la fait pas recréer ; arrêter une série archive ses occurrences futures et conserve l’historique. Les types utilisés par une série active ne s’archivent pas.
+- `record_attendance` : pointage manuel par accueil, pasteur, super admin ou responsable pour sa tribu. Les méthodes de scan ne sont jamais acceptées sur cette RPC de session. `record_proven_attendance` est réservé au serveur : soi-même ou un enfant de son foyer, scan strictement inférieur à vingt minutes, culte de −1 h à +3 h. Le statut visiteur est calculé dans la base.
+- `register_newcomer_with_attendance` crée la fiche consentie, le foyer et les présences dans une transaction. Seuls les enfants explicitement cochés sont pointés. Sans preuve, hors fenêtre ou module inactif, la fiche est créée sans présence. Le chemin historique `register_newcomer` délègue à cette même implémentation sans preuve ; les invitations ne pointent jamais une présence.
+- L’entrée conserve un cookie signé de vingt minutes. Un formulaire déjà ouvert depuis un QR de culte peut recevoir une continuation signée distincte d’une heure (accord de Melki) ; elle garde l’heure du scan initial et ne renouvelle pas la preuve physique. La continuation est retirée après l’inscription ; la marque d’entrée « utilisée » garde la page de bienvenue ouverte sans permettre de nouvel envoi. Le message par courriel reste identique pour une adresse nouvelle ou connue.
+- Les modules restent réglés par communauté, comme avant ce lot ; le choix communauté/église, le report des tâches S et les champs de fiche visibles par l’accueil restent à décider.

@@ -65,15 +65,17 @@ export const etapeIdentiteSchema = z
 // réglage de l'église), sans compte, inscrits avec le consentement du parent. Prénom et date de naissance : ils prennent
 // le nom du parent (l'accueil corrige si besoin). La date complète, pas l'année seule : l'autonomie se compte au jour près.
 export const MAX_ENFANTS = 10;
-const enfantSchema = z.object({ prenom: nom, naissance: z.iso.date() }).superRefine((v, ctx) => {
-  const age = ageAu(v.naissance, new Date());
-  if (age < 0 || v.naissance < "1900-01-01") {
-    ctx.addIssue({ code: "custom", path: ["naissance"], message: "naissance" });
-  } else if (age >= AGE_AUTONOMIE) {
-    // À partir de 14 ans, le jeune s'inscrit lui-même
-    ctx.addIssue({ code: "custom", path: ["naissance"], message: "autonome" });
-  }
-});
+const enfantSchema = z
+  .object({ prenom: nom, naissance: z.iso.date(), present: z.boolean().optional() })
+  .superRefine((v, ctx) => {
+    const age = ageAu(v.naissance, new Date());
+    if (age < 0 || v.naissance < "1900-01-01") {
+      ctx.addIssue({ code: "custom", path: ["naissance"], message: "naissance" });
+    } else if (age >= AGE_AUTONOMIE) {
+      // À partir de 14 ans, le jeune s'inscrit lui-même
+      ctx.addIssue({ code: "custom", path: ["naissance"], message: "autonome" });
+    }
+  });
 export const etapeFoyerSchema = z
   .object({
     enfants: z.array(enfantSchema).max(MAX_ENFANTS).default([]),
@@ -110,7 +112,11 @@ export const inscriptionSchema = z
       connu: identite.connu,
       statut: identite.autreEglise === "passing" ? ("visitor" as const) : ("newcomer" as const),
       consentVersion: CONSENT_VERSION,
-      enfants: foyer.enfants.map((e) => ({ prenom: e.prenom, naissance: e.naissance })),
+      enfants: foyer.enfants.map((e) => ({
+        prenom: e.prenom,
+        naissance: e.naissance,
+        ...(e.present !== undefined ? { present: e.present } : {}),
+      })),
     };
   });
 export type Inscription = z.infer<typeof inscriptionSchema>;

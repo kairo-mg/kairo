@@ -135,3 +135,18 @@ export {
 export type { Inscription } from "./inscription";
 export { welcomeMembershipSchema } from "./welcome";
 export { memberInvitationSchema, memberInvitationReviewSchema } from "./member-invitations";
+export {
+  serviceIdSchema,
+  serviceSchema,
+  serviceTypeSchema,
+  serviceArchiveSchema,
+  recurrenceRule,
+  occurrenceDates,
+} from "./services";
+export { attendanceSchema, ATTENDANCE_PROOF_SECONDS, isAttendanceProofFresh } from "./attendance";
+
+export {
+  signRegistrationCookie,
+  verifyRegistrationCookie,
+  REGISTRATION_COOKIE_SECONDS,
+} from "./qr";

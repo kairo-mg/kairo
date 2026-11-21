@@ -1,3 +1,4 @@
+import { hasModule } from "@kairo/core";
 import type { IconName } from "@kairo/ui/components/icon";
 
 // V02-12 · Le menu de l'administration : ce que le gabarit affiche, selon l'église active.
@@ -20,7 +21,8 @@ export type AdminMenuLabel =
   | "acces"
   | "demandes"
   | "fideles"
-  | "qr";
+  | "qr"
+  | "cultes";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
 
@@ -29,9 +31,16 @@ export function adminMenu(church: {
   isPrincipalPastor: boolean;
   // V03-11 : ses rôles dans l'église active (responsable de département, pasteur…)
   roles?: readonly string[];
+  modules?: readonly string[];
 }): AdminMenuGroup[] {
   const principal: AdminMenuItem[] = [{ href: "/admin", label: "tableauDeBord", icon: "grid" }];
   const roles = church.roles ?? [];
+  if (
+    (church.isSuperAdmin || roles.includes("pastor")) &&
+    (hasModule(church.modules ?? [], "presences") || hasModule(church.modules ?? [], "agenda"))
+  ) {
+    principal.push({ href: "/admin/cultes", label: "cultes", icon: "grid" });
+  }
   // V03-08 : les fidèles, pour qui voit des fiches (la RLS montre à chacun son périmètre)
   if (
     church.isSuperAdmin ||

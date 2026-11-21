@@ -1,8 +1,14 @@
-import { ENTRY_COOKIE_SECONDS, originFromHost, signEntryCookie, verifyQrToken } from "@kairo/core";
+import {
+  ENTRY_COOKIE_SECONDS,
+  serviceIdSchema,
+  originFromHost,
+  signEntryCookie,
+  verifyQrToken,
+} from "@kairo/core";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentCommunity } from "../../../lib/community";
 import { journaliser } from "../../../lib/journal";
-import { COOKIE_ENTREE, getQrSecret } from "../../../lib/qr";
+import { COOKIE_ENTREE, COOKIE_INSCRIPTION, getQrSecret } from "../../../lib/qr";
 
 // V03-01 · L'entrée par le QR de l'église : /c/<slug>?t=<jeton>. Le jeton est vérifié AVANT toute lecture de la base,
 // avec l'église désignée par l'adresse : un lien faux ou trop vieux (plus d'une minute) reçoit la même réponse, que
@@ -26,30 +32,30 @@ export async function GET(
     return vers("/entree?raison=indisponible");
   }
   const jeton = request.nextUrl.searchParams.get("t");
+  const service = request.nextUrl.searchParams.get("service");
+  if (service !== null && !serviceIdSchema.safeParse(service).success)
+    return vers("/entree?raison=scan");
+  const scope = {
+    community: communaute?.id ?? "",
+    slug: churchSlug,
+    ...(service ? { service } : {}),
+  };
   const valable =
     communaute !== null &&
     SLUG.test(churchSlug) &&
     churchSlug.length <= 80 &&
-    (await verifyQrToken(
-      secret,
-      { community: communaute.id, slug: churchSlug },
-      jeton,
-      Date.now(),
-    ));
+    (await verifyQrToken(secret, scope, jeton, Date.now()));
   if (!valable || communaute === null) return vers("/entree?raison=scan");
 
   const reponse = vers("/entree");
   reponse.cookies.delete("kairo-invitation-fidele");
-  reponse.cookies.set(
-    COOKIE_ENTREE,
-    await signEntryCookie(secret, { community: communaute.id, slug: churchSlug }, Date.now()),
-    {
-      path: "/",
-      httpOnly: true,
-      sameSite: "lax",
-      secure: originFromHost(request.headers.get("host"))?.startsWith("https://") ?? true,
-      maxAge: ENTRY_COOKIE_SECONDS,
-    },
-  );
+  reponse.cookies.delete(COOKIE_INSCRIPTION);
+  reponse.cookies.set(COOKIE_ENTREE, await signEntryCookie(secret, scope, Date.now()), {
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: originFromHost(request.headers.get("host"))?.startsWith("https://") ?? true,
+    maxAge: ENTRY_COOKIE_SECONDS,
+  });
   return reponse;
 }

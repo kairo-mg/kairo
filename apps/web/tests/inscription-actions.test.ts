@@ -20,6 +20,9 @@ vi.mock("../lib/qr", () => ({
   ENTREE_UTILISEE: "utilisee",
   ENTREE_UTILISEE_SECONDES: 600,
   lireEntree,
+  readRegistrationEntry: lireEntree,
+  COOKIE_INSCRIPTION: "kairo-inscription",
+  getQrSecret: () => "un-secret-fictif-au-moins-trente-deux-caracteres",
 }));
 vi.mock("next/headers", () => ({ cookies, headers }));
 
@@ -32,7 +35,7 @@ vi.mock("../lib/member-invitations", () => ({
   MEMBER_INVITATION_COOKIE: "kairo-invitation-fidele",
 }));
 
-import { inscrire, type EtatInscription } from "../app/inscription/actions";
+import { beginRegistration, inscrire, type EtatInscription } from "../app/inscription/actions";
 
 const COMMUNAUTE = {
   id: "0a000000-0000-4000-8000-000000000001",
@@ -48,7 +51,7 @@ const admin = {
   rpc: vi.fn(),
   auth: { admin: { createUser: vi.fn(), deleteUser: vi.fn() } },
 };
-const jar = { get: vi.fn(), set: vi.fn() };
+const jar = { get: vi.fn(), set: vi.fn(), delete: vi.fn() };
 
 function formulaire(modif: Record<string, string> = {}) {
   const f = new FormData();
@@ -309,4 +312,71 @@ it("invitation : le courriel ne peut pas être remplacé par celui d'un tiers", 
   });
   expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "saisie", erreur: "entree" });
   expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+});
+
+// V04-14 · La preuve physique est issue du cookie, jamais des champs soumis.
+it("inscrit et pointe dans une seule RPC, avec seulement les enfants cochés", async () => {
+  lireEntree.mockResolvedValue({
+    community: COMMUNAUTE.id,
+    slug: "saint-hyacinthe",
+    service: EGLISE,
+    scannedAt: Date.now(),
+  });
+  base({
+    register_newcomer_with_attendance: {
+      data: [{ membership_id: NOUVEAU, attendance_recorded: true }],
+      error: null,
+    },
+  });
+  const result = await inscrire(
+    SAISIE,
+    formulaire({
+      contact: "+15555550199",
+      enfants: JSON.stringify([{ prenom: "Petit fictif", naissance: "2021-01-01", present: true }]),
+      consentementParental: "oui",
+    }),
+  );
+  expect(result).toEqual({ etat: "sansCourriel", presence: "recorded" });
+  expect(appels("register_newcomer_with_attendance")[0]?.[1]).toMatchObject({
+    p_service: EGLISE,
+    p_children: [{ first_name: "Petit fictif", birth_date: "2021-01-01", present: true }],
+  });
+});
+it("la continuation périmée pour la présence termine tout de même l'inscription", async () => {
+  lireEntree.mockResolvedValue({
+    community: COMMUNAUTE.id,
+    slug: "saint-hyacinthe",
+    service: EGLISE,
+    scannedAt: Date.now() - 1200001,
+  });
+  base({
+    register_newcomer_with_attendance: {
+      data: [{ membership_id: NOUVEAU, attendance_recorded: false }],
+      error: null,
+    },
+  });
+  expect(await inscrire(SAISIE, formulaire({ contact: "+15555550198" }))).toEqual({
+    etat: "sansCourriel",
+    presence: "rescan",
+  });
+});
+
+it("ouvre une continuation d'une heure uniquement depuis un scan de culte frais", async () => {
+  lireEntree.mockResolvedValue({
+    community: COMMUNAUTE.id,
+    slug: "saint-hyacinthe",
+    service: EGLISE,
+    scannedAt: Date.now(),
+  });
+  await beginRegistration();
+  expect(jar.set).toHaveBeenCalledWith(
+    "kairo-inscription",
+    expect.any(String),
+    expect.objectContaining({ httpOnly: true, maxAge: 3600 }),
+  );
+});
+it("ne prolonge pas une invitation ou une entrée expirée", async () => {
+  lireEntree.mockResolvedValue(null);
+  await beginRegistration();
+  expect(jar.set).not.toHaveBeenCalled();
 });

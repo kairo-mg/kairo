@@ -89,8 +89,19 @@ test("mot de passe seulement (aal1) : l'API ne donne aucune fiche, même appelé
   expect(fiches.map((f) => f.email)).toEqual(["accueil@test.local"]);
 });
 
-test("code de vérification faux : refusé ; le bon ouvre l'administration", async ({ page }) => {
-  await etapeMotDePasse(page, "media@test.local");
+test("code de vérification faux : refusé ; le bon ouvre l'administration", async ({
+  page,
+}, info) => {
+  // Comptes déjà fournis par seed.sql, distincts des connexions simultanées à cette étape.
+  // Supabase invalide les autres sessions aal1 du même compte après une validation MFA.
+  const account = {
+    iphone: "departement@test.local",
+    android: "tribu@test.local",
+    desktop: "multi@test.local",
+    tablette: "departement@test.local",
+  }[info.project.name];
+  if (!account) throw new Error("Projet Playwright inconnu");
+  await etapeMotDePasse(page, account);
   await page.getByLabel("Code", { exact: true }).fill(codeTotpFaux(CLE_TOTP_TEST));
   await page.getByRole("button", { name: "Vérifier" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(

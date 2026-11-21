@@ -15,12 +15,12 @@
 
 | | |
 | --- | --- |
-| **Version en cours** | 0.3.0 · Inscription, fiches et groupes : 15 tâches sur 15 faites (lot 6b fusionné : #92) ; clôture formelle à préparer. Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
-| Fiche | [`versions/v0.3.0-inscription-groupes.md`](versions/v0.3.0-inscription-groupes.md) |
+| **Version en cours** | 0.4.0 · Présences : lot 7 en relecture (#94 : V04-01, V04-02, V04-14). 0.3.0 : 15 tâches faites (#92), clôture formelle en attente. Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
+| Fiche | [`versions/v0.4.0-presences.md`](versions/v0.4.0-presences.md) |
 | Dernière version close | 0.1.0 · Socle technique (17 novembre 2026). **0.2.0 : toutes ses tâches sont faites (dernière : #84, 20 novembre) ; clôture formelle en attente** (étiquette `v0.2.0` et `CHANGELOG.md`, `/cloture`) |
 | Prochain jalon | Démonstration 1 reportée (elle n'a pas eu lieu le 15 novembre) : **date à fixer avec le pasteur** ; l'inscription par QR (lot 5) et les foyers (lot 6a) sont démontrables en préproduction |
 | Retard ou alerte | **Environ 11 jours de retard** : la 0.3.0 était prévue du 9 au 15 novembre. Rythme depuis le 19 novembre (travail par lots) : environ 5 lots par jour de travail. **Reste ≈ 99 tâches (≈ 239 h) en 32 lots** ; le gel du 13 décembre exige de trancher le report des tâches S (voir `LOTS.md`). **Préproduction : migrations `registration` et `households` à appliquer** (workflow « Migrations vers la préproduction »). Écarts acceptés à la clôture de la 0.1.0 : CI non obligatoire faute de protection de branche (décision 23, à revoir avant la 0.8.0) |
-| Mis à jour le | 20 novembre 2026 |
+| Mis à jour le | 21 novembre 2026 |
 
 Ce document liste **toutes** les versions de l'application, de la toute première ligne de code jusqu'aux applications mobiles de 2027. Chaque version a sa fiche détaillée dans [`versions/`](versions/), avec ses tâches numérotées, ses critères d'acceptation et ce qu'elle vous apprend.
 

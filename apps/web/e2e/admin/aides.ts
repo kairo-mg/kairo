@@ -13,7 +13,15 @@ export async function etapeMotDePasse(page: Page, email: string, motDePasse = MO
   await page.goto("http://vdh.localhost:3000/admin/connexion", { waitUntil: "domcontentloaded" });
   // Le formulaire porte data-pret une fois React chargé : sans cette attente, un clic trop tôt (machine chargée, quatre
   // appareils en parallèle) envoie le formulaire avant que l'action soit branchée
-  await expect(page.locator('form[data-pret="oui"]')).toBeVisible({ timeout: 15_000 });
+  try {
+    await expect(page.locator('form[data-pret="oui"]')).toBeVisible({ timeout: 15_000 });
+  } catch (error) {
+    // Un chargement de fichier JavaScript peut rester en attente dans le relais local. Une seule recharge,
+    // uniquement si le formulaire serveur est bien là ; la même exigence d'hydratation reste obligatoire.
+    if (!(await page.getByLabel("Courriel", { exact: true }).isVisible())) throw error;
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator('form[data-pret="oui"]')).toBeVisible({ timeout: 10_000 });
+  }
   await page.getByLabel("Courriel").fill(email);
   await page.getByLabel("Mot de passe").fill(motDePasse);
   await page.getByRole("button", { name: "Se connecter" }).click();
