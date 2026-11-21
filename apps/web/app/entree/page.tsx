@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { getCurrentPerson } from "../../lib/auth";
+import { notFound, redirect } from "next/navigation";
 import { Icon } from "@kairo/ui/components/icon";
 import { getPublicStorageUrl } from "@kairo/core";
 import { Etapes } from "../inscription/etapes";
@@ -33,7 +34,11 @@ export default async function EntreePage({ searchParams }: Props) {
   if (community === null) notFound();
   const t = await getTranslations("fidele.entree");
   const secret = getQrSecret();
-  const valable = (await lireEntree(jar.get(COOKIE_ENTREE)?.value, community.id)) !== null;
+  const entry = await lireEntree(jar.get(COOKIE_ENTREE)?.value, community.id);
+  // Un nouveau scan refusé ne doit jamais réutiliser un ancien cookie encore valable.
+  const valable =
+    entry !== null && raison !== "scan" && raison !== "expire" && raison !== "indisponible";
+  if (valable && entry?.service && (await getCurrentPerson())) redirect("/presence");
   const indisponible = secret === null || raison === "indisponible";
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
@@ -92,10 +97,18 @@ export default async function EntreePage({ searchParams }: Props) {
       ) : (
         <>
           <h1 className="text-display font-extrabold text-foreground">
-            {indisponible ? t("titreIndisponible") : t("titreScan")}
+            {indisponible
+              ? t("titreIndisponible")
+              : raison === "expire"
+                ? t("expiredTitle")
+                : t("titreScan")}
           </h1>
           <p className="text-item leading-normal text-muted-foreground">
-            {indisponible ? t("texteIndisponible") : t("texteScan")}
+            {indisponible
+              ? t("texteIndisponible")
+              : raison === "expire"
+                ? t("expiredText")
+                : t("texteScan")}
           </p>
         </>
       )}

@@ -1,3 +1,4 @@
+import { signEntryCookie } from "@kairo/core";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -67,4 +68,28 @@ describe("/auth/confirmer", () => {
     const reponse = await lien(`?token_hash=${JETON}&type=email&next=https://pirate.example`);
     expect(reponse.headers.get("location")).toBe("/");
   });
+});
+
+it("le lien revient à la confirmation uniquement avec une preuve signée de cette communauté", async () => {
+  const secret = "un-secret-fictif-pour-le-scan-au-moins-32-caracteres";
+  vi.stubEnv("QR_SIGNING_SECRET", secret);
+  const value = await signEntryCookie(
+    secret,
+    {
+      community: "0a000000-0000-4000-8000-000000000001",
+      slug: "saint-hyacinthe",
+      service: "ed000000-0000-4000-8000-000000000003",
+    },
+    Date.now(),
+  );
+  const request = new NextRequest(
+    `http://vdh.localhost:3000/auth/confirmer?token_hash=${JETON}&type=email`,
+    { headers: { cookie: `kairo-entree=${value}` } },
+  );
+  expect((await GET(request)).headers.get("location")).toBe("/presence");
+  const forged = new NextRequest(
+    `http://vdh.localhost:3000/auth/confirmer?token_hash=${JETON}&type=email&next=https://exemple.test`,
+    { headers: { cookie: "kairo-entree=invalide" } },
+  );
+  expect((await GET(forged)).headers.get("location")).toBe("/");
 });

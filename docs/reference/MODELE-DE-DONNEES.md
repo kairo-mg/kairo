@@ -177,3 +177,8 @@ persons ────────────────────────
 - `register_newcomer_with_attendance` crée la fiche consentie, le foyer et les présences dans une transaction. Seuls les enfants explicitement cochés sont pointés. Sans preuve, hors fenêtre ou module inactif, la fiche est créée sans présence. Le chemin historique `register_newcomer` délègue à cette même implémentation sans preuve ; les invitations ne pointent jamais une présence.
 - L’entrée conserve un cookie signé de vingt minutes. Un formulaire déjà ouvert depuis un QR de culte peut recevoir une continuation signée distincte d’une heure (accord de Melki) ; elle garde l’heure du scan initial et ne renouvelle pas la preuve physique. La continuation est retirée après l’inscription ; la marque d’entrée « utilisée » garde la page de bienvenue ouverte sans permettre de nouvel envoi. Le message par courriel reste identique pour une adresse nouvelle ou connue.
 - Les modules restent réglés par communauté, comme avant ce lot ; le choix communauté/église, le report des tâches S et les champs de fiche visibles par l’accueil restent à décider.
+
+## Confirmation du scan (lot 8)
+
+- `scanned_service` ne renvoie que le nom de l’église, le titre et l’horaire local du culte, le statut visiteur et la présence déjà enregistrée de la personne désignée par son compte Auth. Communauté, slug, module et fenêtre du culte sont contrôlés.
+- `confirm_scanned_attendance` retrouve cette même personne et délègue à `record_proven_attendance` ; audit et unicité restent en place. Les deux RPC sont réservées à `service_role` et appelées uniquement après vérification serveur du cookie HMAC et de la session. Aucun nouveau droit de lecture ou d’écriture directe pour le navigateur.

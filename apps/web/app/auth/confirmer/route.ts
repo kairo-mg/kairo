@@ -2,6 +2,7 @@ import { emailLinkParamsSchema } from "@kairo/core";
 import { NextResponse, type NextRequest } from "next/server";
 import { findPersonInCommunity } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
+import { COOKIE_ENTREE, lireEntree } from "../../../lib/qr";
 import { getServerSupabase } from "../../../lib/supabase/server";
 
 // V02-07 · Le lien du courriel de connexion : /auth/confirmer?token_hash=…&type=email
@@ -39,5 +40,7 @@ export async function GET(request: NextRequest) {
   } catch {
     return erreur("lien");
   }
-  return vers("/");
+  // Seul le cookie signé choisit le retour ; aucune adresse fournie par le navigateur.
+  const entry = await lireEntree(request.cookies.get(COOKIE_ENTREE)?.value, community.id);
+  return vers(entry?.service ? "/presence" : "/");
 }

@@ -92,7 +92,9 @@
       "creer": "Non, créer ma fiche",
       "unSeulCompte": "Un seul compte pour toutes les églises {communaute}.",
       "quitter": "Quitter l'inscription",
-      "etape": "Étape {n} sur {total}"
+      "etape": "Étape {n} sur {total}",
+      "expiredTitle": "Ce code a expiré",
+      "expiredText": "Scannez le code affiché à l’écran. Le code du culte change toutes les 30 secondes."
     },
     "inscription": {
       "titreOnglet": "Inscription · {eglise}",
@@ -201,6 +203,19 @@
       "iphone": "Sur iPhone : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil » et « Ajouter ».",
       "android": "Sur Android : ouvrez le menu du navigateur, puis « Ajouter à l’écran d’accueil » ou « Installer l’application », si cette option est proposée.",
       "later": "Plus tard"
+    },
+    "presence": {
+      "title": "Présence",
+      "recognized": "Code reconnu",
+      "visitor": "Êtes-vous de passage à {church} ? Votre présence y sera comptée comme visiteur.",
+      "confirmVisitor": "Oui, je suis de passage",
+      "confirm": "Je suis présent",
+      "cancel": "Annuler",
+      "saving": "Enregistrement…",
+      "recorded": "Votre présence est enregistrée. Bon culte !",
+      "alreadyRecorded": "Votre présence est déjà enregistrée. Bon culte !",
+      "expired": "Ce code a expiré ou ce culte est indisponible. Scannez le code affiché à l’écran.",
+      "unavailable": "L’enregistrement est momentanément indisponible. Veuillez réessayer."
     }
   },
   "admin": {
@@ -612,7 +627,12 @@
       "image": "Code QR de l'entrée de {eglise}",
       "reserve": "Seuls l'accueil, le pasteur et le super admin affichent le QR de l'entrée.",
       "indisponible": "Le QR de l'entrée n'est pas configuré. Prévenez l'équipe Kaïro.",
-      "renouvele": "Renouvelé automatiquement"
+      "renouvele": "Renouvelé automatiquement",
+      "countdown": "Nouveau code dans {seconds} s",
+      "fullscreen": "Afficher en plein écran",
+      "exitFullscreen": "Quitter le plein écran",
+      "fullscreenUnavailable": "Le plein écran est indisponible dans ce navigateur. Vous pouvez agrandir la fenêtre.",
+      "refreshUnavailable": "Le code ne peut pas être renouvelé. Nouvelle tentative en cours…"
     },
     "appareils": {
       "titreOnglet": "Mes appareils · {eglise}",
