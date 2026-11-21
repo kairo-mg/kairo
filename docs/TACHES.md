@@ -124,7 +124,7 @@ Fiche : [`versions/v0.3.0-inscription-groupes.md`](versions/v0.3.0-inscription-g
 | V03-04 | Consentement Loi 25 versionné, enregistré avec la version du texte | E | A | 2 h | Fait (#89) |
 | V03-05 | Foyers et enfants : `households`, inscription des enfants, consentement parental sous 14 ans | E | B | 4 h | Fait (#90) |
 | V03-06 | Lien d'invitation personnel envoyé par l'accueil ; validation optionnelle avant ouverture du compte | E | B | 2 h | À faire |
-| V03-07 | Fiche créée par l'accueil pour une personne sans courriel ni téléphone + carte QR imprimable | E | A | 3 h | À faire |
+| V03-07 | Fiche créée par l'accueil pour une personne sans courriel ni téléphone + carte QR imprimable | E | A | 3 h | En cours |
 | V03-08 | Liste des fidèles (administration) : recherche, filtres par statut, tribu, département | E | A | 4 h | Fait (#87) |
 | V03-09 | Fiche du fidèle (administration) : identité, statut, tribu, départements, foyer, églises | E | A | 4 h | Fait (#87) |
 | V03-10 | Tribus et départements : tables, CRUD, archivage, responsables | E | B | 4 h | Fait (#85) |

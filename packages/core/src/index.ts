@@ -133,3 +133,4 @@ export {
   inscriptionSchema,
 } from "./inscription";
 export type { Inscription } from "./inscription";
+export { welcomeMembershipSchema } from "./welcome";

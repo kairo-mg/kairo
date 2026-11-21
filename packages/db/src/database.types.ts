@@ -167,6 +167,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"member_cards": {
+                  Row: {
+                    "church_id": string,"community_id": string,"created_at": string,"id": string,"membership_id": string,"revoked_at": string | null,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"membership_id": string,"revoked_at"?: string | null,"token_hash": string
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"membership_id"?: string,"revoked_at"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_cards_community_id_church_id_membership_id_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    }
+                  ]
                 },"member_roles": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"granted_at": string,"id": string,"is_lead": boolean,"membership_id": string,"role": Database["public"]['Enums']["app_role"],"scope_id": string | null,"scope_type": string
@@ -402,6 +422,9 @@ isOneToOne: false
 "create_invitation":
 { Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_role": Database["public"]['Enums']["app_role"],"p_token_hash": string }; Returns: string
                            },
+"create_welcome_membership":
+{ Args: { "p_church": string,"p_consent_version": string,"p_first_name": string,"p_last_name": string,"p_sex": string }; Returns: string
+                           },
 "current_person_id":
 { Args: { "p_community": string }; Returns: string
                            },
@@ -450,6 +473,9 @@ isOneToOne: false
                            },
 "is_sensitive_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"] }; Returns: boolean
+                           },
+"issue_member_card":
+{ Args: { "p_membership": string }; Returns: string
                            },
 "leave_department":
 { Args: { "p_department": string }; Returns: undefined

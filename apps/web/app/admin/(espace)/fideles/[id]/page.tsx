@@ -8,6 +8,7 @@ import { getActiveChurchAuthority } from "../../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../../lib/community";
 import { getServerSupabase } from "../../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../formulaire-admin";
+import { MemberCard } from "../member-card";
 import { assignerTribu } from "../actions";
 
 // V03-09, V03-12 · La fiche d'un fidèle dans l'église ACTIVE (planche v1.6, écran « fiche-admin ») : identité et
@@ -308,6 +309,9 @@ export default async function FichePage({ params }: Props) {
             </ul>
           )}
         </section>
+        {peutAssigner && (
+          <MemberCard membershipId={appartenance.id} name={nom} church={eglise.name} />
+        )}
       </div>
     </>
   );

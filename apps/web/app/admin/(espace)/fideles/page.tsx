@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { initials } from "../../../../lib/admin/menu";
-import { getActiveChurch } from "../../../../lib/auth";
+import { getActiveChurch, getActiveChurchAuthority } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 
@@ -42,6 +42,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function FidelesPage({ searchParams }: Props) {
   const [eglise, supabase] = await Promise.all([getActiveChurch(), getServerSupabase()]);
   if (eglise === null || supabase === null) redirect("/admin/connexion");
+  const autorite = await getActiveChurchAuthority();
   const brut = await searchParams;
   const filtre = peopleFilterSchema.parse({
     q: typeof brut.q === "string" ? brut.q : undefined,
@@ -118,6 +119,18 @@ export default async function FidelesPage({ searchParams }: Props) {
         <p className="text-small text-muted-foreground">
           {t("compte", { affichees: affichees.length, total: lignes.length })}
         </p>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        {(autorite?.isSuperAdmin ||
+          autorite?.roles.some((r) => r === "welcome" || r === "pastor")) && (
+          <Link
+            href="/admin/fideles/ajouter"
+            className="flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {(await getTranslations("admin.welcome"))("title")}
+          </Link>
+        )}
       </div>
 
       <form method="get" className="flex flex-wrap items-end gap-3" role="search">

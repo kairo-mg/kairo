@@ -669,6 +669,32 @@
         "texte": "Un code de secours vient d'être utilisé pour se connecter à l'administration de {eglise} avec le courriel {email}. La double authentification de ce compte a été réinitialisée.",
         "conseil": "Si cette personne n'a pas perdu son téléphone, prévenez-la et vérifiez ses accès."
       }
+    },
+    "welcome": {
+      "title": "Ajouter une fiche",
+      "intro": "Pour une personne présente à l’accueil, sans courriel ni téléphone. Lisez-lui le consentement avant de créer sa fiche.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "sex": "Sexe",
+      "female": "Femme",
+      "male": "Homme",
+      "consent": "La personne a entendu et accepté ce consentement.",
+      "create": "Créer la fiche",
+      "created": "La fiche a été créée, sans compte de connexion.",
+      "open": "Ouvrir la fiche et préparer sa carte",
+      "pending": "Création…",
+      "error": "La fiche n’a pas été créée. Vérifiez les champs et vos droits, puis réessayez.",
+      "back": "Retour aux fidèles"
+    },
+    "memberCard": {
+      "title": "Carte personnelle",
+      "help": "Préparer une carte révoque la précédente. Cette carte sert au pointage par l’accueil ; elle ne permet pas de se connecter.",
+      "issue": "Préparer une nouvelle carte",
+      "pending": "Préparation…",
+      "error": "La carte n’a pas pu être préparée. Réessayez avec un compte autorisé.",
+      "caption": "À présenter à l’accueil",
+      "qrAlt": "Code QR personnel pour le pointage",
+      "print": "Imprimer la carte"
     }
   }
 }
