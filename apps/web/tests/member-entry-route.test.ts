@@ -1,5 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+
+// La validation du jeton est simulée ici pour isoler la route : redirection et protection des cookies.
+// L'expiration, l'usage unique et l'isolation entre communautés sont exercés dans les tests SQL.
 const { getCurrentCommunity, readMemberInvitation, getQrSecret } = vi.hoisted(() => ({
   getCurrentCommunity: vi.fn(),
   readMemberInvitation: vi.fn(),

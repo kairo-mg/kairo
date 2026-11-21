@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 20 novembre 2026, après la fusion du lot 6a (#90).*
+*Mis à jour le 20 novembre 2026, après la fusion du lot 6b (#92).*
 
 ## Les règles d'un lot, en bref
 
@@ -16,11 +16,11 @@ L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 d�
 
 | | Tâches | Estimation |
 | --- | --- | --- |
-| Faites (0.0.0 à 0.3.0) | 64 | |
-| **Restantes jusqu'au pilote** | **102** (88 E, 14 S ou P) | **≈ 245 h** |
-| Lots restants | **33** (dont 3 lots facultatifs S) | |
+| Faites (0.0.0 à 0.3.0) | 67 | |
+| **Restantes jusqu'au pilote** | **99** (86 E, 13 S ou P) | **≈ 239 h** |
+| Lots restants | **32** (dont 3 lots facultatifs S) | |
 
-Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 6b à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 11, 27 et 32) rend le calendrier tenable.
+Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 7 à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 11, 27 et 32) rend le calendrier tenable.
 
 ## Lots faits
 
@@ -33,6 +33,7 @@ Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut te
 | 4 | 0.3.0 | V03-01 | #88 |
 | 5 🔒 | 0.3.0 | V03-02, V03-03, V03-04 | #89 |
 | 6a 🔒 | 0.3.0 | V03-05 | #90 |
+| 6b | 0.3.0 | V03-06, V03-07, V03-15 | #92 |
 
 Avant le 19 novembre (passage aux lots), chaque tâche avait sa demande de fusion (#29 à #83).
 
@@ -40,11 +41,7 @@ Avant le 19 novembre (passage aux lots), chaque tâche avait sa demande de fusio
 
 Légende : **E** essentielle · **S** souhaitable · **P** préparatoire · 🔒 sujet sensible · *(facultatif)* : lot de tâches S, à faire seulement si le calendrier le permet.
 
-### 0.3.0 · Inscription, fiches et groupes (fin)
-
-| Lot | Thème | Tâches | Est. | Notes |
-| --- | --- | --- | --- | --- |
-| **6b** | Invitation et fiche par l'accueil | V03-06 lien d'invitation personnel (E) · V03-07 fiche sans courriel ni téléphone + carte QR imprimable (E) · V03-15 proposition d'ajout à l'écran d'accueil (S) | 6 h | Carte QR : jeton opaque `member_card_token`, jamais l'identifiant ni le nom. Puis **clôture de la 0.3.0** (`/cloture`) |
+La 0.3.0 a toutes ses tâches fusionnées ; sa clôture formelle reste à préparer (`/cloture`).
 
 ### 0.4.0 · Présences
 

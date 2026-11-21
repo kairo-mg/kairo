@@ -110,11 +110,13 @@ export async function inscrire(
       return { etat: "saisie", erreur: "entree" };
     }
 
+    // V03-06 · L'invitation impose son courriel et son église, même si le formulaire a été modifié.
     const invitationToken = jar.get(MEMBER_INVITATION_COOKIE)?.value;
     if (invitationToken) {
       const invitation = await readMemberInvitation(community.cell, community.id, invitationToken);
       if (!invitation || invitation.slug !== entree.slug || invitation.email !== fiche.email)
         return { etat: "saisie", erreur: "entree" };
+      // La base crée la fiche sans compte et consomme le lien dans une seule transaction : pas de rejeu.
       const submitted = await admin.rpc("submit_member_invitation", {
         p_community: community.id,
         p_hash: await hashInvitationToken(invitationToken),
@@ -130,6 +132,7 @@ export async function inscrire(
       const submission = submitted.data?.[0];
       if (submitted.error || !submission) return { etat: "saisie", erreur: "entree" };
       consommerEntree(jar, entetes);
+      // Arrêter ici est essentiel : l'accueil doit encore valider avant l'activation et l'envoi d'un code.
       if (submission.needs_approval) return { etat: "validation" };
       if (!(await activateMemberInvitation(community.cell, community.id, submission.invitation_id)))
         return { etat: "saisie", erreur: "technique" };

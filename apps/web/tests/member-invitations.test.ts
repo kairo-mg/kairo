@@ -1,4 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
+
+// Le client privilégié est remplacé : on doit notamment prouver qu'Auth n'est pas appelé avant l'accord SQL.
 const { createAdminClient } = vi.hoisted(() => ({ createAdminClient: vi.fn() }));
 vi.mock("../lib/supabase/admin", () => ({ createAdminClient }));
 import { activateMemberInvitation, readMemberInvitation } from "../lib/member-invitations";

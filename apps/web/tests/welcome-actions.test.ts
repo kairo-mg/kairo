@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// V03-07 · Ces tests vérifient les données transmises et les refus de l'action, sans base réelle.
+// Les autorisations SQL et la révocation des cartes sont vérifiées dans welcome_cards.test.sql.
+// vi.hoisted prépare les doublures avant que Vitest charge le module de l'action.
 const { getServerSupabase, getActiveChurchAuthority } = vi.hoisted(() => ({
   getServerSupabase: vi.fn(),
   getActiveChurchAuthority: vi.fn(),
@@ -23,11 +27,13 @@ const valid = {
   consent: "oui",
   consentVersion: "v1",
 };
+// Chaque cas repart d'une session autorisée ; il remplace seulement la réponse utile au scénario testé.
 beforeEach(() => {
   vi.clearAllMocks();
   getActiveChurchAuthority.mockResolvedValue({ eglise: { id: "church" } });
   getServerSupabase.mockResolvedValue({
     rpc,
+    // Cette chaîne reproduit uniquement la lecture de l'église de l'appartenance ciblée.
     from: () => ({
       select: () => ({
         eq: () => ({ maybeSingle: async () => ({ data: { church_id: "church" } }) }),
@@ -57,6 +63,7 @@ describe("création à l'accueil", () => {
       p_consent_version: "v1",
     });
   });
+  // 42501 désigne un refus PostgreSQL : l’action doit le rendre lisible au formulaire.
   it("rend le refus de la base", async () => {
     rpc.mockResolvedValue({ data: null, error: { code: "42501" } });
     expect(await createWelcomeMembership({ state: "ready" }, form(valid))).toEqual({

@@ -1,4 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
+
+// V03-06 · Remplacer Auth et l'envoi évite tout compte ou courriel réel pendant les tests unitaires.
+// Ici on vérifie l'orchestration ; member_invitations.test.sql vérifie les droits réels.
 const {
   getActiveChurchAuthority,
   getCurrentCommunity,
@@ -20,6 +23,7 @@ vi.mock("../lib/email", () => ({ sendEmail, echapperHtml: (s: string) => s }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "vdh.localhost:3000" }),
 }));
+// Rendre les paramètres visibles permet d'inspecter le lien envoyé sans dépendre du libellé traduit.
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (_key: string, values?: Record<string, string>) =>
     JSON.stringify(values),
