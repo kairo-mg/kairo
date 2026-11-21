@@ -167,6 +167,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"member_cards": {
+                  Row: {
+                    "church_id": string,"community_id": string,"created_at": string,"id": string,"membership_id": string,"revoked_at": string | null,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"membership_id": string,"revoked_at"?: string | null,"token_hash": string
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"membership_id"?: string,"revoked_at"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_cards_community_id_church_id_membership_id_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    }
+                  ]
+                },"member_invitations": {
+                  Row: {
+                    "approved_at": string | null,"approved_by_person_id": string | null,"church_id": string,"community_id": string,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by_person_id": string,"membership_id": string | null,"requires_approval": boolean,"revoked_at": string | null,"token_hash": string,"used_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string | null,"approved_by_person_id"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"email": string,"expires_at"?: string,"id"?: string,"invited_by_person_id": string,"membership_id"?: string | null,"requires_approval"?: boolean,"revoked_at"?: string | null,"token_hash": string,"used_at"?: string | null
+                  }
+                  Update: {
+                    "approved_at"?: string | null,"approved_by_person_id"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by_person_id"?: string,"membership_id"?: string | null,"requires_approval"?: boolean,"revoked_at"?: string | null,"token_hash"?: string,"used_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_invitations_community_id_approved_by_person_id_fkey"
+      columns: ["community_id","approved_by_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "member_invitations_community_id_church_id_membership_id_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "member_invitations_community_id_invited_by_person_id_fkey"
+      columns: ["community_id","invited_by_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"member_roles": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"granted_at": string,"id": string,"is_lead": boolean,"membership_id": string,"role": Database["public"]['Enums']["app_role"],"scope_id": string | null,"scope_type": string
@@ -352,6 +404,9 @@ isOneToOne: false
 "assign_tribe":
 { Args: { "p_membership": string,"p_tribe": string }; Returns: undefined
                            },
+"attach_invited_user":
+{ Args: { "p_community": string,"p_invitation": string,"p_user": string }; Returns: undefined
+                           },
 "auth_user_id_by_email":
 { Args: { "p_email": string }; Returns: string
                            },
@@ -402,6 +457,12 @@ isOneToOne: false
 "create_invitation":
 { Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_role": Database["public"]['Enums']["app_role"],"p_token_hash": string }; Returns: string
                            },
+"create_member_invitation":
+{ Args: { "p_church": string,"p_email": string,"p_hash": string,"p_requires_approval": boolean }; Returns: string
+                           },
+"create_welcome_membership":
+{ Args: { "p_church": string,"p_consent_version": string,"p_first_name": string,"p_last_name": string,"p_sex": string }; Returns: string
+                           },
 "current_person_id":
 { Args: { "p_community": string }; Returns: string
                            },
@@ -451,6 +512,9 @@ isOneToOne: false
 "is_sensitive_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"] }; Returns: boolean
                            },
+"issue_member_card":
+{ Args: { "p_membership": string }; Returns: string
+                           },
 "leave_department":
 { Args: { "p_department": string }; Returns: undefined
                            },
@@ -465,6 +529,16 @@ isOneToOne: false
 "login_lockout_rule":
 { Args: Record<PropertyKey, never>; Returns: {
               "lock_duration": string,"max_failures": number,"window_duration": string
+            }[]
+                           },
+"member_invitation_activation":
+{ Args: { "p_community": string,"p_invitation": string }; Returns: {
+              "email": string
+            }[]
+                           },
+"member_invitation_entry":
+{ Args: { "p_community": string,"p_hash": string }; Returns: {
+              "email": string,"slug": string
             }[]
                            },
 "module_keys":
@@ -496,6 +570,9 @@ isOneToOne: false
 "request_department":
 { Args: { "p_department": string }; Returns: string
                            },
+"review_member_invitation":
+{ Args: { "p_approve": boolean,"p_invitation": string }; Returns: undefined
+                           },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
                            },
@@ -515,6 +592,11 @@ isOneToOne: false
                            },
 "store_recovery_codes":
 { Args: { "p_code_hashes": (string)[] }; Returns: undefined
+                           },
+"submit_member_invitation":
+{ Args: { "p_birth_date": string,"p_children": Json,"p_community": string,"p_consent_version": string,"p_first_name": string,"p_hash": string,"p_heard_from": string,"p_last_name": string,"p_sex": string,"p_status": Database["public"]['Enums']["membership_status"] }; Returns: {
+              "invitation_id": string,"needs_approval": boolean
+            }[]
                            },
 "transfer_principal_pastor":
 { Args: { "p_membership": string }; Returns: string

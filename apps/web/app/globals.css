@@ -198,3 +198,15 @@
     font-family: var(--font-heading);
   }
 }
+
+/* Format ISO/IEC 7810 ID-1 : unité physique nécessaire à l'impression, pas à un composant. */
+@media print {
+  body:has(> .member-card-print) > :not(.member-card-print) {
+    display: none;
+  }
+  .member-card-print {
+    width: 85.6mm;
+    height: 53.98mm;
+    box-sizing: border-box;
+  }
+}

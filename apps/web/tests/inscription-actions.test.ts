@@ -23,6 +23,15 @@ vi.mock("../lib/qr", () => ({
 }));
 vi.mock("next/headers", () => ({ cookies, headers }));
 
+const invitationHelpers = vi.hoisted(() => ({
+  readMemberInvitation: vi.fn(),
+  activateMemberInvitation: vi.fn(),
+}));
+vi.mock("../lib/member-invitations", () => ({
+  ...invitationHelpers,
+  MEMBER_INVITATION_COOKIE: "kairo-invitation-fidele",
+}));
+
 import { inscrire, type EtatInscription } from "../app/inscription/actions";
 
 const COMMUNAUTE = {
@@ -81,7 +90,9 @@ beforeEach(() => {
   createAdminClient.mockReturnValue(admin);
   cookies.mockResolvedValue(jar);
   headers.mockResolvedValue(new Headers({ host: "vdh.localhost:3000" }));
-  jar.get.mockReturnValue({ value: "cookie-signe" });
+  jar.get.mockImplementation((name: string) =>
+    name === "kairo-entree" ? { value: "cookie-signe" } : undefined,
+  );
   lireEntree.mockResolvedValue({ community: COMMUNAUTE.id, slug: "saint-hyacinthe" });
   session.auth.signInWithOtp.mockResolvedValue({ error: null });
   admin.auth.admin.createUser.mockResolvedValue({ data: { user: { id: NOUVEAU } }, error: null });
@@ -264,4 +275,38 @@ it("le journal ne contient ni nom, ni courriel, ni téléphone", async () => {
   const lignes = journal.mock.calls.map((c) => String(c[0])).join("\n");
   expect(lignes).not.toMatch(/grace|koffi|exemple|555/i);
   expect(lignes).toContain("inscription.fiche_refusee");
+});
+
+it("invitation avec validation : fiche sans compte, aucun Auth ni code avant approbation", async () => {
+  jar.get.mockImplementation((name: string) => ({
+    value: name === "kairo-entree" ? "cookie-signe" : "a".repeat(43),
+  }));
+  invitationHelpers.readMemberInvitation.mockResolvedValue({
+    slug: "saint-hyacinthe",
+    email: "grace.k@exemple.test",
+  });
+  admin.rpc.mockImplementation(async (name: string) => ({
+    data:
+      name === "church_id_by_slug"
+        ? EGLISE
+        : name === "submit_member_invitation"
+          ? [{ invitation_id: "invitation", needs_approval: true }]
+          : null,
+    error: null,
+  }));
+  expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "validation" });
+  expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+  expect(invitationHelpers.activateMemberInvitation).not.toHaveBeenCalled();
+  expect(session.auth.signInWithOtp).not.toHaveBeenCalled();
+});
+it("invitation : le courriel ne peut pas être remplacé par celui d'un tiers", async () => {
+  jar.get.mockImplementation((name: string) => ({
+    value: name === "kairo-entree" ? "cookie-signe" : "a".repeat(43),
+  }));
+  invitationHelpers.readMemberInvitation.mockResolvedValue({
+    slug: "saint-hyacinthe",
+    email: "autre@test.local",
+  });
+  expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "saisie", erreur: "entree" });
+  expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
 });

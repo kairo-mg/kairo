@@ -123,8 +123,8 @@ Fiche : [`versions/v0.3.0-inscription-groupes.md`](versions/v0.3.0-inscription-g
 | V03-03 | « Avez-vous déjà un compte Vases d'honneur ? » et question « autre église » (de passage ou nouvelle église d'origine) | E | A | 2 h | Fait (#89) |
 | V03-04 | Consentement Loi 25 versionné, enregistré avec la version du texte | E | A | 2 h | Fait (#89) |
 | V03-05 | Foyers et enfants : `households`, inscription des enfants, consentement parental sous 14 ans | E | B | 4 h | Fait (#90) |
-| V03-06 | Lien d'invitation personnel envoyé par l'accueil ; validation optionnelle avant ouverture du compte | E | B | 2 h | À faire |
-| V03-07 | Fiche créée par l'accueil pour une personne sans courriel ni téléphone + carte QR imprimable | E | A | 3 h | À faire |
+| V03-06 | Lien d'invitation personnel envoyé par l'accueil ; validation optionnelle avant ouverture du compte | E | B | 2 h | En relecture (#92) |
+| V03-07 | Fiche créée par l'accueil pour une personne sans courriel ni téléphone + carte QR imprimable | E | A | 3 h | En relecture (#92) |
 | V03-08 | Liste des fidèles (administration) : recherche, filtres par statut, tribu, département | E | A | 4 h | Fait (#87) |
 | V03-09 | Fiche du fidèle (administration) : identité, statut, tribu, départements, foyer, églises | E | A | 4 h | Fait (#87) |
 | V03-10 | Tribus et départements : tables, CRUD, archivage, responsables | E | B | 4 h | Fait (#85) |
@@ -132,7 +132,7 @@ Fiche : [`versions/v0.3.0-inscription-groupes.md`](versions/v0.3.0-inscription-g
 | V03-12 | Assignation de la tribu par l'accueil ou le pasteur | E | A | 1 h | Fait (#87) |
 | V03-13 | Registre des modules : `hasModule()`, page « Accès et modules » (activer, désactiver ; tableau des permissions par rôle, en lecture) | E | B | 3 h | Fait (#86) |
 | V03-14 | Paramètres de l'église : écran des réglages (CRUD des listes, seuils) | E | A | 2 h | Fait (#85) |
-| V03-15 | Proposition d'ajout à l'écran d'accueil après l'inscription (avec aide iPhone) | S | A | 1 h | À faire |
+| V03-15 | Proposition d'ajout à l'écran d'accueil après l'inscription (avec aide iPhone) | S | A | 1 h | En relecture (#92) |
 
 ## Version 0.4.0 · Présences
 

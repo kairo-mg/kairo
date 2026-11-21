@@ -1,10 +1,15 @@
 "use server";
 
-import { inscriptionSchema, originFromHost } from "@kairo/core";
+import { inscriptionSchema, originFromHost, hashInvitationToken } from "@kairo/core";
 import { cookies, headers } from "next/headers";
 import { getCurrentCommunity } from "../../lib/community";
 import { journaliser, journaliserErreur, journaliserException } from "../../lib/journal";
 import { COOKIE_ENTREE, ENTREE_UTILISEE, ENTREE_UTILISEE_SECONDES, lireEntree } from "../../lib/qr";
+import {
+  MEMBER_INVITATION_COOKIE,
+  activateMemberInvitation,
+  readMemberInvitation,
+} from "../../lib/member-invitations";
 import { createAdminClient } from "../../lib/supabase/admin";
 import { getServerSupabase } from "../../lib/supabase/server";
 
@@ -25,7 +30,8 @@ import { getServerSupabase } from "../../lib/supabase/server";
 export type EtatInscription =
   | { etat: "saisie"; erreur?: "formulaire" | "mineur" | "entree" | "technique" }
   | { etat: "courriel"; email: string }
-  | { etat: "sansCourriel" };
+  | { etat: "sansCourriel" }
+  | { etat: "validation" };
 
 // Un scan, une inscription : le cookie d'entrée devient la marque « utilisée » (lib/qr.ts), qui n'ouvre plus rien
 function consommerEntree(
@@ -102,6 +108,39 @@ export async function inscrire(
     if (erreurEglise !== null || typeof eglise !== "string") {
       if (erreurEglise !== null) journaliserErreur("inscription.eglise", erreurEglise, etape);
       return { etat: "saisie", erreur: "entree" };
+    }
+
+    const invitationToken = jar.get(MEMBER_INVITATION_COOKIE)?.value;
+    if (invitationToken) {
+      const invitation = await readMemberInvitation(community.cell, community.id, invitationToken);
+      if (!invitation || invitation.slug !== entree.slug || invitation.email !== fiche.email)
+        return { etat: "saisie", erreur: "entree" };
+      const submitted = await admin.rpc("submit_member_invitation", {
+        p_community: community.id,
+        p_hash: await hashInvitationToken(invitationToken),
+        p_first_name: fiche.prenom,
+        p_last_name: fiche.nom,
+        p_sex: fiche.sexe,
+        p_birth_date: fiche.naissance as string,
+        p_heard_from: fiche.connu,
+        p_status: fiche.statut,
+        p_consent_version: fiche.consentVersion,
+        p_children: fiche.enfants.map((e) => ({ first_name: e.prenom, birth_date: e.naissance })),
+      });
+      const submission = submitted.data?.[0];
+      if (submitted.error || !submission) return { etat: "saisie", erreur: "entree" };
+      consommerEntree(jar, entetes);
+      if (submission.needs_approval) return { etat: "validation" };
+      if (!(await activateMemberInvitation(community.cell, community.id, submission.invitation_id)))
+        return { etat: "saisie", erreur: "technique" };
+      const session = await getServerSupabase();
+      const origin = originFromHost(entetes.get("host"));
+      if (session && origin && fiche.email)
+        await session.auth.signInWithOtp({
+          email: fiche.email,
+          options: { shouldCreateUser: false, emailRedirectTo: `${origin}/auth/confirmer` },
+        });
+      return { etat: "courriel", email: fiche.email! };
     }
 
     const enregistrer = (utilisateur: string | null) =>

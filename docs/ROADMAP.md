@@ -15,7 +15,7 @@
 
 | | |
 | --- | --- |
-| **Version en cours** | 0.3.0 · Inscription, fiches et groupes : 12 tâches sur 15 faites ; reste le lot 6b (V03-06, V03-07, V03-15). Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
+| **Version en cours** | 0.3.0 · Inscription, fiches et groupes : 12 tâches sur 15 faites ; lot 6b en relecture (#92 : V03-06, V03-07, V03-15). Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
 | Fiche | [`versions/v0.3.0-inscription-groupes.md`](versions/v0.3.0-inscription-groupes.md) |
 | Dernière version close | 0.1.0 · Socle technique (17 novembre 2026). **0.2.0 : toutes ses tâches sont faites (dernière : #84, 20 novembre) ; clôture formelle en attente** (étiquette `v0.2.0` et `CHANGELOG.md`, `/cloture`) |
 | Prochain jalon | Démonstration 1 reportée (elle n'a pas eu lieu le 15 novembre) : **date à fixer avec le pasteur** ; l'inscription par QR (lot 5) et les foyers (lot 6a) sont démontrables en préproduction |

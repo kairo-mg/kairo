@@ -180,7 +180,20 @@
       },
       "consentementParental": {
         "v1": "Je suis le parent ou le tuteur légal de ces enfants, et j'accepte que l'église conserve leur fiche pour les accompagner. Obligatoire pour un enfant de moins de 14 ans."
+      },
+      "validation": {
+        "title": "Votre demande a été reçue",
+        "text": "L’accueil doit encore valider votre inscription avant l’ouverture de votre compte. Il vous indiquera quand vous pourrez vous connecter avec votre courriel."
       }
+    },
+    "install": {
+      "title": "Retrouver votre église facilement",
+      "intro": "Ajoutez cette page à votre écran d’accueil pour la retrouver. Vous pouvez aussi le faire plus tard.",
+      "install": "Ajouter à l’écran d’accueil",
+      "how": "Comment ajouter cette page ?",
+      "iphone": "Sur iPhone : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil » et « Ajouter ».",
+      "android": "Sur Android : ouvrez le menu du navigateur, puis « Ajouter à l’écran d’accueil » ou « Installer l’application », si cette option est proposée.",
+      "later": "Plus tard"
     }
   },
   "admin": {
@@ -669,6 +682,53 @@
         "texte": "Un code de secours vient d'être utilisé pour se connecter à l'administration de {eglise} avec le courriel {email}. La double authentification de ce compte a été réinitialisée.",
         "conseil": "Si cette personne n'a pas perdu son téléphone, prévenez-la et vérifiez ses accès."
       }
+    },
+    "welcome": {
+      "title": "Ajouter une fiche",
+      "intro": "Pour une personne présente à l’accueil, sans courriel ni téléphone. Lisez-lui le consentement avant de créer sa fiche.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "sex": "Sexe",
+      "female": "Femme",
+      "male": "Homme",
+      "consent": "La personne a entendu et accepté ce consentement.",
+      "create": "Créer la fiche",
+      "created": "La fiche a été créée, sans compte de connexion.",
+      "open": "Ouvrir la fiche et préparer sa carte",
+      "pending": "Création…",
+      "error": "La fiche n’a pas été créée. Vérifiez les champs et vos droits, puis réessayez.",
+      "back": "Retour aux fidèles"
+    },
+    "memberCard": {
+      "title": "Carte personnelle",
+      "help": "Préparer une carte révoque la précédente. Cette carte sert au pointage par l’accueil ; elle ne permet pas de se connecter.",
+      "issue": "Préparer une nouvelle carte",
+      "pending": "Préparation…",
+      "error": "La carte n’a pas pu être préparée. Réessayez avec un compte autorisé.",
+      "caption": "À présenter à l’accueil",
+      "qrAlt": "Code QR personnel pour le pointage",
+      "print": "Imprimer la carte"
+    },
+    "memberInvitation": {
+      "title": "Inviter un fidèle",
+      "intro": "Le lien personnel reste valable 72 heures. La personne saisit sa fiche et donne son consentement avant toute création de compte.",
+      "email": "Courriel",
+      "validation": "Validation après saisie",
+      "noApproval": "Ouvrir le compte après le consentement",
+      "approval": "Attendre la validation de l’accueil",
+      "send": "Envoyer l’invitation",
+      "success": "Demande traitée.",
+      "emailSubject": "Votre invitation — {church}",
+      "emailBody": "{church} vous invite à créer votre fiche. Ce lien personnel est valable 72 heures : {link}",
+      "pendingTitle": "Invitations et validations",
+      "empty": "Aucune invitation.",
+      "approved": "Validation accordée.",
+      "waitingApproval": "Fiche saisie, compte en attente de validation.",
+      "waitingSubmission": "En attente de la saisie.",
+      "approve": "Valider et ouvrir le compte",
+      "revoke": "Annuler l’invitation",
+      "retryHelp": "La validation peut être relancée si la création du compte a échoué.",
+      "reviewFile": "Consulter la fiche avant validation"
     }
   }
 }
