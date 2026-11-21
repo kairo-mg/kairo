@@ -37,7 +37,16 @@ export function SurveillanceInactivite() {
   const avertirRef = useRef(avertir);
   useEffect(() => {
     avertirRef.current = avertir;
-    if (avertir) bouton.current?.focus();
+    if (avertir) {
+      // Le QR peut occuper seul le plein écran : en sortir rend l'alerte de
+      // sécurité visible, sans prolonger artificiellement la session projetée.
+      if (document.fullscreenElement) {
+        void document
+          .exitFullscreen()
+          .catch(() => undefined)
+          .finally(() => bouton.current?.focus());
+      } else bouton.current?.focus();
+    }
   }, [avertir]);
 
   const noter = useCallback((force = false) => {

@@ -6,7 +6,7 @@ import { Button } from "@kairo/ui/components/button";
 import { qrDeLEntree, type QrEntree } from "./actions";
 
 // V03-01 · Le QR de l'entrée, renouvelé à CHAQUE changement de fenêtre de 30 secondes (le serveur dit quand), et non à
-// intervalle fixe. Une demande qui échoue garde l'image précédente, qui reste valable jusqu'à une minute ; on réessaie
+// intervalle fixe. Une demande qui échoue masque le code précédent ; on réessaie
 // 5 secondes plus tard.
 type Props = {
   initial: Extract<QrEntree, { etat: "pret" }>;
@@ -24,6 +24,7 @@ export function QrTournant({ initial, alt, aide, serviceId, church, title }: Pro
   const [seconds, setSeconds] = useState(Math.ceil(initial.prochainDansMs / 1000));
   const [fullscreen, setFullscreen] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  const [stale, setStale] = useState(false);
 
   useEffect(() => {
     const deadline = Date.now() + qr.prochainDansMs;
@@ -58,9 +59,11 @@ export function QrTournant({ initial, alt, aide, serviceId, church, title }: Pro
         const suivant = await qrDeLEntree(serviceId).catch(() => null);
         if (annule) return;
         if (suivant?.etat === "pret") {
+          setStale(false);
           setQr(suivant);
           programmer(suivant.prochainDansMs + 250);
         } else {
+          setStale(true);
           programmer(5_000);
         }
       }, dansMs);
@@ -81,6 +84,7 @@ export function QrTournant({ initial, alt, aide, serviceId, church, title }: Pro
       {title && <p className="text-center text-item text-foreground">{title}</p>}
       {/* eslint-disable-next-line @next/next/no-img-element -- une image SVG dessinée par le serveur (adresse data:) */}
       <img
+        hidden={stale}
         src={qr.image}
         alt={alt}
         width={360}
@@ -88,6 +92,11 @@ export function QrTournant({ initial, alt, aide, serviceId, church, title }: Pro
         className="aspect-square w-full max-w-96 rounded-card bg-white p-2"
       />
       <figcaption className="text-small text-muted-foreground">{aide}</figcaption>
+      {stale && (
+        <p role="status" className="text-item text-muted-foreground">
+          {t("refreshUnavailable")}
+        </p>
+      )}
       <p className="text-meta text-muted-foreground">{t("countdown", { seconds })}</p>
       <Button type="button" variant="outline" onClick={toggleFullscreen}>
         {t(fullscreen ? "exitFullscreen" : "fullscreen")}

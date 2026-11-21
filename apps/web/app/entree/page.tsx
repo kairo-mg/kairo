@@ -35,8 +35,10 @@ export default async function EntreePage({ searchParams }: Props) {
   const t = await getTranslations("fidele.entree");
   const secret = getQrSecret();
   const entry = await lireEntree(jar.get(COOKIE_ENTREE)?.value, community.id);
-  const valable = entry !== null;
-  if (entry?.service && (await getCurrentPerson())) redirect("/presence");
+  // Un nouveau scan refusé ne doit jamais réutiliser un ancien cookie encore valable.
+  const valable =
+    entry !== null && raison !== "scan" && raison !== "expire" && raison !== "indisponible";
+  if (valable && entry?.service && (await getCurrentPerson())) redirect("/presence");
   const indisponible = secret === null || raison === "indisponible";
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
@@ -95,10 +97,18 @@ export default async function EntreePage({ searchParams }: Props) {
       ) : (
         <>
           <h1 className="text-display font-extrabold text-foreground">
-            {indisponible ? t("titreIndisponible") : t("titreScan")}
+            {indisponible
+              ? t("titreIndisponible")
+              : raison === "expire"
+                ? t("expiredTitle")
+                : t("titreScan")}
           </h1>
           <p className="text-item leading-normal text-muted-foreground">
-            {indisponible ? t("texteIndisponible") : t("texteScan")}
+            {indisponible
+              ? t("texteIndisponible")
+              : raison === "expire"
+                ? t("expiredText")
+                : t("texteScan")}
           </p>
         </>
       )}

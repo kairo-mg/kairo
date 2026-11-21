@@ -15,7 +15,7 @@
 
 | | |
 | --- | --- |
-| **Version en cours** | 0.4.0 · Présences : lot 7 fait (#94 : V04-01, V04-02, V04-14) ; correctif responsive de l’inscription avant le lot 8. 0.3.0 : 15 tâches faites (#92), clôture formelle en attente. Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
+| **Version en cours** | 0.4.0 · Présences : lot 7 fait (#94 : V04-01, V04-02, V04-14) ; correctif responsive fusionné (#95) ; lot 8 en cours (V04-03, V04-04, V04-05). 0.3.0 : 15 tâches faites (#92), clôture formelle en attente. Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
 | Fiche | [`versions/v0.4.0-presences.md`](versions/v0.4.0-presences.md) |
 | Dernière version close | 0.1.0 · Socle technique (17 novembre 2026). **0.2.0 : toutes ses tâches sont faites (dernière : #84, 20 novembre) ; clôture formelle en attente** (étiquette `v0.2.0` et `CHANGELOG.md`, `/cloture`) |
 | Prochain jalon | Démonstration 1 reportée (elle n'a pas eu lieu le 15 novembre) : **date à fixer avec le pasteur** ; l'inscription par QR (lot 5) et les foyers (lot 6a) sont démontrables en préproduction |

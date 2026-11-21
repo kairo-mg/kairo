@@ -45,7 +45,8 @@ export async function GET(
     SLUG.test(churchSlug) &&
     churchSlug.length <= 80 &&
     (await verifyQrToken(secret, scope, jeton, Date.now()));
-  if (!valable || communaute === null) return vers("/entree?raison=scan");
+  if (!valable || communaute === null)
+    return vers(service ? "/entree?raison=expire" : "/entree?raison=scan");
 
   const reponse = vers("/entree");
   reponse.cookies.delete("kairo-invitation-fidele");

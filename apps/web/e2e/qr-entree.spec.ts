@@ -49,6 +49,8 @@ test.describe("refusés, avec la même réponse", () => {
 
 test("l'accueil affiche le QR de l'entrée, qui se renouvelle", async ({ page }) => {
   test.setTimeout(60_000);
+  // Installer l’horloge avant le montage pour intercepter aussi les minuteries de surveillance.
+  if (test.info().project.name === "desktop") await page.clock.install();
   await seConnecterAdmin(page, "pasteur@test.local");
   await page
     .getByRole("navigation", { name: "Administration" })
@@ -64,4 +66,22 @@ test("l'accueil affiche le QR de l'entrée, qui se renouvelle", async ({ page })
   // Une fenêtre expirée déclenche un nouveau dessin serveur ; aucune clé n'est exposée au navigateur.
   const previous = await image.getAttribute("src");
   await expect(image).not.toHaveAttribute("src", previous!, { timeout: 40_000 });
+  await page.screenshot({ path: `tmp/captures/qr-culte-${test.info().project.name}.png` });
+  if (test.info().project.name === "desktop") {
+    await page.getByRole("button", { name: "Afficher en plein écran", exact: true }).click();
+    await expect
+      .poll(() => page.evaluate(() => document.fullscreenElement?.tagName))
+      .toBe("FIGURE");
+    await expect(
+      page.getByRole("heading", { name: "Vases d'honneur Saint-Hyacinthe", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Quitter le plein écran", exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+    // Le plein écran ne doit pas cacher l'avertissement d'inactivité de l'administration.
+    await page.getByRole("button", { name: "Afficher en plein écran", exact: true }).click();
+    await page.clock.fastForward("26:00");
+    await expect(page.getByRole("alertdialog", { name: "Toujours là ?" })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+    await expect(page.getByRole("button", { name: "Rester connecté", exact: true })).toBeFocused();
+  }
 });

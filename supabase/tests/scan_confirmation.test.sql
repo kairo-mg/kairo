@@ -1,5 +1,5 @@
 begin;
-select plan(18);
+select plan(24);
 -- Les occurrences de ce test sont en cours pour exercer la fenêtre de preuve physique.
 insert into public.service_types(id,community_id,church_id,name) values('ed000000-0000-4000-8000-000000000001','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000001','Présences (fictif)');
 insert into public.service_schedules(id,community_id,church_id,service_type_id,title,local_start,duration_minutes,audience,location) values('ed000000-0000-4000-8000-000000000002','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000001','ed000000-0000-4000-8000-000000000001','Présences (fictif)',now()::timestamp,90,'church','Salle (fictif)');
@@ -27,5 +27,15 @@ update kairo.community_modules set enabled=true where community_id='0a000000-000
 update public.services set starts_at=now()-interval '4 hours' where id='ed000000-0000-4000-8000-000000000003';
 select is((select count(*)::int from public.scanned_service('0a000000-0000-4000-8000-000000000001','saint-hyacinthe','ed000000-0000-4000-8000-000000000003','ab000000-0000-4000-8000-000000000009')),0,'culte terminé refusé');
 select is(public.confirm_scanned_attendance('0a000000-0000-4000-8000-000000000001','saint-hyacinthe','ed000000-0000-4000-8000-000000000003','ab000000-0000-4000-8000-000000000009',now()),null::uuid,'pas de pointage après le culte');
+
+insert into public.service_types(id,community_id,church_id,name) values('ee000000-0000-4000-8000-000000000001','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000003','Présences (fictif)');
+insert into public.service_schedules(id,community_id,church_id,service_type_id,title,local_start,duration_minutes,audience,location) values('ee000000-0000-4000-8000-000000000002','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000003','ee000000-0000-4000-8000-000000000001','Présences (fictif)',now()::timestamp,90,'church','Salle (fictif)');
+insert into public.services(id,community_id,church_id,schedule_id,service_type_id,title,starts_at,ends_at,occurrence_at,audience,location) values('ee000000-0000-4000-8000-000000000003','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000003','ee000000-0000-4000-8000-000000000002','ee000000-0000-4000-8000-000000000001','Présences (fictif)',now(),now()+interval '90 minutes',now(),'church','Salle (fictif)');
+select ok((select is_visitor from public.scanned_service('0a000000-0000-4000-8000-000000000001','montreal','ee000000-0000-4000-8000-000000000003','ab000000-0000-4000-8000-000000000009')),'autre église de la communauté : visiteur annoncé');
+select ok(public.confirm_scanned_attendance('0a000000-0000-4000-8000-000000000001','montreal','ee000000-0000-4000-8000-000000000003','ab000000-0000-4000-8000-000000000009',now()) is not null,'le visiteur confirme explicitement');
+select ok((select is_visitor from public.attendances where service_id='ee000000-0000-4000-8000-000000000003'),'visiteur calculé en base');
+select is((select church_id from public.attendances where service_id='ee000000-0000-4000-8000-000000000003'),'0c000000-0000-4000-8000-000000000003'::uuid,'présence dans l’église visitée');
+select ok(not has_function_privilege('anon','public.scanned_service(uuid,text,uuid,uuid)','execute'),'anonyme : aucune lecture par RPC');
+select ok(not has_function_privilege('anon','public.confirm_scanned_attendance(uuid,text,uuid,uuid,timestamptz)','execute'),'anonyme : aucune confirmation');
 select * from finish();
 rollback;

@@ -92,7 +92,9 @@
       "creer": "Non, créer ma fiche",
       "unSeulCompte": "Un seul compte pour toutes les églises {communaute}.",
       "quitter": "Quitter l'inscription",
-      "etape": "Étape {n} sur {total}"
+      "etape": "Étape {n} sur {total}",
+      "expiredTitle": "Ce code a expiré",
+      "expiredText": "Scannez le code affiché à l’écran. Le code du culte change toutes les 30 secondes."
     },
     "inscription": {
       "titreOnglet": "Inscription · {eglise}",
@@ -629,7 +631,8 @@
       "countdown": "Nouveau code dans {seconds} s",
       "fullscreen": "Afficher en plein écran",
       "exitFullscreen": "Quitter le plein écran",
-      "fullscreenUnavailable": "Le plein écran est indisponible dans ce navigateur. Vous pouvez agrandir la fenêtre."
+      "fullscreenUnavailable": "Le plein écran est indisponible dans ce navigateur. Vous pouvez agrandir la fenêtre.",
+      "refreshUnavailable": "Le code ne peut pas être renouvelé. Nouvelle tentative en cours…"
     },
     "appareils": {
       "titreOnglet": "Mes appareils · {eglise}",
