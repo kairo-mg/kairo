@@ -4,6 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
+import { cookies } from "next/headers";
+import { COOKIE_ENTREE, lireEntree } from "../../../lib/qr";
 import { FormulaireConnexion } from "./formulaire-connexion";
 
 // V01-17 · Page de connexion des fidèles, aux couleurs de l'église.
@@ -34,7 +36,9 @@ export default async function ConnexionPage({
   // Le proxy réécrit déjà toute adresse inconnue vers la page neutre : ce cas ne devrait pas arriver
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  if ((await getCurrentPerson()) !== null) redirect("/");
+  const entry = await lireEntree((await cookies()).get(COOKIE_ENTREE)?.value, community.id);
+  const destination = entry?.service ? "/presence" : "/";
+  if ((await getCurrentPerson()) !== null) redirect(destination);
 
   // Seulement deux valeurs connues ; tout le reste est ignoré (rien de la requête n'est affiché tel quel)
   const { erreur } = await searchParams;
@@ -63,7 +67,11 @@ export default async function ConnexionPage({
         <p className="text-center text-item leading-normal text-muted-foreground">
           {t("texte", { eglise: community.name })}
         </p>
-        <FormulaireConnexion eglise={community.name} erreurInitiale={erreurInitiale} />
+        <FormulaireConnexion
+          destination={destination}
+          eglise={community.name}
+          erreurInitiale={erreurInitiale}
+        />
       </div>
     </main>
   );

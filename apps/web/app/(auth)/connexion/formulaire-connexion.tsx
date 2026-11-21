@@ -13,11 +13,21 @@ import { actionConnexion, type EtatConnexion } from "./actions";
 // (role="alert"), le focus placé sur le champ du code quand il apparaît, boutons de 44 px (h-button).
 
 // etatInitial : la fin de l'inscription (V03-03) ouvre directement l'étape du code, avec le courriel saisi
-type Props = { eglise: string; erreurInitiale?: "lien" | "fiche"; etatInitial?: EtatConnexion };
+type Props = {
+  eglise: string;
+  erreurInitiale?: "lien" | "fiche";
+  etatInitial?: EtatConnexion;
+  destination?: "/" | "/presence";
+};
 
 const ETAT_INITIAL: EtatConnexion = { etape: "courriel" };
 
-export function FormulaireConnexion({ eglise, erreurInitiale, etatInitial }: Props) {
+export function FormulaireConnexion({
+  eglise,
+  erreurInitiale,
+  etatInitial,
+  destination = "/",
+}: Props) {
   const t = useTranslations("auth.connexion");
   const [etat, envoyer, enCours] = useActionState(actionConnexion, etatInitial ?? ETAT_INITIAL);
   const champCode = useRef<HTMLInputElement>(null);
@@ -26,14 +36,17 @@ export function FormulaireConnexion({ eglise, erreurInitiale, etatInitial }: Pro
   // charge l'accueil lui-même (voir actions.ts : pas de redirection depuis la Server Action).
   useEffect(() => {
     if (etat.etape === "code") champCode.current?.focus();
-    if (etat.etape === "connecte") window.location.replace("/");
-  }, [etat]);
+    if (etat.etape === "connecte") window.location.replace(destination);
+  }, [etat, destination]);
 
   if (etat.etape === "connecte") {
     // Sans JavaScript (ou le temps du chargement) : un lien vers l'accueil
     return (
       <p role="status" className="text-center text-item text-foreground">
-        <Link href="/" className="font-semibold text-primary underline underline-offset-4">
+        <Link
+          href={destination}
+          className="font-semibold text-primary underline underline-offset-4"
+        >
           {t("continuer")}
         </Link>
       </p>

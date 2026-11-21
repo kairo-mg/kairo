@@ -143,7 +143,12 @@ export {
   recurrenceRule,
   occurrenceDates,
 } from "./services";
-export { attendanceSchema, ATTENDANCE_PROOF_SECONDS, isAttendanceProofFresh } from "./attendance";
+export {
+  attendanceSchema,
+  scanConfirmationSchema,
+  ATTENDANCE_PROOF_SECONDS,
+  isAttendanceProofFresh,
+} from "./attendance";
 
 export {
   signRegistrationCookie,

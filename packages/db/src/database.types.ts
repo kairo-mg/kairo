@@ -552,6 +552,9 @@ isOneToOne: false
 "clear_login_failures":
 { Args: { "p_email": string,"p_kind": string }; Returns: undefined
                            },
+"confirm_scanned_attendance":
+{ Args: { "p_community": string,"p_scanned_at": string,"p_service": string,"p_slug": string,"p_user": string }; Returns: string
+                           },
 "consume_recovery_code":
 { Args: { "p_code_hash": string,"p_user": string }; Returns: boolean
                            },
@@ -716,6 +719,11 @@ isOneToOne: false
                            },
 "save_service_type":
 { Args: { "p_church": string,"p_id"?: string,"p_name": string }; Returns: string
+                           },
+"scanned_service":
+{ Args: { "p_community": string,"p_service": string,"p_slug": string,"p_user": string }; Returns: {
+              "already_recorded": boolean,"church_name": string,"is_visitor": boolean,"service_title": string,"starts_at": string,"timezone": string
+            }[]
                            },
 "set_church_module":
 { Args: { "p_church": string,"p_enabled": boolean,"p_key": string }; Returns: undefined

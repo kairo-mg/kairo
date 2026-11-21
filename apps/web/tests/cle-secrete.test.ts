@@ -9,6 +9,7 @@ const RACINE = join(import.meta.dirname, "..");
 const AUTORISES = [
   "app/admin/invitation/actions.ts",
   "app/inscription/actions.ts",
+  "lib/attendance-scan.ts",
   "lib/member-invitations.ts",
   "lib/securite/blocage.ts",
   "lib/securite/double-authentification.ts",
