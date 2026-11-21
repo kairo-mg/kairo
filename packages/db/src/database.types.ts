@@ -325,6 +325,66 @@ isOneToOne: false
       referencedColumns: ["community_id","id"]
     }
                   ]
+                },"service_schedules": {
+                  Row: {
+                    "archived_at": string | null,"audience": string,"audience_id": string | null,"church_id": string,"community_id": string,"created_at": string,"duration_minutes": number,"id": string,"local_start": string,"location": string,"recurrence_rule": string | null,"service_type_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"audience": string,"audience_id"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"duration_minutes": number,"id"?: string,"local_start": string,"location": string,"recurrence_rule"?: string | null,"service_type_id": string,"title": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"audience"?: string,"audience_id"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"duration_minutes"?: number,"id"?: string,"local_start"?: string,"location"?: string,"recurrence_rule"?: string | null,"service_type_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "service_schedules_community_id_church_id_service_type_id_fkey"
+      columns: ["community_id","church_id","service_type_id"]
+isOneToOne: false
+      referencedRelation: "service_types"
+      referencedColumns: ["community_id","church_id","id"]
+    }
+                  ]
+                },"service_types": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"services": {
+                  Row: {
+                    "archived_at": string | null,"audience": string,"audience_id": string | null,"church_id": string,"community_id": string,"created_at": string,"ends_at": string,"id": string,"location": string,"occurrence_at": string,"recurrence_rule": string | null,"schedule_id": string,"service_type_id": string,"starts_at": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"audience": string,"audience_id"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"ends_at": string,"id"?: string,"location": string,"occurrence_at": string,"recurrence_rule"?: string | null,"schedule_id": string,"service_type_id": string,"starts_at": string,"title": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"audience"?: string,"audience_id"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"ends_at"?: string,"id"?: string,"location"?: string,"occurrence_at"?: string,"recurrence_rule"?: string | null,"schedule_id"?: string,"service_type_id"?: string,"starts_at"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "services_community_id_church_id_schedule_id_fkey"
+      columns: ["community_id","church_id","schedule_id"]
+isOneToOne: false
+      referencedRelation: "service_schedules"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "services_community_id_church_id_service_type_id_fkey"
+      columns: ["community_id","church_id","service_type_id"]
+isOneToOne: false
+      referencedRelation: "service_types"
+      referencedColumns: ["community_id","church_id","id"]
+    }
+                  ]
                 },"territories": {
                   Row: {
                     "archived_at": string | null,"community_id": string,"created_at": string,"id": string,"level": string,"name": string,"parent_id": string | null
@@ -401,6 +461,12 @@ isOneToOne: false
 "archive_group":
 { Args: { "p_group": string,"p_type": string }; Returns: undefined
                            },
+"archive_service":
+{ Args: { "p_id": string,"p_series"?: boolean }; Returns: undefined
+                           },
+"archive_service_type":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "assign_tribe":
 { Args: { "p_membership": string,"p_tribe": string }; Returns: undefined
                            },
@@ -419,11 +485,18 @@ isOneToOne: false
 "can_join_department":
 { Args: { "p_policy": string,"p_status": Database["public"]['Enums']["membership_status"] }; Returns: boolean
                            },
+
+"can_manage_services":
+{ Args: { "p_church": string }; Returns: boolean
+                           },
 "can_read_audit_row":
 { Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
                            },
 "can_read_household":
 { Args: { "p_household": string }; Returns: boolean
+                           },
+"can_read_service":
+{ Args: { "p_audience": string,"p_church": string,"p_group": string }; Returns: boolean
                            },
 "check_role_scope":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_scope_id": string,"p_scope_type": string }; Returns: undefined
@@ -475,6 +548,9 @@ isOneToOne: false
 "designate_first_principal_pastor":
 { Args: { "p_church": string,"p_person": string }; Returns: string
                            },
+"generate_service_occurrences":
+{ Args: { "p_schedule"?: string }; Returns: number
+                           },
 "get_community_theme":
 { Args: { "p_host": string }; Returns: {
               "cell": string,"default_locale": string,"id": string,"logo_path": string,"name": string,"primary_color": string,"slug": string,"theme": Json
@@ -495,6 +571,7 @@ isOneToOne: false
 "in_scope":
 { Args: { "p_membership": string }; Returns: boolean
                            },
+
 "invitation_by_token":
 { Args: { "p_token_hash": string }; Returns: {
               "church_id": string,"community_id": string,"email": string,"expires_at": string,"first_name": string,"id": string,"last_name": string,"role": Database["public"]['Enums']["app_role"]
@@ -558,12 +635,15 @@ isOneToOne: false
 "propose_role":
 { Args: { "p_membership": string,"p_role": Database["public"]['Enums']["app_role"],"p_scope_id"?: string,"p_scope_type"?: string }; Returns: string
                            },
+
+
 "register_login_failure":
 { Args: { "p_email": string,"p_kind": string }; Returns: boolean
                            },
 "register_newcomer":
 { Args: { "p_birth_date": string,"p_children"?: Json,"p_church": string,"p_consent_version": string,"p_email": string,"p_first_name": string,"p_heard_from": string,"p_last_name": string,"p_phone": string,"p_sex": string,"p_status": Database["public"]['Enums']["membership_status"],"p_user": string }; Returns: string
                            },
+
 "rename_group":
 { Args: { "p_group": string,"p_name": string,"p_type": string }; Returns: undefined
                            },
@@ -586,6 +666,12 @@ isOneToOne: false
 { Args: { "p_church": string,"p_person": string }; Returns: {
               "email": string,"first_name": string,"kind": string
             }[]
+                           },
+"save_service":
+{ Args: { "p_audience": string,"p_audience_id": string,"p_church": string,"p_duration": number,"p_id"?: string,"p_local_start": string,"p_location": string,"p_recurrence": string,"p_title": string,"p_type": string }; Returns: string
+                           },
+"save_service_type":
+{ Args: { "p_church": string,"p_id"?: string,"p_name": string }; Returns: string
                            },
 "set_church_module":
 { Args: { "p_church": string,"p_enabled": boolean,"p_key": string }; Returns: undefined

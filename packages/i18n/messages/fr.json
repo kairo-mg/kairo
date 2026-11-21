@@ -260,7 +260,8 @@
       "acces": "Accès et modules",
       "demandes": "Demandes d'adhésion",
       "fideles": "Fidèles",
-      "qr": "QR de l'entrée"
+      "qr": "QR de l'entrée",
+      "cultes": "Cultes"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -729,6 +730,47 @@
       "revoke": "Annuler l’invitation",
       "retryHelp": "La validation peut être relancée si la création du compte a échoué.",
       "reviewFile": "Consulter la fiche avant validation"
+    },
+    "services": {
+      "heading": "Cultes et événements",
+      "intro": "Préparez les huit prochaines semaines, dans le fuseau de votre église.",
+      "reserve": "Cet espace est réservé au pasteur et au super admin, avec le module Présences ou Agenda actif.",
+      "succes": "Modification enregistrée.",
+      "title": "Titre",
+      "type": "Type de culte",
+      "date": "Date et heure",
+      "duration": "Durée (minutes)",
+      "timezone": "Heure de l’église : {zone}",
+      "location": "Lieu",
+      "audience": "Qui le voit",
+      "group": "Tribu ou département concerné",
+      "church": "Toute l’église",
+      "tribe": "Une tribu",
+      "department": "Un département",
+      "oneOccurrence": "Cette modification concerne uniquement cette occurrence.",
+      "repeat": "Répétition",
+      "none": "Aucune",
+      "weekly": "Chaque semaine",
+      "monthly": "Chaque mois",
+      "new": "Nouveau culte",
+      "publish": "Publier le culte",
+      "needType": "Ajoutez d’abord un type de culte ci-dessous.",
+      "upcoming": "Cultes en cours et à venir",
+      "empty": "Aucun culte à venir.",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "archive": "Archiver",
+      "confirmArchive": "Confirmer l’archivage",
+      "archiveHelp": "Le culte restera conservé dans l’historique.",
+      "stopSeries": "Arrêter aussi la série et archiver ses prochaines occurrences",
+      "types": "Types de cultes",
+      "addType": "Ajouter le type",
+      "typeName": "Nom du type",
+      "archiveTypeHelp": "Un type encore utilisé par une série active ne peut pas être archivé.",
+      "qr": "Afficher le QR de ce culte",
+      "separator": "·",
+      "typeInUse": "Ce type est encore utilisé. Arrêtez ses séries avant de l’archiver.",
+      "shortQr": "QR du culte"
     }
   }
 }

@@ -98,3 +98,24 @@ describe("initials", () => {
     expect(initials("", "")).toBe("");
   });
 });
+
+it("les cultes demandent un module actif et un rôle autorisé", () => {
+  const links = (value: Parameters<typeof adminMenu>[0]) =>
+    adminMenu(value)
+      .flatMap((group) => group.items)
+      .map((item) => item.href);
+  expect(links({ isSuperAdmin: true, isPrincipalPastor: false, modules: ["presences"] })).toContain(
+    "/admin/cultes",
+  );
+  expect(links({ isSuperAdmin: true, isPrincipalPastor: false, modules: [] })).not.toContain(
+    "/admin/cultes",
+  );
+  expect(
+    links({
+      isSuperAdmin: false,
+      isPrincipalPastor: false,
+      roles: ["welcome"],
+      modules: ["presences"],
+    }),
+  ).not.toContain("/admin/cultes");
+});

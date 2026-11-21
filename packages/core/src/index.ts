@@ -135,3 +135,12 @@ export {
 export type { Inscription } from "./inscription";
 export { welcomeMembershipSchema } from "./welcome";
 export { memberInvitationSchema, memberInvitationReviewSchema } from "./member-invitations";
+export {
+  serviceIdSchema,
+  serviceSchema,
+  serviceTypeSchema,
+  serviceArchiveSchema,
+  recurrenceRule,
+  occurrenceDates,
+} from "./services";
+

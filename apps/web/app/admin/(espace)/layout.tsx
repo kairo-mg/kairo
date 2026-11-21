@@ -18,6 +18,7 @@ import { RAIL_COOKIE, RAIL_COOKIE_PATH, adminMenu, initials } from "../../../lib
 import { verifierAccesAdmin } from "../../../lib/admin/acces";
 import { getActiveChurchAuthority, getAdminChurches } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
+import { getServerSupabase } from "../../../lib/supabase/server";
 import { MenuAdministration } from "./menu-administration";
 import { SelecteurEglise } from "./selecteur-eglise";
 import { SurveillanceInactivite } from "./surveillance-inactivite";
@@ -45,6 +46,8 @@ export default async function EspaceAdministrationLayout({ children }: { childre
   ]);
   if (community === null) notFound();
 
+  const db = await getServerSupabase();
+  const modules = db ? await db.rpc("church_modules", { p_church: eglise.id }) : null;
   const t = await getTranslations("admin.gabarit");
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core. Le logo n'est jamais en dur.
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
@@ -82,6 +85,7 @@ export default async function EspaceAdministrationLayout({ children }: { childre
             isSuperAdmin: eglise.isSuperAdmin,
             isPrincipalPastor: autorite?.isPrincipalPastor === true,
             roles: autorite?.roles ?? [],
+            modules: (modules?.data ?? []).filter((m) => m.enabled).map((m) => m.module_key),
           }).map((groupe) => (
             <div key={groupe.title ?? "principal"} className="flex flex-col gap-1">
               {groupe.title !== undefined && <RailSection title={t(groupe.title)} />}
