@@ -107,6 +107,11 @@ describe("layout racine", () => {
 });
 
 describe("viewport", () => {
+  it("laisse le zoom manuel disponible : le confort de saisie ne doit pas bloquer l’accessibilité", () => {
+    expect(viewport.userScalable).not.toBe(false);
+    expect(viewport.maximumScale).toBeUndefined();
+  });
+
   it("demande viewport-fit=cover : sans lui, les zones sûres d'un téléphone valent zéro", () => {
     expect(viewport.viewportFit).toBe("cover");
     expect(viewport.width).toBe("device-width");

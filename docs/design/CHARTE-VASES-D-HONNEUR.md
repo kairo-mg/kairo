@@ -78,12 +78,13 @@ La charte demande les icônes de la famille **Font Awesome** sur le digital comm
 
 ## Accessibilité : nos adaptations, à faire valider par l'église
 
-La charte demande elle-même un contraste suffisant (page 171). Le cahier exige au moins 4,5 : 1 pour le texte (section 6.5, aînés). Quatre adaptations en découlent :
+La charte demande elle-même un contraste suffisant (page 171). Le cahier exige au moins 4,5 : 1 pour le texte (section 6.5, aînés). Les adaptations suivantes en découlent :
 
 1. Le **jaune doré** n'est jamais utilisé comme couleur de texte ou de bouton avec texte blanc. Sur fond vert, il sert aux grands titres et aux icônes (contraste 2,9 : 1, acceptable pour les grands éléments seulement).
 2. Sur les couleurs d'accentuation claires (bleu, turquoise, orange, anis), le texte est **foncé** au lieu de blanc, ou ces couleurs restent réservées aux graphiques sans texte dessus.
 3. Le **vert de fonctionnalité** `#32C832` est remplacé par le vert VH pour les boutons « Enregistrer ».
 4. Le texte sur fond **warm grey** est en vert foncé ou en noir, pas en gris `#6D6E71` (3,4 : 1).
+5. Sur petit écran et appareil tactile, les **saisies** ont un plancher de 16 px avec la taille racine habituelle (`text-base`), au lieu des 13–15 px de la planche. Cette adaptation après le signalement sur iPhone 16 Pro évite les petites saisies et garde le zoom manuel disponible. Les titres, libellés et couleurs suivent les rôles existants ; la date d’un enfant peut occuper une ligne entière pour rester lisible.
 
 ## Écart avec la planche v1.6
 

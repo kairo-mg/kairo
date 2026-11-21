@@ -4,6 +4,7 @@ import { cn } from "../lib/utils";
 // Champ de saisie (V02-07), d'après la planche v1.6 (.field input, ligne 147) : 44 px de haut (règle 15, cible tactile),
 // coins de 10 px (jeton rounded-field), texte de 14 px, bordure du rôle « input » du thème (contraste 3 : 1, WCAG
 // 1.4.11), anneau de focus aux couleurs de l'église. Aucune couleur ni taille en dur (règle 10).
+// Le thème web relève la saisie sur petit écran et au toucher ; les classes locales ne doivent pas abaisser ce plancher.
 function Input({ className, ...props }: InputPrimitive.Props) {
   return (
     <InputPrimitive
