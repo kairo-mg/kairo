@@ -35,3 +35,29 @@ export const checkinFilterSchema = z.object({
   membershipId: z.uuid().optional(),
   query: z.string().trim().max(100).default(""),
 });
+
+export const attendanceCorrectionSchema = z.object({
+  serviceId: z.uuid(),
+  personId: z.uuid(),
+  present: z.enum(["yes", "no"]).transform((value) => value === "yes"),
+  reason: z.string().trim().min(3).max(500),
+});
+
+// Le navigateur ne reçoit que les noms nécessaires au pointage, jamais de naissance.
+export const attendanceSummarySchema = z.object({
+  total: z.number().int().nonnegative(),
+  members: z.number().int().nonnegative(),
+  visitors: z.number().int().nonnegative(),
+  children: z.number().int().nonnegative(),
+  people: z.array(
+    z
+      .object({
+        personId: z.uuid(),
+        firstName: z.string(),
+        lastName: z.string(),
+        present: z.boolean(),
+      })
+      .strict(),
+  ),
+});
+export type AttendanceSummary = z.infer<typeof attendanceSummarySchema>;
