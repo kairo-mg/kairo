@@ -174,7 +174,7 @@ select is(public.has_role('00000000-0000-0000-0000-00000000aa11', array['tribe_l
 select is(public.in_scope('00000000-0000-0000-0000-0000000002f7'), false, 'tribu : aucune fiche par in_scope avant les tribus (0.3.0)');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f4","role":"authenticated","aal":"aal2"}', true);
-select is(public.in_scope('00000000-0000-0000-0000-0000000002f7'), true, 'accueil : les fiches de son église (matrice)');
+select is(public.in_scope('00000000-0000-0000-0000-0000000002f7'), false, 'accueil : les lignes complètes restent fermées (lot 9)' );
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f5","role":"authenticated","aal":"aal2"}', true);
 select is(public.in_scope('00000000-0000-0000-0000-0000000002f7'), false, 'département : aucune fiche (matrice)');

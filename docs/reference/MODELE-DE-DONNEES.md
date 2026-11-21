@@ -39,7 +39,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | `mfa_recovery_codes` | `user_id`, `code_hash`, `used_at`, `replaced_at` · **sans `community_id`** (un code appartient au compte, comme `auth.users`) ; empreintes seulement | 0.2.0 | Personne (fonctions seulement) |
 | `login_attempts` | `email_hash` (SHA-256 du courriel), `kind` (`password`, `email_code`, `totp`), `failed_at`, `cleared_at` · **sans `community_id`** (V02-17) | 0.2.0 | Personne (clé secrète, fonctions seulement) |
 | `lockout_alerts` | `email_hash`, `community_id`, `sent_at` · une alerte de blocage par compte, communauté et heure (V02-11) | 0.2.0 | Personne (clé secrète, fonctions seulement) |
-| `households` | `responsible_person_id` (un foyer actif par responsable et par église), `archived_at` | 0.3.0 | Parent ; accueil ; pasteur |
+| `households` | `responsible_person_id` (un foyer actif par responsable et par église), `archived_at` | 0.3.0 | Parent ; pasteur ; super admin (accueil : projection des noms pour le pointage) |
 | `household_members` | `household_id`, `person_id`, `relation` (`responsible`, `child`), `parental_consent_at` (obligatoire pour un enfant), `archived_at` | 0.3.0 | Idem |
 | `transfers` | `person_id`, `from_church_id`, `to_church_id`, `status` | **P** · 2027 | — |
 | `role_proposals` | `community_id`, `church_id`, `membership_id`, `role` (sensible seulement), `scope_type`, `scope_id`, `proposed_by_person_id`, `status` (`pending`, `confirmed`, `rejected`), `decided_by_person_id`, `decided_at` · écrite par les fonctions seulement (V02-14) | 0.2.0 | Super admin et pasteur principal de l'église |
@@ -50,7 +50,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | --- | --- | --- |
 | `tribes` | `community_id`, `church_id`, `name` (unique parmi les actifs), `description`, `archived_at` · écrite par les fonctions seulement (V03-10) | Tous les membres de l'église |
 | `departments` | Idem | Tous les membres de l'église |
-| `group_members` | `membership_id`, `group_type` (`tribe`, `department`), `group_id` (vérifié par déclencheur : même église, non archivé), `status` (`pending`, `active`, `left`, `rejected` depuis V03-11), `requested_at`, `decided_by_person_id`, `decided_at` · une seule tribu active par personne | La personne ; responsable de son groupe ; pasteur, super admin, accueil |
+| `group_members` | `membership_id`, `group_type` (`tribe`, `department`), `group_id` (vérifié par déclencheur : même église, non archivé), `status` (`pending`, `active`, `left`, `rejected` depuis V03-11), `requested_at`, `decided_by_person_id`, `decided_at` · une seule tribu active par personne | La personne ; responsable de son groupe ; pasteur, super admin |
 
 ## Présences (0.4.0)
 
@@ -182,3 +182,10 @@ persons ────────────────────────
 
 - `scanned_service` ne renvoie que le nom de l’église, le titre et l’horaire local du culte, le statut visiteur et la présence déjà enregistrée de la personne désignée par son compte Auth. Communauté, slug, module et fenêtre du culte sont contrôlés.
 - `confirm_scanned_attendance` retrouve cette même personne et délègue à `record_proven_attendance` ; audit et unicité restent en place. Les deux RPC sont réservées à `service_role` et appelées uniquement après vérification serveur du cookie HMAC et de la session. Aucun nouveau droit de lecture ou d’écriture directe pour le navigateur.
+
+## Pointage familial et accueil (lot 9)
+
+- `scanned_children` renvoie les noms des enfants actifs du parent connecté, dans l’église scannée ; `confirm_scanned_family` valide toute la sélection et pointe le parent et les enfants dans une seule transaction, avec la preuve physique existante de vingt minutes. Ces fonctions sont réservées au serveur.
+- `record_member_card_attendance` exige accueil, pasteur ou super admin avec `aal2`, un module actif et un culte dans sa fenêtre ; seule l’empreinte du jeton est comparée. Une carte révoquée ne pointe pas. Une carte de la même communauté peut pointer une personne de passage dans l’église visitée. La carte n’authentifie jamais son titulaire.
+- Décision de Melki : l’accueil ne lit plus les lignes complètes des tiers dans `persons`, `memberships`, `households`, `household_members` ou leurs adhésions de groupe. Les droits personnels et ceux des autres rôles restent indépendants. `welcome_directory` projette seulement identifiants techniques, noms et contacts ; `checkin_household` fournit les noms du foyer et l’indicateur opérationnel « déjà présent », jamais une naissance.
+- `checkin_services` utilise l’heure SQL pour sélectionner les cultes accessibles ; `record_checkin_family` valide chaque personne du foyer avant tout écrit et conserve l’unicité et l’audit existants. Aucun droit d’écriture directe n’est ajouté.

@@ -24,7 +24,7 @@ select tests.authenticate_as('accueil@test.local', 'aal1');
 select results_eq($$ select email from public.persons $$, array['accueil@test.local'], 'accueil, aal1 : sa fiche seulement, pas celles de l''église');
 select tests.clear_authentication();
 select tests.authenticate_as('accueil@test.local', 'aal2');
-select ok((select count(*) from public.persons where id::text like 'ad000000-%') = 9, 'accueil, aal2 : les fiches de son église');
+select ok((select count(*) from public.welcome_directory('0c000000-0000-4000-8000-000000000001') where person_id::text like 'ad000000-%') = 9, 'accueil, aal2 : noms et contacts par projection dédiée');
 select tests.clear_authentication();
 
 -- Super admin : invitations et journal

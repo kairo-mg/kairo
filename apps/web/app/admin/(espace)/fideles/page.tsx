@@ -1,3 +1,5 @@
+import { usesWelcomeDirectory } from "../../../../lib/admin/visibility";
+import { WelcomeDirectory } from "./welcome-directory";
 import { correspondAuNom, MEMBERSHIP_STATUSES, peopleFilterSchema } from "@kairo/core";
 import { Button } from "@kairo/ui/components/button";
 import { Input } from "@kairo/ui/components/input";
@@ -44,6 +46,13 @@ export default async function FidelesPage({ searchParams }: Props) {
   if (eglise === null || supabase === null) redirect("/admin/connexion");
   const autorite = await getActiveChurchAuthority();
   const brut = await searchParams;
+  if (autorite && usesWelcomeDirectory(autorite))
+    return (
+      <WelcomeDirectory
+        church={eglise}
+        query={typeof brut.q === "string" ? brut.q.slice(0, 100) : ""}
+      />
+    );
   const filtre = peopleFilterSchema.parse({
     q: typeof brut.q === "string" ? brut.q : undefined,
     tribu: typeof brut.tribu === "string" && brut.tribu !== "" ? brut.tribu : undefined,

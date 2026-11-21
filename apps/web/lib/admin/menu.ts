@@ -22,7 +22,8 @@ export type AdminMenuLabel =
   | "demandes"
   | "fideles"
   | "qr"
-  | "cultes";
+  | "cultes"
+  | "pointage";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
 
@@ -40,6 +41,12 @@ export function adminMenu(church: {
     (hasModule(church.modules ?? [], "presences") || hasModule(church.modules ?? [], "agenda"))
   ) {
     principal.push({ href: "/admin/cultes", label: "cultes", icon: "grid" });
+  }
+  if (
+    hasModule(church.modules ?? [], "presences") &&
+    (church.isSuperAdmin || roles.some((role) => role === "welcome" || role === "pastor"))
+  ) {
+    principal.push({ href: "/admin/pointage", label: "pointage", icon: "check" });
   }
   // V03-08 : les fidèles, pour qui voit des fiches (la RLS montre à chacun son périmètre)
   if (

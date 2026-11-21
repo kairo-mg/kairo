@@ -34,10 +34,11 @@ create policy memberships_select_self on public.memberships
   for select to authenticated
   using (person_id = public.current_person_id(community_id));
 
--- Le pasteur, le super admin et l'accueil voient toutes les appartenances de leur église
+-- Le pasteur et le super admin voient les appartenances de leur église.
+-- L'accueil utilise welcome_directory pour les noms et contacts (décision lot 9).
 create policy memberships_select_church_staff on public.memberships
   for select to authenticated
-  using (public.has_role(church_id, array['pastor','super_admin','welcome']::public.app_role[]));
+  using (public.has_role(church_id, array['pastor','super_admin']::public.app_role[]));
 
 -- Un responsable de tribu voit les appartenances de sa tribu
 create policy memberships_select_tribe_leader on public.memberships
@@ -89,7 +90,7 @@ Pour chaque table sensible, la CI doit prouver ce tableau (extrait du cahier, se
 | Données | Fidèle | Resp. tribu | Resp. département | Accueil | Trésorier | Pasteur | Super admin | Autre église |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sa propre fiche | ✅ | — | — | — | — | — | — | — |
-| Fiches de sa tribu | ❌ | ✅ | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ |
+| Fiches de sa tribu | ❌ | ✅ | ❌ | Nom et contact par RPC | ❌ | ✅ | ✅ | ❌ |
 | Notes confidentielles | ❌ | ✅ sa tribu | ❌ sauf délégation | ❌ | ❌ | ✅ principal ; adjoint ❌ sauf délégation | ❌ sauf délégation | ❌ |
 | Notes en dossier restreint | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ principal seul | ❌ | ❌ |
 | Dons nominatifs | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ sauf délégation | ❌ sauf délégation | ❌ |
@@ -111,3 +112,7 @@ Pour chaque table sensible, la CI doit prouver ce tableau (extrait du cahier, se
 | Droits par défaut de Supabase : `TRUNCATE` (et `TRIGGER`, `REFERENCES`, `MAINTAIN`) pour `anon` et `authenticated` | **`TRUNCATE` ne passe pas par la RLS** : un compte qui ne voit aucune ligne peut vider la table | Retirés sur toutes les tables de `public` et dans les droits par défaut (V02-04) ; garde-fou `privileges.test.sql` |
 | Ouvrir l'écriture « en attendant » | Un chemin d'écriture sans les garde-fous de sa tâche (rôles sensibles, invitations) | `insert`, `update`, `delete` retirés tant que la tâche qui écrit n'est pas faite ; elle redonne le droit explicitement, avec ses tests |
 | Politique lente (sous-requête par ligne) | Tableau de bord lent | Fonctions `STABLE`, index sur les colonnes des conditions |
+
+## Accueil : projections minimales (lot 9)
+
+La RLS filtre des lignes, pas des colonnes. Pour empêcher la lecture des naissances par l’accueil, `in_scope` et la lecture des foyers ne lui ouvrent plus les lignes complètes des tiers. `welcome_directory` fournit uniquement noms et coordonnées ; `checkin_household` fournit les noms du foyer pour le pointage. Ces fonctions exigent les rôles autorisés et `aal2`, et la seconde exige le module Présences. Les droits propres à la personne et à ses autres rôles restent indépendants. L’affectation d’une tribu reste une action autorisée, sans donner accès aux adhésions personnelles.

@@ -60,8 +60,8 @@ select is((select count(*)::int from public.audit_log where table_name = 'member
   'l''attribution du rôle est au journal d''audit, avec son auteur');
 
 select tests.authenticate_as('accueil@test.local');
-select results_eq($$ select count(*)::int from public.persons where email = 'nouvelle@test.local' $$, array[1],
-  'l''accueil voit la nouvelle fiche de son église');
+select results_eq($$ select count(*)::int from public.welcome_directory('0c000000-0000-4000-8000-000000000001') where email = 'nouvelle@test.local' $$, array[1],
+  'l''accueil voit le nom/contact de la nouvelle fiche par la projection dédiée');
 select tests.clear_authentication();
 
 -- Une invitation expirée ne s'accepte plus

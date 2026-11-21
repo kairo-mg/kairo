@@ -1,3 +1,5 @@
+import { usesWelcomeDirectory } from "../../../../../lib/admin/visibility";
+import { WelcomeDirectory } from "../welcome-directory";
 import { Icon } from "@kairo/ui/components/icon";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -62,6 +64,11 @@ const LIGNE =
 
 export default async function FichePage({ params }: Props) {
   const { id } = await params;
+  const authority = await getActiveChurchAuthority();
+  if (authority && usesWelcomeDirectory(authority)) {
+    if (!membershipIdSchema.safeParse(id).success) notFound();
+    return <WelcomeDirectory church={authority.eglise} membershipId={id} />;
+  }
   const lu = await lireFiche(id);
   if (lu === null) {
     // Hors de son périmètre ou inexistante : la même réponse (rien n'est révélé)

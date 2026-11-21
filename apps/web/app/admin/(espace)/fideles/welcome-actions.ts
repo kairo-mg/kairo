@@ -42,12 +42,12 @@ export async function issueMemberCard(_: CardState, form: FormData): Promise<Car
   const [authority, db] = await Promise.all([getActiveChurchAuthority(), getServerSupabase()]);
   if (!authority || !db) return { state: "error" };
   // L'église active est également vérifiée : aucun changement de contexte depuis un formulaire ancien.
-  const { data: membership } = await db
-    .from("memberships")
-    .select("church_id")
-    .eq("id", parsed.data)
-    .maybeSingle();
-  if (membership?.church_id !== authority.eglise.id) return { state: "error" };
+  const { data: directory } = await db.rpc("welcome_directory", {
+    p_church: authority.eglise.id,
+    p_membership: parsed.data,
+  });
+  if (!Array.isArray(directory) || directory[0]?.membership_id !== parsed.data)
+    return { state: "error" };
   // Cette fonction émet un jeton opaque et révoque la carte précédente ; seule son empreinte reste en base.
   const { data: token, error } = await db.rpc("issue_member_card", { p_membership: parsed.data });
   if (error || typeof token !== "string") return { state: "error" };

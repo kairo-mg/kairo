@@ -18,12 +18,12 @@ select is((select status::text from public.memberships where id = 'ae000002-0000
 select tests.clear_authentication();
 
 select tests.authenticate_as('accueil@test.local');
-select is((select count(*)::int from public.households where id = 'a7000000-0000-4000-8000-000000000001'), 1,
-  'l''accueil voit le foyer (il pointera la famille en 0.4.0)');
-select is((select count(*)::int from public.household_members where household_id = 'a7000000-0000-4000-8000-000000000001'), 2,
-  'l''accueil voit les membres du foyer');
-select is((select count(*)::int from public.persons where id = 'ad000002-0000-4000-8000-000000000001'), 1,
-  'l''accueil voit la fiche de l''enfant (appartenance dans son église)');
+select is((select count(*)::int from public.households where id = 'a7000000-0000-4000-8000-000000000001'), 0,
+  'l''accueil ne lit pas les lignes complètes des foyers');
+select is((select count(*)::int from public.household_members where household_id = 'a7000000-0000-4000-8000-000000000001'), 0,
+  'l''accueil passe par la projection du pointage pour les noms du foyer');
+select is((select count(*)::int from public.persons where id = 'ad000002-0000-4000-8000-000000000001'), 0,
+  'l''accueil ne lit pas la fiche complète de l''enfant');
 select tests.clear_authentication();
 
 select tests.authenticate_as('pasteur@test.local');

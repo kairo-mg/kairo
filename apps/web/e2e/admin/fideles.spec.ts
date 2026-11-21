@@ -47,15 +47,19 @@ test("accueil : il assigne une tribu depuis la fiche, puis la retire", async ({ 
   await seConnecterAdmin(page, "accueil@test.local");
   // connexion@ (ae…01), sans tribu : aucun autre test ne compte sur elle ici
   await page.goto("http://vdh.localhost:3000/admin/fideles/ae000000-0000-4000-8000-000000000001");
-  const groupes = page.getByRole("region", { name: "Tribu et départements" });
-  await groupes.getByLabel("Tribu").selectOption({ label: "Tribu 3" });
+  const groupes = page
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "Assigner la tribu" }) });
+  await groupes.getByLabel("Tribu à attribuer").selectOption({ label: "Tribu 3" });
   await groupes.getByRole("button", { name: "Assigner la tribu" }).click();
   await expect(groupes.getByRole("status")).toHaveText("Tribu enregistrée.");
-  await expect(page.getByText("Tribu 3", { exact: true }).first()).toBeVisible();
+  await expect(groupes.getByRole("button", { name: "Assigner la tribu" })).toBeEnabled();
+  await expect(page.getByRole("region", { name: "Tribu et départements" })).toHaveCount(0);
   // Remis en place : sans tribu
-  await groupes.getByLabel("Tribu").selectOption({ label: "Sans tribu" });
+  await groupes.getByLabel("Tribu à attribuer").selectOption({ label: "Sans tribu" });
   await groupes.getByRole("button", { name: "Assigner la tribu" }).click();
   await expect(groupes.getByRole("status")).toHaveText("Tribu enregistrée.");
+  await expect(groupes.getByRole("button", { name: "Assigner la tribu" })).toBeEnabled();
 });
 
 test("responsable de tribu : SA tribu seulement ; la fiche d'une autre tribu est introuvable", async ({
@@ -79,21 +83,16 @@ test("responsable de tribu : SA tribu seulement ; la fiche d'une autre tribu est
 });
 
 // V03-05 · seed.sql : le foyer de fidele@ (ae…09) et son enfant « Enfant Test » (ae000002…01, 7 ans, sans compte)
-test("accueil : le foyer d'un fidèle, et la fiche de son enfant avec le consentement du parent", async ({
-  page,
-}) => {
+test("accueil : fiche limitée aux noms et contacts, sans foyer ni naissance", async ({ page }) => {
   await seConnecterAdmin(page, "accueil@test.local");
   await page.goto("http://vdh.localhost:3000/admin/fideles/ae000000-0000-4000-8000-000000000009");
-  const foyer = page.getByRole("region", { name: "Foyer" });
-  await expect(foyer).toContainText("Responsable du foyer · cette fiche");
-  await expect(foyer).toContainText("Enfant · 7 ans");
-
-  await foyer.getByRole("link", { name: "Enfant Test" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Fidèle Test" })).toBeVisible();
+  await expect(page.getByText("fidele@test.local", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Foyer" })).toHaveCount(0);
+  await expect(page.getByText("Enfant Test", { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/7 ans|Donné par Fidèle/)).toHaveCount(0);
+  await page.goto("http://vdh.localhost:3000/admin/fideles/ae000002-0000-4000-8000-000000000001");
   await expect(page.getByRole("heading", { level: 1, name: "Enfant Test" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Identité et coordonnées" })).toContainText(
-    "Donné par Fidèle Test",
-  );
-  await expect(
-    page.getByRole("region", { name: "Foyer" }).getByRole("link", { name: "Fidèle Test" }),
-  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Foyer" })).toHaveCount(0);
+  await expect(page.getByText(/7 ans|Donné par Fidèle/)).toHaveCount(0);
 });
