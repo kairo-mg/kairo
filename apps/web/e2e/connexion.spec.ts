@@ -45,7 +45,8 @@ test.describe("connexion des fidèles", () => {
   });
 
   test("une adresse inconnue ne montre aucune église", async ({ page }) => {
-    await page.goto("http://inconnu.localhost:3000/connexion");
+    // Le titre confirme l'écran d'erreur ; une ressource annexe ne doit pas retarder cette vérification.
+    await page.goto("http://inconnu.localhost:3000/connexion", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1, name: "Adresse inconnue" })).toBeVisible();
   });
 });
