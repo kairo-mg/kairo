@@ -155,3 +155,6 @@ export {
   verifyRegistrationCookie,
   REGISTRATION_COOKIE_SECONDS,
 } from "./qr";
+
+export { cardCheckinSchema, familyCheckinSchema } from "./attendance";
+export { checkinFilterSchema } from "./attendance";

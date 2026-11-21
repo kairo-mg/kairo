@@ -6,7 +6,10 @@ export const attendanceSchema = z.object({
   personId: z.uuid(),
   clientId: z.uuid().optional(),
 });
-export const scanConfirmationSchema = z.object({ confirm: z.literal("yes") });
+export const scanConfirmationSchema = z.object({
+  confirm: z.literal("yes"),
+  children: z.array(z.uuid()).max(30).default([]),
+});
 export const ATTENDANCE_PROOF_SECONDS = 20 * 60;
 export function isAttendanceProofFresh(scannedAt: number, now: number): boolean {
   return (
@@ -15,3 +18,20 @@ export function isAttendanceProofFresh(scannedAt: number, now: number): boolean 
     now - scannedAt < ATTENDANCE_PROOF_SECONDS * 1000
   );
 }
+
+// Les méthodes restent distinctes : un formulaire manuel ne peut pas se déclarer scan de carte.
+export const cardCheckinSchema = z.object({
+  serviceId: z.uuid(),
+  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+});
+export const familyCheckinSchema = z.object({
+  serviceId: z.uuid(),
+  membershipId: z.uuid(),
+  people: z.array(z.uuid()).min(1).max(30),
+});
+
+export const checkinFilterSchema = z.object({
+  serviceId: z.uuid().optional(),
+  membershipId: z.uuid().optional(),
+  query: z.string().trim().max(100).default(""),
+});
