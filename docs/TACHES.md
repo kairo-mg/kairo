@@ -6,7 +6,7 @@ Pour la régénérer après une modification des fiches, demandez à Claude Code
 
 Priorités : **E** essentielle · **S** souhaitable · **P** préparatoire. Qui : **A** Melki · **B** l'associé · **C** équipe console.
 
-L'avancement ne se coche pas ici mais dans les fiches de version, pour n'avoir qu'un seul endroit à tenir à jour. `/etat` donne l'avancement réel à partir de Git et des tickets.
+L'avancement se tient dans les fiches de version (colonne « État ») ; il est recopié ici pour les versions commencées (dernière mise à jour : 20 novembre 2026). **Le regroupement des tâches restantes en lots** (l'ordre de travail jusqu'au pilote) est dans [`LOTS.md`](LOTS.md). `/etat` donne l'avancement réel à partir de Git.
 
 ## Résumé · Phase 1 · Pilote
 
@@ -104,35 +104,35 @@ Fiche : [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md)
 | V02-08 | Page de connexion de l'administration (`/admin/connexion`), distincte | E | A | 2 h | Fait (#70) |
 | V02-09 | Invitations des responsables : lien personnel, usage unique, 72 h | E | A | 4 h | Fait (#71) |
 | V02-10 | Activation d'un compte invité : nom et rôle, mot de passe de 12 caractères, double authentification, codes de secours | E | A | 4 h | Fait (#72) |
-| V02-11 | Double authentification exigée (`aal2`) pour les rôles sensibles, côté serveur et RLS | E | B | 2 h | À faire |
-| V02-12 | Gabarit de l'administration : barre du haut, menu en barre d'icônes qui s'ouvre au survol, « garder le menu ouvert » | E | A | 3 h | À faire |
-| V02-13 | Choix de l'église active (sélecteur dans la barre du haut) | E | A | 2 h | À faire |
-| V02-14 | Rôles : attribution, retrait et propositions. Les rôles sensibles (`pastor`, `treasurer`, `tribe_leader`, `is_lead`) sont réservés au pasteur principal ; journalisés, notifiés | E | B | 6 h | À faire |
-| V02-15 | Courriels en local (Mailpit) ; crochet d'envoi Supabase (« Send Email Hook ») et gabarits par communauté | S | B | 3 h | À faire |
-| V02-16 | Déconnexion après inactivité (administration), liste des appareils et déconnexion à distance | S | A | 2 h | À faire |
-| V02-17 | Blocage après 5 essais manqués (15 minutes) par compte, alerte au super admin | E | A | 3 h | En relecture (#74) |
+| V02-11 | Double authentification exigée (`aal2`) pour les rôles sensibles, côté serveur et RLS | E | B | 2 h | Fait (#75) |
+| V02-12 | Gabarit de l'administration : barre du haut, menu en barre d'icônes qui s'ouvre au survol, « garder le menu ouvert » | E | A | 3 h | Fait (#76) |
+| V02-13 | Choix de l'église active (sélecteur dans la barre du haut) | E | A | 2 h | Fait (#82) |
+| V02-14 | Rôles : attribution, retrait et propositions. Les rôles sensibles (`pastor`, `treasurer`, `tribe_leader`, `is_lead`) sont réservés au pasteur principal ; journalisés, notifiés | E | B | 6 h | Fait (#83) |
+| V02-15 | Courriels en local (Mailpit) ; crochet d'envoi Supabase (« Send Email Hook ») et gabarits par communauté | S | B | 3 h | Fait (#84) |
+| V02-16 | Déconnexion après inactivité (administration), liste des appareils et déconnexion à distance | S | A | 2 h | Fait (#84) |
+| V02-17 | Blocage après 5 essais manqués (15 minutes) par compte, alerte au super admin | E | A | 3 h | Fait (#74) |
 
 ## Version 0.3.0 · Inscription, fiches et groupes
 
 Fiche : [`versions/v0.3.0-inscription-groupes.md`](versions/v0.3.0-inscription-groupes.md)
 
-| ID | Tâche | Prio. | Qui | Est. |
-| --- | --- | --- | --- | --- |
-| V03-01 | Entrée par le QR de l'église : route `/c/[churchSlug]`, jeton tournant (30 s) ; c'est le **même QR** qui servira à la présence en 0.4.0 | E | B | 3 h |
-| V03-02 | Parcours d'inscription en étapes, bouton retour à chaque étape | E | A | 6 h |
-| V03-03 | « Avez-vous déjà un compte Vases d'honneur ? » et question « autre église » (de passage ou nouvelle église d'origine) | E | A | 2 h |
-| V03-04 | Consentement Loi 25 versionné, enregistré avec la version du texte | E | A | 2 h |
-| V03-05 | Foyers et enfants : `households`, inscription des enfants, consentement parental sous 14 ans | E | B | 4 h |
-| V03-06 | Lien d'invitation personnel envoyé par l'accueil ; validation optionnelle avant ouverture du compte | E | B | 2 h |
-| V03-07 | Fiche créée par l'accueil pour une personne sans courriel ni téléphone + carte QR imprimable | E | A | 3 h |
-| V03-08 | Liste des fidèles (administration) : recherche, filtres par statut, tribu, département | E | A | 4 h |
-| V03-09 | Fiche du fidèle (administration) : identité, statut, tribu, départements, foyer, églises | E | A | 4 h |
-| V03-10 | Tribus et départements : tables, CRUD, archivage, responsables | E | B | 4 h |
-| V03-11 | Adhésion à un département : demande, validation par le responsable, politique `dept_join_policy` | E | B | 3 h |
-| V03-12 | Assignation de la tribu par l'accueil ou le pasteur | E | A | 1 h |
-| V03-13 | Registre des modules : `hasModule()`, page « Accès et modules » (activer, désactiver ; tableau des permissions par rôle, en lecture) | E | B | 3 h |
-| V03-14 | Paramètres de l'église : écran des réglages (CRUD des listes, seuils) | E | A | 2 h |
-| V03-15 | Proposition d'ajout à l'écran d'accueil après l'inscription (avec aide iPhone) | S | A | 1 h |
+| ID | Tâche | Prio. | Qui | Est. | État |
+| --- | --- | --- | --- | --- | --- |
+| V03-01 | Entrée par le QR de l'église : route `/c/[churchSlug]`, jeton tournant (30 s) ; c'est le **même QR** qui servira à la présence en 0.4.0 | E | B | 3 h | Fait (#88) |
+| V03-02 | Parcours d'inscription en étapes, bouton retour à chaque étape | E | A | 6 h | Fait (#89) |
+| V03-03 | « Avez-vous déjà un compte Vases d'honneur ? » et question « autre église » (de passage ou nouvelle église d'origine) | E | A | 2 h | Fait (#89) |
+| V03-04 | Consentement Loi 25 versionné, enregistré avec la version du texte | E | A | 2 h | Fait (#89) |
+| V03-05 | Foyers et enfants : `households`, inscription des enfants, consentement parental sous 14 ans | E | B | 4 h | Fait (#90) |
+| V03-06 | Lien d'invitation personnel envoyé par l'accueil ; validation optionnelle avant ouverture du compte | E | B | 2 h | À faire |
+| V03-07 | Fiche créée par l'accueil pour une personne sans courriel ni téléphone + carte QR imprimable | E | A | 3 h | À faire |
+| V03-08 | Liste des fidèles (administration) : recherche, filtres par statut, tribu, département | E | A | 4 h | Fait (#87) |
+| V03-09 | Fiche du fidèle (administration) : identité, statut, tribu, départements, foyer, églises | E | A | 4 h | Fait (#87) |
+| V03-10 | Tribus et départements : tables, CRUD, archivage, responsables | E | B | 4 h | Fait (#85) |
+| V03-11 | Adhésion à un département : demande, validation par le responsable, politique `dept_join_policy` | E | B | 3 h | Fait (#86) |
+| V03-12 | Assignation de la tribu par l'accueil ou le pasteur | E | A | 1 h | Fait (#87) |
+| V03-13 | Registre des modules : `hasModule()`, page « Accès et modules » (activer, désactiver ; tableau des permissions par rôle, en lecture) | E | B | 3 h | Fait (#86) |
+| V03-14 | Paramètres de l'église : écran des réglages (CRUD des listes, seuils) | E | A | 2 h | Fait (#85) |
+| V03-15 | Proposition d'ajout à l'écran d'accueil après l'inscription (avec aide iPhone) | S | A | 1 h | À faire |
 
 ## Version 0.4.0 · Présences
 

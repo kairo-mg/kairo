@@ -15,12 +15,12 @@
 
 | | |
 | --- | --- |
-| **Version en cours** | 0.2.0 · Comptes et accès |
-| Fiche | [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md) |
-| Dernière version close | 0.1.0 · Socle technique (17 novembre 2026) |
-| Prochain jalon | Démonstration 1 reportée (elle n'a pas eu lieu le 15 novembre) : **date à fixer avec le pasteur avant le 22 novembre** |
-| Retard ou alerte | **Environ 16 jours de retard** : la 0.1.0 était prévue pour le 1er novembre, close le 17 ; la 0.2.0 (prévue du 2 au 8 novembre) commence le 17. Calendrier à revoir avant le gel du 13 décembre. **Écarts acceptés à la clôture de la 0.1.0** : CI non obligatoire faute de protection de branche (décision 23, à revoir avant la 0.8.0) ; poste de Dév B à vérifier |
-| Mis à jour le | 17 novembre 2026 |
+| **Version en cours** | 0.3.0 · Inscription, fiches et groupes : 12 tâches sur 15 faites ; reste le lot 6b (V03-06, V03-07, V03-15). Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
+| Fiche | [`versions/v0.3.0-inscription-groupes.md`](versions/v0.3.0-inscription-groupes.md) |
+| Dernière version close | 0.1.0 · Socle technique (17 novembre 2026). **0.2.0 : toutes ses tâches sont faites (dernière : #84, 20 novembre) ; clôture formelle en attente** (étiquette `v0.2.0` et `CHANGELOG.md`, `/cloture`) |
+| Prochain jalon | Démonstration 1 reportée (elle n'a pas eu lieu le 15 novembre) : **date à fixer avec le pasteur** ; l'inscription par QR (lot 5) et les foyers (lot 6a) sont démontrables en préproduction |
+| Retard ou alerte | **Environ 11 jours de retard** : la 0.3.0 était prévue du 9 au 15 novembre. Rythme depuis le 19 novembre (travail par lots) : environ 5 lots par jour de travail. **Reste ≈ 102 tâches (≈ 245 h) en 33 lots** ; le gel du 13 décembre exige de trancher le report des tâches S (voir `LOTS.md`). **Préproduction : migrations `registration` et `households` à appliquer** (workflow « Migrations vers la préproduction »). Écarts acceptés à la clôture de la 0.1.0 : CI non obligatoire faute de protection de branche (décision 23, à revoir avant la 0.8.0) |
+| Mis à jour le | 20 novembre 2026 |
 
 Ce document liste **toutes** les versions de l'application, de la toute première ligne de code jusqu'aux applications mobiles de 2027. Chaque version a sa fiche détaillée dans [`versions/`](versions/), avec ses tâches numérotées, ses critères d'acceptation et ce qu'elle vous apprend.
 

@@ -27,7 +27,7 @@ Trois espaces dans une seule application Next.js :
 | Entrée par QR | `/c/[churchSlug]` | Toute personne qui scanne le code à l'église |
 
 Documents de référence (la source de vérité, dans cet ordre) :
-1. `docs/ROADMAP.md` (état du projet, toutes les versions, jalons) et `docs/TACHES.md` (sommaire de toutes les tâches détaillées) et `docs/versions/vX.Y.Z-*.md` (la fiche de la version en cours : ce qu'on construit maintenant).
+1. `docs/ROADMAP.md` (état du projet, toutes les versions, jalons), `docs/LOTS.md` (l'ordre de travail : les tâches restantes regroupées en lots) et `docs/TACHES.md` (sommaire de toutes les tâches détaillées) et `docs/versions/vX.Y.Z-*.md` (la fiche de la version en cours : ce qu'on construit maintenant).
 2. Cahier des charges v1.7 (ce qui est promis au client).
 3. `docs/reference/DECISIONS.md` (résumé des 18 décisions d'architecture v2.0).
 4. `docs/reference/MODELE-DE-DONNEES.md`.
