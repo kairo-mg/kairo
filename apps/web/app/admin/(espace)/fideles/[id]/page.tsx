@@ -1,3 +1,4 @@
+import { AttendanceVisits } from "../attendance-visits";
 import { usesWelcomeDirectory } from "../../../../../lib/admin/visibility";
 import { WelcomeDirectory } from "../welcome-directory";
 import { Icon } from "@kairo/ui/components/icon";
@@ -316,6 +317,7 @@ export default async function FichePage({ params }: Props) {
             </ul>
           )}
         </section>
+        <AttendanceVisits churchId={eglise.id} membershipId={appartenance.id} />
         {peutAssigner && (
           <MemberCard membershipId={appartenance.id} name={nom} church={eglise.name} />
         )}
