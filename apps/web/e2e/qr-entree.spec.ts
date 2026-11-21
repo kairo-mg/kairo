@@ -48,6 +48,7 @@ test.describe("refusés, avec la même réponse", () => {
 });
 
 test("l'accueil affiche le QR de l'entrée, qui se renouvelle", async ({ page }) => {
+  test.setTimeout(60_000);
   await seConnecterAdmin(page, "pasteur@test.local");
   await page
     .getByRole("navigation", { name: "Administration" })
@@ -58,4 +59,9 @@ test("l'accueil affiche le QR de l'entrée, qui se renouvelle", async ({ page })
   });
   await expect(image).toBeVisible();
   await expect(image).toHaveAttribute("src", /^data:image\/svg\+xml;base64,/);
+  await expect(page.getByText(/Nouveau code dans \d+ s/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Afficher en plein écran" })).toBeVisible();
+  // Une fenêtre expirée déclenche un nouveau dessin serveur ; aucune clé n'est exposée au navigateur.
+  const previous = await image.getAttribute("src");
+  await expect(image).not.toHaveAttribute("src", previous!, { timeout: 40_000 });
 });

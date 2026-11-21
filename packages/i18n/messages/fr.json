@@ -612,7 +612,11 @@
       "image": "Code QR de l'entrée de {eglise}",
       "reserve": "Seuls l'accueil, le pasteur et le super admin affichent le QR de l'entrée.",
       "indisponible": "Le QR de l'entrée n'est pas configuré. Prévenez l'équipe Kaïro.",
-      "renouvele": "Renouvelé automatiquement"
+      "renouvele": "Renouvelé automatiquement",
+      "countdown": "Nouveau code dans {seconds} s",
+      "fullscreen": "Afficher en plein écran",
+      "exitFullscreen": "Quitter le plein écran",
+      "fullscreenUnavailable": "Le plein écran est indisponible dans ce navigateur. Vous pouvez agrandir la fenêtre."
     },
     "appareils": {
       "titreOnglet": "Mes appareils · {eglise}",

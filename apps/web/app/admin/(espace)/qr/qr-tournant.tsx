@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@kairo/ui/components/button";
 import { qrDeLEntree, type QrEntree } from "./actions";
 
 // V03-01 · Le QR de l'entrée, renouvelé à CHAQUE changement de fenêtre de 30 secondes (le serveur dit quand), et non à
@@ -11,10 +13,42 @@ type Props = {
   alt: string;
   aide: string;
   serviceId?: string;
+  church: string;
+  title?: string;
 };
 
-export function QrTournant({ initial, alt, aide, serviceId }: Props) {
+export function QrTournant({ initial, alt, aide, serviceId, church, title }: Props) {
   const [qr, setQr] = useState(initial);
+  const t = useTranslations("admin.qr");
+  const figure = useRef<HTMLElement>(null);
+  const [seconds, setSeconds] = useState(Math.ceil(initial.prochainDansMs / 1000));
+  const [fullscreen, setFullscreen] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+
+  useEffect(() => {
+    const deadline = Date.now() + qr.prochainDansMs;
+    const timer = setInterval(
+      () => setSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000))),
+      250,
+    );
+    return () => clearInterval(timer);
+  }, [qr]);
+
+  useEffect(() => {
+    const update = () => setFullscreen(document.fullscreenElement === figure.current);
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (figure.current?.requestFullscreen) await figure.current.requestFullscreen();
+      else setUnavailable(true);
+    } catch {
+      setUnavailable(true);
+    }
+  }
 
   useEffect(() => {
     let annule = false;
@@ -39,16 +73,30 @@ export function QrTournant({ initial, alt, aide, serviceId }: Props) {
   }, [initial, serviceId]);
 
   return (
-    <figure className="flex flex-col items-center gap-3">
+    <figure
+      ref={figure}
+      className="flex w-full flex-col items-center justify-center gap-3 bg-card p-4"
+    >
+      <h2 className="text-center text-title font-bold text-foreground">{church}</h2>
+      {title && <p className="text-center text-item text-foreground">{title}</p>}
       {/* eslint-disable-next-line @next/next/no-img-element -- une image SVG dessinée par le serveur (adresse data:) */}
       <img
         src={qr.image}
         alt={alt}
         width={360}
         height={360}
-        className="size-80 rounded-card bg-white p-2 sm:size-96"
+        className="aspect-square w-full max-w-96 rounded-card bg-white p-2"
       />
       <figcaption className="text-small text-muted-foreground">{aide}</figcaption>
+      <p className="text-meta text-muted-foreground">{t("countdown", { seconds })}</p>
+      <Button type="button" variant="outline" onClick={toggleFullscreen}>
+        {t(fullscreen ? "exitFullscreen" : "fullscreen")}
+      </Button>
+      {unavailable && (
+        <p role="status" className="text-small text-muted-foreground">
+          {t("fullscreenUnavailable")}
+        </p>
+      )}
     </figure>
   );
 }
