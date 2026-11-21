@@ -17,7 +17,8 @@ test.skip(
 test.describe.configure({ mode: "serial" });
 
 async function demanderCode(page: Page, adresse: string): Promise<number> {
-  await page.goto("http://vdh.localhost:3000/connexion");
+  // Le formulaire est vérifié ci-dessous ; ne pas attendre les ressources sans lien avec la connexion.
+  await page.goto("http://vdh.localhost:3000/connexion", { waitUntil: "domcontentloaded" });
   const depuis = Date.now();
   await page.getByLabel("Courriel").fill(adresse);
   await page.getByRole("button", { name: "Recevoir mon code" }).click();
