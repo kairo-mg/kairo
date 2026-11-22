@@ -173,6 +173,8 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await welcome.getByText("Scanner une carte QR", { exact: true }).click();
     await fakeCamera(welcome, revoked!);
     await welcome.getByRole("button", { name: "Activer la caméra", exact: true }).click();
+    // Garder la vidéo visible : Chromium peut suspendre les images d’une caméra hors écran.
+    await welcome.getByLabel("Aperçu de la caméra pour lire la carte").scrollIntoViewIfNeeded();
     await expect(
       welcome.getByText("Carte lue. Confirmez le pointage de son titulaire.", { exact: true }),
     ).toBeVisible();
@@ -204,6 +206,7 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await observer.goto(`${BASE}/admin/pointage?culte=${service}&q=Média`, {
       waitUntil: "domcontentloaded",
     });
+    await expect(observer.getByText("Pointage hors ligne", { exact: true })).toBeVisible();
     await expect(observer.getByTestId("attendance-total")).toHaveText("6");
     await expect(observer.getByTestId("attendance-children")).toHaveText("3");
     const live = welcome.getByRole("region", { name: "Présences en direct", exact: true });

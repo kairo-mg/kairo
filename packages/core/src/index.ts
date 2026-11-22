@@ -160,3 +160,18 @@ export { cardCheckinSchema, familyCheckinSchema } from "./attendance";
 export { checkinFilterSchema } from "./attendance";
 export { attendanceCorrectionSchema, attendanceSummarySchema } from "./attendance";
 export type { AttendanceSummary } from "./attendance";
+export {
+  offlineScopeSchema,
+  offlineScopeKey,
+  offlinePersonSchema,
+  offlineSnapshotSchema,
+  offlineEntrySchema,
+  offlineFamily,
+  sendOfflineEntries,
+} from "./offline-attendance";
+export type {
+  OfflineScope,
+  OfflineSnapshot,
+  OfflineEntry,
+  OfflineSyncResult,
+} from "./offline-attendance";

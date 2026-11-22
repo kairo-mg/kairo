@@ -856,6 +856,27 @@
       "recorded": "Correction enregistrée.",
       "error": "La correction n’a pas pu être enregistrée. Vérifiez vos droits et réessayez.",
       "unavailable": "Les présences en direct sont momentanément indisponibles. Réessayez dans quelques instants."
+    },
+    "offlineCheckin": {
+      "title": "Pointage hors ligne",
+      "onlineStatus": "En ligne · {count, plural, =0 {# pointages en attente} one {# pointage en attente} other {# pointages en attente}}",
+      "offlineStatus": "Hors ligne · {count, plural, =0 {# pointages en attente} one {# pointage en attente} other {# pointages en attente}}",
+      "help": "Ouvrez cette page avant la coupure et conservez-la ouverte. Seuls les noms et les foyers sont gardés sur cet appareil. Synchronisez les pointages avant de vous déconnecter.",
+      "preparing": "Préparation de la liste locale…",
+      "locked": "La liste locale est verrouillée. Reconnectez-vous au réseau avec le même compte pour la préparer et reprendre les envois.",
+      "storageError": "Le stockage local est indisponible. Aucun pointage non sauvegardé ne sera annoncé comme enregistré. Le pointage en ligne reste disponible.",
+      "search": "Rechercher dans la liste locale",
+      "record": "Mettre en attente",
+      "family": "Pointer le foyer hors ligne",
+      "present": "Déjà présent",
+      "queued": "En attente de synchronisation",
+      "needsReason": "La fenêtre de pointage est fermée : indiquez un motif de correction pour {name}. Le pointage reste en attente.",
+      "refused": "L’envoi pour {name} a été refusé. Vérifiez vos droits ou le module avant de réessayer ; le pointage reste en attente.",
+      "unknownPerson": "cette personne",
+      "reason": "Motif de correction du pointage différé",
+      "retry": "Réessayer la synchronisation",
+      "discardWarning": "Des pointages sont encore en attente. Vous déconnecter les effacera de cet appareil. Continuer ?",
+      "invalidReason": "Indiquez un motif de 3 à 500 caractères, pas seulement des espaces."
     }
   }
 }

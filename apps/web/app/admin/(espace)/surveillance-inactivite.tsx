@@ -1,5 +1,6 @@
 "use client";
 
+import { lockOfflineCheckin } from "../../../lib/offline/checkin-store";
 import { Button } from "@kairo/ui/components/button";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -71,7 +72,9 @@ export function SurveillanceInactivite() {
         window.clearInterval(minuterie);
         const corps = new FormData();
         corps.set("espace", "admin");
-        void fetch("/auth/deconnexion", { method: "POST", body: corps })
+        void lockOfflineCheckin()
+          .catch(() => undefined)
+          .then(() => fetch("/auth/deconnexion", { method: "POST", body: corps }))
           .catch(() => undefined)
           .finally(() => window.location.replace("/admin/connexion?raison=inactivite"));
       } else {
