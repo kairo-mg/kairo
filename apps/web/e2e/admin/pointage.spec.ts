@@ -174,7 +174,9 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await fakeCamera(welcome, revoked!);
     await welcome.getByRole("button", { name: "Activer la caméra", exact: true }).click();
     // Garder la vidéo visible : Chromium peut suspendre les images d’une caméra hors écran.
-    await welcome.getByLabel("Aperçu de la caméra pour lire la carte").scrollIntoViewIfNeeded();
+    await welcome
+      .getByLabel("Aperçu de la caméra pour lire la carte")
+      .evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(
       welcome.getByText("Carte lue. Confirmez le pointage de son titulaire.", { exact: true }),
     ).toBeVisible();
