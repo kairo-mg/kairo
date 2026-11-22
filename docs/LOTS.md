@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 21 novembre 2026, après la fusion du lot 8 (#96). Lots 9 et 10 faits (#97, #98), lot 11 maintenu par Melki et en cours.*
+*Mis à jour le 21 novembre 2026, après la fusion du lot 8 (#96). Lots 9 et 10 faits (#97, #98), lot 11 maintenu par Melki et en relecture (#99).*
 
 ## Les règles d'un lot, en bref
 
@@ -51,7 +51,7 @@ La 0.3.0 a toutes ses tâches fusionnées ; sa clôture formelle reste à prépa
 
 | Lot | Thème | Tâches | Est. | Notes |
 | --- | --- | --- | --- | --- |
-| 11 | Hors ligne | V04-09 pointage manuel hors ligne (S) | 5 h | Maintenu par Melki pour le pilote |
+| 11 | Hors ligne | V04-09 pointage manuel hors ligne (S) | 5 h | En relecture (#99), maintenu au pilote |
 
 ### 0.5.0 · Suivi pastoral et statuts
 
