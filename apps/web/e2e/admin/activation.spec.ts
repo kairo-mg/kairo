@@ -115,6 +115,8 @@ test("invitation → mot de passe → double authentification → codes de secou
   const ensuite = await browser.newPage();
   await seConnecterAdmin(ensuite, adresse, cle, motDePasse);
   await ensuite.getByRole("button", { name: "Se déconnecter" }).click();
+  // La purge IndexedDB précède la navigation : attendre sa fin avant de démarrer une autre connexion.
+  await expect(ensuite).toHaveURL("http://vdh.localhost:3000/admin/connexion");
 
   // Téléphone perdu (V02-11) : un code de secours, une seule fois ; l'ancien TOTP ne sert plus ; un nouveau est
   // configuré, avec de nouveaux codes de secours
@@ -140,6 +142,7 @@ test("invitation → mot de passe → double authentification → codes de secou
     .click();
   await expect(ensuite).toHaveURL("http://vdh.localhost:3000/admin");
   await ensuite.getByRole("button", { name: "Se déconnecter" }).click();
+  await expect(ensuite).toHaveURL("http://vdh.localhost:3000/admin/connexion");
 
   // Le même code de secours ne sert pas deux fois ; l'ANCIEN téléphone (ancienne clé) n'ouvre plus rien
   await etapeMotDePasse(ensuite, adresse, motDePasse);

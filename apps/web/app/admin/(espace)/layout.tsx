@@ -1,4 +1,5 @@
-import { getPublicStorageUrl } from "@kairo/core";
+import { OfflinePrivacy } from "./offline-privacy";
+import { getPublicStorageUrl, offlineScopeKey } from "@kairo/core";
 import {
   AdminAvatar,
   AdminShell,
@@ -117,6 +118,21 @@ export default async function EspaceAdministrationLayout({ children }: { childre
         </>
       }
     >
+      <OfflinePrivacy
+        scope={offlineScopeKey({
+          communityId: community.id,
+          userId: acces.utilisateur.userId,
+          churchId: eglise.id,
+        })}
+        sessionId={acces.utilisateur.sessionId}
+        enabled={
+          (autorite?.isSuperAdmin === true ||
+            autorite?.roles.some((role) => role === "pastor" || role === "welcome") === true) &&
+          (modules?.data ?? []).some(
+            (module) => module.module_key === "presences" && module.enabled,
+          )
+        }
+      />
       {children}
       {/* V02-16 : avertissement à 25 minutes sans activité, déconnexion à 30 */}
       <SurveillanceInactivite />

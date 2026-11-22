@@ -5,7 +5,45 @@ export type Database = {
   
   "public": {
           Tables: {
-            "attendances": {
+            "attendance_sync_receipts": {
+                  Row: {
+                    "attendance_id": string,"church_id": string,"community_id": string,"created_at": string,"id": string,"person_id": string,"recorded_by": string,"service_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attendance_id": string,"church_id": string,"community_id": string,"created_at"?: string,"id": string,"person_id": string,"recorded_by": string,"service_id": string
+                  }
+                  Update: {
+                    "attendance_id"?: string,"church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"person_id"?: string,"recorded_by"?: string,"service_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_sync_receipts_community_id_church_id_attendance_fkey"
+      columns: ["community_id","church_id","attendance_id"]
+isOneToOne: false
+      referencedRelation: "attendances"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "attendance_sync_receipts_community_id_church_id_service_id_fkey"
+      columns: ["community_id","church_id","service_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "attendance_sync_receipts_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "attendance_sync_receipts_community_id_recorded_by_fkey"
+      columns: ["community_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
+                },"attendances": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"client_id": string | null,"community_id": string,"correction_reason": string | null,"created_at": string,"id": string,"is_visitor": boolean,"method": string,"person_id": string,"recorded_at": string,"recorded_by": string | null,"service_id": string
                   }
@@ -697,6 +735,11 @@ isOneToOne: false
               "created_at": string,"id": string,"is_current": boolean,"last_active_at": string,"user_agent": string
             }[]
                            },
+"offline_attendance_directory":
+{ Args: { "p_church": string,"p_service": string }; Returns: {
+              "first_name": string,"household_ids": (string)[],"last_name": string,"person_id": string,"present": boolean
+            }[]
+                           },
 "person_in_scope":
 { Args: { "p_person": string }; Returns: boolean
                            },
@@ -775,6 +818,9 @@ isOneToOne: false
 { Args: { "p_birth_date": string,"p_children": Json,"p_community": string,"p_consent_version": string,"p_first_name": string,"p_hash": string,"p_heard_from": string,"p_last_name": string,"p_sex": string,"p_status": Database["public"]['Enums']["membership_status"] }; Returns: {
               "invitation_id": string,"needs_approval": boolean
             }[]
+                           },
+"sync_offline_attendance":
+{ Args: { "p_church": string,"p_client": string,"p_person": string,"p_reason"?: string,"p_service": string }; Returns: string
                            },
 "transfer_principal_pastor":
 { Args: { "p_membership": string }; Returns: string

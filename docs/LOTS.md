@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 21 novembre 2026, après la fusion du lot 8 (#96). Lot 9 fait (#97), lot 10 en relecture (#98).*
+*Mis à jour le 21 novembre 2026, après la fusion du lot 8 (#96). Lots 9 et 10 faits (#97, #98), lot 11 maintenu par Melki et en relecture (#99).*
 
 ## Les règles d'un lot, en bref
 
@@ -16,11 +16,11 @@ L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 d�
 
 | | Tâches | Estimation |
 | --- | --- | --- |
-| Faites (0.0.0 à 0.4.0 en cours) | 76 | |
-| **Restantes jusqu'au pilote** | **90** (80 E, 13 S ou P) | **≈ 215 h** |
-| Lots restants | **29** (dont 3 lots facultatifs S) | |
+| Faites (0.0.0 à 0.4.0 en cours) | 80 | |
+| **Restantes jusqu'au pilote** | **86** (74 E, 12 S ou P) | **≈ 208 h** |
+| Lots restants | **28** (dont 2 lots facultatifs S) | |
 
-Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 10 à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 11, 27 et 32) rend le calendrier tenable.
+Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 11 à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 27 et 32) rend le calendrier tenable.
 
 ## Lots faits
 
@@ -37,6 +37,7 @@ Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut te
 | 7 🔒 | 0.4.0 | V04-01, V04-02, V04-14 | #94 |
 | 8 | 0.4.0 | V04-03, V04-04, V04-05 | #96 |
 | 9 | 0.4.0 | V04-06, V04-07, V04-08 | #97 |
+| 10 | 0.4.0 | V04-10, V04-11, V04-12, V04-13 | #98 |
 
 Avant le 19 novembre (passage aux lots), chaque tâche avait sa demande de fusion (#29 à #83).
 
@@ -50,8 +51,7 @@ La 0.3.0 a toutes ses tâches fusionnées ; sa clôture formelle reste à prépa
 
 | Lot | Thème | Tâches | Est. | Notes |
 | --- | --- | --- | --- | --- |
-| 10 | Suivi en direct | V04-10 présence dans une autre église (E) · V04-11 compteur en direct (E) · V04-12 correction journalisée (E) · V04-13 test de charge (S) | 7 h | |
-| 11 *(facultatif)* | Hors ligne | V04-09 pointage manuel hors ligne (S) | 5 h | Report proposé en 2027 |
+| 11 | Hors ligne | V04-09 pointage manuel hors ligne (S) | 5 h | En relecture (#99), maintenu au pilote |
 
 ### 0.5.0 · Suivi pastoral et statuts
 
@@ -110,6 +110,6 @@ La 0.3.0 a toutes ses tâches fusionnées ; sa clôture formelle reste à prépa
 ## Décisions en attente (avant les lots concernés)
 
 - **Modules** par communauté ou par église (V03-13, avant le lot 14).
-- **Report des tâches S** : lots 11, 27 (sauf V06-28) et 32 (sauf V07-12) proposés au report.
+- **Report des tâches S** : lots 27 (sauf V06-28) et 32 (sauf V07-12) proposés au report.
 - **Clôture de la 0.2.0** (étiquette `v0.2.0`, `CHANGELOG.md`) : Melki pose l'étiquette.
-- **Décision de Melki pour le lot 9** : fiche accueil limitée au nom et au contact ; pour le pointage, noms des membres du foyer uniquement, sans dates de naissance. Application en cours.
+- **Décision de Melki pour le lot 9** : fiche accueil limitée au nom et au contact ; pour le pointage, noms des membres du foyer uniquement, sans dates de naissance. Appliquée par le lot 9 (#97).

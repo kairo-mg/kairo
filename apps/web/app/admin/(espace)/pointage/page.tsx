@@ -1,3 +1,6 @@
+import { OfflineCheckin } from "./offline-checkin";
+import { verifierAccesAdmin } from "../../../../lib/admin/acces";
+import { getCurrentCommunity } from "../../../../lib/community";
 import { LiveAttendance } from "./live-attendance";
 import { loadAttendanceSummary } from "./summary-actions";
 import Link from "next/link";
@@ -61,6 +64,7 @@ export default async function CheckinPage({
     if (!result.error && result.data) family = result.data;
   }
   const summary = service ? await loadAttendanceSummary(service.id) : null;
+  const [access, community] = await Promise.all([verifierAccesAdmin(), getCurrentCommunity()]);
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -107,6 +111,18 @@ export default async function CheckinPage({
         <p className="text-item text-muted-foreground">{t("noService")}</p>
       ) : (
         <>
+          {access.ok && community && (
+            <OfflineCheckin
+              key={service.id}
+              serviceId={service.id}
+              sessionId={access.utilisateur.sessionId}
+              scope={{
+                communityId: community.id,
+                userId: access.utilisateur.userId,
+                churchId: church.id,
+              }}
+            />
+          )}
           {service.is_open && <CardScanner key={service.id} serviceId={service.id} />}
           <section className="flex flex-col gap-3">
             <h2 className="text-title font-bold">{t("manualTitle")}</h2>
