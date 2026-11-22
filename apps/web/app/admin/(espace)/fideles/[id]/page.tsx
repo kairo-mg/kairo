@@ -1,3 +1,5 @@
+import { PastoralVisits } from "../pastoral-visits";
+import { PastoralNotes } from "../pastoral-notes";
 import { AttendanceVisits } from "../attendance-visits";
 import { usesWelcomeDirectory } from "../../../../../lib/admin/visibility";
 import { WelcomeDirectory } from "../welcome-directory";
@@ -154,6 +156,13 @@ export default async function FichePage({ params }: Props) {
   const peutAssigner =
     autorite.isSuperAdmin || autorite.roles.some((r) => r === "welcome" || r === "pastor");
   const nom = `${personne.first_name} ${personne.last_name}`;
+  const { data: notePermissions } = await supabase.rpc("pastoral_note_permissions", {
+    p_membership: appartenance.id,
+  });
+  const noteAccess = notePermissions?.[0];
+  const { data: visitAccess } = await supabase.rpc("can_access_pastoral_visits", {
+    p_membership: appartenance.id,
+  });
 
   return (
     <>
@@ -317,6 +326,14 @@ export default async function FichePage({ params }: Props) {
             </ul>
           )}
         </section>
+        {noteAccess?.can_read && (
+          <PastoralNotes
+            membershipId={appartenance.id}
+            canWrite={noteAccess.can_write}
+            timezone={eglise.timezone}
+          />
+        )}
+        {visitAccess && <PastoralVisits membershipId={appartenance.id} canWrite />}
         <AttendanceVisits churchId={eglise.id} membershipId={appartenance.id} />
         {peutAssigner && (
           <MemberCard membershipId={appartenance.id} name={nom} church={eglise.name} />

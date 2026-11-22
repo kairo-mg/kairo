@@ -175,3 +175,10 @@ export type {
   OfflineEntry,
   OfflineSyncResult,
 } from "./offline-attendance";
+export {
+  pastoralMembershipSchema,
+  pastoralNoteSchema,
+  pastoralNoteRowSchema,
+  type PastoralNote,
+} from "./pastoral-notes";
+export { pastoralVisitSchema, pastoralVisitRowSchema, type PastoralVisit } from "./pastoral-visits";

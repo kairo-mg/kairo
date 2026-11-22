@@ -15,12 +15,12 @@
 
 | | |
 | --- | --- |
-| **Version en cours** | 0.4.0 · Présences : lot 7 fait (#94 : V04-01, V04-02, V04-14) ; correctif responsive fusionné (#95) ; lot 8 fait (#96) ; lot 9 fait (#97) ; lot 10 fait (#98) ; lot 11 en relecture (#99 : V04-09, maintenu par Melki). 0.3.0 : 15 tâches faites (#92), clôture formelle en attente. Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
-| Fiche | [`versions/v0.4.0-presences.md`](versions/v0.4.0-presences.md) |
+| **Version en cours** | 0.5.0 · Suivi pastoral et statuts : lot 12 en relecture (#100 : V05-03, V05-04). 0.4.0 : toutes les tâches fusionnées (#94 à #99), clôture formelle en attente. 0.3.0 : 15 tâches faites (#92), clôture formelle en attente. Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
+| Fiche | [`versions/v0.5.0-suivi-statuts.md`](versions/v0.4.0-presences.md) |
 | Dernière version close | 0.1.0 · Socle technique (17 novembre 2026). **0.2.0 : toutes ses tâches sont faites (dernière : #84, 20 novembre) ; clôture formelle en attente** (étiquette `v0.2.0` et `CHANGELOG.md`, `/cloture`) |
 | Prochain jalon | Démonstration 1 reportée (elle n'a pas eu lieu le 15 novembre) : **date à fixer avec le pasteur** ; l'inscription par QR (lot 5) et les foyers (lot 6a) sont démontrables en préproduction |
-| Retard ou alerte | **Environ 11 jours de retard** : la 0.3.0 était prévue du 9 au 15 novembre. Rythme depuis le 19 novembre (travail par lots) : environ 5 lots par jour de travail. **Reste ≈ 86 tâches (≈ 208 h) en 28 lots** ; le gel du 13 décembre exige de trancher le report des tâches S (voir `LOTS.md`). **Préproduction : migrations `registration` et `households` à appliquer** (workflow « Migrations vers la préproduction »). Écarts acceptés à la clôture de la 0.1.0 : CI non obligatoire faute de protection de branche (décision 23, à revoir avant la 0.8.0) |
-| Mis à jour le | 21 novembre 2026 |
+| Retard ou alerte | **Environ 11 jours de retard** : la 0.3.0 était prévue du 9 au 15 novembre. Rythme depuis le 19 novembre (travail par lots) : environ 5 lots par jour de travail. **Reste ≈ 85 tâches (≈ 203 h) en 27 lots** ; le gel du 13 décembre exige de trancher le report des tâches S (voir `LOTS.md`). **Préproduction : migrations `registration` et `households` à appliquer** (workflow « Migrations vers la préproduction »). Écarts acceptés à la clôture de la 0.1.0 : CI non obligatoire faute de protection de branche (décision 23, à revoir avant la 0.8.0) |
+| Mis à jour le | 22 novembre 2026 |
 
 Ce document liste **toutes** les versions de l'application, de la toute première ligne de code jusqu'aux applications mobiles de 2027. Chaque version a sa fiche détaillée dans [`versions/`](versions/), avec ses tâches numérotées, ses critères d'acceptation et ce qu'elle vous apprend.
 
