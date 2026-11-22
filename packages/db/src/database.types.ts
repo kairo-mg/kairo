@@ -375,6 +375,32 @@ isOneToOne: false
       referencedColumns: ["community_id","church_id","id"]
     }
                   ]
+                },"pastoral_visits": {
+                  Row: {
+                    "author_person_id": string,"church_id": string,"community_id": string,"created_at": string,"follow_up": string,"happened_on": string,"id": string,"kind": string,"membership_id": string,"summary": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_person_id": string,"church_id": string,"community_id": string,"created_at"?: string,"follow_up"?: string,"happened_on": string,"id"?: string,"kind": string,"membership_id": string,"summary": string
+                  }
+                  Update: {
+                    "author_person_id"?: string,"church_id"?: string,"community_id"?: string,"created_at"?: string,"follow_up"?: string,"happened_on"?: string,"id"?: string,"kind"?: string,"membership_id"?: string,"summary"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pastoral_visits_community_id_author_person_id_fkey"
+      columns: ["community_id","author_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "pastoral_visits_community_id_church_id_membership_id_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    }
+                  ]
                 },"persons": {
                   Row: {
                     "birth_date": string | null,"community_id": string,"created_at": string,"email": string | null,"first_name": string,"id": string,"last_name": string,"locale": string,"phone": string | null,"sex": string | null,"user_id": string | null
@@ -591,6 +617,9 @@ isOneToOne: false
 "authorize_role_change":
 { Args: { "p_church": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
                            },
+"can_access_pastoral_visits":
+{ Args: { "p_membership": string }; Returns: boolean
+                           },
 "can_join_department":
 { Args: { "p_policy": string,"p_status": Database["public"]['Enums']["membership_status"] }; Returns: boolean
                            },
@@ -668,6 +697,9 @@ isOneToOne: false
                            },
 "create_pastoral_note":
 { Args: { "p_body": string,"p_membership": string }; Returns: string
+                           },
+"create_pastoral_visit":
+{ Args: { "p_follow_up"?: string,"p_happened_on": string,"p_kind": string,"p_membership": string,"p_summary": string }; Returns: string
                            },
 "create_welcome_membership":
 { Args: { "p_church": string,"p_consent_version": string,"p_first_name": string,"p_last_name": string,"p_sex": string }; Returns: string
@@ -792,6 +824,11 @@ isOneToOne: false
 "read_pastoral_notes":
 { Args: { "p_membership": string }; Returns: {
               "author_person_id": string,"body": string,"created_at": string,"id": string,"restricted": boolean
+            }[]
+                           },
+"read_pastoral_visits":
+{ Args: { "p_membership": string }; Returns: {
+              "author_person_id": string,"follow_up": string,"happened_on": string,"id": string,"kind": string,"summary": string
             }[]
                            },
 "record_attendance":

@@ -181,3 +181,4 @@ export {
   pastoralNoteRowSchema,
   type PastoralNote,
 } from "./pastoral-notes";
+export { pastoralVisitSchema, pastoralVisitRowSchema, type PastoralVisit } from "./pastoral-visits";

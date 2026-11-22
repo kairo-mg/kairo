@@ -211,3 +211,9 @@ persons ────────────────────────
 `pastoral_notes` porte la communauté, l’église, l’appartenance concernée et l’auteur. `body` est borné à 10 000 caractères ; `restricted`, `legal_hold` et `erase_after` préparent le cycle de conservation des lots 17 et 18. La table est fermée aux accès directs de tous les rôles applicatifs, avec RLS et audit `masque`.
 
 `pastoral_note_permissions` ne révèle que les possibilités de lecture et d’ajout. `create_pastoral_note` dérive l’auteur de la session ; principal et responsable de la tribu peuvent écrire pour une appartenance active. `read_pastoral_notes` applique la décision 21 note par note et journalise la consultation dans la même transaction, sans texte dans l’audit. Les fonctions internes vérifient la session active, `aal2`, le module, la tribu active et le maintien d’un rôle de responsable pour l’auteur. Les dossiers restreints et les appartenances archivées sont réservés au principal. Les délégations seront ajoutées par le lot 13.
+
+### Visites et appels · lot 12
+
+`pastoral_visits` rattache un compte rendu à une appartenance de la même église et communauté ; l’auteur est une personne de cette communauté. `kind` distingue `visit` et `call`, `happened_on` reste une date civile, `summary` est borné à 5 000 caractères et `follow_up` à 2 000. RLS et droits directs révoqués ; clés étrangères indexées et audit masqué.
+
+`can_access_pastoral_visits` vérifie session active, `aal2`, module et rôle pasteur ou responsable de la tribu concernée ; une appartenance archivée n’est consultable que par le principal. `create_pastoral_visit` refuse les appartenances archivées et déduit l’auteur du compte connecté. `read_pastoral_visits` journalise chaque compte rendu renvoyé dans la même transaction. Aucun contenu ne figure dans l’audit. Cette permission ne donne aucun droit de lecture des notes pastorales.
