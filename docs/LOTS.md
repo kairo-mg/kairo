@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 22 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 en cours.*
+*Mis à jour le 22 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 en relecture (#100).*
 
 ## Les règles d'un lot, en bref
 
@@ -54,7 +54,7 @@ La 0.4.0 a toutes ses tâches fusionnées (#94 à #99) ; sa clôture formelle re
 
 | Lot | Thème | Tâches | Est. | Notes |
 | --- | --- | --- | --- | --- |
-| 12 🔒 | Notes pastorales | V05-03 notes confidentielles, lecture journalisée (E) · V05-04 journal des visites et appels (E) | 7 h | Règle 6 : politiques plus strictes |
+| 12 🔒 | Notes pastorales | V05-03 notes confidentielles, lecture journalisée (E) · V05-04 journal des visites et appels (E) | 7 h | En relecture (#100), politiques plus strictes |
 | 13 🔒 | Accès particuliers | V05-16 délégations, `has_sensitive_access` (E) · V05-17 écran « Accès particuliers » (E) | 8 h | |
 | 14 | Absences | V05-01 alerte d'absence (`pg_cron`) (E) · V05-02 notifications aux responsables de tribu (E) · V05-15 absence ou voyage signalé (E) | 8 h | Ton bienveillant (règle 16) |
 | 15 | Fidèles à suivre et statuts | V05-05 écran « Fidèles à suivre » (E) · V05-06 historique des statuts (E) · V05-07 `newcomer` → `assembly` après 90 jours (E) | 7 h | |
