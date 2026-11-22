@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 21 novembre 2026, après la fusion du lot 8 (#96). Lots 9 et 10 faits (#97, #98), lot 11 maintenu par Melki et en relecture (#99).*
+*Mis à jour le 21 novembre 2026, après la fusion du lot 8 (#96). Lots 9 et 10 faits (#97, #98), lot 11 fait (#99), lot 12 en cours.*
 
 ## Les règles d'un lot, en bref
 
@@ -16,11 +16,11 @@ L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 d�
 
 | | Tâches | Estimation |
 | --- | --- | --- |
-| Faites (0.0.0 à 0.4.0 en cours) | 80 | |
-| **Restantes jusqu'au pilote** | **86** (74 E, 12 S ou P) | **≈ 208 h** |
-| Lots restants | **28** (dont 2 lots facultatifs S) | |
+| Faites (0.0.0 à 0.4.0 en cours) | 81 | |
+| **Restantes jusqu'au pilote** | **85** (74 E, 11 S ou P) | **≈ 203 h** |
+| Lots restants | **27** (dont 2 lots facultatifs S) | |
 
-Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 11 à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 27 et 32) rend le calendrier tenable.
+Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 12 à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 27 et 32) rend le calendrier tenable.
 
 ## Lots faits
 
@@ -38,6 +38,7 @@ Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut te
 | 8 | 0.4.0 | V04-03, V04-04, V04-05 | #96 |
 | 9 | 0.4.0 | V04-06, V04-07, V04-08 | #97 |
 | 10 | 0.4.0 | V04-10, V04-11, V04-12, V04-13 | #98 |
+| 11 | 0.4.0 | V04-09 | #99 |
 
 Avant le 19 novembre (passage aux lots), chaque tâche avait sa demande de fusion (#29 à #83).
 
@@ -47,11 +48,7 @@ Légende : **E** essentielle · **S** souhaitable · **P** préparatoire · 🔒
 
 La 0.3.0 a toutes ses tâches fusionnées ; sa clôture formelle reste à préparer (`/cloture`).
 
-### 0.4.0 · Présences
-
-| Lot | Thème | Tâches | Est. | Notes |
-| --- | --- | --- | --- | --- |
-| 11 | Hors ligne | V04-09 pointage manuel hors ligne (S) | 5 h | En relecture (#99), maintenu au pilote |
+La 0.4.0 a toutes ses tâches fusionnées (#94 à #99) ; sa clôture formelle reste à préparer.
 
 ### 0.5.0 · Suivi pastoral et statuts
 

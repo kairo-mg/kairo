@@ -877,6 +877,19 @@
       "retry": "Réessayer la synchronisation",
       "discardWarning": "Des pointages sont encore en attente. Vous déconnecter les effacera de cet appareil. Continuer ?",
       "invalidReason": "Indiquez un motif de 3 à 500 caractères, pas seulement des espaces."
+    },
+    "pastoralNotes": {
+      "title": "Notes pastorales confidentielles",
+      "privacy": "Chaque lecture est journalisée. Ces notes sont réservées aux personnes autorisées.",
+      "read": "Consulter les notes",
+      "hide": "Masquer les notes",
+      "loading": "Chargement…",
+      "empty": "Aucune note pour cette personne.",
+      "restricted": "Dossier restreint",
+      "body": "Nouvelle note confidentielle",
+      "save": "Enregistrer la note",
+      "saved": "La note a été enregistrée.",
+      "error": "Cette opération est indisponible ou votre accès a changé."
     }
   }
 }
