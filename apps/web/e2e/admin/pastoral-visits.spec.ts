@@ -51,9 +51,16 @@ test("visites : un responsable note un appel avec sa date et sa suite à donner"
   await expect(panel.getByLabel("Résumé confidentiel")).toHaveValue("");
   await panel.getByRole("button", { name: "Consulter le journal", exact: true }).click();
   await expect(panel.getByText(summary, { exact: true })).toBeVisible();
+  // Vérifier la suite du compte rendu créé, même si une ancienne visite a le même texte.
+  const recordedVisit = panel
+    .getByRole("listitem")
+    .filter({ has: page.getByText(summary, { exact: true }) });
   await expect(
-    panel.getByText("Suite à donner : Rappeler la semaine prochaine (fictif)", { exact: true }),
+    recordedVisit.getByText("Suite à donner : Rappeler la semaine prochaine (fictif)", {
+      exact: true,
+    }),
   ).toBeVisible();
+  await expect(recordedVisit).toContainText("22 novembre 2026");
   await page.getByRole("button", { name: "Se déconnecter", exact: true }).click();
   await expect(page).toHaveURL(`${BASE}/admin/connexion`);
   await seConnecterAdmin(page, "departement@test.local");

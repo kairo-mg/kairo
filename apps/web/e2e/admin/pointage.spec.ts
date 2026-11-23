@@ -68,6 +68,8 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     .getByRole("link", { name: "Afficher le QR de ce culte" })
     .getAttribute("href");
   const service = new URL(href!, BASE).searchParams.get("culte")!;
+  // Un nom distinct évite de sélectionner une famille créée par un passage précédent.
+  const parentName = `Famille ${Date.now()}`;
   const familyContext = await browser.newContext();
   const welcomeContext = await browser.newContext();
   try {
@@ -78,7 +80,7 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
       { waitUntil: "domcontentloaded" },
     );
     await parent.getByRole("link", { name: "Non, créer ma fiche" }).click();
-    await parent.getByLabel("Prénom", { exact: true }).fill("Famille");
+    await parent.getByLabel("Prénom", { exact: true }).fill(parentName);
     await parent.getByLabel("Nom", { exact: true }).fill("Fictive");
     await parent.getByRole("button", { name: "Femme", exact: true }).click();
     const email = `famille-pointage-${Date.now()}@test.local`;
@@ -130,10 +132,13 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
 
     const welcome = await welcomeContext.newPage();
     await seConnecterAdmin(welcome, "accueil@test.local");
-    await welcome.goto(`${BASE}/admin/pointage?culte=${service}&q=Famille`, {
-      waitUntil: "domcontentloaded",
-    });
-    await welcome.getByRole("link", { name: "Famille Fictive", exact: true }).click();
+    await welcome.goto(
+      `${BASE}/admin/pointage?culte=${service}&q=${encodeURIComponent(parentName)}`,
+      {
+        waitUntil: "domcontentloaded",
+      },
+    );
+    await welcome.getByRole("link", { name: `${parentName} Fictive`, exact: true }).click();
     const registeredFamily = welcome
       .locator("form")
       .filter({ has: welcome.getByRole("heading", { name: "Membres du foyer", exact: true }) });

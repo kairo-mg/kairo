@@ -11,7 +11,9 @@ test("invitation : saisie puis validation par l'accueil avant connexion", async 
   const email = `invitation-fidele-${Date.now()}@test.local`;
   await seConnecterAdmin(page, "accueil@test.local");
   await page.goto(`${BASE}/admin/fideles/inviter`);
-  await expect(page).toHaveScreenshot("member-invitations.png");
+  // L’historique varie entre deux passages ; le formulaire reste la référence visuelle stable.
+  const form = page.locator("form").filter({ has: page.getByLabel("Courriel", { exact: true }) });
+  await expect(form).toHaveScreenshot("member-invitations.png");
   await page.getByLabel("Courriel", { exact: true }).fill(email);
   await page.getByLabel("Validation après saisie").selectOption("oui");
   await page.getByRole("button", { name: "Envoyer l’invitation" }).click();
