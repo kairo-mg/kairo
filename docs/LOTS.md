@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 22 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 fait (#100), lot 13 en cours.*
+*Mis à jour le 22 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 fait (#100), lot 13 en relecture (#101).*
 
 ## Les règles d'un lot, en bref
 
