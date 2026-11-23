@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 22 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 en relecture (#100).*
+*Mis à jour le 22 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 fait (#100), lot 13 en relecture (#101).*
 
 ## Les règles d'un lot, en bref
 
@@ -16,11 +16,11 @@ L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 d�
 
 | | Tâches | Estimation |
 | --- | --- | --- |
-| Faites (0.0.0 à 0.4.0 en cours) | 81 | |
-| **Restantes jusqu'au pilote** | **85** (74 E, 11 S ou P) | **≈ 203 h** |
-| Lots restants | **27** (dont 2 lots facultatifs S) | |
+| Faites (0.0.0 à 0.5.0 en cours) | 83 | |
+| **Restantes jusqu'au pilote** | **83** (72 E, 11 S ou P) | **≈ 196 h** |
+| Lots restants | **26** (dont 2 lots facultatifs S) | |
 
-Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 12 à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 27 et 32) rend le calendrier tenable.
+Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 13 à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 27 et 32) rend le calendrier tenable.
 
 ## Lots faits
 
@@ -39,6 +39,7 @@ Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut te
 | 9 | 0.4.0 | V04-06, V04-07, V04-08 | #97 |
 | 10 | 0.4.0 | V04-10, V04-11, V04-12, V04-13 | #98 |
 | 11 | 0.4.0 | V04-09 | #99 |
+| 12 🔒 | 0.5.0 | V05-03, V05-04 | #100 |
 
 Avant le 19 novembre (passage aux lots), chaque tâche avait sa demande de fusion (#29 à #83).
 
@@ -54,7 +55,6 @@ La 0.4.0 a toutes ses tâches fusionnées (#94 à #99) ; sa clôture formelle re
 
 | Lot | Thème | Tâches | Est. | Notes |
 | --- | --- | --- | --- | --- |
-| 12 🔒 | Notes pastorales | V05-03 notes confidentielles, lecture journalisée (E) · V05-04 journal des visites et appels (E) | 7 h | En relecture (#100), politiques plus strictes |
 | 13 🔒 | Accès particuliers | V05-16 délégations, `has_sensitive_access` (E) · V05-17 écran « Accès particuliers » (E) | 8 h | |
 | 14 | Absences | V05-01 alerte d'absence (`pg_cron`) (E) · V05-02 notifications aux responsables de tribu (E) · V05-15 absence ou voyage signalé (E) | 8 h | Ton bienveillant (règle 16) |
 | 15 | Fidèles à suivre et statuts | V05-05 écran « Fidèles à suivre » (E) · V05-06 historique des statuts (E) · V05-07 `newcomer` → `assembly` après 90 jours (E) | 7 h | |

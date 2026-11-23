@@ -286,7 +286,9 @@
       "fideles": "Fidèles",
       "qr": "QR de l'entrée",
       "cultes": "Cultes",
-      "pointage": "Pointage accueil"
+      "pointage": "Pointage accueil",
+      "sensitiveAccess": "Accès particuliers",
+      "sensitiveNotes": "Notes confidentielles"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -909,6 +911,69 @@
       "error": "Cette opération est indisponible ou votre accès a changé.",
       "datedKind": "{kind} · {date}",
       "followUpText": "Suite à donner : {text}"
+    },
+    "sensitiveNotes": {
+      "title": "Notes confidentielles",
+      "help": "Cet espace donne accès aux notes autorisées, sans ouvrir les fiches complètes. Les dossiers restreints restent réservés au pasteur principal.",
+      "search": "Rechercher un nom",
+      "filter": "Rechercher",
+      "directory": "Personnes à consulter",
+      "limit": "Les 50 premiers résultats sont affichés. Précisez le nom pour affiner la recherche.",
+      "empty": "Aucun résultat."
+    },
+    "sensitiveAccess": {
+      "mail": {
+        "greeting": "Bonjour {name},",
+        "subject": "Modification d’un accès particulier · {church}",
+        "granted": "Le pasteur principal a accordé à {name} un accès de lecture aux {scope} de {church}.",
+        "revoked": "Le pasteur principal a retiré la délégation de lecture de {name} aux {scope} de {church}. Les droits acquis par rôle restent indépendants.",
+        "pastoralNotes": "notes pastorales",
+        "namedDonations": "dons nominatifs",
+        "expiry": "Expiration : {date}.",
+        "noExpiry": "Cet accord ne comporte pas de date d’expiration.",
+        "advice": "Un compte administrateur vérifié et une double authentification configurée sont nécessaires. Cet avis ne contient aucun dossier confidentiel. Pour toute question, contactez le pasteur principal."
+      },
+      "title": "Accès particuliers",
+      "help": "Seul le pasteur principal accorde et retire ces délégations de lecture. La double authentification est exigée à chaque accès.",
+      "grantTitle": "Accorder une délégation",
+      "grantHelp": "Choisissez un administrateur déjà invité, dont le compte et la double authentification sont configurés. L’accord couvre cette église. Les dossiers restreints restent réservés au pasteur principal.",
+      "person": "Personne bénéficiaire",
+      "choose": "Choisir une personne",
+      "scope": "Données accessibles",
+      "pastoralNotes": "Notes pastorales",
+      "namedDonations": "Dons nominatifs",
+      "expiry": "Expiration facultative (date et heure de votre appareil)",
+      "reason": "Motif de l’accord",
+      "reasonHelp": "Indiquez le besoin d’accès, sans contenu pastoral confidentiel.",
+      "grant": "Accorder la lecture",
+      "saving": "Enregistrement…",
+      "saved": "Le changement a été enregistré et les avis ont été envoyés.",
+      "noticeFailed": "Le droit a été mis à jour, mais un avis n’a pas été envoyé. Utilisez « Renvoyer l’avis » pour réessayer.",
+      "noticeSent": "Les avis ont été envoyés.",
+      "invalid": "Vérifiez la personne, le motif et la date d’expiration future.",
+      "refused": "Votre accès ne permet pas cette opération.",
+      "duplicate": "Un accord non révoqué existe déjà. Retirez cet accord avant de le renouveler.",
+      "technical": "Cette opération est momentanément indisponible. Réessayez.",
+      "effectiveTitle": "Droits et historique",
+      "roleHelp": "Retirer une délégation ne retire pas un droit acquis par rôle. Pour modifier un rôle, utilisez sa gestion dédiée. Un auteur garde accès à ses notes tant qu’il reste responsable.",
+      "sources": {
+        "principal": "Rôle : pasteur principal, toutes les notes",
+        "tribe": "Rôle : responsable de {group}, sa tribu uniquement",
+        "author": "Auteur : ses propres notes, tant qu’il reste responsable",
+        "treasurer": "Rôle : trésorier, dons nominatifs",
+        "delegation": "Délégation : toute cette église"
+      },
+      "revoked": "Délégation retirée",
+      "inactive": "Délégation inactive : expiration, module fermé, fiche archivée ou compte à reconfigurer",
+      "active": "Délégation active",
+      "expiresOn": "Expiration : {date}",
+      "noExpiry": "Sans date d’expiration",
+      "recordedReason": "Motif : {reason}",
+      "revoke": "Retirer la délégation",
+      "resend": "Renvoyer l’avis",
+      "manageRole": "Gérer le rôle",
+      "empty": "Aucun droit à afficher.",
+      "unchanged": "Cette délégation était déjà retirée. Vous pouvez renvoyer son avis."
     }
   }
 }

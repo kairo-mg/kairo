@@ -45,6 +45,7 @@ describe("adminMenu", () => {
     expect(adminMenu({ isSuperAdmin: false, isPrincipalPastor: true })[1]).toEqual({
       title: "sectionAdministration",
       items: [
+        { href: "/admin/acces-particuliers", label: "sensitiveAccess", icon: "user" },
         { href: "/admin/roles", label: "roles", icon: "lock" },
         { href: "/admin/structures", label: "structures", icon: "users" },
         { href: "/admin/parametres", label: "parametres", icon: "sliders" },
@@ -118,4 +119,20 @@ it("les cultes demandent un module actif et un rôle autorisé", () => {
       modules: ["presences"],
     }),
   ).not.toContain("/admin/cultes");
+});
+
+it("les notes déléguées dépendent de l’autorisation SQL et la gestion reste au principal", () => {
+  const links = (value: Parameters<typeof adminMenu>[0]) =>
+    adminMenu(value)
+      .flatMap((group) => group.items)
+      .map((item) => item.href);
+  expect(links({ isSuperAdmin: true, isPrincipalPastor: false })).not.toContain(
+    "/admin/acces-particuliers",
+  );
+  expect(
+    links({ isSuperAdmin: false, isPrincipalPastor: false, hasSensitiveNotes: false }),
+  ).not.toContain("/admin/notes-confidentielles");
+  expect(
+    links({ isSuperAdmin: false, isPrincipalPastor: false, hasSensitiveNotes: true }),
+  ).toContain("/admin/notes-confidentielles");
 });
