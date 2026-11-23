@@ -50,6 +50,9 @@ export default async function EspaceAdministrationLayout({ children }: { childre
   const db = await getServerSupabase();
   const modules = db ? await db.rpc("church_modules", { p_church: eglise.id }) : null;
   const t = await getTranslations("admin.gabarit");
+  const sensitiveNotes = db
+    ? await db.rpc("has_sensitive_access", { p_church: eglise.id, p_scope: "pastoral_notes" })
+    : null;
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core. Le logo n'est jamais en dur.
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
   const ouvert = jar.get(RAIL_COOKIE)?.value === "1";
@@ -86,6 +89,7 @@ export default async function EspaceAdministrationLayout({ children }: { childre
             isSuperAdmin: eglise.isSuperAdmin,
             isPrincipalPastor: autorite?.isPrincipalPastor === true,
             roles: autorite?.roles ?? [],
+            hasSensitiveNotes: sensitiveNotes?.data === true,
             modules: (modules?.data ?? []).filter((m) => m.enabled).map((m) => m.module_key),
           }).map((groupe) => (
             <div key={groupe.title ?? "principal"} className="flex flex-col gap-1">

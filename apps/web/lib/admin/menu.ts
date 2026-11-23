@@ -23,7 +23,9 @@ export type AdminMenuLabel =
   | "fideles"
   | "qr"
   | "cultes"
-  | "pointage";
+  | "pointage"
+  | "sensitiveAccess"
+  | "sensitiveNotes";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
 
@@ -33,6 +35,7 @@ export function adminMenu(church: {
   // V03-11 : ses rôles dans l'église active (responsable de département, pasteur…)
   roles?: readonly string[];
   modules?: readonly string[];
+  hasSensitiveNotes?: boolean;
 }): AdminMenuGroup[] {
   const principal: AdminMenuItem[] = [{ href: "/admin", label: "tableauDeBord", icon: "grid" }];
   const roles = church.roles ?? [];
@@ -63,8 +66,16 @@ export function adminMenu(church: {
   if (church.isSuperAdmin || roles.includes("dept_leader") || roles.includes("pastor")) {
     principal.push({ href: "/admin/demandes", label: "demandes", icon: "check" });
   }
+  if (church.hasSensitiveNotes)
+    principal.push({ href: "/admin/notes-confidentielles", label: "sensitiveNotes", icon: "user" });
   const groupes: AdminMenuGroup[] = [{ items: principal }];
   const administration: AdminMenuItem[] = [];
+  if (church.isPrincipalPastor)
+    administration.push({
+      href: "/admin/acces-particuliers",
+      label: "sensitiveAccess",
+      icon: "user",
+    });
   if (church.isSuperAdmin) {
     administration.push({ href: "/admin/invitations", label: "invitations", icon: "mail" });
   }
