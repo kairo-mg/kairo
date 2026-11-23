@@ -447,6 +447,38 @@ isOneToOne: false
       referencedColumns: ["community_id","id"]
     }
                   ]
+                },"sensitive_access_grants": {
+                  Row: {
+                    "church_id": string,"community_id": string,"created_at": string,"expires_at": string | null,"granted_at": string,"granted_by": string,"grantee_membership_id": string,"id": string,"reason": string,"revoked_at": string | null,"revoked_by": string | null,"scope": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"created_at"?: string,"expires_at"?: string | null,"granted_at"?: string,"granted_by": string,"grantee_membership_id": string,"id"?: string,"reason": string,"revoked_at"?: string | null,"revoked_by"?: string | null,"scope": string
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"expires_at"?: string | null,"granted_at"?: string,"granted_by"?: string,"grantee_membership_id"?: string,"id"?: string,"reason"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"scope"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sensitive_access_grants_community_id_church_id_grantee_mem_fkey"
+      columns: ["community_id","church_id","grantee_membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "sensitive_access_grants_community_id_granted_by_fkey"
+      columns: ["community_id","granted_by"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "sensitive_access_grants_community_id_revoked_by_fkey"
+      columns: ["community_id","revoked_by"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"service_schedules": {
                   Row: {
                     "archived_at": string | null,"audience": string,"audience_id": string | null,"church_id": string,"community_id": string,"created_at": string,"duration_minutes": number,"id": string,"local_start": string,"location": string,"recurrence_rule": string | null,"service_type_id": string,"title": string
@@ -641,6 +673,9 @@ isOneToOne: false
 "can_read_service":
 { Args: { "p_audience": string,"p_church": string,"p_group": string }; Returns: boolean
                            },
+"can_write_pastoral_note":
+{ Args: { "p_membership": string }; Returns: boolean
+                           },
 "check_role_scope":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_scope_id": string,"p_scope_type": string }; Returns: undefined
                            },
@@ -727,6 +762,9 @@ isOneToOne: false
 "grant_role":
 { Args: { "p_membership": string,"p_role": Database["public"]['Enums']["app_role"],"p_scope_id"?: string,"p_scope_type"?: string }; Returns: string
                            },
+"grant_sensitive_access":
+{ Args: { "p_church": string,"p_expires_at"?: string,"p_membership": string,"p_reason": string,"p_scope": string }; Returns: string
+                           },
 "has_aal2":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -735,6 +773,9 @@ isOneToOne: false
                            },
 "has_role":
 { Args: { "p_church": string,"p_roles": (Database["public"]['Enums']["app_role"])[],"p_scope_id"?: string }; Returns: boolean
+                           },
+"has_sensitive_access":
+{ Args: { "p_church": string,"p_scope": string }; Returns: boolean
                            },
 "in_scope":
 { Args: { "p_membership": string }; Returns: boolean
@@ -872,6 +913,9 @@ isOneToOne: false
 "revoke_role":
 { Args: { "p_role_id": string }; Returns: undefined
                            },
+"revoke_sensitive_access":
+{ Args: { "p_grant": string }; Returns: boolean
+                           },
 "role_change_recipients":
 { Args: { "p_church": string,"p_person": string }; Returns: {
               "email": string,"first_name": string,"kind": string
@@ -891,6 +935,29 @@ isOneToOne: false
 "scanned_service":
 { Args: { "p_community": string,"p_service": string,"p_slug": string,"p_user": string }; Returns: {
               "already_recorded": boolean,"church_name": string,"is_visitor": boolean,"service_title": string,"starts_at": string,"timezone": string
+            }[]
+                           },
+"sensitive_access_candidates":
+{ Args: { "p_church": string }; Returns: {
+              "first_name": string,"is_admin": boolean,"last_name": string,"membership_id": string,"mfa_ready": boolean
+            }[]
+                           },
+"sensitive_access_overview":
+{ Args: { "p_church": string }; Returns: {
+              "expires_at": string,"first_name": string,"grant_id": string,"grantee_active": boolean,"last_name": string,"membership_id": string,"module_enabled": boolean,"observed_at": string,"reason": string,"revoked_at": string,"scope": string,"scope_detail": string,"source": string
+            }[]
+                           },
+"sensitive_access_recipients":
+{ Args: { "p_grant": string }; Returns: {
+              "email": string,"expires_at": string,"first_name": string,"grantee_name": string,"revoked": boolean,"scope": string
+            }[]
+                           },
+"sensitive_grantee_is_ready":
+{ Args: { "p_membership": string }; Returns: boolean
+                           },
+"sensitive_notes_directory":
+{ Args: { "p_church": string,"p_membership"?: string,"p_query"?: string }; Returns: {
+              "first_name": string,"last_name": string,"membership_id": string
             }[]
                            },
 "set_church_module":

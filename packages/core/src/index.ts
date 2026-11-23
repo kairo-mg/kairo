@@ -182,3 +182,10 @@ export {
   type PastoralNote,
 } from "./pastoral-notes";
 export { pastoralVisitSchema, pastoralVisitRowSchema, type PastoralVisit } from "./pastoral-visits";
+export {
+  sensitiveNotesFilterSchema,
+  sensitiveScopeSchema,
+  sensitiveGrantSchema,
+  sensitiveGrantIdSchema,
+  type SensitiveScope,
+} from "./sensitive-access";
