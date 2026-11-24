@@ -33,6 +33,12 @@ if (status.status === 0) {
     env.SEND_EMAIL_HOOK_SECRET ??= "v1,whsec_a2Fpcm8tbG9jYWwtc2VuZC1lbWFpbC1ob29rLTAwMDE=";
     // QR tournant (V03-01) : une clé de TEST, connue de tous, pour la base locale et les tests seulement
     env.QR_SIGNING_SECRET ??= "kairo-local-qr-secret-de-test-0123456789";
+    // Notifications Web Push (V06-18) : une paire VAPID de TEST, connue de tous, et le secret de TEST de la file
+    env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ??=
+      "BN1-amrD1dY4xcMPrbvls6WaEy2pji2T93oXHCC56MuJ8Ub2DBGWD84gyQIXc76MaQlXglCy7ssOkAH16sdfOJQ";
+    env.VAPID_PRIVATE_KEY ??= "V_jWJ-Ilf5-fNUVKlT0BzNq-DtfAdhP9xkILKthMd-Y";
+    env.VAPID_SUBJECT ??= "mailto:test@kairo.local";
+    env.PUSH_QUEUE_SECRET ??= "kairo-local-push-secret-de-test-0123456789";
   }
 } else {
   console.warn(

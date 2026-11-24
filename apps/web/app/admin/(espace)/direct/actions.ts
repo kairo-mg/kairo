@@ -5,6 +5,7 @@ import { verifierAccesAdmin } from "../../../../lib/admin/acces";
 import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
 import { journaliserErreur } from "../../../../lib/journal";
 import { getServerSupabase } from "../../../../lib/supabase/server";
+import { lancerFilePush } from "../../../../lib/push/lancer";
 
 // V06-11 · « Lancer le direct » (planche « media ») et les plateformes du direct (planche « parametres », décision 21 :
 // saisies par l'église, jamais par la console). Formulaires validés par Zod (règle 4) ; la base décide (équipe média,
@@ -75,6 +76,8 @@ export async function lancerDirect(
     journaliserErreur("direct.lancement_refuse", error, "start_live");
     return erreurDeLaBase(error.code);
   }
+  // V06-18 · Les notifications du direct partent sur les téléphones tout de suite, après la réponse
+  lancerFilePush();
   return { etat: "fait" };
 }
 

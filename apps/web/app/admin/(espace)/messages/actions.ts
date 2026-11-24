@@ -13,6 +13,7 @@ import { journaliserErreur } from "../../../../lib/journal";
 import { traiterFileCourriels } from "../../../../lib/messages/file-courriels";
 import { createAdminClient } from "../../../../lib/supabase/admin";
 import { getServerSupabase } from "../../../../lib/supabase/server";
+import { lancerFilePush } from "../../../../lib/push/lancer";
 
 // V06-06, V06-07 · « Messages et annonces » (planche « annonces »). Tout passe par la base :
 //   - le compteur et l'envoi appellent LA MÊME fonction de calcul des destinataires (message_audience) ;
@@ -69,8 +70,10 @@ export async function compterDestinataires(formulaire: FormData): Promise<EtatCo
   };
 }
 
-// La file des courriels d'un message, après la réponse (la personne n'attend pas les envois)
+// La file des courriels d'un message, après la réponse (la personne n'attend pas les envois) ; et celle des notifications
+// poussées sur les téléphones (V06-18)
 async function lancerLaFile(messageId: string) {
+  lancerFilePush();
   const origine = originFromHost((await headers()).get("host"));
   if (origine === null) return;
   after(async () => {

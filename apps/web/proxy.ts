@@ -58,7 +58,8 @@ export const config = {
   // Tout, sauf les fichiers qui n'ont pas besoin de savoir de quelle communauté il s'agit
   matcher: [
     // Sauf aussi le crochet d'envoi de Supabase Auth (V02-15) : appelé par le serveur de Supabase, à une adresse qui n'est
-    // celle d'aucune communauté ; il vérifie lui-même la signature de l'appel
-    "/((?!_next/static|_next/image|favicon\\.ico|api/auth/courriel$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+    // celle d'aucune communauté ; il vérifie lui-même la signature de l'appel. De même, le réveil de la file des
+    // notifications poussées (V06-18), appelé par la base, qui vérifie son secret
+    "/((?!_next/static|_next/image|favicon\\.ico|api/auth/courriel$|api/push/file$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
   ],
 };

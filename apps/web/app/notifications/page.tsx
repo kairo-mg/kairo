@@ -14,6 +14,8 @@ import { marquerLue, toutMarquerLu } from "./actions";
 // Le texte se construit ici, dans la langue de la personne : la base ne garde que la source de la notification.
 // Lot 22 · Un message mène au message complet (V06-09) ; le direct (V06-12) à la page Direct ; le rappel d'anniversaire
 // (V06-10, responsables de tribu et de département) dit seulement le nom et le jour, jamais l'âge.
+// Lot 24 · Les avis d'accès sensible (décision 21 : accès aux notes ou aux dons, rôle sensible), à la personne concernée
+// et au pasteur principal ; ils arrivent aussi sur le téléphone (V06-18) et ne se désactivent pas.
 export async function generateMetadata(): Promise<Metadata> {
   const community = await getCurrentCommunity();
   const t = await getTranslations("fidele.notifications");
@@ -75,30 +77,45 @@ export default async function NotificationsPage() {
                   ? (n.message_title ?? "")
                   : n.kind === "live"
                     ? t("direct", { plateformes: format.list(n.live_platforms ?? []) })
-                    : n.kind === "birthday"
-                      ? t("anniversaire", {
-                          prenom: n.first_name ?? "",
-                          nom: n.last_name ?? "",
-                          // Une date civile (sans heure) : lue en UTC pour ne jamais glisser d'un jour
-                          jour: format.dateTime(new Date(`${n.birthday_on ?? ""}T00:00:00Z`), {
-                            day: "numeric",
-                            month: "long",
-                            timeZone: "UTC",
-                          }),
-                        })
-                      : t("absence", {
-                          prenom: n.first_name ?? "",
-                          nom: n.last_name ?? "",
-                          count: n.weeks_absent ?? 0,
-                        });
+                    : n.kind === "access_notice"
+                      ? t(
+                          n.notice_action === "revoked" ? "avis.accesRetire" : "avis.accesAccorde",
+                          {
+                            nom: n.notice_subject ?? "",
+                            portee: n.notice_scope ?? "",
+                          },
+                        )
+                      : n.kind === "role_notice"
+                        ? t("avis.roleAttribue", {
+                            nom: n.notice_subject ?? "",
+                            role: n.notice_role ?? "",
+                          })
+                        : n.kind === "birthday"
+                          ? t("anniversaire", {
+                              prenom: n.first_name ?? "",
+                              nom: n.last_name ?? "",
+                              // Une date civile (sans heure) : lue en UTC pour ne jamais glisser d'un jour
+                              jour: format.dateTime(new Date(`${n.birthday_on ?? ""}T00:00:00Z`), {
+                                day: "numeric",
+                                month: "long",
+                                timeZone: "UTC",
+                              }),
+                            })
+                          : t("absence", {
+                              prenom: n.first_name ?? "",
+                              nom: n.last_name ?? "",
+                              count: n.weeks_absent ?? 0,
+                            });
               const type =
                 n.kind === "message"
                   ? t("message")
                   : n.kind === "live"
                     ? t("typeDirect")
-                    : n.kind === "birthday"
-                      ? t("typeAnniversaire")
-                      : t("suivi");
+                    : n.kind === "access_notice" || n.kind === "role_notice"
+                      ? t("typeAvis")
+                      : n.kind === "birthday"
+                        ? t("typeAnniversaire")
+                        : t("suivi");
               return (
                 <li
                   key={n.id}
