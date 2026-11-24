@@ -202,3 +202,10 @@ export {
   noteLegalHoldSchema,
 } from "./follow-up";
 export type { FollowUpState, MembershipStepKey, StatusChangeReason } from "./follow-up";
+export {
+  emailAnnouncementsSchema,
+  messageAudienceSchema,
+  notificationIdSchema,
+  unsubscribeTokenSchema,
+  type MessageAudience,
+} from "./messages";
