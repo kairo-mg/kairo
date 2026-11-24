@@ -2,6 +2,8 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { dernierCourriel } from "./mailpit";
 
+// V06-04, V06-08 · La cloche et le centre de notifications (message fictif du seed) ; les courriels d'annonces dans
+// « Moi » ; la page de désabonnement, sans connexion.
 // V06-01, V06-02, V06-03 · L'accueil de l'espace fidèle : la barre d'onglets, « Bonjour, prénom » sur une ligne, la date
 // et le verset du jour (fuseau de l'église), le partage du verset. Le verset et la date changent chaque jour : ils sont
 // masqués dans la capture de référence.
@@ -76,4 +78,49 @@ test("accueil : bonjour, verset du jour, partage, barre d'onglets", async ({
   await barre.getByRole("link", { name: "Moi" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Moi" })).toBeVisible();
   await expect(barre.getByRole("link", { name: "Moi" })).toHaveAttribute("aria-current", "page");
+
+  if (projet !== "desktop") return;
+  // V06-08 · « Moi » : recevoir les annonces de son église par courriel (consentement, LCAP)
+  const courriels = page.getByRole("region", { name: "Courriels d'annonces" });
+  await expect(courriels).toContainText("Vous ne les recevez pas.");
+  await courriels.getByRole("button", { name: "Recevoir les annonces par courriel" }).click();
+  await expect(courriels.getByRole("status")).toHaveText("Votre choix est enregistré.");
+  await expect(courriels).toContainText("Vous les recevez.");
+
+  // V06-04 · La cloche : une nouvelle notification (le message fictif du seed), puis lue
+  await barre.getByRole("link", { name: "Accueil" }).click();
+  await page.getByRole("link", { name: "Notifications : 1 nouvelle" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Notifications" })).toBeVisible();
+  const notification = page
+    .getByRole("listitem")
+    .filter({ hasText: "Repas communautaire (fictif)" });
+  await expect(notification).toContainText("Nouvelle");
+  await expect(notification).toContainText("Message de l'église");
+  await notification
+    .getByRole("button", { name: "Marquer comme lu : Repas communautaire (fictif)" })
+    .click();
+  await expect(notification).not.toContainText("Nouvelle");
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("link", { name: "Notifications : aucune nouvelle" })).toBeVisible();
+});
+
+test("désabonnement : un lien qui n'est pas valable reçoit une réponse claire, sans connexion", async ({
+  page,
+}) => {
+  await page.goto(`${BASE}/desabonnement?t=pas-un-lien`, { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Se désabonner des annonces" }),
+  ).toBeVisible();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "Ce lien de désabonnement n'est pas valable. Vous pouvez gérer vos courriels d'annonces depuis « Moi », dans l'application.",
+  );
+  // Un lien bien formé mais faux : la base refuse la signature (le bouton confirme avant tout désabonnement)
+  await page.goto(
+    `${BASE}/desabonnement?t=ae000003-0000-4000-8000-000000000001.${"a".repeat(43)}`,
+    {
+      waitUntil: "domcontentloaded",
+    },
+  );
+  await page.getByRole("button", { name: "Me désabonner" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("n'est pas valable");
 });

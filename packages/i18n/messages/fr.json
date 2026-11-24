@@ -86,7 +86,8 @@
         "erreur": "Le partage n'est pas disponible sur cet appareil.",
         "texteAPartager": "« {texte} » {reference} (Louis Segond 1910)",
         "indisponible": "Le verset du jour n'est pas disponible pour le moment."
-      }
+      },
+      "cloche": "Notifications : {count, plural, =0 {aucune nouvelle} one {# nouvelle} other {# nouvelles}}"
     },
     "entree": {
       "titreOnglet": "Bienvenue · {eglise}",
@@ -273,7 +274,47 @@
       "titreOnglet": "Moi · {eglise}",
       "titre": "Moi",
       "absences": "Signaler une absence ou un voyage",
-      "deconnexion": "Se déconnecter"
+      "deconnexion": "Se déconnecter",
+      "courriels": {
+        "titre": "Courriels d'annonces",
+        "texte": "Votre église peut vous écrire par courriel pour ses annonces, si vous l'acceptez. Vous pouvez changer d'avis à tout moment, ici ou par le lien de désabonnement de chaque courriel. Les annonces restent toujours visibles dans l'application.",
+        "choix": "Annonces de {eglise} par courriel",
+        "abonne": "Vous les recevez.",
+        "nonAbonne": "Vous ne les recevez pas.",
+        "sAbonner": "Recevoir les annonces par courriel",
+        "seDesabonner": "Ne plus les recevoir",
+        "sansCourriel": "Ajoutez un courriel à votre fiche (avec l'accueil) pour recevoir les annonces par courriel.",
+        "fait": "Votre choix est enregistré.",
+        "erreur": "Votre choix n'a pas pu être enregistré. Réessayez.",
+        "enCours": "Enregistrement…"
+      }
+    },
+    "notifications": {
+      "titreOnglet": "Notifications · {eglise}",
+      "titre": "Notifications",
+      "vide": "Aucune notification pour le moment.",
+      "toutLu": "Tout marquer comme lu",
+      "marquerLu": "Marquer comme lu",
+      "marquerLuNom": "Marquer comme lu : {titre}",
+      "fait": "C'est noté.",
+      "erreur": "Cette notification n'a pas pu être mise à jour. Réessayez.",
+      "enCours": "Enregistrement…",
+      "nouvelle": "Nouvelle",
+      "message": "Message de l'église",
+      "absence": "{prenom} {nom} : aucune présence ces {count} derniers dimanches. Vous pouvez prendre de ses nouvelles.",
+      "suivi": "Suivi pastoral",
+      "ouvrirFiche": "Ouvrir la fiche",
+      "retour": "Retour à l'accueil",
+      "source": "{type} · {date}"
+    },
+    "desabonnement": {
+      "titreOnglet": "Se désabonner · {eglise}",
+      "titre": "Se désabonner des annonces",
+      "texte": "Vous ne recevrez plus les courriels d'annonces de l'église. Les annonces restent visibles dans l'application.",
+      "bouton": "Me désabonner",
+      "enCours": "Un instant…",
+      "fait": "C'est fait : vous ne recevrez plus les courriels d'annonces de {eglise}. Vous pouvez vous réabonner à tout moment depuis « Moi », dans l'application.",
+      "invalide": "Ce lien de désabonnement n'est pas valable. Vous pouvez gérer vos courriels d'annonces depuis « Moi », dans l'application."
     }
   },
   "admin": {

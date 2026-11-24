@@ -416,3 +416,23 @@ insert into public.memberships (id, community_id, church_id, person_id, status, 
    'ad000003-0000-4000-8000-000000000001', 'member', true),
   ('ae000003-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
    'ad000003-0000-4000-8000-000000000002', 'member', true);
+
+-- ---------------------------------------------------------------------------
+-- V06-04, V06-05 · Un message fictif envoyé par le pasteur (ad…02) aux deux fidèles du test de l'accueil, avec leur
+-- notification : la cloche de l'accueil a quelque chose à montrer. L'envoi réel (liste figée, file) arrive au lot 21.
+-- ---------------------------------------------------------------------------
+insert into public.messages (id, community_id, church_id, author_person_id, title, body, audience, channels, status, sent_at) values
+  ('a1000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ad000000-0000-4000-8000-000000000002', 'Repas communautaire (fictif)',
+   'Un repas est prévu après le culte de dimanche. Message de test, fictif.',
+   '{"cible": {"type": "church"}}', array['app'], 'sent', now() - interval '1 hour');
+insert into public.message_recipients (community_id, church_id, message_id, person_id) values
+  ('0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001',
+   'ad000003-0000-4000-8000-000000000001'),
+  ('0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001',
+   'ad000003-0000-4000-8000-000000000002');
+insert into public.notifications (community_id, church_id, person_id, kind, message_id) values
+  ('0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'ad000003-0000-4000-8000-000000000001',
+   'message', 'a1000000-0000-4000-8000-000000000001'),
+  ('0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'ad000003-0000-4000-8000-000000000002',
+   'message', 'a1000000-0000-4000-8000-000000000001');

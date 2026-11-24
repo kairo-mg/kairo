@@ -12,7 +12,8 @@ $$;
 
 update public.memberships set joined_at='2026-10-01' where id='ae000000-0000-4000-8000-000000000009';
 select public.generate_absence_alerts('0c000000-0000-4000-8000-000000000001','2026-11-23T01:00:00Z');
-select is((select count(*) from public.notifications),(select count(*) from public.absence_alerts),'une notification par alerte dans la même transaction');
+-- V06-04 : la table porte aussi les notifications de messages (seed.sql) ; on compte celles des alertes
+select is((select count(*) from public.notifications where kind='absence_alert'),(select count(*) from public.absence_alerts),'une notification par alerte dans la même transaction');
 select tests.absence_login('tribu@test.local');
 select ok(exists(select 1 from public.my_absence_notifications('0c000000-0000-4000-8000-000000000001') where membership_id='ae000000-0000-4000-8000-000000000009'),'le destinataire reçoit les noms utiles');
 select ok(public.mark_absence_notification_read((select id from public.my_absence_notifications('0c000000-0000-4000-8000-000000000001') limit 1)),'le destinataire marque lu');
