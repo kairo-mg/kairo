@@ -30,6 +30,7 @@ Le fichier `apps/web/.env.example` (versionné) liste toutes les variables **san
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Navigateur et serveur | Clé publique des notifications Web Push (0.6.0) : publique par conception |
 | `VAPID_PRIVATE_KEY` | **Serveur seulement** | Clé privée des notifications Web Push. **Secret** |
 | `VAPID_SUBJECT` | Serveur | Contact de l'expéditeur des notifications (`mailto:…`) |
+| `PUSH_QUEUE_SECRET` | **Serveur seulement** | Secret partagé avec la base (coffre : `push_queue_secret`) : seule la base réveille la file des notifications (`/api/push/file`, V06-18). **Secret**, 32 caractères au moins |
 | `RESEND_API_KEY` | Serveur seulement | Envoi des courriels (préproduction, production). **Secret** |
 | `EMAIL_FROM` | Serveur | L'expéditeur des courriels de l'application (invitations, V02-09). En local, posé par `scripts/with-supabase-env.mjs` |
 | `MAILPIT_API_URL` | Serveur | **Local seulement** : Mailpit, le serveur de courriels de test de Supabase local. Refusé s'il n'est pas local ; Resend l'emporte s'il est configuré |
@@ -88,6 +89,12 @@ Personne ne lance `supabase db push` sur la préproduction ou la production depu
 | `EMAIL_FROM` | `Kaïro <noreply@notifications.othran.com>` : **avec les chevrons** `< >` autour de l'adresse | Un domaine **vérifié** chez Resend (étape 4). Sans chevrons, Resend refuse l'envoi (422) et l'invitation est annulée |
 | `QR_SIGNING_SECRET` | Une clé **aléatoire** de 32 caractères au moins (par exemple `openssl rand -base64 48`), propre à la préproduction | Générée par vous ; **Secret**, Preview seulement. Sans elle, l'entrée par QR (V03-01) est fermée |
 
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Une paire **propre à la préproduction** : `npx web-push generate-vapid-keys` (la clé privée est **Secret**). Changer de paire désabonne tous les appareils | Générée par vous (V06-18). Sans elle, les notifications poussées sont éteintes (la cloche marche toujours) |
+| `VAPID_SUBJECT` | `mailto:` suivi d'une adresse de l'équipe | Demandé par Apple et Google pour joindre l'expéditeur |
+| `PUSH_QUEUE_SECRET` | Une clé **aléatoire** de 32 caractères au moins (`openssl rand -base64 48`) | Générée par vous ; **Secret**. La **même** valeur va dans le coffre de la base (étape 3) |
+
+- [ ] **Lot 24 (V06-18)** : les quatre variables des notifications ajoutées, puis redéployer.
+- [ ] **Lot 24 (V06-18)**, Supabase → SQL Editor de `kairo-staging` : `select vault.create_secret('https://<adresse de l''aperçu stable>/api/push/file', 'push_queue_url');` puis `select vault.create_secret('<la valeur de PUSH_QUEUE_SECRET>', 'push_queue_secret');`. Sans eux, la base ne réveille pas la file : les notifications partent seulement juste après un envoi ou « On est en direct », et rien n'est reporté au matin.
 - [x] Les trois variables ajoutées, puis **redéployer** l'aperçu (Deployments → Redeploy, **sans** « Use existing Build Cache ») : une variable n'est lue qu'au déploiement. *Fait le 18 novembre 2026.*
 - **Piège** : pour l'environnement Preview, une variable peut être liée à **une seule branche**. Choisir **All Preview branches**, sinon les autres aperçus ne la voient pas (vu le 18 novembre 2026 : « SUPABASE_SECRET_KEY est manquante » dans le journal).
 - [ ] Une copie de chaque secret dans le coffre partagé (règle 3 des secrets, plus haut).
