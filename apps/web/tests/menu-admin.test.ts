@@ -180,3 +180,17 @@ it("V05-08 : « Statuts et parcours » pour le pasteur et le super admin", () =>
     statuts({ isSuperAdmin: false, isPrincipalPastor: false, roles: ["welcome", "tribe_leader"] }),
   ).toBe(false);
 });
+
+it("V06-06 : « Messages et annonces » pour qui peut écrire, module Annonces actif seulement", () => {
+  const messages = (value: Parameters<typeof adminMenu>[0]) =>
+    adminMenu(value)
+      .flatMap((group) => group.items)
+      .some((item) => item.href === "/admin/messages");
+  const base = { isSuperAdmin: false, isPrincipalPastor: false, modules: ["announcements"] };
+  expect(messages({ ...base, roles: ["pastor"] })).toBe(true);
+  expect(messages({ ...base, roles: ["tribe_leader"] })).toBe(true);
+  expect(messages({ ...base, roles: ["dept_leader"] })).toBe(true);
+  expect(messages({ ...base, isSuperAdmin: true, roles: [] })).toBe(true);
+  expect(messages({ ...base, roles: ["pastor"], modules: [] })).toBe(false);
+  expect(messages({ ...base, roles: ["welcome", "media", "treasurer"] })).toBe(false);
+});

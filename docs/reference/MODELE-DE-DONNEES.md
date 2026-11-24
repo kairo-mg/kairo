@@ -78,7 +78,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | --- | --- | --- |
 | `daily_verses` | `day_of_year` (1 à 366, année bissextile), `locale`, `reference`, `text` ; **sans `community_id`** : contenu commun à toutes les églises (Louis Segond 1910) ; lecture par tout compte connecté, aucune écriture | 0.6.0 | Tous les comptes connectés |
 | `messages` | `author_person_id`, `title`, `body`, `audience jsonb` (validée par Zod : cible et filtres), `channels` (`app`, `email`, `push`), `show_on_home`, `status` (`draft`, `sent`), `sent_at`, `archived_at` (V06-05) | Auteur ; destinataires (messages envoyés seulement) |
-| `message_recipients` | `message_id`, `person_id`, `push_status`, `email_status`, `read_at` ; liste figée à l'envoi (V06-05) | La personne ; auteur (statuts) |
+| `message_recipients` | `message_id`, `person_id`, `push_status`, `email_status` (`pending`, `sending`, `sent`, `failed`, `skipped`), `email_attempts`, `email_claimed_at`, `email_sent_at`, `read_at` ; liste figée à l'envoi par `send_message` (V06-05, V06-07) ; la file des courriels par `claim_message_emails` et `finish_message_emails` (clé secrète seulement) | La personne ; auteur (statuts) |
 | `notifications` | `person_id`, `kind` (`absence_alert`, `message`), `absence_alert_id` ou `message_id` (la source ; le texte se construit à l'affichage), `read_at` (V06-04) | La personne |
 | `push_subscriptions` | `person_id`, `endpoint`, `keys jsonb`, `user_agent`, `last_used_at` | La personne |
 | `notification_preferences` | `person_id`, `kind`, `push`, `email`, `quiet_from`, `quiet_to` | La personne |

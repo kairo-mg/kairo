@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   emailAnnouncementsSchema,
+  messageAudienceFormSchema,
   messageAudienceSchema,
+  messageSendSchema,
   unsubscribeTokenSchema,
 } from "./messages";
 
@@ -50,5 +52,50 @@ describe("courriels d'annonces (V06-08)", () => {
     ).toBe(true);
     expect(unsubscribeTokenSchema.safeParse("ae000003.court").success).toBe(false);
     expect(unsubscribeTokenSchema.safeParse(`<script>.${"a".repeat(43)}`).success).toBe(false);
+  });
+});
+
+describe("l'écran d'envoi (V06-06)", () => {
+  it("« femmes de l'assemblée de 18 à 35 ans » devient une audience déclarative", () => {
+    expect(
+      messageAudienceFormSchema.parse({
+        groupe: "church",
+        statut: "assembly",
+        sexe: "female",
+        age: "18-35",
+      }),
+    ).toEqual({
+      cible: { type: "church" },
+      statuts: ["assembly"],
+      sexe: "female",
+      age: { min: 18, max: 35 },
+    });
+  });
+  it("« 60 ans et plus » n'a pas d'âge maximum ; un département garde son identifiant", () => {
+    expect(messageAudienceFormSchema.parse({ groupe: `department:${TRIBU}`, age: "60+" })).toEqual({
+      cible: { type: "department", id: TRIBU },
+      age: { min: 60 },
+    });
+  });
+  it.each([
+    ["un groupe inconnu", { groupe: "tous" }],
+    ["une tribu sans identifiant", { groupe: "tribe:" }],
+    ["un statut hors de l'écran", { groupe: "church", statut: "child" }],
+    ["une tranche d'âge inventée", { groupe: "church", age: "10-20" }],
+  ])("%s : refusé", (_cas, saisie) => {
+    expect(messageAudienceFormSchema.safeParse(saisie).success).toBe(false);
+  });
+  it("le titre et le texte sont nettoyés ; « afficher sur l'accueil » est un oui ou rien", () => {
+    const id = "a2300000-0000-4000-8000-000000000001";
+    expect(
+      messageSendSchema.parse({ id, titre: " Repas ", texte: " Texte ", accueil: "oui" }),
+    ).toEqual({
+      id,
+      titre: "Repas",
+      texte: "Texte",
+      accueil: true,
+    });
+    expect(messageSendSchema.parse({ id, titre: "Repas", texte: "Texte" }).accueil).toBe(false);
+    expect(messageSendSchema.safeParse({ id, titre: "  ", texte: "Texte" }).success).toBe(false);
   });
 });

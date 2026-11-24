@@ -204,8 +204,14 @@ export {
 export type { FollowUpState, MembershipStepKey, StatusChangeReason } from "./follow-up";
 export {
   emailAnnouncementsSchema,
+  MESSAGE_AGE_RANGES,
+  MESSAGE_FORM_STATUSES,
+  messageAudienceFormSchema,
   messageAudienceSchema,
+  messageIdSchema,
+  messageSendSchema,
   notificationIdSchema,
   unsubscribeTokenSchema,
+  type MessageAgeRange,
   type MessageAudience,
 } from "./messages";

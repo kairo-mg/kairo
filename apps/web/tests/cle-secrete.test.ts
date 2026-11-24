@@ -7,6 +7,8 @@ import { describe, expect, it } from "vitest";
 const RACINE = join(import.meta.dirname, "..");
 // Chaque ajout doit être justifié dans le fichier concerné (règle 3)
 const AUTORISES = [
+  // V06-07 : la file des courriels d'un message (claim_message_emails, finish_message_emails : clé secrète seulement)
+  "app/admin/(espace)/messages/actions.ts",
   "app/admin/invitation/actions.ts",
   "app/inscription/actions.ts",
   "lib/attendance-scan.ts",

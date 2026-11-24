@@ -31,6 +31,55 @@ export const messageAudienceSchema = z
   .strict();
 export type MessageAudience = z.infer<typeof messageAudienceSchema>;
 
+// V06-06 · L'écran « Messages et annonces » (planche « annonces ») : un groupe, puis trois filtres simples. Chaque
+// choix de l'écran se traduit en audience déclarative (ci-dessus) : c'est elle qui part à la base, pour le compteur
+// comme pour l'envoi.
+export const MESSAGE_FORM_STATUSES = ["member", "assembly", "newcomer", "visitor"] as const;
+export const MESSAGE_AGE_RANGES = {
+  "18-35": { min: 18, max: 35 },
+  "36-59": { min: 36, max: 59 },
+  "60+": { min: 60 },
+} as const;
+export type MessageAgeRange = keyof typeof MESSAGE_AGE_RANGES;
+const AGE_KEYS = Object.keys(MESSAGE_AGE_RANGES) as [MessageAgeRange, ...MessageAgeRange[]];
+
+// groupe : « church », « leaders », « tribe:<id> » ou « department:<id> »
+const GROUPE =
+  /^(church|leaders|(tribe|department):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+export const messageAudienceFormSchema = z
+  .object({
+    groupe: z.string().regex(GROUPE),
+    statut: z.enum(["tous", ...MESSAGE_FORM_STATUSES]).default("tous"),
+    sexe: z.enum(["tous", "male", "female"]).default("tous"),
+    age: z.enum(["tous", ...AGE_KEYS]).default("tous"),
+  })
+  .transform((f): MessageAudience => {
+    const [type, id] = f.groupe.split(":") as [string, string | undefined];
+    const cible =
+      type === "tribe" || type === "department"
+        ? { type, id: id ?? "" }
+        : { type: type as "church" | "leaders" };
+    return messageAudienceSchema.parse({
+      cible,
+      ...(f.statut === "tous" ? {} : { statuts: [f.statut] }),
+      ...(f.sexe === "tous" ? {} : { sexe: f.sexe }),
+      ...(f.age === "tous" ? {} : { age: MESSAGE_AGE_RANGES[f.age] }),
+    });
+  });
+
+// L'envoi : l'identifiant est choisi à l'affichage de l'écran (rejouer l'envoi ne crée pas de doublon)
+export const messageSendSchema = z.object({
+  id: z.uuid(),
+  titre: z.string().trim().min(1).max(120),
+  texte: z.string().trim().min(1).max(5000),
+  accueil: z
+    .literal("oui")
+    .optional()
+    .transform((v) => v === "oui"),
+});
+export const messageIdSchema = z.uuid();
+
 // V06-04 · Une notification (marquer comme lue)
 export const notificationIdSchema = z.uuid();
 
