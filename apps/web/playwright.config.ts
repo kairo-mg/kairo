@@ -19,7 +19,7 @@ const enCI = Boolean(process.env.CI);
 // AUSSI une page des fidèles (absences, invitations, adhésions, pointage, scan, cultes, formulaires mobiles) restent sur
 // les téléphones. Un nouveau fichier de admin/ qui ne teste que l'administration s'ajoute à cette liste.
 const ADMINISTRATION_SEULEMENT =
-  /admin\/(activation|appareils|archivage|connexion|fideles|gabarit|invitations|offline-pointage|parcours|pastoral-notes|pastoral-visits|roles|sensitive-access|structures|suivi|suppression|welcome)\.spec\.ts$/;
+  /admin\/(activation|appareils|archivage|connexion|fideles|gabarit|invitations|messages|offline-pointage|parcours|pastoral-notes|pastoral-visits|roles|sensitive-access|structures|suivi|suppression|welcome)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./e2e",
