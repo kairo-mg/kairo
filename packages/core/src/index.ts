@@ -209,9 +209,16 @@ export {
   messageAudienceFormSchema,
   messageAudienceSchema,
   messageIdSchema,
+  messageParagraphs,
   messageSendSchema,
   notificationIdSchema,
   unsubscribeTokenSchema,
   type MessageAgeRange,
   type MessageAudience,
 } from "./messages";
+export {
+  livePlatformIdSchema,
+  livePlatformSchema,
+  livePlatformUrlSchema,
+  startLiveSchema,
+} from "./live";

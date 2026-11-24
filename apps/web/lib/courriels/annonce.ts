@@ -1,3 +1,4 @@
+import { messageParagraphs } from "@kairo/core";
 import { resolveLocale } from "@kairo/i18n";
 import { getTranslations } from "next-intl/server";
 import { echapperHtml, type Courriel } from "../email";
@@ -23,11 +24,7 @@ export async function courrielAnnonce(entree: {
   const jeton = encodeURIComponent(entree.jeton);
   const lien = `${entree.origine}/desabonnement?t=${jeton}`;
   const unClic = `${entree.origine}/api/desabonnement?t=${jeton}`;
-  const paragraphes = entree.texte
-    .replaceAll("\r\n", "\n")
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter((p) => p !== "");
+  const paragraphes = messageParagraphs(entree.texte);
   const bonjour = t("bonjour", { prenom: entree.prenom });
   const signature = t("signature", { eglise: entree.eglise });
   const pourquoi = t("pourquoi", { eglise: entree.eglise });

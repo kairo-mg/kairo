@@ -436,3 +436,52 @@ insert into public.notifications (community_id, church_id, person_id, kind, mess
    'message', 'a1000000-0000-4000-8000-000000000001'),
   ('0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001', 'ad000003-0000-4000-8000-000000000002',
    'message', 'a1000000-0000-4000-8000-000000000001');
+
+-- ---------------------------------------------------------------------------
+-- Lot 22 · Des comptes fictifs pour les parcours du direct et des annonces, à l'écart des autres tests :
+--   direct-media@test.local  | Montréal (0c…03)        | équipe média : « On est en direct » (double authentification)
+--   direct-fidele@test.local | Montréal (0c…03)        | fidèle : reçoit la notification, ouvre la page Direct
+--   annonces-fidele@test.local | Saint-Hyacinthe, Tribu 3 | fidèle : reçoit le message du pasteur sur l'accueil
+-- Le direct notifie TOUTE l'église : à Montréal, il ne touche aucun compte des tests de Saint-Hyacinthe (la cloche de
+-- l'accueil compte ses notifications). Les liens du direct restent vides (décision 21) : le test les saisit.
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+)
+select '00000000-0000-0000-0000-000000000000', ('ab000004-0000-4000-8000-00000000000' || n)::uuid, 'authenticated',
+       'authenticated', email, extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+       '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+from (values ('1', 'direct-media@test.local'), ('2', 'direct-fidele@test.local'), ('3', 'annonces-fidele@test.local'))
+  as v (n, email);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select ('ab000004-0000-4000-8000-0000000000a' || n)::uuid, ('ab000004-0000-4000-8000-00000000000' || n)::uuid,
+       ('ab000004-0000-4000-8000-00000000000' || n),
+       jsonb_build_object('sub', 'ab000004-0000-4000-8000-00000000000' || n, 'email', email, 'email_verified', true),
+       'email', now(), now(), now()
+from (values ('1', 'direct-media@test.local'), ('2', 'direct-fidele@test.local'), ('3', 'annonces-fidele@test.local'))
+  as v (n, email);
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values ('ab000004-0000-4000-8000-000000000201', 'ab000004-0000-4000-8000-000000000001',
+        'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR');
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000004-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000004-0000-4000-8000-000000000001',
+   'Média', 'Montréal', 'direct-media@test.local'),
+  ('ad000004-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', 'ab000004-0000-4000-8000-000000000002',
+   'Spectateur', 'Test', 'direct-fidele@test.local'),
+  ('ad000004-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', 'ab000004-0000-4000-8000-000000000003',
+   'Annonce', 'Test', 'annonces-fidele@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000004-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000004-0000-4000-8000-000000000001', 'member', true),
+  ('ae000004-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000004-0000-4000-8000-000000000002', 'member', true),
+  ('ae000004-0000-4000-8000-000000000003', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ad000004-0000-4000-8000-000000000003', 'member', true);
+insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
+  ('af000004-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ae000004-0000-4000-8000-000000000001', 'media', 'church', null, false);
+insert into public.group_members (id, community_id, church_id, membership_id, group_type, group_id, status) values
+  ('a6000004-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ae000004-0000-4000-8000-000000000003', 'tribe', 'd1000000-0000-4000-8000-000000000003', 'active');
