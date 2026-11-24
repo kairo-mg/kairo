@@ -387,6 +387,32 @@ isOneToOne: false
       referencedColumns: ["community_id","church_id","id"]
     }
                   ]
+                },"membership_steps": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"completed_on": string,"created_at": string,"id": string,"membership_id": string,"recorded_by_person_id": string | null,"step_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"completed_on"?: string,"created_at"?: string,"id"?: string,"membership_id": string,"recorded_by_person_id"?: string | null,"step_key": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"completed_on"?: string,"created_at"?: string,"id"?: string,"membership_id"?: string,"recorded_by_person_id"?: string | null,"step_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "membership_steps_community_id_church_id_membership_id_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "membership_steps_community_id_recorded_by_person_id_fkey"
+      columns: ["community_id","recorded_by_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"community_id": string,"consent_at": string | null,"consent_by_person_id": string | null,"consent_version": string | null,"created_at": string,"heard_from": string | null,"id": string,"is_home_church": boolean,"joined_at": string,"person_id": string,"status": Database["public"]['Enums']["membership_status"]
@@ -824,6 +850,9 @@ isOneToOne: false
 "can_read_service":
 { Args: { "p_audience": string,"p_church": string,"p_group": string }; Returns: boolean
                            },
+"can_record_membership_step":
+{ Args: { "p_membership": string }; Returns: boolean
+                           },
 "can_write_pastoral_note":
 { Args: { "p_membership": string }; Returns: boolean
                            },
@@ -962,6 +991,9 @@ isOneToOne: false
 "is_household_responsible_for":
 { Args: { "p_person": string }; Returns: boolean
                            },
+"is_known_requirements":
+{ Args: { "p_value": Json }; Returns: boolean
+                           },
 "is_principal_pastor":
 { Args: { "p_church": string }; Returns: boolean
                            },
@@ -1000,6 +1032,19 @@ isOneToOne: false
               "email": string,"slug": string
             }[]
                            },
+"membership_path":
+{ Args: { "p_membership": string }; Returns: {
+              "completed_on": string,"done": boolean,"required": boolean,"step_key": string
+            }[]
+                           },
+"membership_status_counts":
+{ Args: { "p_church": string }; Returns: {
+              "status": Database["public"]['Enums']["membership_status"],"total": number
+            }[]
+                           },
+"membership_step_keys":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "module_keys":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
@@ -1021,6 +1066,9 @@ isOneToOne: false
               "created_at": string,"id": string,"is_current": boolean,"last_active_at": string,"user_agent": string
             }[]
                            },
+"officialize_member":
+{ Args: { "p_membership": string }; Returns: undefined
+                           },
 "offline_attendance_directory":
 { Args: { "p_church": string,"p_service": string }; Returns: {
               "first_name": string,"household_ids": (string)[],"last_name": string,"person_id": string,"present": boolean
@@ -1039,6 +1087,9 @@ isOneToOne: false
                            },
 "person_in_scope":
 { Args: { "p_person": string }; Returns: boolean
+                           },
+"promote_adults":
+{ Args: { "p_as_of"?: string }; Returns: number
                            },
 "promote_newcomers":
 { Args: { "p_as_of"?: string }; Returns: number
@@ -1064,6 +1115,9 @@ isOneToOne: false
                            },
 "record_member_card_attendance":
 { Args: { "p_church": string,"p_service": string,"p_token": string }; Returns: string
+                           },
+"record_membership_step":
+{ Args: { "p_done": boolean,"p_membership": string,"p_step": string }; Returns: undefined
                            },
 "record_proven_attendance":
 { Args: { "p_actor": string,"p_person": string,"p_scanned_at": string,"p_service": string }; Returns: string
@@ -1149,6 +1203,9 @@ isOneToOne: false
                            },
 "set_church_module":
 { Args: { "p_church": string,"p_enabled": boolean,"p_key": string }; Returns: undefined
+                           },
+"set_membership_requirements":
+{ Args: { "p_church": string,"p_keys": (string)[] }; Returns: undefined
                            },
 "store_recovery_codes":
 { Args: { "p_code_hashes": (string)[] }; Returns: undefined

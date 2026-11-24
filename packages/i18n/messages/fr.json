@@ -313,7 +313,8 @@
       "sensitiveAccess": "Accès particuliers",
       "sensitiveNotes": "Notes confidentielles",
       "absenceAlerts": "Alertes d’absence",
-      "followUp": "Fidèles à suivre"
+      "followUp": "Fidèles à suivre",
+      "statuts": "Statuts et parcours"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -665,6 +666,24 @@
           "adult18": "passage à 18 ans"
         },
         "detail": "{motif} · le {date}"
+      },
+      "parcours": {
+        "titre": "Parcours vers membre",
+        "exigee": "Exigée",
+        "facultative": "Facultative",
+        "franchie": "Franchie le {date}",
+        "franchieTribu": "Franchie",
+        "aFaire": "À faire",
+        "noter": "Noter comme franchie",
+        "noterNom": "Noter « {etape} » comme franchie",
+        "retirer": "Retirer",
+        "retirerNom": "Retirer « {etape} »",
+        "note": "Étape mise à jour.",
+        "officialiser": "Officialiser comme membre",
+        "officialise": "La personne est maintenant membre.",
+        "manque": "Une étape exigée n'est pas encore franchie.",
+        "reserve": "L'officialisation est réservée au pasteur principal.",
+        "etat": "{exigence} · {avancement}"
       }
     },
     "qr": {
@@ -1065,6 +1084,65 @@
       "closed": "Suivi clos.",
       "empty": "Personne à suivre pour le moment.",
       "emptyFilter": "Personne dans cet état."
+    },
+    "statuts": {
+      "titre": "Statuts et parcours",
+      "texte": "Distinguer l'assemblée des membres officiels, et définir les étapes pour le devenir. À valider avec le pasteur avant le lancement.",
+      "colonnes": {
+        "statut": "Statut",
+        "qui": "Qui",
+        "entree": "Comment on y entre",
+        "personnes": "Personnes"
+      },
+      "lignes": {
+        "visitor": {
+          "qui": "Membre d'une autre église de la communauté, de passage",
+          "entree": "Inscription en indiquant son église"
+        },
+        "newcomer": {
+          "qui": "Ses trois premiers mois",
+          "entree": "Première inscription"
+        },
+        "assembly": {
+          "qui": "Fréquente l'église, sans être membre officiel",
+          "entree": "Automatique après trois mois et une présence"
+        },
+        "member": {
+          "qui": "Membre officiel de l'église",
+          "entree": "Officialisé par le pasteur principal, après les étapes ci-dessous"
+        },
+        "child": {
+          "qui": "Moins de 14 ans, rattaché à un foyer",
+          "entree": "Inscrit par un parent"
+        }
+      },
+      "devenirMembre": "Devenir membre",
+      "devenirMembreTexte": "Les étapes cochées sont exigées avant que le pasteur principal puisse officialiser un membre.",
+      "etapes": {
+        "integration": {
+          "nom": "Parcours d'intégration suivi",
+          "aide": "Rencontres avec le responsable de tribu"
+        },
+        "baptism": {
+          "nom": "Baptême",
+          "aide": "Noté sur la fiche"
+        },
+        "commitment": {
+          "nom": "Engagement d'adhésion",
+          "aide": "Signé avec le pasteur"
+        },
+        "tribe": {
+          "nom": "Membre d'une tribu",
+          "aide": "Rattaché à une tribu (constaté automatiquement)"
+        }
+      },
+      "enregistrer": "Enregistrer les étapes",
+      "enregistre": "Étapes enregistrées.",
+      "lectureSeule": "Seuls le super admin et le pasteur principal modifient ces étapes.",
+      "officialisation": "Officialisation : pasteur principal, depuis la fiche du fidèle. L'action est journalisée.",
+      "departements": "Qui peut demander à rejoindre un département : réglé dans les paramètres de l'église.",
+      "versParametres": "Ouvrir les paramètres",
+      "rejoindreDepartement": "Rejoindre un département"
     }
   }
 }

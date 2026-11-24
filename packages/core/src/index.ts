@@ -190,5 +190,13 @@ export {
   type SensitiveScope,
 } from "./sensitive-access";
 export { absenceNoticeSchema, absenceIdSchema } from "./absences";
-export { FOLLOW_UP_STATES, STATUS_CHANGE_REASONS, followUpFilterSchema } from "./follow-up";
-export type { FollowUpState, StatusChangeReason } from "./follow-up";
+export {
+  FOLLOW_UP_STATES,
+  MEMBERSHIP_STEP_KEYS,
+  RECORDABLE_STEP_KEYS,
+  STATUS_CHANGE_REASONS,
+  followUpFilterSchema,
+  membershipRequirementsSchema,
+  membershipStepSchema,
+} from "./follow-up";
+export type { FollowUpState, MembershipStepKey, StatusChangeReason } from "./follow-up";

@@ -8,13 +8,18 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ageAu, membershipIdSchema, type StatusChangeReason } from "@kairo/core";
+import {
+  ageAu,
+  membershipIdSchema,
+  type MembershipStepKey,
+  type StatusChangeReason,
+} from "@kairo/core";
 import { getActiveChurchAuthority } from "../../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../../lib/community";
 import { getServerSupabase } from "../../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../formulaire-admin";
 import { MemberCard } from "../member-card";
-import { assignerTribu } from "../actions";
+import { assignerTribu, noterEtape, officialiser } from "../actions";
 
 // V03-09, V03-12 · La fiche d'un fidèle dans l'église ACTIVE (planche v1.6, écran « fiche-admin ») : identité et
 // coordonnées, appartenance, consentement, tribu et départements, foyer (V03-05) ; l'accueil, le pasteur et le super admin assignent la
@@ -172,6 +177,19 @@ export default async function FichePage({ params }: Props) {
     .eq("membership_id", appartenance.id)
     .order("changed_at", { ascending: false })
     .limit(20);
+  // V05-08, V05-09 · Le parcours vers membre, pour un nouveau venu ou une personne de l'assemblée (la base le lit
+  // pour qui voit l'appartenance ; elle décide aussi qui note une étape et qui officialise)
+  const enParcours = appartenance.status === "newcomer" || appartenance.status === "assembly";
+  const [{ data: parcours }, { data: peutNoter }] = enParcours
+    ? await Promise.all([
+        supabase.rpc("membership_path", { p_membership: appartenance.id }),
+        supabase.rpc("can_record_membership_step", { p_membership: appartenance.id }),
+      ])
+    : [{ data: [] }, { data: false }];
+  const etapesExigeesManquantes = (parcours ?? []).some((e) => e.required && !e.done);
+  const tp = await getTranslations("admin.fideles.parcours");
+  const ts = await getTranslations("admin.statuts.etapes");
+
   const MOTIFS = {
     initial: "initial",
     registration: "registration",
@@ -356,6 +374,93 @@ export default async function FichePage({ params }: Props) {
         <AttendanceVisits churchId={eglise.id} membershipId={appartenance.id} />
         {peutAssigner && (
           <MemberCard membershipId={appartenance.id} name={nom} church={eglise.name} />
+        )}
+        {(parcours ?? []).length > 0 && (
+          <section aria-labelledby="fiche-parcours" className={CARTE}>
+            <h2 id="fiche-parcours" className="text-title font-bold text-foreground">
+              {tp("titre")}
+            </h2>
+            <ul className="text-item">
+              {(parcours ?? []).map((e) => {
+                const cle = e.step_key as MembershipStepKey;
+                const nomEtape = ts(`${cle}.nom`);
+                return (
+                  <li key={cle} className={LIGNE}>
+                    <span className="flex flex-col">
+                      <span className="font-semibold text-foreground">{nomEtape}</span>
+                      <span className="text-meta text-muted-foreground">
+                        {tp("etat", {
+                          exigence: e.required ? tp("exigee") : tp("facultative"),
+                          avancement: e.done
+                            ? e.completed_on
+                              ? tp("franchie", {
+                                  date: format.dateTime(new Date(`${e.completed_on}T12:00:00Z`), {
+                                    dateStyle: "long",
+                                    timeZone: "UTC",
+                                  }),
+                                })
+                              : tp("franchieTribu")
+                            : tp("aFaire"),
+                        })}
+                      </span>
+                    </span>
+                    {peutNoter && cle !== "tribe" && (
+                      <FormulaireAdmin
+                        action={noterEtape}
+                        bouton={e.done ? tp("retirer") : tp("noter")}
+                        boutonNom={
+                          e.done
+                            ? tp("retirerNom", { etape: nomEtape })
+                            : tp("noterNom", { etape: nomEtape })
+                        }
+                        variant="outline"
+                        enLigne
+                        reinitialiser={false}
+                        messages={{
+                          succes: tp("note"),
+                          formulaire: tf("erreurFormulaire"),
+                          refus: tf("erreurRefus"),
+                          deja: tf("erreurTechnique"),
+                          lie: tf("erreurTechnique"),
+                          technique: tf("erreurTechnique"),
+                          enCours: tf("enCours"),
+                        }}
+                      >
+                        <input type="hidden" name="membershipId" value={appartenance.id} />
+                        <input type="hidden" name="etape" value={cle} />
+                        <input type="hidden" name="franchie" value={e.done ? "non" : "oui"} />
+                      </FormulaireAdmin>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {appartenance.status === "assembly" &&
+              (autorite.isPrincipalPastor ? (
+                etapesExigeesManquantes ? (
+                  <p className="text-small text-muted-foreground">{tp("manque")}</p>
+                ) : (
+                  <FormulaireAdmin
+                    action={officialiser}
+                    bouton={tp("officialiser")}
+                    reinitialiser={false}
+                    messages={{
+                      succes: tp("officialise"),
+                      formulaire: tp("manque"),
+                      refus: tf("erreurRefus"),
+                      deja: tf("erreurTechnique"),
+                      lie: tf("erreurTechnique"),
+                      technique: tf("erreurTechnique"),
+                      enCours: tf("enCours"),
+                    }}
+                  >
+                    <input type="hidden" name="membershipId" value={appartenance.id} />
+                  </FormulaireAdmin>
+                )
+              ) : (
+                <p className="text-small text-muted-foreground">{tp("reserve")}</p>
+              ))}
+          </section>
         )}
         {(historique ?? []).length > 0 && (
           <section aria-labelledby="fiche-historique" className={CARTE}>

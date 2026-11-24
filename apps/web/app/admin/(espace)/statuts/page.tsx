@@ -1,0 +1,178 @@
+import { MEMBERSHIP_STEP_KEYS } from "@kairo/core";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getActiveChurchAuthority } from "../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../lib/community";
+import { getServerSupabase } from "../../../../lib/supabase/server";
+import { FormulaireAdmin } from "../formulaire-admin";
+import { enregistrerEtapes } from "./actions";
+
+// V05-08 · « Statuts et parcours » (planche « statuts ») : les statuts, le nombre de personnes de chacun (aucun nom), et
+// les étapes exigées pour devenir membre. Lisible par le pasteur et le super admin ; modifiable par le super admin et le
+// pasteur principal (la base le refuse aux autres). La politique d'adhésion aux départements reste dans les paramètres.
+export async function generateMetadata(): Promise<Metadata> {
+  const [community, t] = await Promise.all([
+    getCurrentCommunity(),
+    getTranslations("admin.statuts"),
+  ]);
+  return {
+    title: `${t("titre")} · ${community?.name ?? ""}`,
+    robots: { index: false, follow: false },
+  };
+}
+
+const STATUTS = ["visitor", "newcomer", "assembly", "member", "child"] as const;
+const CARTE = "flex flex-col gap-3 rounded-card border border-border bg-card p-6";
+
+export default async function StatutsPage() {
+  const [autorite, supabase] = await Promise.all([getActiveChurchAuthority(), getServerSupabase()]);
+  if (
+    autorite === null ||
+    supabase === null ||
+    !(autorite.isSuperAdmin || autorite.roles.includes("pastor"))
+  )
+    notFound();
+  const { eglise } = autorite;
+  const peutModifier = autorite.isSuperAdmin || autorite.isPrincipalPastor;
+  const [{ data: comptes }, { data: reglages }, t, tf, tStatuts] = await Promise.all([
+    supabase.rpc("membership_status_counts", { p_church: eglise.id }),
+    supabase
+      .from("church_settings")
+      .select("membership_requirements")
+      .eq("church_id", eglise.id)
+      .maybeSingle(),
+    getTranslations("admin.statuts"),
+    getTranslations("admin.formulaires"),
+    getTranslations("admin.fideles.statuts"),
+  ]);
+  const exigees = new Set(
+    Array.isArray(reglages?.membership_requirements)
+      ? reglages.membership_requirements.filter((v): v is string => typeof v === "string")
+      : [],
+  );
+  // Les quatre étapes du catalogue, cochées si exigées ; désactivées pour qui ne peut que lire
+  const etapes = (lectureSeule: boolean) => (
+    <fieldset disabled={lectureSeule} className="flex flex-col">
+      <legend className="sr-only">{t("devenirMembre")}</legend>
+      {MEMBERSHIP_STEP_KEYS.map((cle) => (
+        <label
+          key={cle}
+          className="flex min-h-button items-center gap-3 border-b border-border py-2 last:border-b-0"
+        >
+          <input
+            type="checkbox"
+            name="etapes"
+            value={cle}
+            defaultChecked={exigees.has(cle)}
+            className="size-5 shrink-0 accent-primary"
+          />
+          <span className="flex flex-col">
+            <span className="text-item font-medium text-foreground">{t(`etapes.${cle}.nom`)}</span>
+            <span className="text-meta text-muted-foreground">{t(`etapes.${cle}.aide`)}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+  const total = (statut: string) => comptes?.find((c) => c.status === statut)?.total ?? 0;
+
+  return (
+    <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+        <p className="text-item text-muted-foreground">{t("texte")}</p>
+      </div>
+
+      <section
+        aria-labelledby="statuts-liste"
+        className="rounded-card border border-border bg-card p-4"
+      >
+        <h2 id="statuts-liste" className="sr-only">
+          {t("titre")}
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-xl text-left text-item">
+            <thead>
+              <tr className="border-b border-border text-small text-muted-foreground">
+                <th scope="col" className="py-2 pr-3 font-semibold">
+                  {t("colonnes.statut")}
+                </th>
+                <th scope="col" className="py-2 pr-3 font-semibold">
+                  {t("colonnes.qui")}
+                </th>
+                <th scope="col" className="py-2 pr-3 font-semibold">
+                  {t("colonnes.entree")}
+                </th>
+                <th scope="col" className="py-2 text-right font-semibold">
+                  {t("colonnes.personnes")}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {STATUTS.map((statut) => (
+                <tr key={statut} className="border-b border-border last:border-b-0">
+                  <td className="py-3 pr-3 font-semibold text-foreground">{tStatuts(statut)}</td>
+                  <td className="py-3 pr-3 text-muted-foreground">{t(`lignes.${statut}.qui`)}</td>
+                  <td className="py-3 pr-3 text-muted-foreground">
+                    {t(`lignes.${statut}.entree`)}
+                  </td>
+                  <td className="py-3 text-right font-semibold tabular-nums">{total(statut)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section aria-labelledby="statuts-devenir" className={CARTE}>
+          <h2 id="statuts-devenir" className="text-title font-bold text-foreground">
+            {t("devenirMembre")}
+          </h2>
+          <p className="text-small text-muted-foreground">{t("devenirMembreTexte")}</p>
+          {peutModifier ? (
+            <FormulaireAdmin
+              action={enregistrerEtapes}
+              bouton={t("enregistrer")}
+              reinitialiser={false}
+              messages={{
+                succes: t("enregistre"),
+                formulaire: tf("erreurFormulaire"),
+                refus: tf("erreurRefus"),
+                deja: tf("erreurTechnique"),
+                lie: tf("erreurTechnique"),
+                technique: tf("erreurTechnique"),
+                enCours: tf("enCours"),
+              }}
+            >
+              {etapes(false)}
+            </FormulaireAdmin>
+          ) : (
+            <>
+              {etapes(true)}
+              <p className="text-small text-muted-foreground">{t("lectureSeule")}</p>
+            </>
+          )}
+          <p className="text-meta text-muted-foreground">{t("officialisation")}</p>
+        </section>
+
+        <section aria-labelledby="statuts-departements" className={CARTE}>
+          <h2 id="statuts-departements" className="text-title font-bold text-foreground">
+            {t("rejoindreDepartement")}
+          </h2>
+          <p className="text-small text-muted-foreground">{t("departements")}</p>
+          {peutModifier && (
+            <Link
+              href="/admin/parametres"
+              className="inline-flex min-h-button items-center self-start font-semibold text-primary hover:underline"
+            >
+              {t("versParametres")}
+            </Link>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
