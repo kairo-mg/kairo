@@ -9,6 +9,10 @@ import { createDbClient, type DbClient } from "@kairo/db";
 // Ensuite, tout se fait avec la session de la personne (clé publique, RLS) : la fiche, l'appartenance et le rôle sont
 // créés par accept_invitation, qui exige la double authentification.
 //
+// V06-07 · Autre usage justifié : la file des courriels d'un message de l'église, APRÈS que la base a accepté l'envoi
+// avec la session de l'auteur (send_message). La clé ne sert qu'à prendre les lots de CE message et à noter leur état
+// (claim_message_emails, finish_message_emails, réservées à la clé secrète).
+//
 // Ne jamais importer ce fichier dans un composant client (un test le vérifie : tests/cle-secrete.test.ts).
 // Au pilote, une seule cellule a sa clé secrète (ca-central). Une autre cellule aura sa variable (2027).
 export function createAdminClient(region: string): DbClient {

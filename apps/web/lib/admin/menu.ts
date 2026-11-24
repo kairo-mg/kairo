@@ -26,6 +26,7 @@ export type AdminMenuLabel =
   | "pointage"
   | "absenceAlerts"
   | "followUp"
+  | "messages"
   | "statuts"
   | "sensitiveAccess"
   | "sensitiveNotes";
@@ -76,6 +77,14 @@ export function adminMenu(church: {
   ) {
     principal.push({ href: "/admin/suivi", label: "followUp", icon: "users" });
     principal.push({ href: "/admin/alertes", label: "absenceAlerts", icon: "mail" });
+  }
+  // V06-06 : les messages et annonces, pour qui peut écrire (pasteur, super admin, responsables de groupe)
+  if (
+    hasModule(church.modules ?? [], "announcements") &&
+    (church.isSuperAdmin ||
+      ["pastor", "tribe_leader", "dept_leader"].some((role) => roles.includes(role)))
+  ) {
+    principal.push({ href: "/admin/messages", label: "messages", icon: "mail" });
   }
   if (church.hasSensitiveNotes)
     principal.push({ href: "/admin/notes-confidentielles", label: "sensitiveNotes", icon: "user" });
