@@ -24,6 +24,7 @@ export type AdminMenuLabel =
   | "qr"
   | "cultes"
   | "pointage"
+  | "absenceAlerts"
   | "sensitiveAccess"
   | "sensitiveNotes";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
@@ -66,6 +67,11 @@ export function adminMenu(church: {
   if (church.isSuperAdmin || roles.includes("dept_leader") || roles.includes("pastor")) {
     principal.push({ href: "/admin/demandes", label: "demandes", icon: "check" });
   }
+  if (
+    hasModule(church.modules ?? [], "pastoral_care") &&
+    roles.some((role) => role === "pastor" || role === "tribe_leader")
+  )
+    principal.push({ href: "/admin/alertes", label: "absenceAlerts", icon: "mail" });
   if (church.hasSensitiveNotes)
     principal.push({ href: "/admin/notes-confidentielles", label: "sensitiveNotes", icon: "user" });
   const groupes: AdminMenuGroup[] = [{ items: principal }];

@@ -5,7 +5,59 @@ export type Database = {
   
   "public": {
           Tables: {
-            "attendance_sync_receipts": {
+            "absence_alerts": {
+                  Row: {
+                    "church_id": string,"community_id": string,"created_at": string,"created_for_date": string,"for_person_id": string,"id": string,"membership_id": string,"status": string,"weeks_absent": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"created_at"?: string,"created_for_date": string,"for_person_id": string,"id"?: string,"membership_id": string,"status"?: string,"weeks_absent": number
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"created_for_date"?: string,"for_person_id"?: string,"id"?: string,"membership_id"?: string,"status"?: string,"weeks_absent"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "absence_alerts_community_id_church_id_membership_id_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "absence_alerts_community_id_for_person_id_fkey"
+      columns: ["community_id","for_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
+                },"absence_notices": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"ends_on": string,"id": string,"kind": string,"membership_id": string,"person_id": string,"starts_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"ends_on": string,"id"?: string,"kind": string,"membership_id": string,"person_id": string,"starts_on": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"ends_on"?: string,"id"?: string,"kind"?: string,"membership_id"?: string,"person_id"?: string,"starts_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "absence_notices_community_id_church_id_membership_id_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "absence_notices_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
+                },"attendance_sync_receipts": {
                   Row: {
                     "attendance_id": string,"church_id": string,"community_id": string,"created_at": string,"id": string,"person_id": string,"recorded_by": string,"service_id": string
                   }
@@ -349,6 +401,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"notifications": {
+                  Row: {
+                    "absence_alert_id": string,"church_id": string,"community_id": string,"created_at": string,"id": string,"kind": string,"person_id": string,"read_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "absence_alert_id": string,"church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"kind": string,"person_id": string,"read_at"?: string | null
+                  }
+                  Update: {
+                    "absence_alert_id"?: string,"church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"person_id"?: string,"read_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_community_id_church_id_absence_alert_id_fkey"
+      columns: ["community_id","church_id","absence_alert_id"]
+isOneToOne: false
+      referencedRelation: "absence_alerts"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "notifications_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"pastoral_notes": {
                   Row: {
                     "author_person_id": string,"body": string,"church_id": string,"community_id": string,"created_at": string,"erase_after": string | null,"id": string,"legal_hold": boolean,"membership_id": string,"restricted": boolean
@@ -539,6 +617,26 @@ isOneToOne: false
       referencedColumns: ["community_id","church_id","id"]
     }
                   ]
+                },"streak_pauses": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"ends_on": string,"id": string,"person_id": string,"starts_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"ends_on": string,"id"?: string,"person_id": string,"starts_on": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"ends_on"?: string,"id"?: string,"person_id"?: string,"starts_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "streak_pauses_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"territories": {
                   Row: {
                     "archived_at": string | null,"community_id": string,"created_at": string,"id": string,"level": string,"name": string,"parent_id": string | null
@@ -579,7 +677,28 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "accept_invitation":
+            "absence_candidates":
+{ Args: { "p_as_of": string,"p_church": string }; Returns: {
+              "created_for_date": string,"membership_id": string,"weeks_absent": number
+            }[]
+                           },
+"absence_is_excused":
+{ Args: { "p_day": string,"p_membership": string }; Returns: boolean
+                           },
+"absence_job_is_due":
+{ Args: { "p_as_of": string,"p_timezone": string }; Returns: boolean
+                           },
+"absence_recipients":
+{ Args: { "p_membership": string }; Returns: {
+              "person_id": string
+            }[]
+                           },
+"absent_members":
+{ Args: { "p_as_of"?: string,"p_church": string }; Returns: {
+              "created_for_date": string,"membership_id": string,"weeks_absent": number
+            }[]
+                           },
+"accept_invitation":
 { Args: { "p_token_hash": string }; Returns: string
                            },
 "active_membership":
@@ -652,8 +771,14 @@ isOneToOne: false
 "can_access_pastoral_visits":
 { Args: { "p_membership": string }; Returns: boolean
                            },
+"can_follow_absence":
+{ Args: { "p_membership": string }; Returns: boolean
+                           },
 "can_join_department":
 { Args: { "p_policy": string,"p_status": Database["public"]['Enums']["membership_status"] }; Returns: boolean
+                           },
+"can_manage_absence_notice":
+{ Args: { "p_membership": string }; Returns: boolean
                            },
 "can_manage_attendance":
 { Args: { "p_church": string,"p_person": string }; Returns: boolean
@@ -675,6 +800,9 @@ isOneToOne: false
                            },
 "can_write_pastoral_note":
 { Args: { "p_membership": string }; Returns: boolean
+                           },
+"cancel_absence_notice":
+{ Args: { "p_notice": string }; Returns: boolean
                            },
 "check_role_scope":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_scope_id": string,"p_scope_type": string }; Returns: undefined
@@ -718,6 +846,9 @@ isOneToOne: false
 "correct_attendance":
 { Args: { "p_church": string,"p_person": string,"p_present": boolean,"p_reason": string,"p_service": string }; Returns: string
                            },
+"create_absence_notice":
+{ Args: { "p_ends_on": string,"p_kind": string,"p_membership": string,"p_starts_on": string }; Returns: string
+                           },
 "create_first_invitation":
 { Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string }; Returns: string
                            },
@@ -750,6 +881,9 @@ isOneToOne: false
                            },
 "designate_first_principal_pastor":
 { Args: { "p_church": string,"p_person": string }; Returns: string
+                           },
+"generate_absence_alerts":
+{ Args: { "p_as_of"?: string,"p_church": string }; Returns: number
                            },
 "generate_service_occurrences":
 { Args: { "p_schedule"?: string }; Returns: number
@@ -819,6 +953,9 @@ isOneToOne: false
               "lock_duration": string,"max_failures": number,"window_duration": string
             }[]
                            },
+"mark_absence_notification_read":
+{ Args: { "p_notification": string }; Returns: boolean
+                           },
 "member_invitation_activation":
 { Args: { "p_community": string,"p_invitation": string }; Returns: {
               "email": string
@@ -831,6 +968,16 @@ isOneToOne: false
                            },
 "module_keys":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"my_absence_churches":
+{ Args: { "p_community": string }; Returns: {
+              "church_id": string,"membership_id": string,"name": string,"timezone": string
+            }[]
+                           },
+"my_absence_notifications":
+{ Args: { "p_church": string }; Returns: {
+              "created_for_date": string,"first_name": string,"id": string,"last_name": string,"membership_id": string,"read_at": string,"status": string,"weeks_absent": number
+            }[]
                            },
 "my_session_is_active":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -920,6 +1067,9 @@ isOneToOne: false
 { Args: { "p_church": string,"p_person": string }; Returns: {
               "email": string,"first_name": string,"kind": string
             }[]
+                           },
+"run_due_absence_jobs":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "save_service":
 { Args: { "p_audience": string,"p_audience_id": string,"p_church": string,"p_duration": number,"p_id"?: string,"p_local_start": string,"p_location": string,"p_recurrence": string,"p_title": string,"p_type": string }; Returns: string

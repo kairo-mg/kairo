@@ -136,3 +136,19 @@ it("les notes déléguées dépendent de l’autorisation SQL et la gestion rest
     links({ isSuperAdmin: false, isPrincipalPastor: false, hasSensitiveNotes: true }),
   ).toContain("/admin/notes-confidentielles");
 });
+
+it("les alertes pastorales exigent le module et un rôle de suivi", () => {
+  const church = {
+    isSuperAdmin: false,
+    isPrincipalPastor: false,
+    roles: ["tribe_leader"],
+    modules: ["pastoral_care"],
+  };
+  const hasAlerts = (value: typeof church) =>
+    adminMenu(value)
+      .flatMap((group) => group.items)
+      .some((item) => item.label === "absenceAlerts");
+  expect(hasAlerts(church)).toBe(true);
+  expect(hasAlerts({ ...church, modules: [] })).toBe(false);
+  expect(hasAlerts({ ...church, roles: ["super_admin"] })).toBe(false);
+});

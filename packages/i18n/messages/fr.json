@@ -218,6 +218,29 @@
       "unavailable": "L’enregistrement est momentanément indisponible. Veuillez réessayer.",
       "children": "Pointer aussi mes enfants",
       "childAlreadyRecorded": "Présence déjà enregistrée"
+    },
+    "absences": {
+      "title": "Signaler une absence",
+      "back": "Retour à mon église",
+      "help": "Vous serez absent ou en voyage ? Prévenez votre responsable simplement. Les dates indiquées ne déclenchent pas d’alerte d’absence.",
+      "formTitle": "Mes dates d’absence",
+      "privacy": "Aucun motif personnel n’est demandé. Votre responsable de tribu et les pasteurs peuvent consulter ces dates.",
+      "church": "Église concernée",
+      "kind": "Type d’absence",
+      "absence": "Absence",
+      "travel": "Voyage",
+      "startsOn": "Premier jour inclus",
+      "endsOn": "Dernier jour inclus",
+      "submit": "Signaler ces dates",
+      "saving": "Enregistrement…",
+      "saved": "Votre changement a été enregistré.",
+      "invalid": "Vérifiez les dates et l’église sélectionnée.",
+      "refused": "Votre accès ne permet pas cette opération.",
+      "technical": "Le changement n’a pas pu être enregistré. Réessayez dans un instant.",
+      "history": "Mes déclarations",
+      "empty": "Vous n’avez aucune absence signalée.",
+      "period": "Du {start} au {end}, inclus.",
+      "cancel": "Annuler cette déclaration"
     }
   },
   "admin": {
@@ -288,7 +311,8 @@
       "cultes": "Cultes",
       "pointage": "Pointage accueil",
       "sensitiveAccess": "Accès particuliers",
-      "sensitiveNotes": "Notes confidentielles"
+      "sensitiveNotes": "Notes confidentielles",
+      "absenceAlerts": "Alertes d’absence"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -974,6 +998,22 @@
       "manageRole": "Gérer le rôle",
       "empty": "Aucun droit à afficher.",
       "unchanged": "Cette délégation était déjà retirée. Vous pouvez renvoyer son avis."
+    },
+    "absenceAlerts": {
+      "title": "Alertes d’absence",
+      "help": "Un repère pour prendre des nouvelles avec bienveillance. Une absence signalée, une pause ou une présence dans une autre église de la communauté ne déclenche pas d’alerte.",
+      "listTitle": "Mes notifications de suivi",
+      "empty": "Vous n’avez aucune notification de suivi pour le moment.",
+      "message": "Aucune présence enregistrée pendant les {count} derniers dimanches. Vous pouvez prendre de ses nouvelles.",
+      "date": "Dimanche concerné : {date}",
+      "closed": "Alerte clôturée après réévaluation.",
+      "read": "Notification lue",
+      "unread": "Nouvelle notification",
+      "file": "Ouvrir la fiche",
+      "markRead": "Marquer comme lue",
+      "saving": "Enregistrement…",
+      "technical": "La notification n’a pas pu être mise à jour. Réessayez.",
+      "limit": "Les 100 dernières notifications sont affichées. Lire une notification ne clôture pas le suivi."
     }
   }
 }
