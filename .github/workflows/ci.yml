@@ -2,6 +2,9 @@
 # Trois tâches indépendantes, donc en parallèle :
 #   verifications : mise en forme, lint, types, tests, règles 10 et 14, build ;
 #   base-de-donnees : Supabase local, migrations, tests RLS (pgTAP), test d'intégration, tests de parcours ;
+#     les tests de parcours (environ 12 minutes) ne tournent que sur les demandes de fusion : après la fusion, main
+#     contient exactement ce qui vient d'être vérifié (une branche à jour de main, une fusion par écrasement), et les
+#     minutes de GitHub Actions sont comptées (offre gratuite, 2 000 minutes par mois ; décision du 24 novembre 2026) ;
 #   captures : les références de la planche ne doivent pas changer.
 # Aucun secret n'est nécessaire ni utilisé : tout tourne contre une base locale et jetable.
 name: CI
@@ -81,8 +84,10 @@ jobs:
       # base locale ; les tests tournent dans l'image Docker de Playwright (iPhone/WebKit, Android et ordinateur).
       # CI=true : une capture de référence absente fait échouer le test au lieu d'être créée.
       - name: Construire l'application
+        if: github.event_name == 'pull_request'
         run: node scripts/with-supabase-env.mjs pnpm --filter @kairo/web build
       - name: Lancer l'application
+        if: github.event_name == 'pull_request'
         run: |
           node scripts/with-supabase-env.mjs pnpm --filter @kairo/web start > next-start.log 2>&1 &
           for i in $(seq 1 30); do
@@ -92,11 +97,12 @@ jobs:
           cat next-start.log
           exit 1
       - name: Tests de parcours (Playwright)
+        if: github.event_name == 'pull_request'
         run: pnpm test:e2e
         env:
           CI: "true"
       - name: Rapport des tests de parcours (en cas d'échec)
-        if: failure()
+        if: failure() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: rapport-playwright
