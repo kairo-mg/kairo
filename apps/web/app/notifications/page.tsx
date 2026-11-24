@@ -12,7 +12,8 @@ import { marquerLue, toutMarquerLu } from "./actions";
 // V06-04 · Le centre de notifications (la cloche de l'accueil, planche) : les messages de l'église reçus (V06-05) et,
 // pour un responsable, les alertes d'absence de son périmètre (lot 14). Lu ou non lu ; « Tout marquer comme lu ».
 // Le texte se construit ici, dans la langue de la personne : la base ne garde que la source de la notification.
-// La page « Messages et annonces » (V06-09, lot 22) ouvrira le message complet.
+// Lot 22 · Un message mène au message complet (V06-09) ; le direct (V06-12) à la page Direct ; le rappel d'anniversaire
+// (V06-10, responsables de tribu et de département) dit seulement le nom et le jour, jamais l'âge.
 export async function generateMetadata(): Promise<Metadata> {
   const community = await getCurrentCommunity();
   const t = await getTranslations("fidele.notifications");
@@ -72,11 +73,32 @@ export default async function NotificationsPage() {
               const titre =
                 n.kind === "message"
                   ? (n.message_title ?? "")
-                  : t("absence", {
-                      prenom: n.first_name ?? "",
-                      nom: n.last_name ?? "",
-                      count: n.weeks_absent ?? 0,
-                    });
+                  : n.kind === "live"
+                    ? t("direct", { plateformes: format.list(n.live_platforms ?? []) })
+                    : n.kind === "birthday"
+                      ? t("anniversaire", {
+                          prenom: n.first_name ?? "",
+                          nom: n.last_name ?? "",
+                          // Une date civile (sans heure) : lue en UTC pour ne jamais glisser d'un jour
+                          jour: format.dateTime(new Date(`${n.birthday_on ?? ""}T00:00:00Z`), {
+                            day: "numeric",
+                            month: "long",
+                            timeZone: "UTC",
+                          }),
+                        })
+                      : t("absence", {
+                          prenom: n.first_name ?? "",
+                          nom: n.last_name ?? "",
+                          count: n.weeks_absent ?? 0,
+                        });
+              const type =
+                n.kind === "message"
+                  ? t("message")
+                  : n.kind === "live"
+                    ? t("typeDirect")
+                    : n.kind === "birthday"
+                      ? t("typeAnniversaire")
+                      : t("suivi");
               return (
                 <li
                   key={n.id}
@@ -89,7 +111,7 @@ export default async function NotificationsPage() {
                       </span>
                     )}
                     {t("source", {
-                      type: n.kind === "message" ? t("message") : t("suivi"),
+                      type,
                       date: format.dateTime(new Date(n.created_at), { dateStyle: "long" }),
                     })}
                   </span>
@@ -99,6 +121,22 @@ export default async function NotificationsPage() {
                     {titre}
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
+                    {n.kind === "message" && n.message_id && (
+                      <Link
+                        href={`/messages/${n.message_id}`}
+                        className="inline-flex min-h-button items-center font-semibold text-primary hover:underline"
+                      >
+                        {t("lireMessage")}
+                      </Link>
+                    )}
+                    {n.kind === "live" && (
+                      <Link
+                        href="/direct"
+                        className="inline-flex min-h-button items-center font-semibold text-primary hover:underline"
+                      >
+                        {t("ouvrirDirect")}
+                      </Link>
+                    )}
                     {n.kind === "absence_alert" && n.membership_id && (
                       <Link
                         href={`/admin/fideles/${n.membership_id}`}
