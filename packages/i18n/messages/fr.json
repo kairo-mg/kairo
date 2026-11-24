@@ -312,7 +312,8 @@
       "pointage": "Pointage accueil",
       "sensitiveAccess": "Accès particuliers",
       "sensitiveNotes": "Notes confidentielles",
-      "absenceAlerts": "Alertes d’absence"
+      "absenceAlerts": "Alertes d’absence",
+      "followUp": "Fidèles à suivre"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -647,7 +648,24 @@
       },
       "age": "{age} ans",
       "cetteFiche": "cette fiche",
-      "consentementParent": "Donné par {parent}, le {date}"
+      "consentementParent": "Donné par {parent}, le {date}",
+      "historique": {
+        "titre": "Historique du statut",
+        "vide": "Aucun changement enregistré.",
+        "ligne": "{ancien} → {nouveau}",
+        "arrivee": "Arrivée : {nouveau}",
+        "motifs": {
+          "initial": "situation de départ",
+          "registration": "inscription",
+          "manual": "modification",
+          "newcomer90Days": "passage automatique après 90 jours",
+          "officialisation": "officialisation par le pasteur principal",
+          "archive": "archivage",
+          "restore": "restauration",
+          "adult18": "passage à 18 ans"
+        },
+        "detail": "{motif} · le {date}"
+      }
     },
     "qr": {
       "titreOnglet": "QR de l'entrée · {eglise}",
@@ -1014,6 +1032,39 @@
       "saving": "Enregistrement…",
       "technical": "La notification n’a pas pu être mise à jour. Réessayez.",
       "limit": "Les 100 dernières notifications sont affichées. Lire une notification ne clôture pas le suivi."
+    },
+    "followUp": {
+      "title": "Fidèles à suivre",
+      "help": "Les personnes de votre périmètre à appeler après une absence, ou à accueillir dans leurs premières semaines. Un appel ou une visite notés sur la fiche changent leur état ici.",
+      "confidential": "Confidentiel",
+      "filterLabel": "État",
+      "filterAll": "Tous",
+      "filterButton": "Filtrer",
+      "columns": {
+        "person": "Personne",
+        "tribe": "Tribu",
+        "reason": "Motif",
+        "state": "État",
+        "actions": "Actions"
+      },
+      "noTribe": "Sans tribu",
+      "reasons": {
+        "absence": "Absent {count} dimanches de suite",
+        "newcomer": "Nouveau venu depuis le {date}"
+      },
+      "states": {
+        "toCall": "À appeler",
+        "toWelcome": "À accueillir",
+        "callDone": "Appel fait",
+        "visitDone": "Visite notée"
+      },
+      "lastContact": "Dernier contact : {date}",
+      "openFile": "Ouvrir la fiche de {name}",
+      "close": "Clore le suivi",
+      "closeName": "Clore le suivi de {name}",
+      "closed": "Suivi clos.",
+      "empty": "Personne à suivre pour le moment.",
+      "emptyFilter": "Personne dans cet état."
     }
   }
 }

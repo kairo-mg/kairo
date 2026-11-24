@@ -361,6 +361,32 @@ isOneToOne: false
       referencedColumns: ["community_id","church_id","id"]
     }
                   ]
+                },"membership_status_history": {
+                  Row: {
+                    "changed_at": string,"changed_by_person_id": string | null,"church_id": string,"community_id": string,"id": string,"membership_id": string,"new_status": Database["public"]['Enums']["membership_status"],"old_status": Database["public"]['Enums']["membership_status"] | null,"reason": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_at"?: string,"changed_by_person_id"?: string | null,"church_id": string,"community_id": string,"id"?: string,"membership_id": string,"new_status": Database["public"]['Enums']["membership_status"],"old_status"?: Database["public"]['Enums']["membership_status"] | null,"reason"?: string
+                  }
+                  Update: {
+                    "changed_at"?: string,"changed_by_person_id"?: string | null,"church_id"?: string,"community_id"?: string,"id"?: string,"membership_id"?: string,"new_status"?: Database["public"]['Enums']["membership_status"],"old_status"?: Database["public"]['Enums']["membership_status"] | null,"reason"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "membership_status_history_community_id_changed_by_person_i_fkey"
+      columns: ["community_id","changed_by_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "membership_status_history_community_id_church_id_membershi_fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"community_id": string,"consent_at": string | null,"consent_by_person_id": string | null,"consent_version": string | null,"created_at": string,"heard_from": string | null,"id": string,"is_home_church": boolean,"joined_at": string,"person_id": string,"status": Database["public"]['Enums']["membership_status"]
@@ -834,6 +860,9 @@ isOneToOne: false
 "clear_login_failures":
 { Args: { "p_email": string,"p_kind": string }; Returns: undefined
                            },
+"close_absence_alert":
+{ Args: { "p_membership": string }; Returns: number
+                           },
 "confirm_scanned_attendance":
 { Args: { "p_community": string,"p_scanned_at": string,"p_service": string,"p_slug": string,"p_user": string }; Returns: string
                            },
@@ -881,6 +910,11 @@ isOneToOne: false
                            },
 "designate_first_principal_pastor":
 { Args: { "p_church": string,"p_person": string }; Returns: string
+                           },
+"follow_up_list":
+{ Args: { "p_church": string }; Returns: {
+              "first_name": string,"last_contact_on": string,"last_name": string,"membership_id": string,"reason": string,"since": string,"state": string,"tribe_name": string,"weeks_absent": number
+            }[]
                            },
 "generate_absence_alerts":
 { Args: { "p_as_of"?: string,"p_church": string }; Returns: number
@@ -1005,6 +1039,9 @@ isOneToOne: false
                            },
 "person_in_scope":
 { Args: { "p_person": string }; Returns: boolean
+                           },
+"promote_newcomers":
+{ Args: { "p_as_of"?: string }; Returns: number
                            },
 "propose_role":
 { Args: { "p_membership": string,"p_role": Database["public"]['Enums']["app_role"],"p_scope_id"?: string,"p_scope_type"?: string }; Returns: string

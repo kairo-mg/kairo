@@ -152,3 +152,17 @@ it("les alertes pastorales exigent le module et un rôle de suivi", () => {
   expect(hasAlerts({ ...church, modules: [] })).toBe(false);
   expect(hasAlerts({ ...church, roles: ["super_admin"] })).toBe(false);
 });
+
+it("V05-05 : « Fidèles à suivre » pour le pasteur et le responsable de tribu, module actif seulement", () => {
+  const aSuivre = (value: Parameters<typeof adminMenu>[0]) =>
+    adminMenu(value)
+      .flatMap((group) => group.items)
+      .some((item) => item.href === "/admin/suivi");
+  const base = { isSuperAdmin: false, isPrincipalPastor: false, modules: ["pastoral_care"] };
+  expect(aSuivre({ ...base, roles: ["pastor"] })).toBe(true);
+  expect(aSuivre({ ...base, roles: ["tribe_leader"] })).toBe(true);
+  expect(aSuivre({ ...base, roles: ["pastor"], modules: [] })).toBe(false);
+  // Décision 21 : ni le super admin, ni l'accueil, ni un responsable de département
+  expect(aSuivre({ ...base, isSuperAdmin: true, roles: [] })).toBe(false);
+  expect(aSuivre({ ...base, roles: ["welcome", "dept_leader"] })).toBe(false);
+});

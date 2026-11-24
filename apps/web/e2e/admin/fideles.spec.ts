@@ -10,7 +10,7 @@ test("pasteur : la liste, la recherche, le filtre par tribu, puis la fiche", asy
   await seConnecterAdmin(page, "pasteur@test.local");
   await page
     .getByRole("navigation", { name: "Administration" })
-    .getByRole("link", { name: "Fidèles" })
+    .getByRole("link", { name: "Fidèles", exact: true })
     .click();
   await expect(page).toHaveURL("http://vdh.localhost:3000/admin/fideles");
   await page.mouse.move(900, 400);
