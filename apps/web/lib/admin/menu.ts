@@ -27,6 +27,7 @@ export type AdminMenuLabel =
   | "absenceAlerts"
   | "followUp"
   | "messages"
+  | "direct"
   | "statuts"
   | "sensitiveAccess"
   | "sensitiveNotes";
@@ -85,6 +86,13 @@ export function adminMenu(church: {
       ["pastor", "tribe_leader", "dept_leader"].some((role) => roles.includes(role)))
   ) {
     principal.push({ href: "/admin/messages", label: "messages", icon: "mail" });
+  }
+  // V06-11 : lancer le direct et ses plateformes, pour l'équipe média, le pasteur et le super admin
+  if (
+    hasModule(church.modules ?? [], "live") &&
+    (church.isSuperAdmin || ["media", "pastor"].some((role) => roles.includes(role)))
+  ) {
+    principal.push({ href: "/admin/direct", label: "direct", icon: "live" });
   }
   if (church.hasSensitiveNotes)
     principal.push({ href: "/admin/notes-confidentielles", label: "sensitiveNotes", icon: "user" });
