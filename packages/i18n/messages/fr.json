@@ -684,7 +684,40 @@
         "manque": "Une étape exigée n'est pas encore franchie.",
         "reserve": "L'officialisation est réservée au pasteur principal.",
         "etat": "{exigence} · {avancement}"
-      }
+      },
+      "archivage": {
+        "ouvrir": "Archiver ou supprimer",
+        "titre": "Archiver ou supprimer la fiche de {nom}",
+        "archiver": {
+          "titre": "Archiver",
+          "quand": "La personne quitte l'église ou ne vient plus.",
+          "listes": "La fiche disparaît des listes et ne reçoit plus de messages.",
+          "presences": "Présences et statistiques conservées.",
+          "notes": "Notes pastorales déplacées dans le dossier restreint : seul le pasteur principal peut les lire.",
+          "conservation": "Conservées {annees} ans (durée réglée par le pasteur principal), puis effacées automatiquement.",
+          "groupes": "La personne quitte sa tribu et ses départements.",
+          "restaurable": "Restaurable si la personne revient.",
+          "confirmer": "Je confirme l'archivage de cette fiche.",
+          "bouton": "Archiver la fiche",
+          "fait": "Fiche archivée.",
+          "role": "Cette personne a encore un rôle : retirez-le d'abord dans « Rôles »."
+        },
+        "supprimer": {
+          "titre": "Supprimer",
+          "quand": "À la demande de la personne (Loi 25).",
+          "identite": "Identité, coordonnées et photo effacées.",
+          "presences": "Présences gardées sans nom, pour les statistiques.",
+          "notes": "Notes pastorales effacées, sauf celles que le pasteur principal décide de garder pour une raison sérieuse (obligation légale, dossier disciplinaire). Ce choix est journalisé.",
+          "confirmation": "La personne reçoit une confirmation.",
+          "bientot": "La suppression se fait sur demande écrite de la personne. Elle sera disponible ici prochainement."
+        },
+        "avertissement": "La règle de conservation des notes et des dossiers disciplinaires est à valider par l'église, idéalement avec un juriste, avant le lancement.",
+        "archivee": "Fiche archivée le {date}. Elle n'apparaît plus dans les listes.",
+        "restaurer": "Restaurer la fiche",
+        "restauree": "Fiche restaurée.",
+        "dejaActive": "Cette personne a déjà une fiche active dans cette église."
+      },
+      "archivees": "Les fiches archivées apparaissent avec le filtre « Parti »."
     },
     "qr": {
       "titreOnglet": "QR de l'entrée · {eglise}",

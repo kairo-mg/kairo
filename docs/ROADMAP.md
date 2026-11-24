@@ -15,7 +15,7 @@
 
 | | |
 | --- | --- |
-| **Version en cours** | 0.5.0 · Suivi pastoral et statuts : lot 12 fait (#100 : V05-03, V05-04) ; lot 13 fait (#101 : V05-16, V05-17) ; lot 14 fait (#102 : V05-01, V05-02, V05-15) ; lot 15 fait (#103 : V05-05, V05-06, V05-07) ; lot 16 en relecture (#104 : V05-08, V05-09, V05-14). 0.4.0 : toutes les tâches fusionnées (#94 à #99), clôture formelle en attente. 0.3.0 : 15 tâches faites (#92), clôture formelle en attente. Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
+| **Version en cours** | 0.5.0 · Suivi pastoral et statuts : lot 12 fait (#100 : V05-03, V05-04) ; lot 13 fait (#101 : V05-16, V05-17) ; lot 14 fait (#102 : V05-01, V05-02, V05-15) ; lot 15 fait (#103 : V05-05, V05-06, V05-07) ; lot 16 fait (#104 : V05-08, V05-09, V05-14) ; lot 17 en relecture (#105 : V05-10, V05-13). 0.4.0 : toutes les tâches fusionnées (#94 à #99), clôture formelle en attente. 0.3.0 : 15 tâches faites (#92), clôture formelle en attente. Ordre de travail jusqu'au pilote : [`LOTS.md`](LOTS.md) |
 | Fiche | [`versions/v0.5.0-suivi-statuts.md`](versions/v0.5.0-suivi-statuts.md) |
 | Dernière version close | 0.1.0 · Socle technique (17 novembre 2026). **0.2.0 : toutes ses tâches sont faites (dernière : #84, 20 novembre) ; clôture formelle en attente** (étiquette `v0.2.0` et `CHANGELOG.md`, `/cloture`) |
 | Prochain jalon | Démonstration 1 reportée (elle n'a pas eu lieu le 15 novembre) : **date à fixer avec le pasteur** ; l'inscription par QR (lot 5) et les foyers (lot 6a) sont démontrables en préproduction |
