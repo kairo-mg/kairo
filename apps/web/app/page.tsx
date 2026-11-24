@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@kairo/ui/components/button";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -43,6 +44,10 @@ export default async function HomePage() {
           .in("status", ["pending", "active"]),
       ])
     : [{ data: [] }, { data: [] }];
+  const { data: absenceChurches } = supabase
+    ? await supabase.rpc("my_absence_churches", { p_community: community.id })
+    : { data: [] };
+  const ta = await getTranslations("fidele.absences");
   const statut = new Map((adhesions ?? []).map((a) => [a.group_id, a.status] as const));
   const messages = {
     succes: td("succes"),
@@ -69,6 +74,14 @@ export default async function HomePage() {
           </Button>
         </form>
       </div>
+      {!!absenceChurches?.length && (
+        <Link
+          href="/absences"
+          className="flex min-h-button items-center rounded-card border border-border bg-card p-4 font-semibold text-primary"
+        >
+          {ta("title")}
+        </Link>
+      )}
       <section aria-labelledby="accueil-departements" className="flex flex-col gap-3 pb-10">
         <h2 id="accueil-departements" className="text-title font-bold text-foreground">
           {td("titre")}

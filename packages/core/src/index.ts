@@ -189,3 +189,4 @@ export {
   sensitiveGrantIdSchema,
   type SensitiveScope,
 } from "./sensitive-access";
+export { absenceNoticeSchema, absenceIdSchema } from "./absences";
