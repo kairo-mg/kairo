@@ -388,7 +388,8 @@
       "sensitiveNotes": "Notes confidentielles",
       "absenceAlerts": "Alertes d’absence",
       "followUp": "Fidèles à suivre",
-      "statuts": "Statuts et parcours"
+      "statuts": "Statuts et parcours",
+      "messages": "Messages et annonces"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -1262,6 +1263,66 @@
       "departements": "Qui peut demander à rejoindre un département : réglé dans les paramètres de l'église.",
       "versParametres": "Ouvrir les paramètres",
       "rejoindreDepartement": "Rejoindre un département"
+    },
+    "messages": {
+      "title": "Messages et annonces",
+      "intro": "Écrivez à toute l'église ou à un groupe précis. Le message part en notification, et par courriel aux personnes qui l'acceptent ; il peut aussi s'afficher sur l'accueil.",
+      "nouveau": "Nouveau message",
+      "titre": "Titre",
+      "texte": "Message",
+      "destinataires": "Destinataires",
+      "groupe": "Groupe",
+      "statut": "Statut",
+      "sexe": "Sexe",
+      "age": "Âge",
+      "tous": "Tous",
+      "femmes": "Femmes",
+      "hommes": "Hommes",
+      "statuts": {
+        "member": "Membres",
+        "assembly": "Assemblée",
+        "newcomer": "Nouveaux venus",
+        "visitor": "Visiteurs"
+      },
+      "ages": {
+        "de18a35": "18 à 35 ans",
+        "de36a59": "36 à 59 ans",
+        "plus60": "60 ans et plus"
+      },
+      "groupes": {
+        "church": "Toute l'église",
+        "leaders": "Les responsables",
+        "tribus": "Tribus",
+        "departements": "Départements",
+        "archive": "Groupe archivé"
+      },
+      "calcul": "Calcul du nombre de destinataires…",
+      "compteur": "{count, plural, =0 {Personne ne recevra ce message} one {# personne recevra ce message} other {# personnes recevront ce message}}",
+      "canaux": "{application} par notification · {courriel} par courriel (celles qui l'acceptent)",
+      "ageNote": "Un filtre d'âge ne retient que les personnes dont la date de naissance est connue ; un filtre d'adultes n'atteint jamais un enfant.",
+      "accueil": "Afficher aussi sur l'accueil",
+      "envoyer": "{count, plural, =0 {Envoyer} one {Envoyer à # personne} other {Envoyer à # personnes}}",
+      "enCours": "Envoi en cours…",
+      "envoye": "{count, plural, =0 {Message envoyé : personne ne répondait à ce public.} one {Message envoyé à # personne.} other {Message envoyé à # personnes.}} Les courriels partent dans les minutes qui suivent.",
+      "sansReponse": "Les fidèles ne répondent pas ici : ils écrivent à l'église depuis « Moi » (prévu en 2027).",
+      "erreurs": {
+        "formulaire": "Vérifiez le titre, le message et les destinataires.",
+        "refus": "Vous ne pouvez pas écrire à ce public.",
+        "technique": "Le message n'a pas pu être envoyé. Réessayez dans un instant."
+      },
+      "envoyes": "Messages envoyés",
+      "aucunEnvoye": "Vous n'avez encore envoyé aucun message.",
+      "aucunGroupe": "Aucun groupe auquel vous pouvez écrire dans cette église.",
+      "etat": "{date} · {total, plural, =0 {aucun destinataire} one {# destinataire} other {# destinataires}} · {courriels, plural, =0 {aucun courriel} one {# courriel parti} other {# courriels partis}}",
+      "enAttente": "{count, plural, one {# courriel en attente} other {# courriels en attente}}",
+      "reprendre": "Reprendre les envois",
+      "echecs": "{count, plural, one {# courriel n'a pas pu partir} other {# courriels n'ont pas pu partir}}",
+      "courriel": {
+        "bonjour": "Bonjour {prenom},",
+        "signature": "{eglise}",
+        "pourquoi": "Vous recevez ce courriel parce que vous avez accepté les annonces de {eglise} par courriel.",
+        "desabonner": "Se désabonner"
+      }
     }
   }
 }

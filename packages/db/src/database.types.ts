@@ -455,14 +455,14 @@ isOneToOne: false
                   ]
                 },"message_recipients": {
                   Row: {
-                    "church_id": string,"community_id": string,"created_at": string,"email_status": string,"id": string,"message_id": string,"person_id": string,"push_status": string,"read_at": string | null
+                    "church_id": string,"community_id": string,"created_at": string,"email_attempts": number,"email_claimed_at": string | null,"email_sent_at": string | null,"email_status": string,"id": string,"message_id": string,"person_id": string,"push_status": string,"read_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "church_id": string,"community_id": string,"created_at"?: string,"email_status"?: string,"id"?: string,"message_id": string,"person_id": string,"push_status"?: string,"read_at"?: string | null
+                    "church_id": string,"community_id": string,"created_at"?: string,"email_attempts"?: number,"email_claimed_at"?: string | null,"email_sent_at"?: string | null,"email_status"?: string,"id"?: string,"message_id": string,"person_id": string,"push_status"?: string,"read_at"?: string | null
                   }
                   Update: {
-                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"email_status"?: string,"id"?: string,"message_id"?: string,"person_id"?: string,"push_status"?: string,"read_at"?: string | null
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"email_attempts"?: number,"email_claimed_at"?: string | null,"email_sent_at"?: string | null,"email_status"?: string,"id"?: string,"message_id"?: string,"person_id"?: string,"push_status"?: string,"read_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -957,6 +957,11 @@ isOneToOne: false
 "claim_lockout_alert":
 { Args: { "p_community": string,"p_email": string }; Returns: boolean
                            },
+"claim_message_emails":
+{ Args: { "p_limit"?: number,"p_message": string }; Returns: {
+              "body": string,"church_name": string,"community_id": string,"default_locale": string,"email": string,"first_name": string,"recipient_id": string,"title": string,"unsubscribe_token": string
+            }[]
+                           },
 "clear_login_failures":
 { Args: { "p_email": string,"p_kind": string }; Returns: undefined
                            },
@@ -1019,6 +1024,9 @@ isOneToOne: false
                            },
 "erase_expired_restricted_notes":
 { Args: { "p_as_of"?: string }; Returns: number
+                           },
+"finish_message_emails":
+{ Args: { "p_failed": (string)[],"p_sent": (string)[] }; Returns: undefined
                            },
 "follow_up_list":
 { Args: { "p_church": string }; Returns: {
@@ -1140,6 +1148,11 @@ isOneToOne: false
 "membership_step_keys":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
+"message_audience_count":
+{ Args: { "p_audience": Json,"p_church": string }; Returns: {
+              "by_app": number,"by_email": number,"total": number
+            }[]
+                           },
 "module_keys":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
@@ -1161,6 +1174,11 @@ isOneToOne: false
 "my_notifications":
 { Args: { "p_community": string }; Returns: {
               "created_at": string,"first_name": string,"id": string,"kind": string,"last_name": string,"membership_id": string,"message_id": string,"message_title": string,"read_at": string,"weeks_absent": number
+            }[]
+                           },
+"my_sent_messages":
+{ Args: { "p_church": string }; Returns: {
+              "audience": Json,"body": string,"emails_failed": number,"emails_pending": number,"emails_sent": number,"id": string,"recipients": number,"sent_at": string,"show_on_home": boolean,"title": string
             }[]
                            },
 "my_session_is_active":
@@ -1293,6 +1311,9 @@ isOneToOne: false
 { Args: { "p_community": string,"p_service": string,"p_slug": string,"p_user": string }; Returns: {
               "already_recorded": boolean,"church_name": string,"is_visitor": boolean,"service_title": string,"starts_at": string,"timezone": string
             }[]
+                           },
+"send_message":
+{ Args: { "p_audience": Json,"p_body": string,"p_church": string,"p_id": string,"p_show_on_home": boolean,"p_title": string }; Returns: number
                            },
 "sensitive_access_candidates":
 { Args: { "p_church": string }; Returns: {
