@@ -76,7 +76,7 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 
 | Table | Colonnes clés | Lecteurs |
 | --- | --- | --- |
-| `daily_verses` | `day_of_year`, `locale`, `reference`, `text` · sans `community_id` | Tous |
+| `daily_verses` | `day_of_year` (1 à 366, année bissextile), `locale`, `reference`, `text` ; **sans `community_id`** : contenu commun à toutes les églises (Louis Segond 1910) ; lecture par tout compte connecté, aucune écriture | 0.6.0 | Tous les comptes connectés |
 | `messages` | `author_person_id`, `title`, `body`, `audience jsonb`, `channels`, `show_on_home`, `sent_at` | Auteur ; destinataires |
 | `message_recipients` | `message_id`, `person_id`, `push_status`, `email_status`, `read_at` | La personne ; auteur (statuts) |
 | `notifications` | `person_id`, `kind`, `title`, `body`, `link`, `read_at` | La personne |
