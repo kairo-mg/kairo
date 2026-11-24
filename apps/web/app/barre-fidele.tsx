@@ -7,14 +7,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 // V06-01 · La barre d'onglets de l'espace fidèle (planche, « tabbar ») : en bas de l'écran, au-dessus de la zone sûre,
-// avec le bouton rond « Pointer ma présence » au centre. Seuls les écrans qui EXISTENT ont un onglet : « Agenda » arrive
-// avec V06-14 (lot 23), entre la présence et « Moi », comme dans la planche.
-type Onglet = { href: string; cle: "accueil" | "eglise" | "moi"; icone: IconName };
+// avec le bouton rond « Pointer ma présence » au centre. Seuls les écrans qui EXISTENT ont un onglet : « Agenda »
+// (V06-14) entre la présence et « Moi », comme dans la planche.
+type Onglet = { href: string; cle: "accueil" | "eglise" | "agenda" | "moi"; icone: IconName };
 const AVANT: Onglet[] = [
   { href: "/", cle: "accueil", icone: "home" },
   { href: "/eglise", cle: "eglise", icone: "users" },
 ];
-const APRES: Onglet[] = [{ href: "/moi", cle: "moi", icone: "user" }];
+const APRES: Onglet[] = [
+  { href: "/agenda", cle: "agenda", icone: "calendar" },
+  { href: "/moi", cle: "moi", icone: "user" },
+];
 
 export function BarreFidele() {
   const t = useTranslations("fidele.navigation");

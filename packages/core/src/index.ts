@@ -222,3 +222,19 @@ export {
   livePlatformUrlSchema,
   startLiveSchema,
 } from "./live";
+export {
+  AGENDA_FILTERS,
+  agendaQuerySchema,
+  ajouterJours,
+  ajouterMois,
+  dateCivile,
+  filtrerProgrammes,
+  grilleDuMois,
+  joursEntre,
+  programmeIcs,
+  regrouperProgrammes,
+  type AgendaFilter,
+  type AgendaQuery,
+  type GroupeAgenda,
+  type Programme,
+} from "./agenda";
