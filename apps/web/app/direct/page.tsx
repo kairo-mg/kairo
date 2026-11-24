@@ -8,11 +8,13 @@ import { getCurrentCommunity } from "../../lib/community";
 import { egliseDuFidele } from "../../lib/fidele";
 import { getServerSupabase } from "../../lib/supabase/server";
 import { BarreFidele } from "../barre-fidele";
+import { BoutonPartager } from "../partager";
 
 // V06-12 · La page Direct (planche « direct ») : le direct reste sur les pages de l'église ; l'application prévient
 // (notification à « On est en direct ») et renvoie vers chaque plateforme, un bouton par plateforme.
-// Reportés avec leur tâche : « Partager le direct » (V06-13), le prochain culte (V06-15) et « M'avertir au début du
-// culte » (préférences des notifications, V06-18).
+// V06-13 · « Partager le direct » : le lien PUBLIC de la première plateforme en direct (celui d'une page de l'église,
+// que tout le monde peut ouvrir), par le menu de partage du téléphone.
+// Reporté avec sa tâche : « M'avertir au début du culte » (préférences des notifications, V06-18).
 export async function generateMetadata(): Promise<Metadata> {
   const community = await getCurrentCommunity();
   const t = await getTranslations("fidele.direct");
@@ -49,6 +51,9 @@ export default async function DirectPage() {
     supabase.rpc("verse_of_the_day", { p_church: eglise }),
   ]);
   const seance = seances?.[0] ?? null;
+  const lienEnDirect = seance
+    ? (plateformes ?? []).find((p) => seance.platform_ids.includes(p.id))?.url
+    : undefined;
   const timeZone = fuseau?.[0]?.timezone ?? undefined;
 
   return (
@@ -85,6 +90,15 @@ export default async function DirectPage() {
                 }),
               })}
             </p>
+            {lienEnDirect && (
+              <BoutonPartager
+                texte={t("partageTexte", { eglise: community.name })}
+                url={lienEnDirect}
+                libelle={t("partager")}
+                avecTexte
+                className="h-13 w-full bg-card text-brand-dark"
+              />
+            )}
           </section>
         ) : (
           <section className="flex flex-col gap-2.5 rounded-card border border-border bg-card p-5.5">
