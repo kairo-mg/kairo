@@ -59,6 +59,11 @@ test("fidèle : code reçu par courriel, accueil, puis déconnexion", async ({ p
   await page.goto("http://vdh.localhost:3000/connexion");
   await expect(page).toHaveURL("http://vdh.localhost:3000/");
 
+  // V06-01 : la déconnexion est dans « Moi »
+  await page
+    .getByRole("navigation", { name: "Navigation de l'application" })
+    .getByRole("link", { name: "Moi" })
+    .click();
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL("http://vdh.localhost:3000/connexion");
   await page.goto("http://vdh.localhost:3000/");
@@ -72,6 +77,7 @@ test("le lien du courriel connecte aussi", async ({ page }) => {
   await page.goto(courriel!.lien);
   await expect(page).toHaveURL("http://vdh.localhost:3000/");
   await expect(page.getByRole("heading", { level: 1, name: "Bonjour, Fidèle" })).toBeVisible();
+  await page.goto("http://vdh.localhost:3000/moi");
   await page.getByRole("button", { name: "Se déconnecter" }).click();
 });
 

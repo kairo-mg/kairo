@@ -57,7 +57,12 @@ test("absence : le fidèle déclare puis annule ses dates", async ({ page }, inf
   await page.getByLabel("Code de connexion").fill(mail!.code);
   await page.getByRole("button", { name: "Me connecter", exact: true }).click();
   await expect(page).toHaveURL(`${BASE}/`);
-  await page.getByRole("link", { name: "Signaler une absence", exact: true }).click();
+  // V06-01 : « Signaler une absence ou un voyage » est dans « Moi »
+  await page
+    .getByRole("navigation", { name: "Navigation de l'application" })
+    .getByRole("link", { name: "Moi" })
+    .click();
+  await page.getByRole("link", { name: "Signaler une absence ou un voyage", exact: true }).click();
   const history = page.getByRole("region", { name: "Mes déclarations", exact: true });
   const before = await history.getByRole("listitem").count();
   const previousIds = new Set(

@@ -41,6 +41,8 @@ test("adhésion : le fidèle demande « Chantres », le responsable accepte, le 
   test.slow();
   const fidele = await browser.newPage();
   await connecterFidele(fidele, "fidele@test.local");
+  // V06-01 : les départements sont dans « Mon église »
+  await fidele.goto("http://vdh.localhost:3000/eglise", { waitUntil: "domcontentloaded" });
   const chantres = fidele
     .getByRole("region", { name: "Départements" })
     .getByRole("listitem")

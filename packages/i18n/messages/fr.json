@@ -58,8 +58,6 @@
     "accueil": {
       "titreOnglet": "Accueil · {eglise}",
       "bonjour": "Bonjour, {prenom}",
-      "texte": "Votre session est ouverte à {eglise}. Votre espace arrive très bientôt.",
-      "deconnexion": "Se déconnecter",
       "departements": {
         "titre": "Départements",
         "texte": "Demandez à rejoindre un département : son responsable vous répondra.",
@@ -77,6 +75,17 @@
         "deja": "Une demande est déjà en cours pour ce département.",
         "technique": "La demande n'a pas pu partir. Réessayez dans quelques instants.",
         "enCours": "Un instant…"
+      },
+      "date": "{date}",
+      "logo": "Logo de {eglise}",
+      "verset": {
+        "titre": "Verset du jour",
+        "source": "{reference} · LSG 1910",
+        "partager": "Partager le verset",
+        "copie": "Verset copié : vous pouvez le coller dans un message.",
+        "erreur": "Le partage n'est pas disponible sur cet appareil.",
+        "texteAPartager": "« {texte} » {reference} (Louis Segond 1910)",
+        "indisponible": "Le verset du jour n'est pas disponible pour le moment."
       }
     },
     "entree": {
@@ -248,6 +257,23 @@
       "texte": "À votre demande, votre fiche à {eglise} a été supprimée : votre nom, vos coordonnées et vos notes ne sont plus conservés.",
       "presences": "Vos présences passées sont gardées sans votre nom, seulement pour les statistiques de l'église.",
       "questions": "Pour toute question, adressez-vous à l'accueil de l'église."
+    },
+    "navigation": {
+      "libelle": "Navigation de l'application",
+      "accueil": "Accueil",
+      "eglise": "Église",
+      "presence": "Pointer ma présence",
+      "moi": "Moi"
+    },
+    "eglise": {
+      "titreOnglet": "Mon église · {eglise}",
+      "titre": "Mon église"
+    },
+    "moi": {
+      "titreOnglet": "Moi · {eglise}",
+      "titre": "Moi",
+      "absences": "Signaler une absence ou un voyage",
+      "deconnexion": "Se déconnecter"
     }
   },
   "admin": {
