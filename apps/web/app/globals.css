@@ -132,6 +132,11 @@
   --text-item: 15px; /* titre d'un élément de liste : .t15, ligne 108 */
   --text-title: 17px; /* titre de section : .t17, ligne 108 */
   /* grand titre d'un écran (connexion, inscription) : .h1, ligne 105. Approche serrée de la charte (titres) */
+  /* « Bonjour, Grâce » de l'accueil des fidèles : .acc-hi, 22 px (V06-02), réduit pour un prénom long */
+  --text-greeting: 22px;
+  /* le texte du verset du jour : .verse p, 23 px, interligne 1,38 (V06-03) */
+  --text-verse: 23px;
+  --text-verse--line-height: 1.38;
   --text-display: 26px;
   --text-display--line-height: 1.15;
   --text-display--letter-spacing: -0.01em;
@@ -153,6 +158,10 @@
 }
 @utility h-tabbar {
   height: var(--tabbar-height);
+}
+/* Le bas d'une page de l'espace fidèle : la place de la barre d'onglets (V06-01) */
+@utility pb-tabbar {
+  padding-bottom: calc(var(--tabbar-height) + 1rem);
 }
 
 /* Zones sûres d'un téléphone (encoche, barre du bas) : pt-safe, pb-safe, pl-safe, pr-safe.
