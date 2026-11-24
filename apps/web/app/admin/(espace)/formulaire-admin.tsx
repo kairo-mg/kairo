@@ -22,8 +22,10 @@ type Props = {
   bouton: string;
   boutonNom?: string;
   messages: Messages;
-  variant?: "default" | "outline" | "destructive";
+  variant?: "default" | "outline" | "destructive" | "live";
   enLigne?: boolean;
+  // Un bouton d'action principale sur toute la largeur, plus haut (« On est en direct », planche « media »)
+  pleineLargeur?: boolean;
   // Vider les champs après un succès (un ajout) ; pas pour une modification, dont les champs gardent la valeur enregistrée
   reinitialiser?: boolean;
   children?: ReactNode;
@@ -36,6 +38,7 @@ export function FormulaireAdmin({
   messages,
   variant = "default",
   enLigne = false,
+  pleineLargeur = false,
   reinitialiser = true,
   children,
 }: Props) {
@@ -69,7 +72,13 @@ export function FormulaireAdmin({
         variant={variant}
         disabled={enCours}
         aria-label={boutonNom}
-        className={enLigne ? undefined : "self-start"}
+        className={
+          pleineLargeur
+            ? "h-14 w-full gap-2.5 text-base font-semibold"
+            : enLigne
+              ? undefined
+              : "self-start"
+        }
       >
         {enCours ? messages.enCours : bouton}
       </Button>

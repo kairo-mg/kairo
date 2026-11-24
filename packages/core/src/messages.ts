@@ -80,6 +80,16 @@ export const messageSendSchema = z.object({
 });
 export const messageIdSchema = z.uuid();
 
+// V06-07, V06-09 · Les paragraphes d'un message (courriel et page du message) : une ligne vide sépare deux paragraphes ;
+// le navigateur envoie « \r\n ».
+export function messageParagraphs(texte: string): string[] {
+  return texte
+    .replaceAll("\r\n", "\n")
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter((p) => p !== "");
+}
+
 // V06-04 · Une notification (marquer comme lue)
 export const notificationIdSchema = z.uuid();
 

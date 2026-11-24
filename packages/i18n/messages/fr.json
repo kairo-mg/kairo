@@ -87,7 +87,16 @@
         "texteAPartager": "« {texte} » {reference} (Louis Segond 1910)",
         "indisponible": "Le verset du jour n'est pas disponible pour le moment."
       },
-      "cloche": "Notifications : {count, plural, =0 {aucune nouvelle} one {# nouvelle} other {# nouvelles}}"
+      "cloche": "Notifications : {count, plural, =0 {aucune nouvelle} one {# nouvelle} other {# nouvelles}}",
+      "direct": {
+        "enDirect": "En direct",
+        "titre": "Le culte est en direct"
+      },
+      "annonces": {
+        "titre": "Annonces",
+        "pourVous": "{count, plural, one {# pour vous} other {# pour vous}}",
+        "tout": "Tous les messages"
+      }
     },
     "entree": {
       "titreOnglet": "Bienvenue · {eglise}",
@@ -305,7 +314,13 @@
       "suivi": "Suivi pastoral",
       "ouvrirFiche": "Ouvrir la fiche",
       "retour": "Retour à l'accueil",
-      "source": "{type} · {date}"
+      "source": "{type} · {date}",
+      "direct": "Le culte est en direct sur {plateformes}.",
+      "anniversaire": "{prenom} {nom} fête son anniversaire ({jour}). Un petit mot lui fera plaisir.",
+      "typeDirect": "Direct",
+      "typeAnniversaire": "Anniversaire",
+      "lireMessage": "Lire le message",
+      "ouvrirDirect": "Regarder le direct"
     },
     "desabonnement": {
       "titreOnglet": "Se désabonner · {eglise}",
@@ -315,6 +330,32 @@
       "enCours": "Un instant…",
       "fait": "C'est fait : vous ne recevrez plus les courriels d'annonces de {eglise}. Vous pouvez vous réabonner à tout moment depuis « Moi », dans l'application.",
       "invalide": "Ce lien de désabonnement n'est pas valable. Vous pouvez gérer vos courriels d'annonces depuis « Moi », dans l'application."
+    },
+    "messages": {
+      "titreOnglet": "Messages et annonces · {eglise}",
+      "titre": "Messages et annonces",
+      "vide": "Aucun message de l'église pour le moment.",
+      "nouveau": "Nouveau",
+      "retour": "Retour aux messages",
+      "public": {
+        "church": "Toute l'église",
+        "leaders": "Responsables",
+        "groupe": "Votre groupe"
+      }
+    },
+    "direct": {
+      "titreOnglet": "Direct · {eglise}",
+      "titre": "Direct",
+      "retour": "Retour à l'accueil",
+      "enDirect": "En direct",
+      "pasEnDirect": "Pas en direct",
+      "cultEnDirect": "Le culte est en direct",
+      "commence": "Commencé à {heure}",
+      "aucun": "Aucun direct en ce moment",
+      "prevenu": "Vous serez prévenu dès que l'équipe média lance le direct.",
+      "regarderSur": "Regarder sur",
+      "aucunePlateforme": "L'église n'a pas encore enregistré ses pages de diffusion.",
+      "ouvrir": "{nom} : {etat}. S'ouvre dans un nouvel onglet."
     }
   },
   "admin": {
@@ -389,7 +430,8 @@
       "absenceAlerts": "Alertes d’absence",
       "followUp": "Fidèles à suivre",
       "statuts": "Statuts et parcours",
-      "messages": "Messages et annonces"
+      "messages": "Messages et annonces",
+      "direct": "Lancer le direct"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -1323,6 +1365,37 @@
         "pourquoi": "Vous recevez ce courriel parce que vous avez accepté les annonces de {eglise} par courriel.",
         "desabonner": "Se désabonner"
       }
+    },
+    "direct": {
+      "title": "Lancer le direct",
+      "intro": "Cochez les plateformes où le culte est diffusé, puis appuyez sur « On est en direct » : chaque fidèle reçoit une notification et la page Direct de l'application montre les liens.",
+      "lancer": "Le direct",
+      "cochez": "Plateformes où le culte est diffusé",
+      "onEstEnDirect": "On est en direct",
+      "lance": "C'est parti : la notification est envoyée aux fidèles.",
+      "enDirectDepuis": "En direct depuis {heure} sur {plateformes} · notification envoyée aux fidèles",
+      "arreter": "Arrêter le direct",
+      "arrete": "Le direct est arrêté.",
+      "aucunePlateforme": "Ajoutez d'abord une plateforme (à droite) : son lien s'affichera chez les fidèles.",
+      "apercu": "Aperçu de la notification",
+      "apercuTexte": "Le culte est en direct sur {plateformes}.",
+      "plateformes": "Plateformes du direct",
+      "videAuDepart": "Aucune plateforme pour l'instant. L'église ajoute ici ses pages de diffusion (Facebook, YouTube…).",
+      "modifierNom": "Modifier {nom}",
+      "enregistrer": "Enregistrer",
+      "enregistre": "Lien enregistré.",
+      "nom": "Nom",
+      "lien": "Lien (https://…)",
+      "retirer": "Retirer",
+      "retirerNom": "Retirer {nom}",
+      "retiree": "Plateforme retirée.",
+      "ajouter": "Ajouter une plateforme",
+      "ajouterBouton": "Ajouter",
+      "ajoutee": "Plateforme ajoutée.",
+      "nomExemple": "YouTube",
+      "lienExemple": "https://www.youtube.com/@votre-eglise",
+      "erreurFormulaire": "Vérifiez les champs : un nom et un lien qui commence par https://, au moins une plateforme cochée.",
+      "erreurDeja": "Une plateforme porte déjà ce nom."
     }
   }
 }

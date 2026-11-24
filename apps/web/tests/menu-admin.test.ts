@@ -194,3 +194,16 @@ it("V06-06 : « Messages et annonces » pour qui peut écrire, module Annonces a
   expect(messages({ ...base, roles: ["pastor"], modules: [] })).toBe(false);
   expect(messages({ ...base, roles: ["welcome", "media", "treasurer"] })).toBe(false);
 });
+
+it("V06-11 : « Lancer le direct » pour l'équipe média, le pasteur et le super admin, module Direct actif seulement", () => {
+  const direct = (value: Parameters<typeof adminMenu>[0]) =>
+    adminMenu(value)
+      .flatMap((group) => group.items)
+      .some((item) => item.href === "/admin/direct");
+  const base = { isSuperAdmin: false, isPrincipalPastor: false, modules: ["live"] };
+  expect(direct({ ...base, roles: ["media"] })).toBe(true);
+  expect(direct({ ...base, roles: ["pastor"] })).toBe(true);
+  expect(direct({ ...base, isSuperAdmin: true, roles: [] })).toBe(true);
+  expect(direct({ ...base, roles: ["media"], modules: [] })).toBe(false);
+  expect(direct({ ...base, roles: ["welcome", "tribe_leader", "treasurer"] })).toBe(false);
+});
