@@ -62,11 +62,18 @@ export default async function FidelesPage({ searchParams }: Props) {
 
   const [{ data: appartenances }, { data: adhesions }, { data: tribus }, { data: departements }] =
     await Promise.all([
-      supabase
-        .from("memberships")
-        .select("id, person_id, status")
-        .eq("church_id", eglise.id)
-        .is("archived_at", null),
+      // V05-10 : « Parti » montre les fiches archivées (pour les retrouver et les restaurer) ; sinon, les actives
+      filtre.statut === "left"
+        ? supabase
+            .from("memberships")
+            .select("id, person_id, status")
+            .eq("church_id", eglise.id)
+            .not("archived_at", "is", null)
+        : supabase
+            .from("memberships")
+            .select("id, person_id, status")
+            .eq("church_id", eglise.id)
+            .is("archived_at", null),
       supabase
         .from("group_members")
         .select("membership_id, group_type, group_id")
@@ -184,6 +191,7 @@ export default async function FidelesPage({ searchParams }: Props) {
           {t("filtrer")}
         </Button>
       </form>
+      <p className="text-small text-muted-foreground">{t("archivees")}</p>
 
       <section className="overflow-x-auto rounded-card border border-border bg-card p-4">
         {affichees.length === 0 ? (

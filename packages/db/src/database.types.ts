@@ -786,6 +786,9 @@ isOneToOne: false
 "archive_group":
 { Args: { "p_group": string,"p_type": string }; Returns: undefined
                            },
+"archive_membership":
+{ Args: { "p_membership": string }; Returns: undefined
+                           },
 "archive_service":
 { Args: { "p_id": string,"p_series"?: boolean }; Returns: undefined
                            },
@@ -1138,6 +1141,9 @@ isOneToOne: false
                            },
 "request_department":
 { Args: { "p_department": string }; Returns: string
+                           },
+"restore_membership":
+{ Args: { "p_membership": string }; Returns: undefined
                            },
 "review_member_invitation":
 { Args: { "p_approve": boolean,"p_invitation": string }; Returns: undefined
