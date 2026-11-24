@@ -19,7 +19,7 @@ import { getCurrentCommunity } from "../../../../../lib/community";
 import { getServerSupabase } from "../../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../formulaire-admin";
 import { MemberCard } from "../member-card";
-import { assignerTribu, noterEtape, officialiser } from "../actions";
+import { archiverFiche, assignerTribu, noterEtape, officialiser, restaurerFiche } from "../actions";
 
 // V03-09, V03-12 · La fiche d'un fidèle dans l'église ACTIVE (planche v1.6, écran « fiche-admin ») : identité et
 // coordonnées, appartenance, consentement, tribu et départements, foyer (V03-05) ; l'accueil, le pasteur et le super admin assignent la
@@ -34,10 +34,9 @@ async function lireFiche(id: string) {
   if (supabase === null || autorite === null) return null;
   const { data: appartenance } = await supabase
     .from("memberships")
-    .select("id, person_id, status, consent_at, consent_by_person_id, church_id")
+    .select("id, person_id, status, consent_at, consent_by_person_id, church_id, archived_at")
     .eq("id", id)
     .eq("church_id", autorite.eglise.id)
-    .is("archived_at", null)
     .maybeSingle();
   if (appartenance === null) return null;
   const { data: personne } = await supabase
@@ -158,8 +157,20 @@ export default async function FichePage({ params }: Props) {
     .filter((g) => g.group_type === "department")
     .map((g) => (departements ?? []).find((d) => d.id === g.group_id)?.name)
     .filter((n): n is string => Boolean(n));
+  // V05-10 · Une fiche archivée se consulte (pour la restaurer) mais ne se modifie plus
+  const archivee = appartenance.archived_at !== null;
   const peutAssigner =
-    autorite.isSuperAdmin || autorite.roles.some((r) => r === "welcome" || r === "pastor");
+    !archivee &&
+    (autorite.isSuperAdmin || autorite.roles.some((r) => r === "welcome" || r === "pastor"));
+  const peutArchiver = autorite.isSuperAdmin || autorite.roles.includes("pastor");
+  const { data: reglages } = peutArchiver
+    ? await supabase
+        .from("church_settings")
+        .select("notes_retention_years")
+        .eq("church_id", eglise.id)
+        .maybeSingle()
+    : { data: null };
+  const ta = await getTranslations("admin.fideles.archivage");
   const nom = `${personne.first_name} ${personne.last_name}`;
   const { data: notePermissions } = await supabase.rpc("pastoral_note_permissions", {
     p_membership: appartenance.id,
@@ -216,6 +227,118 @@ export default async function FichePage({ params }: Props) {
           {[nomTribu, ...nomsDepartements].filter(Boolean).join(" · ") || t("aucun")}
         </p>
       </div>
+
+      {archivee ? (
+        <section
+          aria-label={ta("restaurer")}
+          className="flex flex-col gap-3 rounded-card border border-border bg-muted p-5"
+        >
+          <p className="text-item font-semibold text-foreground">
+            {ta("archivee", {
+              date: format.dateTime(new Date(appartenance.archived_at ?? ""), {
+                dateStyle: "long",
+                timeZone: eglise.timezone,
+              }),
+            })}
+          </p>
+          {peutArchiver && (
+            <FormulaireAdmin
+              action={restaurerFiche}
+              bouton={ta("restaurer")}
+              variant="outline"
+              reinitialiser={false}
+              messages={{
+                succes: ta("restauree"),
+                formulaire: tf("erreurFormulaire"),
+                refus: tf("erreurRefus"),
+                deja: ta("dejaActive"),
+                lie: ta("archiver.role"),
+                technique: tf("erreurTechnique"),
+                enCours: tf("enCours"),
+              }}
+            >
+              <input type="hidden" name="membershipId" value={appartenance.id} />
+            </FormulaireAdmin>
+          )}
+        </section>
+      ) : (
+        peutArchiver && (
+          <details className="group rounded-card border border-border bg-card">
+            <summary className="flex min-h-button cursor-pointer items-center gap-2 px-5 py-3 text-small font-semibold text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              <Icon name="archive" className="size-4" />
+              {ta("ouvrir")}
+            </summary>
+            <section
+              aria-labelledby="fiche-archivage"
+              className="flex flex-col gap-4 border-t border-border p-5"
+            >
+              <h2 id="fiche-archivage" className="text-title font-bold text-foreground">
+                {ta("titre", { nom })}
+              </h2>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div className="flex flex-col gap-3 rounded-card border border-border p-4">
+                  <h3 className="text-item font-bold text-foreground">{ta("archiver.titre")}</h3>
+                  <p className="text-small text-muted-foreground">{ta("archiver.quand")}</p>
+                  <ul className="flex list-disc flex-col gap-1 pl-5 text-small text-foreground">
+                    <li>{ta("archiver.listes")}</li>
+                    <li>{ta("archiver.presences")}</li>
+                    <li>{ta("archiver.groupes")}</li>
+                    <li>{ta("archiver.notes")}</li>
+                    <li>
+                      {ta("archiver.conservation", {
+                        annees: reglages?.notes_retention_years ?? 5,
+                      })}
+                    </li>
+                    <li>{ta("archiver.restaurable")}</li>
+                  </ul>
+                  <FormulaireAdmin
+                    action={archiverFiche}
+                    bouton={ta("archiver.bouton")}
+                    variant="destructive"
+                    reinitialiser={false}
+                    messages={{
+                      succes: ta("archiver.fait"),
+                      formulaire: tf("erreurFormulaire"),
+                      refus: tf("erreurRefus"),
+                      deja: ta("dejaActive"),
+                      lie: ta("archiver.role"),
+                      technique: tf("erreurTechnique"),
+                      enCours: tf("enCours"),
+                    }}
+                  >
+                    <input type="hidden" name="membershipId" value={appartenance.id} />
+                    <label className="flex items-start gap-3 text-small text-foreground">
+                      <input
+                        type="checkbox"
+                        name="confirmation"
+                        value="oui"
+                        required
+                        className="mt-0.5 size-5 shrink-0 accent-primary"
+                      />
+                      {ta("archiver.confirmer")}
+                    </label>
+                  </FormulaireAdmin>
+                </div>
+                <div className="flex flex-col gap-3 rounded-card border border-destructive/40 p-4">
+                  <h3 className="text-item font-bold text-destructive">{ta("supprimer.titre")}</h3>
+                  <p className="text-small text-muted-foreground">{ta("supprimer.quand")}</p>
+                  <ul className="flex list-disc flex-col gap-1 pl-5 text-small text-foreground">
+                    <li>{ta("supprimer.identite")}</li>
+                    <li>{ta("supprimer.presences")}</li>
+                    <li>{ta("supprimer.notes")}</li>
+                    <li>{ta("supprimer.confirmation")}</li>
+                  </ul>
+                  <p className="text-small text-muted-foreground">{ta("supprimer.bientot")}</p>
+                </div>
+              </div>
+              <p className="flex items-start gap-2 rounded-card bg-muted p-3 text-small text-foreground">
+                <Icon name="lock" className="mt-0.5 size-4 shrink-0" />
+                {ta("avertissement")}
+              </p>
+            </section>
+          </details>
+        )
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section aria-labelledby="fiche-identite" className={CARTE}>
@@ -372,7 +495,7 @@ export default async function FichePage({ params }: Props) {
         )}
         {visitAccess && <PastoralVisits membershipId={appartenance.id} canWrite />}
         <AttendanceVisits churchId={eglise.id} membershipId={appartenance.id} />
-        {peutAssigner && (
+        {peutAssigner && !archivee && (
           <MemberCard membershipId={appartenance.id} name={nom} church={eglise.name} />
         )}
         {(parcours ?? []).length > 0 && (
