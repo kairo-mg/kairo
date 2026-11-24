@@ -1,6 +1,6 @@
 "use server";
 
-import { tribeAssignSchema } from "@kairo/core";
+import { membershipIdSchema, membershipStepSchema, tribeAssignSchema } from "@kairo/core";
 import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
 import { journaliserErreur } from "../../../../lib/journal";
 import { getServerSupabase } from "../../../../lib/supabase/server";
@@ -25,6 +25,50 @@ export async function assignerTribu(
   });
   if (error !== null) {
     journaliserErreur("fideles.tribu_refusee", error, "assign_tribe");
+    return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}
+
+// V05-09 · Noter (ou retirer) une étape franchie du parcours vers membre. La base décide (record_membership_step : le
+// pasteur, ou le responsable de la tribu de la personne, aal2) ; la tribu ne se coche pas, elle se constate.
+export async function noterEtape(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const saisie = membershipStepSchema.safeParse({
+    membershipId: formulaire.get("membershipId"),
+    etape: formulaire.get("etape"),
+    franchie: formulaire.get("franchie"),
+  });
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const supabase = await getServerSupabase();
+  if (supabase === null) return { etat: "erreur", erreur: "technique" };
+  const { error } = await supabase.rpc("record_membership_step", {
+    p_membership: saisie.data.membershipId,
+    p_step: saisie.data.etape,
+    p_done: saisie.data.franchie,
+  });
+  if (error !== null) {
+    journaliserErreur("fideles.etape_refusee", error, "record_membership_step");
+    return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}
+
+// V05-09 · Officialiser comme membre : le pasteur principal seulement, et seulement si les étapes exigées sont franchies.
+// Le serveur et la base le vérifient (officialize_member), même si le bouton est affiché.
+export async function officialiser(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const saisie = membershipIdSchema.safeParse(formulaire.get("membershipId"));
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const supabase = await getServerSupabase();
+  if (supabase === null) return { etat: "erreur", erreur: "technique" };
+  const { error } = await supabase.rpc("officialize_member", { p_membership: saisie.data });
+  if (error !== null) {
+    journaliserErreur("fideles.officialisation_refusee", error, "officialize_member");
     return erreurDeLaBase(error.code);
   }
   return { etat: "fait" };
