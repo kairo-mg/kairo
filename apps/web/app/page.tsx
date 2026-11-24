@@ -1,14 +1,16 @@
-import { getPublicStorageUrl } from "@kairo/core";
+import { dateCivile, getPublicStorageUrl, joursEntre } from "@kairo/core";
 import { Icon } from "@kairo/ui/components/icon";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
+import { programmesDuFidele } from "../lib/agenda";
 import { getCurrentPerson } from "../lib/auth";
 import { getCurrentCommunity } from "../lib/community";
 import { egliseDuFidele, tailleDuBonjour } from "../lib/fidele";
 import { getServerSupabase } from "../lib/supabase/server";
 import { BarreFidele } from "./barre-fidele";
+import { BoutonPartager } from "./partager";
 import { PucePublic } from "./messages/puce-public";
 import { PartagerVerset } from "./verset-du-jour";
 
@@ -20,7 +22,9 @@ import { PartagerVerset } from "./verset-du-jour";
 // V06-12 · Quand le culte est en direct, une bannière rouge mène à la page Direct.
 // V06-09 · « Annonces » : les messages reçus que l'auteur a choisi d'afficher sur l'accueil, des 30 derniers jours
 //   (3 au plus), chacun mène au message complet ; « Tous les messages » mène à la liste.
-// Le prochain programme (V06-15) arrive avec l'agenda.
+// V06-15 · « Prochain programme » (module Agenda) : le premier programme qui concerne la personne, le compte à rebours
+//   (« Aujourd'hui », « Demain », « Dans 3 jours », en jours civils de l'église), « Ajouter au calendrier » (.ics),
+//   « Agenda » et « Partager » (V06-13).
 // Les départements sont dans « Mon église » (/eglise) ; la déconnexion et les absences dans « Moi » (/moi).
 export async function generateMetadata(): Promise<Metadata> {
   const community = await getCurrentCommunity();
@@ -73,9 +77,36 @@ export default async function HomePage() {
     ? await supabase.rpc("my_messages", { p_community: community.id, p_home_only: true })
     : { data: null };
   const annonces = (recus ?? []).filter((m) => m.church_id === eglise).slice(0, 3);
+  // V06-15 · Le prochain programme (60 jours au plus)
+  const maintenant = new Date();
+  const timeZone = verset?.timezone ?? "UTC";
+  const { data: agendaActif } =
+    supabase && eglise
+      ? await supabase.rpc("has_module", { p_church: eglise, p_key: "agenda" })
+      : { data: false };
+  const prochain =
+    supabase && eglise && agendaActif
+      ? ((
+          await programmesDuFidele(
+            supabase,
+            person.id,
+            eglise,
+            maintenant,
+            new Date(maintenant.getTime() + 60 * 86_400_000),
+          )
+        ).find((p) => Date.parse(p.endsAt) > maintenant.getTime()) ?? null)
+      : null;
+  const dans = prochain
+    ? joursEntre(
+        dateCivile(maintenant, timeZone),
+        dateCivile(new Date(prochain.startsAt), timeZone),
+      )
+    : 0;
+  const heureDe = (instant: string) =>
+    format.dateTime(new Date(instant), { hour: "numeric", minute: "2-digit", timeZone });
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
   const bonjour = t("bonjour", { prenom: person.firstName });
-  const aujourdhui = format.dateTime(new Date(), {
+  const aujourdhui = format.dateTime(maintenant, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -167,6 +198,88 @@ export default async function HomePage() {
             <p className="pb-3 text-item">{tv("indisponible")}</p>
           )}
         </section>
+
+        {prochain !== null && (
+          <section
+            aria-labelledby="prochain-programme"
+            className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2
+                id="prochain-programme"
+                className="text-meta font-bold tracking-wider text-primary uppercase"
+              >
+                {t("programme.titre")}
+              </h2>
+              <span className="rounded-full bg-warning/20 px-2.5 py-0.5 text-meta font-semibold text-foreground">
+                {t("programme.dans", { count: dans })}
+              </span>
+            </div>
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="flex w-13 shrink-0 flex-col items-center rounded-xl bg-destructive py-1.5 text-white">
+                <span className="text-meta font-bold uppercase">
+                  {format
+                    .dateTime(new Date(prochain.startsAt), { weekday: "short", timeZone })
+                    .replace(".", "")}
+                </span>
+                <span className="text-display leading-none font-extrabold">
+                  {format.dateTime(new Date(prochain.startsAt), { day: "numeric", timeZone })}
+                </span>
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-title font-bold break-words text-foreground">
+                  {prochain.title}
+                </span>
+                <span className="text-small text-muted-foreground first-letter:uppercase">
+                  {t("programme.quand", {
+                    jour: format.dateTime(new Date(prochain.startsAt), {
+                      weekday: "long",
+                      timeZone,
+                    }),
+                    debut: heureDe(prochain.startsAt),
+                    fin: heureDe(prochain.endsAt),
+                  })}
+                </span>
+                <span className="text-small break-words text-muted-foreground">
+                  {[prochain.location.trim(), prochain.groupe ?? t("programme.toutelEglise")]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={`/api/agenda/${prochain.id}`}
+                className="inline-flex min-h-button flex-1 items-center justify-center gap-2 rounded-button border border-primary px-3 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <Icon name="calendar-plus" aria-hidden="true" className="size-4.5" />
+                {t("programme.ajouter")}
+              </a>
+              <Link
+                href="/agenda"
+                className="inline-flex min-h-button items-center rounded-button bg-primary/10 px-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {t("programme.agenda")}
+              </Link>
+              <BoutonPartager
+                texte={t("programme.partageTexte", {
+                  titre: prochain.title,
+                  quand: format.dateTime(new Date(prochain.startsAt), {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    hour: "numeric",
+                    minute: "2-digit",
+                    timeZone,
+                  }),
+                  lieu: prochain.location.trim() || community.name,
+                })}
+                libelle={t("programme.partager", { titre: prochain.title })}
+                className="w-12 bg-primary/10 text-primary"
+              />
+            </div>
+          </section>
+        )}
 
         {annonces.length > 0 && (
           <section aria-labelledby="annonces" className="flex flex-col gap-2.5">
