@@ -19,7 +19,14 @@ import { getCurrentCommunity } from "../../../../../lib/community";
 import { getServerSupabase } from "../../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../formulaire-admin";
 import { MemberCard } from "../member-card";
-import { archiverFiche, assignerTribu, noterEtape, officialiser, restaurerFiche } from "../actions";
+import {
+  archiverFiche,
+  assignerTribu,
+  noterEtape,
+  officialiser,
+  restaurerFiche,
+  supprimerFiche,
+} from "../actions";
 
 // V03-09, V03-12 · La fiche d'un fidèle dans l'église ACTIVE (planche v1.6, écran « fiche-admin ») : identité et
 // coordonnées, appartenance, consentement, tribu et départements, foyer (V03-05) ; l'accueil, le pasteur et le super admin assignent la
@@ -41,7 +48,7 @@ async function lireFiche(id: string) {
   if (appartenance === null) return null;
   const { data: personne } = await supabase
     .from("persons")
-    .select("first_name, last_name, sex, email, phone")
+    .select("first_name, last_name, sex, email, phone, anonymized_at")
     .eq("id", appartenance.person_id)
     .maybeSingle();
   if (personne === null) return null;
@@ -234,14 +241,14 @@ export default async function FichePage({ params }: Props) {
           className="flex flex-col gap-3 rounded-card border border-border bg-muted p-5"
         >
           <p className="text-item font-semibold text-foreground">
-            {ta("archivee", {
+            {ta(personne.anonymized_at ? "anonyme" : "archivee", {
               date: format.dateTime(new Date(appartenance.archived_at ?? ""), {
                 dateStyle: "long",
                 timeZone: eglise.timezone,
               }),
             })}
           </p>
-          {peutArchiver && (
+          {peutArchiver && !personne.anonymized_at && (
             <FormulaireAdmin
               action={restaurerFiche}
               bouton={ta("restaurer")}
@@ -326,9 +333,49 @@ export default async function FichePage({ params }: Props) {
                     <li>{ta("supprimer.identite")}</li>
                     <li>{ta("supprimer.presences")}</li>
                     <li>{ta("supprimer.notes")}</li>
-                    <li>{ta("supprimer.confirmation")}</li>
+                    <li>{ta("supprimer.confirmationRecue")}</li>
                   </ul>
-                  <p className="text-small text-muted-foreground">{ta("supprimer.bientot")}</p>
+                  <p className="text-small text-muted-foreground">{ta("supprimer.garde")}</p>
+                  {autorite.isSuperAdmin ? (
+                    <FormulaireAdmin
+                      action={supprimerFiche}
+                      bouton={ta("supprimer.bouton")}
+                      variant="destructive"
+                      reinitialiser={false}
+                      messages={{
+                        succes: ta("supprimer.fait"),
+                        formulaire: ta("supprimer.nom"),
+                        refus: tf("erreurRefus"),
+                        deja: tf("erreurTechnique"),
+                        lie: ta("supprimer.bloque"),
+                        technique: tf("erreurTechnique"),
+                        enCours: tf("enCours"),
+                      }}
+                    >
+                      <input type="hidden" name="membershipId" value={appartenance.id} />
+                      <label className="flex items-start gap-3 text-small text-foreground">
+                        <input
+                          type="checkbox"
+                          name="demandeEcrite"
+                          value="oui"
+                          required
+                          className="mt-0.5 size-5 shrink-0 accent-primary"
+                        />
+                        {ta("supprimer.demande")}
+                      </label>
+                      <label className="flex flex-col gap-1.5 text-small font-semibold text-foreground">
+                        {ta("supprimer.confirmation", { nom })}
+                        <input
+                          name="confirmation"
+                          required
+                          autoComplete="off"
+                          className="h-button rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                      </label>
+                    </FormulaireAdmin>
+                  ) : (
+                    <p className="text-small text-muted-foreground">{ta("supprimer.reserve")}</p>
+                  )}
                 </div>
               </div>
               <p className="flex items-start gap-2 rounded-card bg-muted p-3 text-small text-foreground">
@@ -489,6 +536,7 @@ export default async function FichePage({ params }: Props) {
         {noteAccess?.can_read && (
           <PastoralNotes
             membershipId={appartenance.id}
+            canHold={autorite.isPrincipalPastor}
             canWrite={noteAccess.can_write}
             timezone={eglise.timezone}
           />

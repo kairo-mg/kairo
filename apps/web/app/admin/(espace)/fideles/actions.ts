@@ -1,8 +1,17 @@
 "use server";
 
-import { membershipIdSchema, membershipStepSchema, tribeAssignSchema } from "@kairo/core";
+import {
+  loi25DeletionSchema,
+  membershipIdSchema,
+  membershipStepSchema,
+  tribeAssignSchema,
+} from "@kairo/core";
+import { getActiveChurchAuthority } from "../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../lib/community";
+import { courrielDeSuppression } from "../../../../lib/courriels/suppression";
+import { sendEmail } from "../../../../lib/email";
 import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
-import { journaliserErreur } from "../../../../lib/journal";
+import { journaliser, journaliserErreur } from "../../../../lib/journal";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 
 // V03-12 · Assigner une tribu (ou aucune) à une personne. La base décide (assign_tribe : accueil, pasteur ou super admin
@@ -106,6 +115,57 @@ export async function restaurerFiche(
   if (error !== null) {
     journaliserErreur("fideles.restauration_refusee", error, "restore_membership");
     return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}
+
+// V05-11 · Supprimer une fiche à la demande de la personne (Loi 25). Le super admin seulement ; la base vérifie tout
+// (delete_person_loi25 : rôle, aal2, nom complet confirmé, ni rôle, ni enfants à charge, ni autre église). L'adresse
+// est lue AVANT pour envoyer la confirmation ; jamais un nom ni un courriel dans le journal.
+export async function supprimerFiche(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const saisie = loi25DeletionSchema.safeParse({
+    membershipId: formulaire.get("membershipId"),
+    demandeEcrite: formulaire.get("demandeEcrite"),
+    confirmation: formulaire.get("confirmation"),
+  });
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const [supabase, autorite, communaute] = await Promise.all([
+    getServerSupabase(),
+    getActiveChurchAuthority(),
+    getCurrentCommunity(),
+  ]);
+  if (supabase === null || autorite === null) return { etat: "erreur", erreur: "technique" };
+
+  const { data: appartenance } = await supabase
+    .from("memberships")
+    .select("person_id")
+    .eq("id", saisie.data.membershipId)
+    .maybeSingle();
+  const { data: personne } = appartenance
+    ? await supabase.from("persons").select("email").eq("id", appartenance.person_id).maybeSingle()
+    : { data: null };
+
+  const { error } = await supabase.rpc("delete_person_loi25", {
+    p_membership: saisie.data.membershipId,
+    p_confirmation: saisie.data.confirmation,
+  });
+  if (error !== null) {
+    journaliserErreur("fideles.suppression_refusee", error, "delete_person_loi25");
+    return erreurDeLaBase(error.code);
+  }
+  journaliser("fideles.suppression_faite");
+
+  if (personne?.email) {
+    try {
+      const courriel = await courrielDeSuppression({ communaute, eglise: autorite.eglise.name });
+      await sendEmail({ ...courriel, to: personne.email });
+    } catch {
+      // La suppression est faite ; l'avis n'a pas pu partir. Jamais l'adresse dans le journal.
+      journaliser("fideles.suppression_avis_non_envoye");
+    }
   }
   return { etat: "fait" };
 }

@@ -196,7 +196,9 @@ export {
   RECORDABLE_STEP_KEYS,
   STATUS_CHANGE_REASONS,
   followUpFilterSchema,
+  loi25DeletionSchema,
   membershipRequirementsSchema,
   membershipStepSchema,
+  noteLegalHoldSchema,
 } from "./follow-up";
 export type { FollowUpState, MembershipStepKey, StatusChangeReason } from "./follow-up";

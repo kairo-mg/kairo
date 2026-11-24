@@ -10,6 +10,8 @@ test("pasteur : « Statuts et parcours » depuis le menu ; le média n'y a pas a
   page,
   browser,
 }, info) => {
+  // Deux connexions complètes (double authentification) et une capture pleine page : plus de 30 s sous charge
+  test.slow();
   await seConnecterAdmin(page, "pasteur@test.local");
   await page
     .getByRole("navigation", { name: "Administration" })
