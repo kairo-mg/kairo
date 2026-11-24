@@ -13,7 +13,8 @@ vi.mock("next-intl", () => ({ NextIntlClientProvider: "fournisseur-de-test" }));
 vi.mock("../app/fonts", () => ({ montserrat: { variable: "police-test" } }));
 vi.mock("../app/globals.css", () => ({}));
 
-import RootLayout, { viewport } from "../app/layout";
+import RootLayout, { generateMetadata, generateViewport } from "../app/layout";
+import { ServiceWorker } from "../app/service-worker";
 
 const COMMUNAUTE: Community = {
   id: "0a000000-0000-4000-8000-000000000001",
@@ -96,24 +97,50 @@ describe("layout racine", () => {
     const html = (await RootLayout({ children: "contenu" })) as {
       props: {
         className: string;
-        children: { props: { children: { type: string; props: { children: string } } } };
+        children: {
+          props: { children: [{ type: string; props: { children: string } }, { type: unknown }] };
+        };
       };
     };
     expect(html.props.className).toBe("police-test");
-    const fournisseur = html.props.children.props.children;
+    const [fournisseur, serviceWorker] = html.props.children.props.children;
     expect(fournisseur.type).toBe("fournisseur-de-test");
+    // V06-17 · L'enregistrement du service worker, sur toutes les pages
+    expect(serviceWorker.type).toBe(ServiceWorker);
     expect(fournisseur.props.children).toBe("contenu");
   });
 });
 
 describe("viewport", () => {
-  it("laisse le zoom manuel disponible : le confort de saisie ne doit pas bloquer l’accessibilité", () => {
+  it("laisse le zoom manuel disponible : le confort de saisie ne doit pas bloquer l’accessibilité", async () => {
+    getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
+    const viewport = await generateViewport();
     expect(viewport.userScalable).not.toBe(false);
     expect(viewport.maximumScale).toBeUndefined();
   });
 
-  it("demande viewport-fit=cover : sans lui, les zones sûres d'un téléphone valent zéro", () => {
+  it("demande viewport-fit=cover : sans lui, les zones sûres d'un téléphone valent zéro", async () => {
+    getCurrentCommunity.mockResolvedValue(null);
+    const viewport = await generateViewport();
     expect(viewport.viewportFit).toBe("cover");
     expect(viewport.width).toBe("device-width");
+  });
+
+  it("V06-17 : la barre du téléphone prend la couleur principale de l'église, sinon celle du navigateur", async () => {
+    getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
+    expect((await generateViewport()).themeColor).toBe("#006C69");
+    getCurrentCommunity.mockResolvedValue(null);
+    expect((await generateViewport()).themeColor).toBeUndefined();
+  });
+});
+
+describe("l'application installable (V06-17)", () => {
+  it("l'iPhone reçoit l'icône et le nom de l'église", async () => {
+    getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
+    const metadata = await generateMetadata();
+    expect(metadata.icons).toEqual({
+      apple: [{ url: "/icone/180", sizes: "180x180", type: "image/png" }],
+    });
+    expect(metadata.appleWebApp).toMatchObject({ capable: true, title: "Vases d'honneur" });
   });
 });

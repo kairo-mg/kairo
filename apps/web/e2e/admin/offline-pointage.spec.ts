@@ -273,11 +273,20 @@ function offlinePanel(page: Page) {
 }
 async function stores(page: Page) {
   return page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    // V06-17 · La déconnexion efface aussi tout le stockage de l'appareil (Clear-Site-Data) : une base absente vaut une
+    // base vide. On ne la recrée jamais ici (l'application la créerait sans ses tables).
+    const db = await new Promise<IDBDatabase | null>((resolve, reject) => {
       const request = indexedDB.open("kairo-offline-checkin", 1);
+      request.onupgradeneeded = () => request.transaction?.abort();
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      request.onerror = () =>
+        request.error?.name === "AbortError" ? resolve(null) : reject(request.error);
     });
+    type Contenu = {
+      directories: Array<{ people: Array<Record<string, unknown>> }>;
+      entries: Array<{ clientId: string }>;
+    };
+    if (db === null) return { directories: [], entries: [] } satisfies Contenu;
     const get = (store: string) =>
       new Promise<unknown[]>((resolve, reject) => {
         const request = db.transaction(store).objectStore(store).getAll();
@@ -286,9 +295,6 @@ async function stores(page: Page) {
       });
     const [directories, entries] = await Promise.all([get("directories"), get("entries")]);
     db.close();
-    return { directories, entries } as {
-      directories: Array<{ people: Array<Record<string, unknown>> }>;
-      entries: Array<{ clientId: string }>;
-    };
+    return { directories, entries } as Contenu;
   });
 }
