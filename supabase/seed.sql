@@ -362,3 +362,8 @@ insert into public.household_members (id, community_id, church_id, household_id,
    'a7000000-0000-4000-8000-000000000001', 'ad000000-0000-4000-8000-000000000009', 'responsible', null),
   ('a8000000-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
    'a7000000-0000-4000-8000-000000000001', 'ad000002-0000-4000-8000-000000000001', 'child', now());
+
+-- V05-02 · Notification de démonstration fictive ; date ancienne pour isoler les tests du job.
+insert into public.absence_alerts(id,community_id,church_id,membership_id,for_person_id,weeks_absent,created_for_date,status)
+values('e1400000-0000-4000-8000-000000000010','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000001',
+  'ae000000-0000-4000-8000-000000000009','ad000001-0000-4000-8000-000000000003',2,'2000-01-02','done');
