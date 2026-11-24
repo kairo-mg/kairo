@@ -68,7 +68,7 @@ Pour aller plus vite **sans** baisser la garde, plusieurs tâches d'une même ve
 1. **Un lot = un thème cohérent** : mêmes tables, mêmes écrans ou même parcours. Jamais deux versions dans un lot.
 2. **Environ 8 h estimées au plus**, soit environ 1 000 lignes hors tests et captures, et trois migrations au plus.
 3. **Les sujets sensibles restent seuls ou en petit lot** : RLS d'une nouvelle donnée personnelle, notes pastorales, dons nominatifs, enfants de moins de 14 ans, consentements (Loi 25). Ils méritent une relecture concentrée.
-4. **Un commit par tâche** (avec `Refs: Vxx-yy`), et **une section par tâche** dans la description de la demande de fusion (Quoi, Comment tester). La colonne « État » de chaque tâche du lot passe à « En relecture (#N) », puis « Fait (#N) ».
+4. **Un commit par tâche** (avec `Refs: Vxx-yy`), et **une section par tâche** dans la description de la demande de fusion (Quoi, Comment tester). La colonne « État » de chaque tâche du lot passe à « En relecture (#N) », puis « Fait (#N) ». **« En relecture (#N) » s'écrit dans le dernier commit du lot, AVANT d'ouvrir la demande** (le numéro est le prochain numéro libre du dépôt : `gh pr list --state all --limit 1` + 1, vérifié après l'ouverture) : un commit poussé après l'ouverture relance toute la CI pour rien. « Fait (#N) » s'écrit au début du lot suivant.
 5. **Rien ne change dans les exigences** : tests de chaque tâche, preuve par l'erreur pour la RLS, CI verte (règle 21), fiche à jour.
 6. **Fusion par écrasement, comme toujours** (règle 21) : on annule un lot entier, pas une tâche seule. C'est acceptable parce que le lot est cohérent.
 7. Nom de la branche : `feat/lot-<lettre ou numéro>-<thème>` (par exemple `feat/lot-A-fin-comptes`).

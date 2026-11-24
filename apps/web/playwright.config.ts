@@ -13,6 +13,14 @@ import { defineConfig, devices } from "@playwright/test";
 // n'est PAS Safari : un essai sur un vrai iPhone reste nécessaire (modèle de demande de fusion).
 const enCI = Boolean(process.env.CI);
 
+// Les fichiers de admin/ qui ne testent QUE l'administration : elle est faite pour l'ordinateur et la tablette (règle 15),
+// ils ne tournent donc pas sur les projets téléphone (24 novembre 2026). C'était l'essentiel du temps des tests et des
+// collisions de connexion (les mêmes comptes, sur quatre appareils en parallèle). Les fichiers de admin/ qui testent
+// AUSSI une page des fidèles (absences, invitations, adhésions, pointage, scan, cultes, formulaires mobiles) restent sur
+// les téléphones. Un nouveau fichier de admin/ qui ne teste que l'administration s'ajoute à cette liste.
+const ADMINISTRATION_SEULEMENT =
+  /admin\/(activation|appareils|archivage|connexion|fideles|gabarit|invitations|offline-pointage|parcours|pastoral-notes|pastoral-visits|roles|sensitive-access|structures|suivi|suppression|welcome)\.spec\.ts$/;
+
 export default defineConfig({
   testDir: "./e2e",
   // Dans le conteneur, relaie les ports de l'application et de Supabase vers la machine (voir e2e/relais.ts)
@@ -22,6 +30,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: enCI,
   retries: enCI ? 1 : 0,
+  // En local, trois navigateurs en parallèle au plus : au-delà, la machine (8 cœurs, avec l'application et Supabase)
+  // sature et des tests dépassent leurs 30 s au hasard (24 novembre 2026). En CI, Playwright choisit (2 cœurs).
+  workers: enCI ? undefined : 3,
   // La CI ne crée jamais de référence : une référence absente doit faire échouer le test
   updateSnapshots: enCI ? "none" : "missing",
   reporter: enCI ? [["list"], ["html", { open: "never" }]] : "list",
@@ -37,8 +48,8 @@ export default defineConfig({
     toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: "disabled", caret: "hide" },
   },
   projects: [
-    { name: "iphone", use: { ...devices["iPhone 14"] } },
-    { name: "android", use: { ...devices["Pixel 7"] } },
+    { name: "iphone", testIgnore: ADMINISTRATION_SEULEMENT, use: { ...devices["iPhone 14"] } },
+    { name: "android", testIgnore: ADMINISTRATION_SEULEMENT, use: { ...devices["Pixel 7"] } },
     {
       name: "desktop",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },

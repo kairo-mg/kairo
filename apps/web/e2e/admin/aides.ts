@@ -57,6 +57,9 @@ export async function seConnecterAdmin(
       return;
     } catch (erreur) {
       if (essai >= 3) throw erreur;
+      // Un délai au hasard (0,3 à 1,5 s) avant de recommencer : deux tests qui se sont coupé la connexion ne
+      // recommencent pas au même instant (sinon ils se recoupent à chaque essai)
+      await page.waitForTimeout(300 + Math.floor(Math.random() * 1200));
     }
   }
 }
