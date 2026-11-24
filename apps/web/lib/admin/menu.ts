@@ -26,6 +26,7 @@ export type AdminMenuLabel =
   | "pointage"
   | "absenceAlerts"
   | "followUp"
+  | "statuts"
   | "sensitiveAccess"
   | "sensitiveNotes";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
@@ -88,6 +89,10 @@ export function adminMenu(church: {
     });
   if (church.isSuperAdmin) {
     administration.push({ href: "/admin/invitations", label: "invitations", icon: "mail" });
+  }
+  // V05-08 : les statuts et le parcours vers membre, pour le pasteur et le super admin
+  if (church.isSuperAdmin || roles.includes("pastor")) {
+    administration.push({ href: "/admin/statuts", label: "statuts", icon: "check" });
   }
   // V02-14 : les rôles, pour le super admin (rôles non sensibles, propositions) et le pasteur principal (tous)
   if (church.isSuperAdmin || church.isPrincipalPastor) {

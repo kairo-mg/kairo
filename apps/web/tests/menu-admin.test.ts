@@ -19,6 +19,8 @@ describe("adminMenu", () => {
       title: "sectionAdministration",
       items: [
         { href: "/admin/invitations", label: "invitations", icon: "mail" },
+        // V05-08
+        { href: "/admin/statuts", label: "statuts", icon: "check" },
         { href: "/admin/roles", label: "roles", icon: "lock" },
         { href: "/admin/structures", label: "structures", icon: "users" },
         { href: "/admin/parametres", label: "parametres", icon: "sliders" },
@@ -165,4 +167,16 @@ it("V05-05 : « Fidèles à suivre » pour le pasteur et le responsable de tribu
   // Décision 21 : ni le super admin, ni l'accueil, ni un responsable de département
   expect(aSuivre({ ...base, isSuperAdmin: true, roles: [] })).toBe(false);
   expect(aSuivre({ ...base, roles: ["welcome", "dept_leader"] })).toBe(false);
+});
+
+it("V05-08 : « Statuts et parcours » pour le pasteur et le super admin", () => {
+  const statuts = (value: Parameters<typeof adminMenu>[0]) =>
+    adminMenu(value)
+      .flatMap((group) => group.items)
+      .some((item) => item.href === "/admin/statuts");
+  expect(statuts({ isSuperAdmin: true, isPrincipalPastor: false })).toBe(true);
+  expect(statuts({ isSuperAdmin: false, isPrincipalPastor: false, roles: ["pastor"] })).toBe(true);
+  expect(
+    statuts({ isSuperAdmin: false, isPrincipalPastor: false, roles: ["welcome", "tribe_leader"] }),
+  ).toBe(false);
 });
