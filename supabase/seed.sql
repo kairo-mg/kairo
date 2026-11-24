@@ -367,3 +367,52 @@ insert into public.household_members (id, community_id, church_id, household_id,
 insert into public.absence_alerts(id,community_id,church_id,membership_id,for_person_id,weeks_absent,created_for_date,status)
 values('e1400000-0000-4000-8000-000000000010','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000001',
   'ae000000-0000-4000-8000-000000000009','ad000001-0000-4000-8000-000000000003',2,'2000-01-02','done');
+
+-- ---------------------------------------------------------------------------
+-- V06-01 · Deux fidèles fictifs réservés au test de parcours de l'accueil (e2e/accueil.spec.ts), un par appareil (ordinateur,
+-- iPhone) : membres de Saint-Hyacinthe, sans rôle ni tribu. Un compte par test, parce qu'un nouveau code de connexion remplace le précédent et qu'un même
+-- compte ne reçoit pas deux codes en moins d'une minute : deux tests en parallèle sur un même compte se gênent.
+--   ab000003…01 et …02 = comptes, ad000003…01 et …02 = personnes, ae000003…01 et …02 = appartenances
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000003-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'accueil-fidele@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(),
+  '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000003-0000-4000-8000-0000000000a1', 'ab000003-0000-4000-8000-000000000001', 'ab000003-0000-4000-8000-000000000001',
+  '{"sub": "ab000003-0000-4000-8000-000000000001", "email": "accueil-fidele@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000003-0000-4000-8000-000000000002', 'authenticated', 'authenticated',
+  'accueil-mobile@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(),
+  '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000003-0000-4000-8000-0000000000a2', 'ab000003-0000-4000-8000-000000000002', 'ab000003-0000-4000-8000-000000000002',
+  '{"sub": "ab000003-0000-4000-8000-000000000002", "email": "accueil-mobile@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000003-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000003-0000-4000-8000-000000000001',
+   'Lecteur', 'Test', 'accueil-fidele@test.local'),
+  ('ad000003-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', 'ab000003-0000-4000-8000-000000000002',
+   'Lectrice', 'Mobile', 'accueil-mobile@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000003-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ad000003-0000-4000-8000-000000000001', 'member', true),
+  ('ae000003-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
+   'ad000003-0000-4000-8000-000000000002', 'member', true);

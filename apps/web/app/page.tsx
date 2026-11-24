@@ -1,18 +1,21 @@
-import Link from "next/link";
-import { Button } from "@kairo/ui/components/button";
+import { getPublicStorageUrl } from "@kairo/core";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../lib/auth";
 import { getCurrentCommunity } from "../lib/community";
+import { egliseDuFidele, tailleDuBonjour } from "../lib/fidele";
 import { getServerSupabase } from "../lib/supabase/server";
-import { FormulaireAdmin } from "./admin/(espace)/formulaire-admin";
-import { demanderDepartement, quitterDepartement } from "./departements/actions";
+import { BarreFidele } from "./barre-fidele";
+import { PartagerVerset } from "./verset-du-jour";
 
-// L'accueil (V02-07) : sans fiche connectée dans cette communauté, on va à la connexion. Avec une fiche : un accueil
-// MINIMAL (bonjour, déconnexion). Le vrai accueil de l'espace fidèle (verset, annonces, agenda) arrive en 0.6.0.
-// V03-11 : les départements de son église, pour demander à en rejoindre un ou le quitter (la base applique la politique
-// d'adhésion de l'église ; les demandes sont décidées par le responsable du département).
+// L'accueil de l'espace fidèle (planche « accueil ») : sans fiche connectée dans cette communauté, on va à la connexion.
+// V06-02 · L'en-tête : le logo de l'église, la date du jour (fuseau de l'église), « Bonjour, prénom » sur UNE ligne ; la
+//   taille baisse par paliers pour un prénom long, puis « … ». La lampe (série, V06-21) et la cloche (notifications,
+//   V06-04) s'ajoutent à droite avec leur tâche.
+// V06-03 · Le verset du jour (daily_verses, fuseau de l'église) et son bouton « Partager ».
+// Les sections suivantes de la planche (prochain programme, annonces, direct) arrivent avec leurs tâches de la 0.6.0.
+// Les départements sont dans « Mon église » (/eglise) ; la déconnexion et les absences dans « Moi » (/moi).
 export async function generateMetadata(): Promise<Metadata> {
   const community = await getCurrentCommunity();
   const t = await getTranslations("fidele.accueil");
@@ -28,109 +31,78 @@ export default async function HomePage() {
   const person = await getCurrentPerson();
   if (person === null) redirect("/connexion");
 
-  const [t, td, supabase] = await Promise.all([
+  const [t, tv, format, supabase] = await Promise.all([
     getTranslations("fidele.accueil"),
-    getTranslations("fidele.accueil.departements"),
+    getTranslations("fidele.accueil.verset"),
+    getFormatter(),
     getServerSupabase(),
   ]);
-  // Ce que la RLS laisse voir : les départements de ses églises, et SES adhésions
-  const [{ data: departements }, { data: adhesions }] = supabase
-    ? await Promise.all([
-        supabase.from("departments").select("id, name").is("archived_at", null).order("name"),
-        supabase
-          .from("group_members")
-          .select("group_id, status")
-          .eq("group_type", "department")
-          .in("status", ["pending", "active"]),
-      ])
-    : [{ data: [] }, { data: [] }];
-  const { data: absenceChurches } = supabase
-    ? await supabase.rpc("my_absence_churches", { p_community: community.id })
-    : { data: [] };
-  const ta = await getTranslations("fidele.absences");
-  const statut = new Map((adhesions ?? []).map((a) => [a.group_id, a.status] as const));
-  const messages = {
-    succes: td("succes"),
-    formulaire: td("technique"),
-    refus: td("refus"),
-    deja: td("deja"),
-    lie: td("technique"),
-    technique: td("technique"),
-    enCours: td("enCours"),
-  };
+  const eglise = supabase ? await egliseDuFidele(supabase, person.id) : null;
+  const { data: versets } =
+    supabase && eglise
+      ? await supabase.rpc("verse_of_the_day", { p_church: eglise })
+      : { data: null };
+  const verset = versets?.[0] ?? null;
+  const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
+  const bonjour = t("bonjour", { prenom: person.firstName });
+  const aujourdhui = format.dateTime(new Date(), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: verset?.timezone ?? undefined,
+  });
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-safe">
-      <div className="flex flex-col gap-4.5 pt-16 pb-8">
-        <h1 className="text-display font-extrabold text-foreground">
-          {t("bonjour", { prenom: person.firstName })}
-        </h1>
-        <p className="text-item leading-normal text-muted-foreground">
-          {t("texte", { eglise: community.name })}
-        </p>
-        <form action="/auth/deconnexion" method="post">
-          <Button type="submit" variant="outline" className="w-full">
-            {t("deconnexion")}
-          </Button>
-        </form>
-      </div>
-      {!!absenceChurches?.length && (
-        <Link
-          href="/absences"
-          className="flex min-h-button items-center rounded-card border border-border bg-card p-4 font-semibold text-primary"
+    <>
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
+        <header className="flex min-w-0 items-center gap-2.5 pt-4">
+          {logo !== null && (
+            // Comme la connexion : une balise <img> simple (un logo SVG n'est jamais servi en ligne dans la page)
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={logo}
+              alt={t("logo", { eglise: community.name })}
+              width={44}
+              height={44}
+              className="size-11 shrink-0 rounded-xl bg-brand object-cover"
+            />
+          )}
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="text-small text-muted-foreground first-letter:uppercase">
+              {t("date", { date: aujourdhui })}
+            </span>
+            <h1
+              title={bonjour}
+              className={`truncate font-extrabold leading-tight text-foreground ${tailleDuBonjour(bonjour)}`}
+            >
+              {bonjour}
+            </h1>
+          </div>
+        </header>
+
+        <section
+          aria-labelledby="verset-du-jour"
+          className="flex flex-col gap-3.5 rounded-3xl bg-brand-dark px-5.5 pt-5.5 pb-2.5 text-brand-foreground"
         >
-          {ta("title")}
-        </Link>
-      )}
-      <section aria-labelledby="accueil-departements" className="flex flex-col gap-3 pb-10">
-        <h2 id="accueil-departements" className="text-title font-bold text-foreground">
-          {td("titre")}
-        </h2>
-        <p className="text-item leading-normal text-muted-foreground">{td("texte")}</p>
-        {(departements ?? []).length === 0 ? (
-          <p className="text-small text-muted-foreground">{td("aucun")}</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {(departements ?? []).map((d) => {
-              const etat = statut.get(d.id);
-              return (
-                <li
-                  key={d.id}
-                  className="flex flex-col gap-2 rounded-card border border-border bg-card p-4"
-                >
-                  <span className="text-item font-semibold text-foreground">{d.name}</span>
-                  {etat !== undefined && (
-                    <span className="text-small text-muted-foreground">
-                      {etat === "active" ? td("membre") : td("enAttente")}
-                    </span>
-                  )}
-                  <FormulaireAdmin
-                    action={etat === undefined ? demanderDepartement : quitterDepartement}
-                    bouton={
-                      etat === undefined
-                        ? td("demander")
-                        : etat === "active"
-                          ? td("quitter")
-                          : td("retirer")
-                    }
-                    boutonNom={
-                      etat === undefined
-                        ? td("demanderNom", { departement: d.name })
-                        : etat === "active"
-                          ? td("quitterNom", { departement: d.name })
-                          : td("retirerNom", { departement: d.name })
-                    }
-                    variant={etat === undefined ? "default" : "outline"}
-                    messages={messages}
-                  >
-                    <input type="hidden" name="departmentId" value={d.id} />
-                  </FormulaireAdmin>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-    </main>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="verset-du-jour" className="text-meta font-bold tracking-wider uppercase">
+              {tv("titre")}
+            </h2>
+            {verset && (
+              <span className="text-small">{tv("source", { reference: verset.reference })}</span>
+            )}
+          </div>
+          {verset ? (
+            <>
+              <p className="font-heading text-verse">{verset.text}</p>
+              <PartagerVerset texte={verset.text} reference={verset.reference} />
+            </>
+          ) : (
+            <p className="pb-3 text-item">{tv("indisponible")}</p>
+          )}
+        </section>
+      </main>
+      <BarreFidele />
+    </>
   );
 }

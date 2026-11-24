@@ -155,6 +155,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"daily_verses": {
+                  Row: {
+                    "day_of_year": number,"locale": string,"reference": string,"text": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day_of_year": number,"locale": string,"reference": string,"text": string
+                  }
+                  Update: {
+                    "day_of_year"?: number,"locale"?: string,"reference"?: string,"text"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"departments": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"description": string | null,"id": string,"name": string
@@ -1012,6 +1026,9 @@ isOneToOne: false
 "issue_member_card":
 { Args: { "p_membership": string }; Returns: string
                            },
+"leap_day_of_year":
+{ Args: { "p_date": string }; Returns: number
+                           },
 "leave_department":
 { Args: { "p_department": string }; Returns: undefined
                            },
@@ -1246,6 +1263,11 @@ isOneToOne: false
                            },
 "update_church_settings":
 { Args: { "p_absence_threshold": number,"p_church": string,"p_dept_join_policy": string,"p_notes_retention_years": number }; Returns: undefined
+                           },
+"verse_of_the_day":
+{ Args: { "p_at"?: string,"p_church": string }; Returns: {
+              "day_of_year": number,"reference": string,"text": string,"timezone": string
+            }[]
                            },
 "welcome_directory":
 { Args: { "p_church": string,"p_membership"?: string,"p_query"?: string }; Returns: {
