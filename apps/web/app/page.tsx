@@ -1,4 +1,6 @@
 import { getPublicStorageUrl } from "@kairo/core";
+import { Icon } from "@kairo/ui/components/icon";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
@@ -11,8 +13,8 @@ import { PartagerVerset } from "./verset-du-jour";
 
 // L'accueil de l'espace fidèle (planche « accueil ») : sans fiche connectée dans cette communauté, on va à la connexion.
 // V06-02 · L'en-tête : le logo de l'église, la date du jour (fuseau de l'église), « Bonjour, prénom » sur UNE ligne ; la
-//   taille baisse par paliers pour un prénom long, puis « … ». La lampe (série, V06-21) et la cloche (notifications,
-//   V06-04) s'ajoutent à droite avec leur tâche.
+//   taille baisse par paliers pour un prénom long, puis « … ». La cloche (V06-04) mène aux notifications, avec un
+//   point quand il y en a de nouvelles ; la lampe (série, V06-21) s'ajoutera à sa gauche.
 // V06-03 · Le verset du jour (daily_verses, fuseau de l'église) et son bouton « Partager ».
 // Les sections suivantes de la planche (prochain programme, annonces, direct) arrivent avec leurs tâches de la 0.6.0.
 // Les départements sont dans « Mon église » (/eglise) ; la déconnexion et les absences dans « Moi » (/moi).
@@ -43,6 +45,11 @@ export default async function HomePage() {
       ? await supabase.rpc("verse_of_the_day", { p_church: eglise })
       : { data: null };
   const verset = versets?.[0] ?? null;
+  // V06-04 · Le nombre de notifications non lues, pour la cloche
+  const { data: notifications } = supabase
+    ? await supabase.rpc("my_notifications", { p_community: community.id })
+    : { data: [] };
+  const nonLues = (notifications ?? []).filter((n) => n.read_at === null).length;
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
   const bonjour = t("bonjour", { prenom: person.firstName });
   const aujourdhui = format.dateTime(new Date(), {
@@ -78,6 +85,19 @@ export default async function HomePage() {
               {bonjour}
             </h1>
           </div>
+          <Link
+            href="/notifications"
+            aria-label={t("cloche", { count: nonLues })}
+            className="relative flex size-button shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <Icon name="bell" className="size-5.5" />
+            {nonLues > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute top-2.5 right-2.5 size-2.5 rounded-full border-2 border-card bg-destructive"
+              />
+            )}
+          </Link>
         </header>
 
         <section
