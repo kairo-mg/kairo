@@ -485,3 +485,49 @@ insert into public.member_roles (id, community_id, church_id, membership_id, rol
 insert into public.group_members (id, community_id, church_id, membership_id, group_type, group_id, status) values
   ('a6000004-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
    'ae000004-0000-4000-8000-000000000003', 'tribe', 'd1000000-0000-4000-8000-000000000003', 'active');
+
+-- ---------------------------------------------------------------------------
+-- Lot 23 · L'agenda : agenda-fidele@test.local (Montréal, 0c…03) et trois programmes fictifs pour toute l'église de
+-- Montréal, datés à partir du jour de la remise à zéro (dans 2 jours, 4 jours et 40 jours, heure de l'église). À
+-- Montréal : ils n'apparaissent dans aucun test de Saint-Hyacinthe (pointage, accueil, cultes).
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab00000f-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'agenda-fidele@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab00000f-0000-4000-8000-0000000000a1', 'ab00000f-0000-4000-8000-000000000001', 'ab00000f-0000-4000-8000-000000000001',
+  '{"sub": "ab00000f-0000-4000-8000-000000000001", "email": "agenda-fidele@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad00000f-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab00000f-0000-4000-8000-000000000001',
+   'Agenda', 'Test', 'agenda-fidele@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae00000f-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad00000f-0000-4000-8000-000000000001', 'member', true);
+
+insert into public.service_types (id, community_id, church_id, name) values
+  ('a7000005-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'Culte (fictif)');
+insert into public.service_schedules (id, community_id, church_id, service_type_id, title, local_start, duration_minutes,
+                                      audience, location)
+select ('a7100005-0000-4000-8000-00000000000' || n)::uuid, '0a000000-0000-4000-8000-000000000001',
+       '0c000000-0000-4000-8000-000000000003', 'a7000005-0000-4000-8000-000000000001', titre,
+       ((now() at time zone 'America/Toronto')::date + jours) + heure, duree, 'church', 'Salle principale (fictive)'
+from (values ('1', 'Culte de célébration (fictif)', 2, time '10:00', 90),
+             ('2', 'Soirée de prière (fictif)', 4, time '19:00', 120),
+             ('3', 'Culte de fin de mois (fictif)', 40, time '10:00', 90)) as v (n, titre, jours, heure, duree);
+insert into public.services (id, community_id, church_id, schedule_id, service_type_id, title, starts_at, ends_at,
+                             occurrence_at, audience, location)
+select ('a7200005-0000-4000-8000-00000000000' || right(s.id::text, 1))::uuid, s.community_id, s.church_id, s.id,
+       s.service_type_id, s.title, s.local_start at time zone 'America/Toronto',
+       (s.local_start + make_interval(mins => s.duration_minutes)) at time zone 'America/Toronto',
+       s.local_start at time zone 'America/Toronto', s.audience, s.location
+from public.service_schedules s where s.id::text like 'a7100005-%';

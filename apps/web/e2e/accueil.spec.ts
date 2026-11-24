@@ -54,6 +54,10 @@ test("accueil : bonjour, verset du jour, partage, barre d'onglets", async ({
   // Les boutons de la barre font au moins 44 px (règle 15)
   for (const lien of await barre.getByRole("link").all())
     expect((await lien.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // Le prochain programme (V06-15) dépend des cultes créés par d'autres tests en parallèle : retiré de la capture
+  await page.addStyleTag({
+    content: '[aria-labelledby="prochain-programme"] { display: none !important; }',
+  });
   await expect(page).toHaveScreenshot("accueil.png", {
     mask: [page.locator("header span").first(), verset.locator("p, span")],
   });

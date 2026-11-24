@@ -96,6 +96,16 @@
         "titre": "Annonces",
         "pourVous": "{count, plural, one {# pour vous} other {# pour vous}}",
         "tout": "Tous les messages"
+      },
+      "programme": {
+        "titre": "Prochain programme",
+        "dans": "{count, plural, =0 {Aujourd'hui} =1 {Demain} other {Dans # jours}}",
+        "quand": "{jour} · {debut} à {fin}",
+        "toutelEglise": "toute l'église",
+        "ajouter": "Ajouter au calendrier",
+        "agenda": "Agenda",
+        "partager": "Partager : {titre}",
+        "partageTexte": "{titre} · {quand} · {lieu}"
       }
     },
     "entree": {
@@ -273,6 +283,7 @@
       "accueil": "Accueil",
       "eglise": "Église",
       "presence": "Pointer ma présence",
+      "agenda": "Agenda",
       "moi": "Moi"
     },
     "eglise": {
@@ -355,7 +366,40 @@
       "prevenu": "Vous serez prévenu dès que l'équipe média lance le direct.",
       "regarderSur": "Regarder sur",
       "aucunePlateforme": "L'église n'a pas encore enregistré ses pages de diffusion.",
-      "ouvrir": "{nom} : {etat}. S'ouvre dans un nouvel onglet."
+      "ouvrir": "{nom} : {etat}. S'ouvre dans un nouvel onglet.",
+      "partager": "Partager le direct",
+      "partageTexte": "Le culte de {eglise} est en direct :"
+    },
+    "partage": {
+      "copie": "Copié : vous pouvez le coller dans un message.",
+      "erreur": "Le partage n'a pas fonctionné. Réessayez."
+    },
+    "agenda": {
+      "titreOnglet": "Agenda · {eglise}",
+      "titre": "Agenda",
+      "periode": "{de} à {a}",
+      "septJours": "Les sept prochains jours",
+      "programmePrevu": ", programme prévu",
+      "voirMois": "Voir tout le mois",
+      "reduire": "Réduire à la semaine",
+      "calendrierDe": "Calendrier de {mois}",
+      "moisPrecedent": "Mois précédent",
+      "moisSuivant": "Mois suivant",
+      "filtrer": "Filtrer les programmes",
+      "filtres": {
+        "tout": "Tout",
+        "cultes": "Cultes",
+        "tribu": "Ma tribu",
+        "departements": "Mes départements"
+      },
+      "aujourdhui": "Aujourd'hui",
+      "cetteSemaine": "Cette semaine",
+      "toutAfficher": "Tout afficher",
+      "aucunCeJour": "Aucun programme ce jour-là.",
+      "aucunFiltre": "Aucun programme pour ce filtre.",
+      "inactif": "L'agenda n'est pas activé pour votre église.",
+      "heureEglise": "{heure} · toute l'église",
+      "ajouterNom": "Ajouter « {titre} » ({jour}) au calendrier"
     }
   },
   "admin": {
