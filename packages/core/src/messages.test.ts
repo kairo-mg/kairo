@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  messageParagraphs,
   emailAnnouncementsSchema,
   messageAudienceFormSchema,
   messageAudienceSchema,
@@ -97,5 +98,15 @@ describe("l'écran d'envoi (V06-06)", () => {
     });
     expect(messageSendSchema.parse({ id, titre: "Repas", texte: "Texte" }).accueil).toBe(false);
     expect(messageSendSchema.safeParse({ id, titre: "  ", texte: "Texte" }).success).toBe(false);
+  });
+});
+
+describe("messageParagraphs (V06-07, V06-09)", () => {
+  it("une ligne vide sépare deux paragraphes, quelle que soit la fin de ligne", () => {
+    expect(messageParagraphs("Bonjour\r\n\r\nÀ dimanche\nSans faute\n\n\n")).toEqual([
+      "Bonjour",
+      "À dimanche\nSans faute",
+    ]);
+    expect(messageParagraphs("   ")).toEqual([]);
   });
 });
