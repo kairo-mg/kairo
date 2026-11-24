@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ageAu, membershipIdSchema } from "@kairo/core";
+import { ageAu, membershipIdSchema, type StatusChangeReason } from "@kairo/core";
 import { getActiveChurchAuthority } from "../../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../../lib/community";
 import { getServerSupabase } from "../../../../../lib/supabase/server";
@@ -163,6 +163,25 @@ export default async function FichePage({ params }: Props) {
   const { data: visitAccess } = await supabase.rpc("can_access_pastoral_visits", {
     p_membership: appartenance.id,
   });
+
+  // V05-06 · L'historique du statut (la RLS le montre à la personne, au pasteur, au super admin et aux responsables de
+  // son périmètre ; pas à l'accueil, décision 25 : la carte n'apparaît alors pas)
+  const { data: historique } = await supabase
+    .from("membership_status_history")
+    .select("id, old_status, new_status, reason, changed_at")
+    .eq("membership_id", appartenance.id)
+    .order("changed_at", { ascending: false })
+    .limit(20);
+  const MOTIFS = {
+    initial: "initial",
+    registration: "registration",
+    manual: "manual",
+    newcomer_90_days: "newcomer90Days",
+    officialisation: "officialisation",
+    archive: "archive",
+    restore: "restore",
+    adult_18: "adult18",
+  } as const satisfies Record<StatusChangeReason, string>;
 
   return (
     <>
@@ -337,6 +356,36 @@ export default async function FichePage({ params }: Props) {
         <AttendanceVisits churchId={eglise.id} membershipId={appartenance.id} />
         {peutAssigner && (
           <MemberCard membershipId={appartenance.id} name={nom} church={eglise.name} />
+        )}
+        {(historique ?? []).length > 0 && (
+          <section aria-labelledby="fiche-historique" className={CARTE}>
+            <h2 id="fiche-historique" className="text-title font-bold text-foreground">
+              {t("historique.titre")}
+            </h2>
+            <ul className="text-item">
+              {(historique ?? []).map((h) => (
+                <li key={h.id} className={LIGNE}>
+                  <span className="font-semibold text-foreground">
+                    {h.old_status
+                      ? t("historique.ligne", {
+                          ancien: t(`statuts.${h.old_status}`),
+                          nouveau: t(`statuts.${h.new_status}`),
+                        })
+                      : t("historique.arrivee", { nouveau: t(`statuts.${h.new_status}`) })}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {t("historique.detail", {
+                      motif: t(`historique.motifs.${MOTIFS[h.reason as StatusChangeReason]}`),
+                      date: format.dateTime(new Date(h.changed_at), {
+                        dateStyle: "long",
+                        timeZone: eglise.timezone,
+                      }),
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </div>
     </>
