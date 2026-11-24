@@ -79,11 +79,11 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | `daily_verses` | `day_of_year` (1 à 366, année bissextile), `locale`, `reference`, `text` ; **sans `community_id`** : contenu commun à toutes les églises (Louis Segond 1910) ; lecture par tout compte connecté, aucune écriture | 0.6.0 | Tous les comptes connectés |
 | `messages` | `author_person_id`, `title`, `body`, `audience jsonb` (validée par Zod : cible et filtres), `channels` (`app`, `email`, `push`), `show_on_home`, `status` (`draft`, `sent`), `sent_at`, `archived_at` (V06-05) | Auteur ; destinataires (messages envoyés seulement) |
 | `message_recipients` | `message_id`, `person_id`, `push_status`, `email_status` (`pending`, `sending`, `sent`, `failed`, `skipped`), `email_attempts`, `email_claimed_at`, `email_sent_at`, `read_at` ; liste figée à l'envoi par `send_message` (V06-05, V06-07) ; la file des courriels par `claim_message_emails` et `finish_message_emails` (clé secrète seulement) | La personne ; auteur (statuts) |
-| `notifications` | `person_id`, `kind` (`absence_alert`, `message`), `absence_alert_id` ou `message_id` (la source ; le texte se construit à l'affichage), `read_at` (V06-04) | La personne |
+| `notifications` | `person_id`, `kind` (`absence_alert`, `message`, `live`, `birthday`), la source : `absence_alert_id`, `message_id`, `live_session_id` ou `birthday_membership_id` + `birthday_on` (le texte se construit à l'affichage), `read_at` (V06-04, V06-10, V06-12) | La personne |
 | `push_subscriptions` | `person_id`, `endpoint`, `keys jsonb`, `user_agent`, `last_used_at` | La personne |
 | `notification_preferences` | `person_id`, `kind`, `push`, `email`, `quiet_from`, `quiet_to` | La personne |
-| `live_platforms` | `name`, `url`, `is_active`, `position` | Tous (liens) ; média (gestion) |
-| `live_sessions` | `started_by`, `started_at`, `ended_at`, `platform_ids` | Tous |
+| `live_platforms` | `name`, `url` (https seulement), `position`, `archived_at` (retirée, jamais effacée) ; vides au départ, saisies par l'église (V06-11, décision 21) ; écritures par `save_live_platform`, `archive_live_platform` (média, pasteur, super admin, aal2, module Direct) | Fidèles de l'église (liens actifs) ; média, pasteur, super admin (gestion) |
+| `live_sessions` | `started_by`, `started_at`, `ended_at`, `ended_by`, `platform_ids` ; une seule séance ouverte par église ; « en direct » pendant 6 heures au plus ; `start_live` (notification à chaque fidèle qui a un compte), `end_live`, `current_live_session` (V06-11, V06-12) | Fidèles de l'église (module Direct) |
 | `calendar_feeds` | `person_id`, `token_hash`, `revoked_at` | La personne |
 | `saved_items` | `person_id`, `item_type`, `item_id` | La personne |
 | `streak_pauses` | `person_id`, `starts_on`, `ends_on` | La personne |
