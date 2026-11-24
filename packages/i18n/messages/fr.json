@@ -241,6 +241,13 @@
       "empty": "Vous n’avez aucune absence signalée.",
       "period": "Du {start} au {end}, inclus.",
       "cancel": "Annuler cette déclaration"
+    },
+    "courrielSuppression": {
+      "sujet": "Votre fiche a été supprimée · {eglise}",
+      "bonjour": "Bonjour,",
+      "texte": "À votre demande, votre fiche à {eglise} a été supprimée : votre nom, vos coordonnées et vos notes ne sont plus conservés.",
+      "presences": "Vos présences passées sont gardées sans votre nom, seulement pour les statistiques de l'église.",
+      "questions": "Pour toute question, adressez-vous à l'accueil de l'église."
     }
   },
   "admin": {
@@ -708,14 +715,22 @@
           "identite": "Identité, coordonnées et photo effacées.",
           "presences": "Présences gardées sans nom, pour les statistiques.",
           "notes": "Notes pastorales effacées, sauf celles que le pasteur principal décide de garder pour une raison sérieuse (obligation légale, dossier disciplinaire). Ce choix est journalisé.",
-          "confirmation": "La personne reçoit une confirmation.",
-          "bientot": "La suppression se fait sur demande écrite de la personne. Elle sera disponible ici prochainement."
+          "confirmation": "Pour confirmer, saisissez son nom complet : {nom}",
+          "reserve": "Seul le super admin supprime une fiche, sur demande écrite de la personne.",
+          "demande": "J'ai reçu la demande écrite de la personne.",
+          "bouton": "Supprimer définitivement",
+          "fait": "Fiche supprimée. La personne a reçu une confirmation si elle avait un courriel.",
+          "nom": "Le nom saisi ne correspond pas. Saisissez exactement son prénom et son nom.",
+          "bloque": "Suppression impossible pour l'instant : retirez d'abord ses rôles, rattachez ses enfants à un autre responsable, ou demandez à son autre église d'archiver sa fiche.",
+          "garde": "Les notes gardées par le pasteur principal restent, au dossier restreint ; toutes les autres sont effacées.",
+          "confirmationRecue": "La personne reçoit une confirmation."
         },
         "avertissement": "La règle de conservation des notes et des dossiers disciplinaires est à valider par l'église, idéalement avec un juriste, avant le lancement.",
         "archivee": "Fiche archivée le {date}. Elle n'apparaît plus dans les listes.",
         "restaurer": "Restaurer la fiche",
         "restauree": "Fiche restaurée.",
-        "dejaActive": "Cette personne a déjà une fiche active dans cette église."
+        "dejaActive": "Cette personne a déjà une fiche active dans cette église.",
+        "anonyme": "Fiche supprimée le {date} à la demande de la personne (Loi 25). Elle n'est plus identifiable."
       },
       "archivees": "Les fiches archivées apparaissent avec le filtre « Parti »."
     },
@@ -985,7 +1000,11 @@
       "body": "Nouvelle note confidentielle",
       "save": "Enregistrer la note",
       "saved": "La note a été enregistrée.",
-      "error": "Cette opération est indisponible ou votre accès a changé."
+      "error": "Cette opération est indisponible ou votre accès a changé.",
+      "hold": "Garder (conservation légale)",
+      "unhold": "Ne plus garder",
+      "held": "Gardée par le pasteur principal",
+      "holdHelp": "Une note gardée n'est pas effacée si la fiche est supprimée ou archivée. Ce choix est journalisé."
     },
     "pastoralVisits": {
       "title": "Visites et appels",

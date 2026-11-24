@@ -38,3 +38,17 @@ export const membershipStepSchema = z.object({
   etape: z.enum(RECORDABLE_STEP_KEYS),
   franchie: z.enum(["oui", "non"]).transform((v) => v === "oui"),
 });
+
+// V05-11 · Suppression Loi 25 : la demande écrite de la personne (case) et son nom complet tapé en confirmation. La base
+// compare le nom elle-même (delete_person_loi25) ; ce schéma n'en vérifie que la forme.
+export const loi25DeletionSchema = z.object({
+  membershipId: z.uuid(),
+  demandeEcrite: z.literal("oui"),
+  confirmation: z.string().trim().min(2).max(250),
+});
+
+// V05-11 · Garder (ou ne plus garder) une note pastorale, par le pasteur principal
+export const noteLegalHoldSchema = z.object({
+  noteId: z.uuid(),
+  garder: z.boolean(),
+});

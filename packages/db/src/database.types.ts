@@ -533,14 +533,14 @@ isOneToOne: false
                   ]
                 },"persons": {
                   Row: {
-                    "birth_date": string | null,"community_id": string,"created_at": string,"email": string | null,"first_name": string,"id": string,"last_name": string,"locale": string,"phone": string | null,"sex": string | null,"user_id": string | null
+                    "anonymized_at": string | null,"birth_date": string | null,"community_id": string,"created_at": string,"email": string | null,"first_name": string,"id": string,"last_name": string,"locale": string,"phone": string | null,"sex": string | null,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "birth_date"?: string | null,"community_id": string,"created_at"?: string,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"locale"?: string,"phone"?: string | null,"sex"?: string | null,"user_id"?: string | null
+                    "anonymized_at"?: string | null,"birth_date"?: string | null,"community_id": string,"created_at"?: string,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"locale"?: string,"phone"?: string | null,"sex"?: string | null,"user_id"?: string | null
                   }
                   Update: {
-                    "birth_date"?: string | null,"community_id"?: string,"created_at"?: string,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"locale"?: string,"phone"?: string | null,"sex"?: string | null,"user_id"?: string | null
+                    "anonymized_at"?: string | null,"birth_date"?: string | null,"community_id"?: string,"created_at"?: string,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"locale"?: string,"phone"?: string | null,"sex"?: string | null,"user_id"?: string | null
                   }
                   Relationships: [
                     
@@ -940,8 +940,14 @@ isOneToOne: false
 "decide_role_proposal":
 { Args: { "p_confirm": boolean,"p_proposal": string }; Returns: string
                            },
+"delete_person_loi25":
+{ Args: { "p_confirmation": string,"p_membership": string }; Returns: undefined
+                           },
 "designate_first_principal_pastor":
 { Args: { "p_church": string,"p_person": string }; Returns: string
+                           },
+"erase_expired_restricted_notes":
+{ Args: { "p_as_of"?: string }; Returns: number
                            },
 "follow_up_list":
 { Args: { "p_church": string }; Returns: {
@@ -1069,6 +1075,9 @@ isOneToOne: false
               "created_at": string,"id": string,"is_current": boolean,"last_active_at": string,"user_agent": string
             }[]
                            },
+"normalize_full_name":
+{ Args: { "p_text": string }; Returns: string
+                           },
 "officialize_member":
 { Args: { "p_membership": string }; Returns: undefined
                            },
@@ -1082,6 +1091,11 @@ isOneToOne: false
                            },
 "pastoral_is_responsible":
 { Args: { "p_church": string }; Returns: boolean
+                           },
+"pastoral_note_legal_holds":
+{ Args: { "p_membership": string }; Returns: {
+              "note_id": string
+            }[]
                            },
 "pastoral_note_permissions":
 { Args: { "p_membership": string }; Returns: {
@@ -1212,6 +1226,9 @@ isOneToOne: false
                            },
 "set_membership_requirements":
 { Args: { "p_church": string,"p_keys": (string)[] }; Returns: undefined
+                           },
+"set_pastoral_note_legal_hold":
+{ Args: { "p_hold": boolean,"p_note": string }; Returns: undefined
                            },
 "store_recovery_codes":
 { Args: { "p_code_hashes": (string)[] }; Returns: undefined

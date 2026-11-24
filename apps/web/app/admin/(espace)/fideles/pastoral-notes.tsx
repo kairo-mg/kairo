@@ -4,15 +4,23 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations, useFormatter } from "next-intl";
 import type { PastoralNote } from "@kairo/core";
 import { Button } from "@kairo/ui/components/button";
-import { createPastoralNote, readPastoralNotes } from "./pastoral-note-actions";
+import {
+  createPastoralNote,
+  readNoteHolds,
+  readPastoralNotes,
+  setNoteHold,
+} from "./pastoral-note-actions";
 
 export function PastoralNotes({
   membershipId,
   canWrite,
+  canHold = false,
   timezone,
 }: {
   membershipId: string;
   canWrite: boolean;
+  // V05-11 : le pasteur principal peut garder une note (conservation légale)
+  canHold?: boolean;
   timezone: string;
 }) {
   const t = useTranslations("admin.pastoralNotes");
@@ -21,6 +29,7 @@ export function PastoralNotes({
   const [body, setBody] = useState("");
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<"saved" | "error" | null>(null);
+  const [holds, setHolds] = useState<Set<string>>(new Set());
   const generation = useRef(0);
   useEffect(() => {
     // Les notes restent en mémoire uniquement ; quitter l’onglet les masque sans nouvelle lecture implicite.
@@ -42,8 +51,10 @@ export function PastoralNotes({
       const result = await readPastoralNotes(membershipId);
       // Une réponse ancienne ne doit pas réafficher des données masquées en quittant l’onglet.
       if (request !== generation.current || document.hidden) return;
-      if (result.ok) setNotes(result.notes);
-      else setStatus("error");
+      if (result.ok) {
+        setNotes(result.notes);
+        if (canHold) setHolds(new Set(await readNoteHolds(membershipId)));
+      } else setStatus("error");
     } catch {
       setStatus("error");
     } finally {
@@ -59,6 +70,7 @@ export function PastoralNotes({
         {t("title")}
       </h2>
       <p className="text-small text-muted-foreground">{t("privacy")}</p>
+      {canHold && <p className="text-small text-muted-foreground">{t("holdHelp")}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" disabled={pending} onClick={() => void read()}>
           {t(pending ? "loading" : "read")}
@@ -88,6 +100,32 @@ export function PastoralNotes({
                   {note.restricted ? ` · ${t("restricted")}` : ""}
                 </p>
                 <p className="whitespace-pre-wrap break-words text-item">{note.body}</p>
+                {canHold && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {holds.has(note.id) && (
+                      <span className="text-small font-semibold text-foreground">{t("held")}</span>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={pending}
+                      onClick={() => {
+                        const garder = !holds.has(note.id);
+                        void setNoteHold({ noteId: note.id, garder }).then((ok) => {
+                          if (!ok) return setStatus("error");
+                          setHolds((avant) => {
+                            const apres = new Set(avant);
+                            if (garder) apres.add(note.id);
+                            else apres.delete(note.id);
+                            return apres;
+                          });
+                        });
+                      }}
+                    >
+                      {holds.has(note.id) ? t("unhold") : t("hold")}
+                    </Button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
