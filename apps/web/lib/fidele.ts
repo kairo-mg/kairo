@@ -18,9 +18,13 @@ export async function egliseDuFidele(
 }
 
 // V06-02 · La taille du « Bonjour, prénom » de l'accueil (planche : 22 px, réduit pour un prénom long, puis coupé avec
-// « … » par truncate). Par paliers de jetons du thème, sans style= (règle 10).
-export function tailleDuBonjour(texte: string): "text-greeting" | "text-title" | "text-item" {
-  const longueur = [...texte].length;
+// « … » par truncate). Par paliers de jetons du thème, sans style= (règle 10). Avec la lampe de la série (V06-21) à
+// côté de la cloche, la place est plus courte : les paliers baissent de quatre caractères.
+export function tailleDuBonjour(
+  texte: string,
+  avecLampe = false,
+): "text-greeting" | "text-title" | "text-item" {
+  const longueur = [...texte].length + (avecLampe ? 4 : 0);
   if (longueur <= 18) return "text-greeting";
   if (longueur <= 24) return "text-title";
   return "text-item";

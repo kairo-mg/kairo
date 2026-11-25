@@ -333,11 +333,12 @@ insert into public.group_members (id, community_id, church_id, membership_id, gr
    'ae000001-0000-4000-8000-000000000004', 'tribe', 'd1000000-0000-4000-8000-000000000001', 'active');
 
 -- ---------------------------------------------------------------------------
--- V03-13 · Les modules de Vases d'honneur (comme la planche « Accès et modules ») : tous actifs, sauf les anniversaires
--- et la série de présences. Église test : aucun module.
+-- V03-13 · Les modules de Vases d'honneur (comme la planche « Accès et modules ») : tous actifs, sauf les anniversaires.
+-- La série de présences est active depuis le lot 25 (la lampe de l'accueil, planche « accueil » ; démonstration 2).
+-- Église test : aucun module.
 -- ---------------------------------------------------------------------------
 insert into kairo.community_modules (community_id, module_key, enabled)
-select '0a000000-0000-4000-8000-000000000001', cle, cle not in ('birthdays', 'streak')
+select '0a000000-0000-4000-8000-000000000001', cle, cle <> 'birthdays'
 from unnest(array['presences', 'pastoral_care', 'donations', 'live', 'announcements', 'agenda', 'birthdays', 'streak']) as cle;
 
 -- ---------------------------------------------------------------------------
@@ -557,3 +558,60 @@ insert into public.persons (id, community_id, user_id, first_name, last_name, em
 insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
   ('ae000010-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
    'ad000010-0000-4000-8000-000000000001', 'member', true);
+
+-- ---------------------------------------------------------------------------
+-- Lot 25 · Carte de membre et série : serie-fidele@test.local (« Lumière Test », Montréal, 0c…03), arrivée il y a
+-- 8 mois, dans la « Tribu Nord (fictive) ». Huit cultes du dimanche passés à Montréal (les 8 dimanches avant la
+-- semaine de la remise à zéro, heure de l'église) : présente aux dimanches 8 à 5 et 3 à 1, absente au 4e.
+-- Série attendue : 3 semaines (lampe éteinte : rien cette semaine), record : 4 semaines.
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000011-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'serie-fidele@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000011-0000-4000-8000-0000000000a1', 'ab000011-0000-4000-8000-000000000001', 'ab000011-0000-4000-8000-000000000001',
+  '{"sub": "ab000011-0000-4000-8000-000000000001", "email": "serie-fidele@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000011-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000011-0000-4000-8000-000000000001',
+   'Lumière', 'Test', 'serie-fidele@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church, joined_at) values
+  ('ae000011-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000011-0000-4000-8000-000000000001', 'assembly', true, now() - interval '8 months');
+insert into public.tribes (id, community_id, church_id, name) values
+  ('d1000011-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'Tribu Nord (fictive)');
+insert into public.group_members (community_id, church_id, membership_id, group_type, group_id, status) values
+  ('0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003', 'ae000011-0000-4000-8000-000000000001',
+   'tribe', 'd1000011-0000-4000-8000-000000000001', 'active');
+
+insert into public.service_types (id, community_id, church_id, name) values
+  ('a7000011-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'Culte passé (fictif)');
+insert into public.service_schedules (id, community_id, church_id, service_type_id, title, local_start, duration_minutes,
+                                      audience, location)
+values ('a7100011-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001',
+        '0c000000-0000-4000-8000-000000000003', 'a7000011-0000-4000-8000-000000000001', 'Culte du dimanche (fictif)',
+        (select d + ((7 - extract(isodow from d)::integer) % 7) - 56 from (select (now() at time zone 'America/Toronto')::date d) t)
+          + time '10:00', 90, 'church', 'Salle principale (fictive)');
+insert into public.services (id, community_id, church_id, schedule_id, service_type_id, title, starts_at, ends_at,
+                             occurrence_at, audience, location)
+select ('a7200011-0000-4000-8000-00000000000' || k)::uuid, '0a000000-0000-4000-8000-000000000001',
+       '0c000000-0000-4000-8000-000000000003', 'a7100011-0000-4000-8000-000000000001',
+       'a7000011-0000-4000-8000-000000000001', 'Culte du dimanche (fictif)',
+       (dimanche + time '10:00') at time zone 'America/Toronto', (dimanche + time '11:30') at time zone 'America/Toronto',
+       (dimanche + time '10:00') at time zone 'America/Toronto', 'church', 'Salle principale (fictive)'
+from (select k, d + ((7 - extract(isodow from d)::integer) % 7) - 7 * k as dimanche
+      from (select (now() at time zone 'America/Toronto')::date d) t, generate_series(1, 8) k) v;
+insert into public.attendances (community_id, church_id, service_id, person_id, method, is_visitor)
+select '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+       ('a7200011-0000-4000-8000-00000000000' || k)::uuid, 'ad000011-0000-4000-8000-000000000001', 'manual', false
+from generate_series(1, 8) k where k <> 4;
