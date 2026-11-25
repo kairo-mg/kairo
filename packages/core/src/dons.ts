@@ -1,0 +1,42 @@
+import { z } from "zod";
+
+// Lot 28 · 0.7.0 · Les dons (cahier 4.8). L'argent est en CENTS ENTIERS, jamais en nombre à virgule :
+// 0.1 + 0.2 = 0.30000000000000004 en JavaScript. La saisie « 1 234,56 » devient 123456 ; l'affichage passe par
+// Intl.NumberFormat (devise de l'église). La base revérifie tout (montant, catégorie, mode, date, droits).
+
+// V07-01 · Une catégorie de dons ou un mode de paiement (ajout, ou renommage avec son id)
+export const donationOptionSchema = z.object({
+  kind: z.enum(["category", "method"]),
+  nom: z.string().trim().min(1).max(60),
+  position: z.coerce.number().int().min(0).max(999).default(0),
+  id: z.uuid().optional(),
+});
+export const donationOptionArchiveSchema = z.object({
+  kind: z.enum(["category", "method"]),
+  id: z.uuid(),
+});
+
+// Le plus grand don accepté : 1 000 000,00 (la base a la même limite)
+export const MONTANT_MAX_CENTS = 100_000_000;
+
+// « 1 234,56 », « 1234.56 », « 50 », « 50,5 » → cents. null si la saisie n'est pas un montant positif valide
+// (jamais d'arrondi silencieux : plus de deux décimales est refusé).
+export function centsDepuisSaisie(saisie: string): number | null {
+  const propre = saisie.replace(/[\s  $]/g, "").replace(",", ".");
+  const correspondance = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(propre);
+  if (correspondance === null) return null;
+  const entiers = Number(correspondance[1]);
+  const decimales = Number((correspondance[2] ?? "").padEnd(2, "0"));
+  const cents = entiers * 100 + decimales;
+  return cents >= 1 && cents <= MONTANT_MAX_CENTS ? cents : null;
+}
+
+// L'affichage d'un montant dans la langue et la devise de l'église (« 1 234,56 $ » en français canadien)
+export function formaterMontant(cents: number, devise: string, locale = "fr-CA"): string {
+  return new Intl.NumberFormat(locale, { style: "currency", currency: devise }).format(cents / 100);
+}
+
+// Additionner des montants : des entiers, donc exact
+export function totalCents(montants: readonly number[]): number {
+  return montants.reduce((total, m) => total + m, 0);
+}
