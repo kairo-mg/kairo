@@ -259,3 +259,7 @@ La série n’est pas stockée (décision 17) : `private.streak_weeks(personne, 
 
 `record_offerings(église, culte, mode, lignes)` enregistre les quêtes d’un culte en une transaction (une catégorie au plus une fois, date du culte), par `record_donation`. `donor_directory` (trésorier seul) projette noms et identifiants des membres de l’église. `donation_register` projette les dons d’une période (un an au plus) selon les deux politiques du lot 28 : le nom du donateur seulement avec `has_sensitive_access(église, 'named_donations')`. `data_exports` (`kind` `attendances` ou `donations`, `filters`, `row_count`, `exported_by`, `exported_at`) est écrit seulement par `export_attendances` (pasteur, super admin, module `presences`) et `export_donations` (`can_read_donations`), dans la transaction de l’export ; lecture par le super admin, le pasteur principal, et chacun pour les siens ; aucune écriture directe ; audité.
 
+### Tableau de bord · lot 30
+
+`private.service_attendance_stats` (vue, schéma privé) agrège par culte : présents, visiteurs, enfants. `dashboard_kpis(église, période, tribu, type, instant)` (pasteur ou super admin, aal2, module `presences`) rend les indicateurs de la période (mois, trimestre, année) et de la précédente, filtrés par tribu et type de culte ; les dons via `donation_totals` seulement si `can_read_donations`, les fidèles à suivre via `follow_up_list` seulement avec `pastoral_care`. `dashboard_tribes` rend, par tribu, les présents au dernier culte et les membres actifs. Aucune de ces sorties ne contient de donnée personnelle.
+
