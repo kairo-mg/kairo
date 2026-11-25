@@ -146,6 +146,12 @@ const PATHS = {
       <path d="M5 19h14" />
     </>
   ),
+  upload: (
+    <>
+      <path d="M12 15V3M8 7l4-4 4 4" />
+      <path d="M5 19h14" />
+    </>
+  ),
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
   "square-plus": (
     <>

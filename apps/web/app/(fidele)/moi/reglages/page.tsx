@@ -311,6 +311,22 @@ export default async function ReglagesPage() {
             </span>
             <Icon name="chevron-right" className="size-4.5 text-muted-foreground" />
           </Link>
+          <Link
+            href="/moi/avis?depuis=/moi/reglages"
+            className="flex min-h-14 items-center gap-3 rounded-card border border-border bg-card px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
+            >
+              <Icon name="megaphone" className="size-5" />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-item font-semibold text-foreground">{t("avis")}</span>
+              <span className="text-meta text-muted-foreground">{t("avisDetail")}</span>
+            </span>
+            <Icon name="chevron-right" className="size-4.5 text-muted-foreground" />
+          </Link>
         </section>
       </main>
     </>

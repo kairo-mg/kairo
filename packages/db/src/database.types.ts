@@ -307,6 +307,32 @@ isOneToOne: false
       referencedColumns: ["community_id","id"]
     }
                   ]
+                },"feedback": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"id": string,"message": string,"page": string,"person_id": string,"severity": string | null,"status": string,"triaged_at": string | null,"triaged_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"message": string,"page": string,"person_id": string,"severity"?: string | null,"status"?: string,"triaged_at"?: string | null,"triaged_by"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"message"?: string,"page"?: string,"person_id"?: string,"severity"?: string | null,"status"?: string,"triaged_at"?: string | null,"triaged_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feedback_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "feedback_community_id_triaged_by_fkey"
+      columns: ["community_id","triaged_by"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"group_members": {
                   Row: {
                     "church_id": string,"community_id": string,"created_at": string,"decided_at": string | null,"decided_by_person_id": string | null,"group_id": string,"group_type": string,"id": string,"membership_id": string,"requested_at": string,"status": string
@@ -1908,6 +1934,9 @@ isOneToOne: false
 "store_recovery_codes":
 { Args: { "p_code_hashes": (string)[] }; Returns: undefined
                            },
+"submit_feedback":
+{ Args: { "p_church": string,"p_message": string,"p_page": string }; Returns: string
+                           },
 "submit_member_invitation":
 { Args: { "p_birth_date": string,"p_children": Json,"p_community": string,"p_consent_version": string,"p_first_name": string,"p_hash": string,"p_heard_from": string,"p_last_name": string,"p_sex": string,"p_status": Database["public"]['Enums']["membership_status"] }; Returns: {
               "invitation_id": string,"needs_approval": boolean
@@ -1918,6 +1947,9 @@ isOneToOne: false
                            },
 "transfer_principal_pastor":
 { Args: { "p_membership": string }; Returns: string
+                           },
+"triage_feedback":
+{ Args: { "p_done"?: boolean,"p_feedback": string,"p_severity": string }; Returns: boolean
                            },
 "unsave_item":
 { Args: { "p_id": string }; Returns: undefined
