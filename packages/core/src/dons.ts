@@ -40,3 +40,40 @@ export function formaterMontant(cents: number, devise: string, locale = "fr-CA")
 export function totalCents(montants: readonly number[]): number {
   return montants.reduce((total, m) => total + m, 0);
 }
+
+// V07-04 · Un montant saisi (« 1 234,56 ») devenu cents, ou refusé
+const montantSchema = z.string().transform((v, ctx) => {
+  const cents = centsDepuisSaisie(v);
+  if (cents === null) {
+    ctx.addIssue({ code: "custom", message: "montant" });
+    return z.NEVER;
+  }
+  return cents;
+});
+
+// Les quêtes d'un culte : un mode, et un montant par catégorie (les cases vides sont ignorées, au moins une remplie)
+export const quetesSchema = z.object({
+  serviceId: z.uuid(),
+  methodId: z.uuid(),
+  lignes: z
+    .array(z.object({ categoryId: z.uuid(), montant: montantSchema }))
+    .min(1)
+    .max(30)
+    .refine((l) => new Set(l.map((x) => x.categoryId)).size === l.length),
+});
+
+// Un don nominatif
+export const donNominatifSchema = z.object({
+  personId: z.uuid(),
+  categoryId: z.uuid(),
+  methodId: z.uuid(),
+  montant: montantSchema,
+  date: z.iso.date(),
+});
+export const donIdSchema = z.uuid();
+
+// V07-09 · La période d'un export ou du registre : deux dates, dans l'ordre, un an (366 jours) au plus
+export const periodeSchema = z
+  .object({ du: z.iso.date(), au: z.iso.date() })
+  .refine((p) => p.du <= p.au)
+  .refine((p) => (Date.parse(p.au) - Date.parse(p.du)) / 86_400_000 <= 366);

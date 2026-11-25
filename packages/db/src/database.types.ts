@@ -215,6 +215,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"data_exports": {
+                  Row: {
+                    "church_id": string,"community_id": string,"exported_at": string,"exported_by": string,"filters": NonNullable<Json>,"id": string,"kind": string,"row_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"exported_at"?: string,"exported_by": string,"filters": NonNullable<Json>,"id"?: string,"kind": string,"row_count": number
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"exported_at"?: string,"exported_by"?: string,"filters"?: NonNullable<Json>,"id"?: string,"kind"?: string,"row_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "data_exports_community_id_exported_by_fkey"
+      columns: ["community_id","exported_by"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"departments": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"description": string | null,"id": string,"name": string
@@ -1410,9 +1430,19 @@ isOneToOne: false
 "designate_first_principal_pastor":
 { Args: { "p_church": string,"p_person": string }; Returns: string
                            },
+"donation_register":
+{ Args: { "p_church": string,"p_from": string,"p_to": string }; Returns: {
+              "amount_cents": number,"category_name": string,"currency": string,"donated_on": string,"donor_name": string,"id": string,"is_named": boolean,"method_name": string,"recorded_at": string,"service_title": string
+            }[]
+                           },
 "donation_totals":
 { Args: { "p_church": string,"p_from": string,"p_to": string }; Returns: {
               "category_id": string,"category_name": string,"currency": string,"donations": number,"named_cents": number,"offerings_cents": number,"total_cents": number
+            }[]
+                           },
+"donor_directory":
+{ Args: { "p_church": string,"p_query": string }; Returns: {
+              "first_name": string,"last_name": string,"person_id": string
             }[]
                            },
 "email_unsubscribe_token":
@@ -1423,6 +1453,16 @@ isOneToOne: false
                            },
 "erase_expired_restricted_notes":
 { Args: { "p_as_of"?: string }; Returns: number
+                           },
+"export_attendances":
+{ Args: { "p_church": string,"p_from": string,"p_to": string }; Returns: {
+              "first_name": string,"is_visitor": boolean,"last_name": string,"method": string,"service_title": string,"starts_at": string,"status": Database["public"]['Enums']["membership_status"]
+            }[]
+                           },
+"export_donations":
+{ Args: { "p_church": string,"p_from": string,"p_to": string }; Returns: {
+              "amount_cents": number,"category_name": string,"currency": string,"donated_on": string,"donor_name": string,"is_named": boolean,"method_name": string,"service_title": string
+            }[]
                            },
 "finish_message_emails":
 { Args: { "p_failed": (string)[],"p_sent": (string)[] }; Returns: undefined
@@ -1709,6 +1749,9 @@ isOneToOne: false
                            },
 "record_membership_step":
 { Args: { "p_done": boolean,"p_membership": string,"p_step": string }; Returns: undefined
+                           },
+"record_offerings":
+{ Args: { "p_church": string,"p_items": Json,"p_method": string,"p_service": string }; Returns: number
                            },
 "record_proven_attendance":
 { Args: { "p_actor": string,"p_person": string,"p_scanned_at": string,"p_service": string }; Returns: string

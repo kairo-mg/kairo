@@ -8,7 +8,12 @@ test("accès particuliers : principal seulement, formulaire responsive", async (
   await page.goto(`${BASE}/admin/acces-particuliers`, { waitUntil: "domcontentloaded" });
   const panel = page.getByRole("region", { name: "Accorder une délégation", exact: true });
   await expect(panel.getByLabel("Personne bénéficiaire")).toBeVisible();
-  await expect(page.getByText("Rôle : trésorier, dons nominatifs", { exact: true })).toBeVisible();
+  // Sur la ligne du trésorier du jeu de test : un autre test (rôles) peut nommer un second trésorier en parallèle
+  await expect(
+    page
+      .getByRole("listitem", { name: "Trésorier Test" })
+      .getByText("Rôle : trésorier, dons nominatifs", { exact: true }),
+  ).toBeVisible();
   if (info.project.name === "desktop") {
     await expect(panel).toHaveScreenshot("acces-particuliers.png");
     await page.setViewportSize({ width: 360, height: 874 });

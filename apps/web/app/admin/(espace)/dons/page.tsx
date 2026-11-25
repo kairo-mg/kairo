@@ -1,3 +1,4 @@
+import { ajouterJours, dateCivile, periodeSchema } from "@kairo/core";
 import { Input } from "@kairo/ui/components/input";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -8,10 +9,15 @@ import { getCurrentCommunity } from "../../../../lib/community";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../formulaire-admin";
 import { enregistrerOption, retirerOption } from "./actions";
+import { RegistreDons } from "./registre";
+import { SaisieDons } from "./saisie";
 
-// V07-01 · « Dons » : pour l'instant, les catégories de dons et les modes de paiement de l'église (planche « dons »,
-// réglages), pour le trésorier, le pasteur et le super admin, module Dons actif (règle 11 : menu, page, base). La saisie
-// des quêtes et des dons nominatifs arrive ici avec V07-04 (lot 29). Les dons passés gardent une catégorie retirée.
+// « Dons » (planche « dons »), pour le trésorier, le pasteur et le super admin, module Dons actif (règle 11 : menu, page,
+// base) :
+//  - V07-04 · la saisie des quêtes d'un culte et des dons nominatifs : le trésorier seulement ;
+//  - V07-03 · les totaux et le registre de la période (?du=&au=, 30 jours par défaut, un an au plus) : chacun voit ce
+//    que la base lui permet, le nom du donateur seulement à qui lit les dons nominatifs ;
+//  - V07-01 · les catégories de dons et les modes de paiement (une catégorie retirée reste sur les dons passés).
 const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
 const CHAMP = "flex min-w-0 flex-1 flex-col gap-1 text-small font-semibold text-foreground";
 const TYPES = [
@@ -27,7 +33,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function DonsPage() {
+export default async function DonsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ du?: string; au?: string; donateur?: string }>;
+}) {
+  const params = await searchParams;
   const [acces, autorite, supabase] = await Promise.all([
     verifierAccesAdmin(),
     getActiveChurchAuthority(),
@@ -58,6 +69,13 @@ export default async function DonsPage() {
         .order("name"),
     ),
   ]);
+  const aujourdhui = dateCivile(new Date(), eglise.timezone);
+  const demandee = periodeSchema.safeParse({ du: params.du, au: params.au });
+  const periode = demandee.success
+    ? demandee.data
+    : { du: ajouterJours(aujourdhui, -30), au: aujourdhui };
+  const tresorier = autorite.roles.includes("treasurer");
+  const options = (i: number) => (listes[i]?.data ?? []).map((o) => ({ id: o.id, name: o.name }));
   const messages = (succes: string) => ({
     succes,
     formulaire: t("erreurFormulaire"),
@@ -74,14 +92,33 @@ export default async function DonsPage() {
         <h1 className="text-display font-semibold text-foreground">{t("title")}</h1>
         <p className="text-small text-muted-foreground">{t("intro")}</p>
       </div>
+      {tresorier && (
+        <SaisieDons
+          supabase={supabase}
+          eglise={eglise.id}
+          timeZone={eglise.timezone}
+          aujourdhui={aujourdhui}
+          categories={options(0)}
+          modes={options(1)}
+          recherche={typeof params.donateur === "string" ? params.donateur.slice(0, 80) : ""}
+        />
+      )}
+      <RegistreDons
+        supabase={supabase}
+        eglise={eglise.id}
+        du={periode.du}
+        au={periode.au}
+        tresorier={tresorier}
+      />
+      <h2 className="text-title font-semibold text-foreground">{t("reglages")}</h2>
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
         {TYPES.map(({ kind }, i) => {
           const liste = listes[i]?.data ?? [];
           return (
             <section key={kind} className={CARTE} aria-labelledby={`dons-${kind}`}>
-              <h2 id={`dons-${kind}`} className="text-item font-semibold text-foreground">
+              <h3 id={`dons-${kind}`} className="text-item font-semibold text-foreground">
                 {t(`${kind}.titre`)}
-              </h2>
+              </h3>
               {liste.length === 0 ? (
                 <p className="text-small text-muted-foreground">{t(`${kind}.vide`)}</p>
               ) : (
@@ -126,9 +163,9 @@ export default async function DonsPage() {
                 </ul>
               )}
               <div role="group" aria-labelledby={`ajouter-${kind}`} className="flex flex-col gap-3">
-                <h3 id={`ajouter-${kind}`} className="text-small font-semibold text-foreground">
+                <h4 id={`ajouter-${kind}`} className="text-small font-semibold text-foreground">
                   {t(`${kind}.ajouter`)}
-                </h3>
+                </h4>
                 <FormulaireAdmin
                   action={enregistrerOption}
                   bouton={t(`${kind}.ajouterBouton`)}
@@ -146,7 +183,6 @@ export default async function DonsPage() {
           );
         })}
       </div>
-      <p className="text-small text-muted-foreground">{t("bientot")}</p>
     </div>
   );
 }

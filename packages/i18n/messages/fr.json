@@ -810,7 +810,8 @@
       "statuts": "Statuts et parcours",
       "messages": "Messages et annonces",
       "direct": "Lancer le direct",
-      "dons": "Dons"
+      "dons": "Dons",
+      "exports": "Exports"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -1778,7 +1779,7 @@
     },
     "dons": {
       "title": "Dons",
-      "intro": "Les catégories de dons et les modes de paiement de l'église. Une catégorie retirée reste sur les dons passés.",
+      "intro": "Les quêtes et les dons de l'église, leurs totaux, les catégories et les modes de paiement.",
       "category": {
         "titre": "Catégories de dons",
         "vide": "Aucune catégorie pour l'instant.",
@@ -1803,7 +1804,122 @@
       "ajoutee": "Ajouté.",
       "erreurFormulaire": "Le nom doit faire de 1 à 60 caractères.",
       "erreurDeja": "Ce nom existe déjà.",
-      "bientot": "La saisie des quêtes et des dons nominatifs arrive bientôt sur cette page."
+      "reglages": "Catégories et modes de paiement",
+      "saisie": {
+        "quetes": "Quêtes d'un culte",
+        "quetesImpossible": "Il faut un culte des 60 derniers jours, une catégorie et un mode de paiement.",
+        "culte": "Culte",
+        "mode": "Mode de paiement",
+        "montants": "Montant par catégorie",
+        "montantsAide": "Laissez vide une catégorie sans quête. Par exemple : 1 234,56",
+        "montantExemple": "0,00",
+        "quetesBouton": "Enregistrer les quêtes",
+        "quetesFait": "Quêtes enregistrées.",
+        "nominatif": "Don nominatif",
+        "nominatifAide": "Cherchez le donateur par son nom (deux lettres au moins). Seul le trésorier voit les dons nominatifs.",
+        "donateur": "Nom du donateur",
+        "chercher": "Chercher",
+        "aucunDonateur": "Aucun membre de l'église ne porte ce nom.",
+        "choisir": "Donateur",
+        "categorie": "Catégorie",
+        "montant": "Montant",
+        "date": "Date du don",
+        "nominatifBouton": "Enregistrer le don",
+        "nominatifFait": "Don enregistré.",
+        "erreurFormulaire": "Vérifiez les montants (par exemple 1 234,56) et la date, qui ne peut pas être dans le futur.",
+        "culteOption": "{titre} · {quand}"
+      },
+      "registre": {
+        "titre": "Registre et totaux",
+        "du": "Du",
+        "au": "Au",
+        "afficher": "Afficher",
+        "totaux": "Totaux par catégorie",
+        "categorie": "Catégorie",
+        "quetes": "Quêtes",
+        "nominatifs": "Dons nominatifs",
+        "total": "Total",
+        "aucunDon": "Aucun don sur cette période.",
+        "detail": "Détail",
+        "date": "Date",
+        "mode": "Mode",
+        "donateur": "Donateur ou culte",
+        "montant": "Montant",
+        "actions": "Actions",
+        "quete": "Quête",
+        "retirer": "Retirer",
+        "retirerNom": "Retirer le don de {montant} du {date}",
+        "retire": "Don retiré.",
+        "sansNoms": "Les dons nominatifs n'apparaissent pas ici : seuls leurs totaux, sans aucun nom."
+      }
+    },
+    "exports": {
+      "title": "Exports",
+      "intro": "Les présences et les dons d'une période, en fichier Excel. Chaque export est journalisé : qui, quand, quelle période.",
+      "du": "Du",
+      "au": "Au",
+      "presences": {
+        "titre": "Présences",
+        "texte": "Date, culte, personne, façon de pointer, statut. Un an au plus.",
+        "bouton": "Exporter les présences"
+      },
+      "dons": {
+        "titre": "Dons",
+        "texte": "Date, catégorie, mode, montant ; le donateur seulement si votre rôle le permet. Un an au plus.",
+        "bouton": "Exporter les dons"
+      },
+      "journal": "Derniers exports",
+      "journalVide": "Aucun export pour l'instant.",
+      "type": {
+        "attendances": "Présences",
+        "donations": "Dons"
+      },
+      "entree": "{type} · du {du} au {au}",
+      "ligne": "{lignes, plural, =0 {aucune ligne} one {# ligne} other {# lignes}} · {quand}",
+      "fichier": {
+        "oui": "Oui",
+        "non": "Non",
+        "presences": {
+          "feuille": "Présences",
+          "date": "Date",
+          "heure": "Heure",
+          "culte": "Culte",
+          "prenom": "Prénom",
+          "nom": "Nom",
+          "methode": "Pointage",
+          "statut": "Statut",
+          "visiteur": "Visiteur"
+        },
+        "dons": {
+          "feuille": "Dons",
+          "date": "Date",
+          "culte": "Culte",
+          "categorie": "Catégorie",
+          "mode": "Mode de paiement",
+          "montant": "Montant",
+          "devise": "Devise",
+          "type": "Type",
+          "donateur": "Donateur",
+          "nominatif": "Nominatif",
+          "quete": "Quête",
+          "totaux": "Totaux",
+          "nombre": "Nombre"
+        },
+        "methode": {
+          "qrScreen": "QR de l'écran",
+          "memberCard": "Carte de membre",
+          "manual": "À la main"
+        },
+        "statut": {
+          "visitor": "Visiteur",
+          "newcomer": "Nouveau venu",
+          "assembly": "Assemblée",
+          "member": "Membre",
+          "child": "Enfant",
+          "transferred": "Transféré",
+          "left": "Parti"
+        }
+      }
     }
   }
 }
