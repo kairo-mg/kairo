@@ -26,7 +26,7 @@ export function PartagerVerset({ texte, reference }: { texte: string; reference:
     }
   }
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-brand-foreground/15 pt-1.5">
+    <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
         onClick={() => void partager()}

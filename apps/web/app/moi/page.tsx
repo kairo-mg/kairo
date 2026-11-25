@@ -12,12 +12,19 @@ import { getServerSupabase } from "../../lib/supabase/server";
 import { FormulaireAdmin } from "../admin/(espace)/formulaire-admin";
 import { BarreFidele } from "../barre-fidele";
 import { changerCourriels } from "./actions";
+import { OngletEnregistres } from "./onglet-enregistres";
+import { OngletFiche } from "./onglet-fiche";
+import { OngletParcours } from "./onglet-parcours";
+
+const ONGLETS = ["parcours", "enregistres", "fiche"] as const;
+type Onglet = (typeof ONGLETS)[number];
 
 // V06-01 · « Moi » (onglet de la barre du bas) : signaler une absence (V05-15, déplacé de l'accueil), les courriels
 // d'annonces (V06-08 : consentement par église, LCAP) et se déconnecter.
 // V06-20 · La carte de membre (planche « fiche ») : initiales (la photo arrive avec V06-23), nom, statut, tribu, date
 //   d'arrivée (mois et année), l'église et son logo. Lue par my_member_card : la sienne seulement.
-// Le parcours, la fiche modifiable et « Ma fiche » arrivent avec le lot 26.
+// Lot 26 · Trois onglets (planche « fiche ») : Parcours (V06-22), Enregistrés et Fiche (V06-25). L'onglet est dans
+//   l'adresse (?onglet=), rendu par le serveur : il marche sans JavaScript et « retour » revient au précédent.
 export async function generateMetadata(): Promise<Metadata> {
   const community = await getCurrentCommunity();
   const t = await getTranslations("fidele.moi");
@@ -27,7 +34,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function MoiPage() {
+export default async function MoiPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ onglet?: string }>;
+}) {
+  const demande = (await searchParams).onglet;
+  const onglet: Onglet = ONGLETS.includes(demande as Onglet) ? (demande as Onglet) : "parcours";
   const community = await getCurrentCommunity();
   if (community === null) notFound();
   const person = await getCurrentPerson();
@@ -125,6 +138,30 @@ export default async function MoiPage() {
           <p className="text-item font-semibold text-foreground">
             {person.firstName} {person.lastName}
           </p>
+        )}
+        {eglise !== null && (
+          <>
+            <nav
+              aria-label={t("onglets.titre")}
+              className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1"
+            >
+              {ONGLETS.map((o) => (
+                <Link
+                  key={o}
+                  href={o === "parcours" ? "/moi" : `/moi?onglet=${o}`}
+                  aria-current={onglet === o ? "page" : undefined}
+                  className={`flex min-h-button items-center justify-center rounded-lg text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                    onglet === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+                  }`}
+                >
+                  {t(`onglets.${o}`)}
+                </Link>
+              ))}
+            </nav>
+            {onglet === "parcours" && <OngletParcours eglise={eglise} />}
+            {onglet === "enregistres" && <OngletEnregistres eglise={eglise} />}
+            {onglet === "fiche" && <OngletFiche eglise={eglise} />}
+          </>
         )}
         {!!absenceChurches?.length && (
           <Link

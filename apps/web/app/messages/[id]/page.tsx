@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
 import { getServerSupabase } from "../../../lib/supabase/server";
+import { BoutonEnregistrer } from "../../enregistrer";
 import { BarreFidele } from "../../barre-fidele";
 import { MarquerLu } from "../marquer-lu";
 import { PucePublic } from "../puce-public";
@@ -40,6 +41,12 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
   const m = data?.[0];
   // Un message qui n'est pas destiné à la personne n'existe pas pour elle
   if (m === undefined) notFound();
+  // V06-25 · « Enregistrer » ce message (Moi › Enregistrés)
+  const { data: enregistres } = supabase
+    ? await supabase.rpc("my_saved_items", { p_church: m.church_id })
+    : { data: [] };
+  const enregistre = (enregistres ?? []).find((e) => e.message_id === m.id)?.id ?? null;
+  const te = await getTranslations("fidele.moi.enregistres");
 
   return (
     <>
@@ -67,6 +74,16 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
               </p>
             ))}
           </div>
+          <BoutonEnregistrer
+            churchId={m.church_id}
+            cible={{ kind: "message", messageId: m.id }}
+            enregistreId={enregistre}
+            libelles={{
+              enregistrer: te("enregistrer"),
+              enregistre: te("enregistre"),
+              erreur: te("erreur"),
+            }}
+          />
         </article>
         {m.read_at === null && <MarquerLu id={m.id} />}
       </main>

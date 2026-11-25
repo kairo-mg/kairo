@@ -615,3 +615,37 @@ insert into public.attendances (community_id, church_id, service_id, person_id, 
 select '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
        ('a7200011-0000-4000-8000-00000000000' || k)::uuid, 'ad000011-0000-4000-8000-000000000001', 'manual', false
 from generate_series(1, 8) k where k <> 4;
+
+-- ---------------------------------------------------------------------------
+-- Lot 26 · « Moi » : moi-fidele@test.local (« Espérance Test », Montréal, assemblée, dans « Tribu Nord (fictive) »)
+-- pour le parcours, les enregistrés et la fiche ; suppression-fidele@test.local (« Partante Test », Montréal) qui
+-- supprime son compte dans le test de parcours (une base remise à zéro le recrée).
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+)
+select '00000000-0000-0000-0000-000000000000', id::uuid, 'authenticated', 'authenticated', email,
+       extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+       '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+from (values ('ab000012-0000-4000-8000-000000000001', 'moi-fidele@test.local'),
+             ('ab000012-0000-4000-8000-000000000002', 'suppression-fidele@test.local')) as v (id, email);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), id::uuid, id, jsonb_build_object('sub', id, 'email', email, 'email_verified', true),
+       'email', now(), now(), now()
+from (values ('ab000012-0000-4000-8000-000000000001', 'moi-fidele@test.local'),
+             ('ab000012-0000-4000-8000-000000000002', 'suppression-fidele@test.local')) as v (id, email);
+insert into public.persons (id, community_id, user_id, first_name, last_name, email, phone, sex, birth_date) values
+  ('ad000012-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000012-0000-4000-8000-000000000001',
+   'Espérance', 'Test', 'moi-fidele@test.local', '+1 450 555 0199', 'female', '1990-03-14'),
+  ('ad000012-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', 'ab000012-0000-4000-8000-000000000002',
+   'Partante', 'Test', 'suppression-fidele@test.local', null, null, null);
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church, joined_at) values
+  ('ae000012-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000012-0000-4000-8000-000000000001', 'assembly', true, now() - interval '5 months'),
+  ('ae000012-0000-4000-8000-000000000002', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000012-0000-4000-8000-000000000002', 'newcomer', true, now() - interval '1 month');
+insert into public.group_members (community_id, church_id, membership_id, group_type, group_id, status) values
+  ('0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003', 'ae000012-0000-4000-8000-000000000001',
+   'tribe', 'd1000011-0000-4000-8000-000000000001', 'active');

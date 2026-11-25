@@ -11,11 +11,14 @@ import { configurationPush } from "../../../lib/push/config";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
 import { BarreFidele } from "../../barre-fidele";
+import { changerAnniversaire } from "../actions";
 import { enregistrerPreferences } from "./actions";
 import { ActiverNotifications } from "./activer-notifications";
 
 // Lot 24 · Les réglages du fidèle (l'engrenage de « Moi », planche « reglages ») : pour l'instant les groupes
 // « Notifications » (V06-18 : cet appareil, les types, les heures calmes) et « Aide » (installer l'application, V06-19).
+// V06-26 · « Confidentialité et données » : qui voit mon anniversaire, télécharger mes données, supprimer mon compte ;
+//   « Langue » : le français seulement au pilote (l'anglais et l'espagnol en 2027). Pas de thème sombre (charte).
 // Les autres groupes de la planche (compte, confidentialité, langue, église) arrivent avec V06-26 (lot 26).
 // Le formulaire marche sans JavaScript ; seul « Recevoir sur ce téléphone » en a besoin (permission du navigateur).
 export async function generateMetadata(): Promise<Metadata> {
@@ -63,6 +66,21 @@ export default async function ReglagesPage() {
     technique: t("preferences.erreur"),
     enCours: t("preferences.enCours"),
   };
+  const messagesAnniversaire = {
+    succes: t("donnees.anniversaire.fait"),
+    formulaire: t("donnees.anniversaire.erreur"),
+    refus: t("donnees.anniversaire.erreur"),
+    deja: t("donnees.anniversaire.erreur"),
+    lie: t("donnees.anniversaire.erreur"),
+    technique: t("donnees.anniversaire.erreur"),
+    enCours: t("preferences.enCours"),
+  };
+  const { data: moi } = await supabase
+    .from("persons")
+    .select("birthday_visibility")
+    .eq("id", person.id)
+    .maybeSingle();
+  const anniversaire = moi?.birthday_visibility ?? "leaders";
   const ligne =
     "flex min-h-14 items-center gap-3 px-4 py-2.5 focus-within:ring-2 focus-within:ring-ring";
   const caseACocher = "size-6 shrink-0 accent-primary";
@@ -192,6 +210,86 @@ export default async function ReglagesPage() {
           </FormulaireAdmin>
           <p className="text-meta text-muted-foreground">{t("notes.avis")}</p>
           <p className="text-meta text-muted-foreground">{t("notes.iphone")}</p>
+        </section>
+
+        <section aria-labelledby="reglages-donnees" className="flex flex-col gap-2.5">
+          <h2 id="reglages-donnees" className="text-meta font-bold text-muted-foreground uppercase">
+            {t("donnees.titre")}
+          </h2>
+          <FormulaireAdmin
+            action={changerAnniversaire}
+            bouton={t("donnees.anniversaire.enregistrer")}
+            variant="outline"
+            reinitialiser={false}
+            messages={messagesAnniversaire}
+          >
+            <label className="flex flex-col gap-1.5 rounded-card border border-border bg-card p-4 text-item font-semibold text-foreground">
+              {t("donnees.anniversaire.titre")}
+              <select
+                name="visibility"
+                defaultValue={anniversaire}
+                className="h-button rounded-lg border border-input bg-card px-3 text-copy font-normal"
+              >
+                <option value="leaders">{t("donnees.anniversaire.leaders")}</option>
+                <option value="nobody">{t("donnees.anniversaire.nobody")}</option>
+              </select>
+              <span className="text-small font-normal text-muted-foreground">
+                {t("donnees.anniversaire.aide")}
+              </span>
+            </label>
+          </FormulaireAdmin>
+          <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+            <Link
+              href="/moi/donnees"
+              className="flex min-h-14 items-center gap-3 px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
+              >
+                <Icon name="download" className="size-5" />
+              </span>
+              <span className="flex-1 text-item font-semibold text-foreground">
+                {t("donnees.telecharger")}
+              </span>
+              <Icon name="chevron-right" className="size-5 text-muted-foreground" />
+            </Link>
+            <Link
+              href="/moi/supprimer"
+              className="flex min-h-14 items-center gap-3 px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive"
+              >
+                <Icon name="trash" className="size-5" />
+              </span>
+              <span className="flex-1 text-item font-semibold text-destructive">
+                {t("donnees.supprimer")}
+              </span>
+              <Icon name="chevron-right" className="size-5 text-muted-foreground" />
+            </Link>
+          </div>
+        </section>
+
+        <section aria-labelledby="reglages-langue" className="flex flex-col gap-2.5">
+          <h2 id="reglages-langue" className="text-meta font-bold text-muted-foreground uppercase">
+            {t("langue.titre")}
+          </h2>
+          <div className="flex min-h-14 items-center gap-3 rounded-card border border-border bg-card px-4 py-2.5">
+            <span
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
+            >
+              <Icon name="globe" className="size-5" />
+            </span>
+            <span className="flex flex-1 flex-col">
+              <span className="text-item font-semibold text-foreground">
+                {t("langue.francais")}
+              </span>
+              <span className="text-small text-muted-foreground">{t("langue.aide")}</span>
+            </span>
+          </div>
         </section>
 
         <section aria-labelledby="reglages-aide" className="flex flex-col gap-2.5">
