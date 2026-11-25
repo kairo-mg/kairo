@@ -207,3 +207,16 @@ it("V06-11 : « Lancer le direct » pour l'équipe média, le pasteur et le supe
   expect(direct({ ...base, roles: ["media"], modules: [] })).toBe(false);
   expect(direct({ ...base, roles: ["welcome", "tribe_leader", "treasurer"] })).toBe(false);
 });
+
+it("V07-01 : « Dons » pour le trésorier, le pasteur et le super admin, module Dons actif seulement", () => {
+  const dons = (value: Parameters<typeof adminMenu>[0]) =>
+    adminMenu(value)
+      .flatMap((group) => group.items)
+      .some((item) => item.href === "/admin/dons");
+  const base = { isSuperAdmin: false, isPrincipalPastor: false, modules: ["donations"] };
+  expect(dons({ ...base, roles: ["treasurer"] })).toBe(true);
+  expect(dons({ ...base, roles: ["pastor"] })).toBe(true);
+  expect(dons({ ...base, isSuperAdmin: true, roles: [] })).toBe(true);
+  expect(dons({ ...base, roles: ["treasurer"], modules: [] })).toBe(false);
+  expect(dons({ ...base, roles: ["welcome", "media", "tribe_leader", "dept_leader"] })).toBe(false);
+});
