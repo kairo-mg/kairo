@@ -1,5 +1,6 @@
 import type { Programme } from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
+import { fuseauDuFidele } from "./fidele";
 
 // Lot 23 · Les programmes d'un fidèle (V06-14, V06-15) : ceux de toute l'église et ceux de SES groupes (tribu,
 // départements). La RLS des cultes (can_read_service) protège déjà les données ; ce filtre retire en plus ce qu'un
@@ -7,10 +8,9 @@ import type { SessionClient } from "@kairo/db";
 
 export type ProgrammeAffiche = Programme & { groupe: string | null };
 
-// Le fuseau de l'église (verse_of_the_day le rend avec le verset, comme pour l'accueil) ; UTC à défaut
+// Le fuseau de l'église du fidèle (fuseauDuFidele : my_member_card, toujours rendu, même sans verset du jour)
 export async function fuseauDeLEglise(supabase: SessionClient, eglise: string): Promise<string> {
-  const { data } = await supabase.rpc("verse_of_the_day", { p_church: eglise });
-  return data?.[0]?.timezone ?? "UTC";
+  return (await fuseauDuFidele(supabase, eglise)).timeZone;
 }
 
 export async function programmesDuFidele(

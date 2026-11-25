@@ -7,7 +7,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
-import { egliseDuFidele } from "../../../lib/fidele";
+import { egliseDuFidele, FUSEAU_DE_REPLI } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
 import { changerCourriels } from "./actions";
@@ -60,6 +60,8 @@ export default async function MoiPage({
     supabase ? supabase.rpc("my_absence_churches", { p_community: community.id }) : rien,
   ]);
   const carte = cartes?.[0] ?? null;
+  // Le fuseau de l'église pour les dates des onglets : celui de la carte (my_member_card), sans lecture de plus
+  const fuseau = carte?.timezone ?? FUSEAU_DE_REPLI;
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
   const messages = {
     succes: tc("fait"),
@@ -155,8 +157,8 @@ export default async function MoiPage({
               ))}
             </nav>
             {onglet === "parcours" && <OngletParcours eglise={eglise} />}
-            {onglet === "enregistres" && <OngletEnregistres eglise={eglise} />}
-            {onglet === "fiche" && <OngletFiche eglise={eglise} />}
+            {onglet === "enregistres" && <OngletEnregistres eglise={eglise} fuseau={fuseau} />}
+            {onglet === "fiche" && <OngletFiche eglise={eglise} fuseau={fuseau} />}
           </>
         )}
         {!!absenceChurches?.length && (

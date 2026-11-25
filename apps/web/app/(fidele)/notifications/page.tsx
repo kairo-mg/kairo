@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
+import { FUSEAU_DE_REPLI, fuseauDeLEgliseDuFidele } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
 import { marquerLue, toutMarquerLu } from "./actions";
@@ -34,9 +35,13 @@ export default async function NotificationsPage() {
     getFormatter(),
     getServerSupabase(),
   ]);
-  const { data } = supabase
-    ? await supabase.rpc("my_notifications", { p_community: community.id })
-    : { data: [] };
+  // Les notifications et le fuseau de SON église (pour la date) en même temps
+  const [{ data }, { timeZone }] = supabase
+    ? await Promise.all([
+        supabase.rpc("my_notifications", { p_community: community.id }),
+        fuseauDeLEgliseDuFidele(supabase, person.id),
+      ])
+    : [{ data: [] }, { timeZone: FUSEAU_DE_REPLI }];
   const notifications = data ?? [];
   const nonLues = notifications.filter((n) => n.read_at === null).length;
   const messages = {
@@ -128,7 +133,10 @@ export default async function NotificationsPage() {
                     )}
                     {t("source", {
                       type,
-                      date: format.dateTime(new Date(n.created_at), { dateStyle: "long" }),
+                      date: format.dateTime(new Date(n.created_at), {
+                        dateStyle: "long",
+                        timeZone,
+                      }),
                     })}
                   </span>
                   <p

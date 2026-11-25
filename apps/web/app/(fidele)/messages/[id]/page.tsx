@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
+import { FUSEAU_DE_REPLI, fuseauDuFidele } from "../../../../lib/fidele";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { BoutonEnregistrer } from "../../enregistrer";
 import { MarquerLu } from "../marquer-lu";
@@ -40,10 +41,14 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
   const m = data?.[0];
   // Un message qui n'est pas destiné à la personne n'existe pas pour elle
   if (m === undefined) notFound();
-  // V06-25 · « Enregistrer » ce message (Moi › Enregistrés)
-  const { data: enregistres } = supabase
-    ? await supabase.rpc("my_saved_items", { p_church: m.church_id })
-    : { data: [] };
+  // V06-25 · « Enregistrer » ce message (Moi › Enregistrés) ; en même temps, le fuseau de l'église du message (celle de
+  // la personne : my_messages ne rend que ses messages), pour la date et l'heure d'envoi
+  const [{ data: enregistres }, { timeZone }] = supabase
+    ? await Promise.all([
+        supabase.rpc("my_saved_items", { p_church: m.church_id }),
+        fuseauDuFidele(supabase, m.church_id),
+      ])
+    : [{ data: [] }, { timeZone: FUSEAU_DE_REPLI }];
   const enregistre = (enregistres ?? []).find((e) => e.message_id === m.id)?.id ?? null;
   const te = await getTranslations("fidele.moi.enregistres");
 
@@ -64,7 +69,11 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
           <PucePublic type={m.target_type} nom={m.target_name} />
           <h1 className="text-display font-extrabold break-words text-foreground">{m.title}</h1>
           <p className="text-small text-muted-foreground">
-            {format.dateTime(new Date(m.sent_at), { dateStyle: "full", timeStyle: "short" })}
+            {format.dateTime(new Date(m.sent_at), {
+              dateStyle: "full",
+              timeStyle: "short",
+              timeZone,
+            })}
           </p>
           <div className="flex flex-col gap-3 text-item text-foreground">
             {messageParagraphs(m.body).map((p, i) => (

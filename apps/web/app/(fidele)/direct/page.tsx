@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
-import { egliseDuFidele } from "../../../lib/fidele";
+import { egliseDuFidele, fuseauDuFidele } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { BoutonPartager } from "../partager";
 
@@ -37,7 +37,7 @@ export default async function DirectPage() {
   if (supabase === null || eglise === null) notFound();
   const { data: actif } = await supabase.rpc("has_module", { p_church: eglise, p_key: "live" });
   if (!actif) notFound();
-  const [{ data: plateformes }, { data: seances }, { data: fuseau }] = await Promise.all([
+  const [{ data: plateformes }, { data: seances }, { timeZone, nomEglise }] = await Promise.all([
     supabase
       .from("live_platforms")
       .select("id,name,url")
@@ -46,14 +46,13 @@ export default async function DirectPage() {
       .order("position")
       .order("name"),
     supabase.rpc("current_live_session", { p_church: eglise }),
-    // Le fuseau de l'église (comme l'accueil), pour l'heure du début du direct
-    supabase.rpc("verse_of_the_day", { p_church: eglise }),
+    // Le fuseau et le nom de SON église : l'heure du début du direct, le texte du partage
+    fuseauDuFidele(supabase, eglise),
   ]);
   const seance = seances?.[0] ?? null;
   const lienEnDirect = seance
     ? (plateformes ?? []).find((p) => seance.platform_ids.includes(p.id))?.url
     : undefined;
-  const timeZone = fuseau?.[0]?.timezone ?? undefined;
 
   return (
     <>
@@ -91,7 +90,7 @@ export default async function DirectPage() {
             </p>
             {lienEnDirect && (
               <BoutonPartager
-                texte={t("partageTexte", { eglise: community.name })}
+                texte={t("partageTexte", { eglise: nomEglise ?? community.name })}
                 url={lienEnDirect}
                 libelle={t("partager")}
                 avecTexte

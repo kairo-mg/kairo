@@ -7,7 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { programmesDuFidele } from "../../lib/agenda";
 import { getCurrentPerson } from "../../lib/auth";
 import { getCurrentCommunity } from "../../lib/community";
-import { egliseDuFidele, tailleDuBonjour } from "../../lib/fidele";
+import { egliseDuFidele, FUSEAU_DE_REPLI, fuseauDuFidele, tailleDuBonjour } from "../../lib/fidele";
 import { getServerSupabase } from "../../lib/supabase/server";
 import { BoutonEnregistrer } from "./enregistrer";
 import { BoutonPartager } from "./partager";
@@ -62,6 +62,7 @@ export default async function HomePage() {
     { data: recus },
     { data: agendaActif },
     { data: enregistres },
+    { timeZone },
   ] = await Promise.all([
     supabase && eglise ? supabase.rpc("verse_of_the_day", { p_church: eglise }) : rien,
     // V06-04 · Le nombre de notifications non lues, pour la cloche
@@ -75,13 +76,16 @@ export default async function HomePage() {
     supabase && eglise ? supabase.rpc("has_module", { p_church: eglise, p_key: "agenda" }) : rien,
     // V06-25 · Ce qui est déjà enregistré (le verset du jour, le prochain programme)
     supabase && eglise ? supabase.rpc("my_saved_items", { p_church: eglise }) : rien,
+    // Le fuseau de SON église (my_member_card : rendu même sans verset du jour), pour la date, les heures, les jours
+    supabase && eglise
+      ? fuseauDuFidele(supabase, eglise)
+      : Promise.resolve({ timeZone: FUSEAU_DE_REPLI }),
   ]);
   const verset = versets?.[0] ?? null;
   const nonLues = (notifications ?? []).filter((n) => n.read_at === null).length;
   const serie = series?.[0] ?? null;
   const seance = seances?.[0] ?? null;
   const annonces = (recus ?? []).filter((m) => m.church_id === eglise).slice(0, 3);
-  const timeZone = verset?.timezone ?? "UTC";
   // Ce qui dépend des premières lectures, encore en parallèle : les plateformes du direct, le prochain programme
   // (V06-15, 60 jours au plus)
   const [{ data: plateformesEnDirect }, programmes] = await Promise.all([
@@ -128,7 +132,7 @@ export default async function HomePage() {
     weekday: "long",
     day: "numeric",
     month: "long",
-    timeZone: verset?.timezone ?? undefined,
+    timeZone,
   });
 
   return (
@@ -359,7 +363,7 @@ export default async function HomePage() {
                         weekday: "long",
                         day: "numeric",
                         month: "long",
-                        timeZone: verset?.timezone ?? undefined,
+                        timeZone,
                       })}
                     </span>
                   </Link>

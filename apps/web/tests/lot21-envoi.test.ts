@@ -2,18 +2,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // V06-06, V06-07 · Le compteur, l'envoi, la file des courriels et le désabonnement en un clic : entrées revalidées
 // (règle 4), la base décide, la clé secrète ne sert qu'à la file, jamais une adresse ni un jeton dans le journal.
-const { getServerSupabase, verifierAccesAdmin, createAdminClient, after, headers } = vi.hoisted(
-  () => ({
-    getServerSupabase: vi.fn(),
-    verifierAccesAdmin: vi.fn(),
-    createAdminClient: vi.fn(),
-    after: vi.fn(),
-    headers: vi.fn(),
-  }),
-);
+const {
+  getServerSupabase,
+  verifierAccesAdmin,
+  createAdminClient,
+  after,
+  headers,
+  getCurrentCommunity,
+} = vi.hoisted(() => ({
+  getServerSupabase: vi.fn(),
+  verifierAccesAdmin: vi.fn(),
+  createAdminClient: vi.fn(),
+  after: vi.fn(),
+  headers: vi.fn(),
+  getCurrentCommunity: vi.fn(),
+}));
 vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/admin/acces", () => ({ verifierAccesAdmin }));
 vi.mock("../lib/supabase/admin", () => ({ createAdminClient }));
+vi.mock("../lib/community", () => ({ getCurrentCommunity }));
 vi.mock("next/server", () => ({ after }));
 vi.mock("next/headers", () => ({ headers }));
 vi.mock("next-intl/server", () => ({
@@ -30,6 +37,7 @@ import { POST } from "../app/api/desabonnement/route";
 import { courrielAnnonce } from "../lib/courriels/annonce";
 import { sendEmails } from "../lib/email";
 import { traiterFileCourriels } from "../lib/messages/file-courriels";
+import { CELLULE_FILE_PUSH } from "../lib/push/lancer";
 
 const EGLISE = "0c000000-0000-4000-8000-000000000001";
 const MESSAGE = "a2300000-0000-4000-8000-000000000001";
@@ -50,6 +58,7 @@ beforeEach(() => {
   getServerSupabase.mockResolvedValue({ rpc });
   verifierAccesAdmin.mockResolvedValue({ ok: true, eglise: { id: EGLISE } });
   headers.mockResolvedValue(new Headers({ host: "vdh.localhost:3000" }));
+  getCurrentCommunity.mockResolvedValue({ cell: "ca-central" });
   rpc.mockResolvedValue({ data: null, error: null });
 });
 
@@ -121,6 +130,19 @@ describe("l'envoi (V06-07)", () => {
     });
     // Deux files après la réponse : les notifications poussées (V06-18) et les courriels
     expect(after).toHaveBeenCalledTimes(2);
+  });
+  it("la file des courriels part de la cellule de la communauté, jamais d'une région écrite en dur", async () => {
+    // Une cellule fictive, distincte de celle de la file des notifications : on voit d'où vient chaque client
+    getCurrentCommunity.mockResolvedValue({ cell: "cellule-de-test" });
+    createAdminClient.mockReturnValue({
+      rpc: vi.fn().mockResolvedValue({ data: [], error: null }),
+    });
+    rpc.mockResolvedValue({ data: 47, error: null });
+    await envoyerMessage(PRET, form(saisie));
+    for (const [rappel] of after.mock.calls as [() => Promise<void>][]) await rappel();
+    expect(createAdminClient).toHaveBeenCalledWith("cellule-de-test");
+    expect(createAdminClient).toHaveBeenCalledWith(CELLULE_FILE_PUSH);
+    expect(createAdminClient).toHaveBeenCalledTimes(2);
   });
   it("un refus de la base : pas de file", async () => {
     rpc.mockResolvedValue({ data: null, error: { code: "42501", message: "refus" } });

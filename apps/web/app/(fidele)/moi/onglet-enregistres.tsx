@@ -8,7 +8,8 @@ import { BoutonEnregistrer } from "../enregistrer";
 // a gardés, du plus récent au plus ancien. Un message retiré ou un programme qui ne la concerne plus n'apparaît plus.
 const ICONE = { verse: "bookmark", message: "megaphone", service: "calendar" } as const;
 
-export async function OngletEnregistres({ eglise }: { eglise: string }) {
+// fuseau : celui de l'église (la carte de membre, déjà lue par la page « Moi »)
+export async function OngletEnregistres({ eglise, fuseau }: { eglise: string; fuseau: string }) {
   const [t, format, supabase] = await Promise.all([
     getTranslations("fidele.moi.enregistres"),
     getFormatter(),
@@ -27,7 +28,12 @@ export async function OngletEnregistres({ eglise }: { eglise: string }) {
         const lien =
           kind === "message" ? `/messages/${e.message_id}` : kind === "service" ? "/agenda" : null;
         const quand = e.at
-          ? format.dateTime(new Date(e.at), { weekday: "long", day: "numeric", month: "long" })
+          ? format.dateTime(new Date(e.at), {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              timeZone: fuseau,
+            })
           : null;
         return (
           <article

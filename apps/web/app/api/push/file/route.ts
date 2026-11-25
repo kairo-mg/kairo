@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { journaliser, journaliserException } from "../../../../lib/journal";
 import { traiterFilePush } from "../../../../lib/push/file";
+import { CELLULE_FILE_PUSH } from "../../../../lib/push/lancer";
 import { createAdminClient } from "../../../../lib/supabase/admin";
 
 // V06-18 · Le réveil de la file des notifications poussées : la base l'appelle toutes les deux minutes (pg_cron et
@@ -26,8 +27,8 @@ export async function POST(request: Request) {
     return new Response(null, { status: 401 });
   }
   try {
-    // Au pilote, une seule cellule a sa clé secrète (ca-central), comme la file des courriels
-    const resultat = await traiterFilePush(createAdminClient("ca-central"));
+    // Une seule cellule au pilote (CELLULE_FILE_PUSH) ; à boucler sur les cellules en 2027
+    const resultat = await traiterFilePush(createAdminClient(CELLULE_FILE_PUSH));
     return Response.json(resultat);
   } catch (erreur) {
     journaliserException("push.reveil_impossible", erreur, "traiterFilePush");

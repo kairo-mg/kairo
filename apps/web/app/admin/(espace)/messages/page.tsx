@@ -147,7 +147,10 @@ export default async function MessagesPage() {
                   <p className="line-clamp-2 text-small text-muted-foreground">{m.body}</p>
                   <p className="text-small text-muted-foreground">
                     {t("etat", {
-                      date: format.dateTime(new Date(m.sent_at), { dateStyle: "long" }),
+                      date: format.dateTime(new Date(m.sent_at), {
+                        dateStyle: "long",
+                        timeZone: acces.eglise.timezone,
+                      }),
                       total: m.recipients,
                       courriels: m.emails_sent,
                     })}
