@@ -32,7 +32,8 @@ export type AdminMenuLabel =
   | "sensitiveAccess"
   | "sensitiveNotes"
   | "dons"
-  | "exports";
+  | "exports"
+  | "import";
 // count : le compteur à côté de l'élément (V07-10 : « À faire cette semaine » sur le tableau de bord), absent si 0
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName; count?: number };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
@@ -134,6 +135,8 @@ export function adminMenu(church: {
     });
   if (church.isSuperAdmin) {
     administration.push({ href: "/admin/invitations", label: "invitations", icon: "mail" });
+    // V08-13 : la simulation de l'import des membres
+    administration.push({ href: "/admin/import", label: "import", icon: "upload" });
   }
   // V05-08 : les statuts et le parcours vers membre, pour le pasteur et le super admin
   if (church.isSuperAdmin || roles.includes("pastor")) {

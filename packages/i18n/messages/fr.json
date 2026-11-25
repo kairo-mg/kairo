@@ -812,7 +812,8 @@
       "direct": "Lancer le direct",
       "dons": "Dons",
       "exports": "Exports",
-      "aFaireCompteur": "{count, plural, one {# action à faire cette semaine} other {# actions à faire cette semaine}}"
+      "aFaireCompteur": "{count, plural, one {# action à faire cette semaine} other {# actions à faire cette semaine}}",
+      "import": "Importer des membres"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -2000,6 +2001,54 @@
         "legende": "Trait plein : cette année. Pointillés : la même semaine l'an passé. Une semaine sans culte n'a pas de point.",
         "legendeBarres": "Barres : cette année. Trait : le même mois l'an passé."
       }
+    },
+    "import": {
+      "title": "Importer des membres",
+      "intro": "Déposez le fichier Excel des membres de l'église pour vérifier qu'il est prêt. C'est une simulation : rien n'est enregistré. L'import réel se fera au lancement, avec l'accord des personnes.",
+      "colonnes": "Colonnes reconnues (première ligne) : Prénom, Nom, Courriel, Téléphone, Date de naissance, Sexe, Statut, Tribu, Date d'arrivée. Prénom et Nom sont obligatoires, ainsi qu'un courriel ou un téléphone (sauf pour un enfant).",
+      "fichier": "Fichier Excel (.xlsx)",
+      "aide": "2 Mo et 2 000 lignes au plus.",
+      "bouton": "Simuler l'import",
+      "enCours": "Lecture du fichier…",
+      "erreurs": {
+        "refus": "Seul le super admin de l'église peut simuler un import.",
+        "fichier": "Choisissez un fichier .xlsx de 2 Mo au plus.",
+        "illisible": "Ce fichier ne se lit pas comme un classeur Excel.",
+        "technique": "La simulation n'a pas pu se faire. Réessayez."
+      },
+      "resume": "{total} lignes lues : {pretes} prêtes, {rejetees} rejetées.",
+      "pretes": "Prêtes",
+      "rejetees": "Lignes rejetées",
+      "statuts": {
+        "visitor": "Visiteurs",
+        "newcomer": "Nouveaux venus",
+        "assembly": "Assemblée",
+        "member": "Membres",
+        "child": "Enfants"
+      },
+      "statutCompte": "{statut} · {n}",
+      "colonnesIgnorees": "Colonnes ignorées : {colonnes}",
+      "colonnesManquantes": "Il manque la colonne Prénom ou Nom : aucune ligne ne peut être lue.",
+      "ligne": "Ligne",
+      "raison": "Raison",
+      "raisons": {
+        "prenom": "prénom manquant",
+        "nom": "nom manquant",
+        "courriel": "courriel invalide",
+        "telephone": "téléphone invalide",
+        "naissance": "date de naissance invalide",
+        "sexe": "sexe inconnu (F ou H)",
+        "statut": "statut inconnu",
+        "tribu": "nom de tribu trop long",
+        "arrivee": "date d'arrivée invalide",
+        "contact": "ni courriel ni téléphone",
+        "tribuInconnue": "tribu inconnue de l'église",
+        "dejaInscrit": "courriel déjà inscrit"
+      },
+      "doublonDe": "doublon de la ligne {ligne}",
+      "rienEcrit": "Simulation : rien n'a été enregistré.",
+      "plusDe": "Seules les 200 premières lignes rejetées sont montrées.",
+      "separateur": " · "
     }
   }
 }

@@ -289,3 +289,16 @@ export {
   type Periode,
 } from "./tableau";
 export { abscisse, maximumRond, ordonnee, segments, type Cadre } from "./graphique";
+export {
+  IMPORT_MAX_LIGNES,
+  IMPORT_MAX_OCTETS,
+  dateCivileImport,
+  fichierImportSchema,
+  ligneImportSchema,
+  normaliserTitre,
+  reconnaitreColonnes,
+  simulerImport,
+  type ColonneImport,
+  type LigneImport,
+  type RapportImport,
+} from "./import-membres";
