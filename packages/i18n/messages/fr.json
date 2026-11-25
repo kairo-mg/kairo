@@ -1920,6 +1920,43 @@
           "left": "Parti"
         }
       }
+    },
+    "tableau": {
+      "titre": "Tableau de bord",
+      "dernierCulte": "Dernier culte : {date} · {titre}",
+      "aucunCulte": "Aucun culte pour l'instant.",
+      "periode": "Période",
+      "periodes": {
+        "month": "Mois",
+        "quarter": "Trimestre",
+        "year": "Année"
+      },
+      "exporter": "Exporter en Excel",
+      "filtres": "Filtres",
+      "tribu": "Tribu",
+      "toutesTribus": "Toutes les tribus",
+      "type": "Type de culte",
+      "tousCultes": "Tous les cultes",
+      "appliquer": "Appliquer",
+      "indicateurs": "Indicateurs clés",
+      "presents": "Présents au dernier culte",
+      "ecartMoyenne": "{ecart} par rapport à la moyenne",
+      "dont": "dont {visiteurs, plural, =0 {aucun visiteur} one {# visiteur} other {# visiteurs}} et {enfants, plural, =0 {aucun enfant} one {# enfant} other {# enfants}}",
+      "moyenne4": "Moyenne des 4 derniers cultes",
+      "moyennePeriode": "{periode} : {moyenne} en moyenne",
+      "nouveaux": "Nouveaux venus sur la période",
+      "ecartPrecedente": "{ecart} par rapport à la période précédente",
+      "dons": "Dons de la période",
+      "categories": "{count, plural, =0 {aucune catégorie} one {# catégorie} other {# catégories}}",
+      "aSuivre": "Fidèles à suivre",
+      "aAppeler": "{count, plural, =0 {personne à appeler} one {# à appeler} other {# à appeler}}",
+      "parTribu": "Présence par tribu au dernier culte",
+      "aucuneTribu": "Aucune tribu pour l'instant.",
+      "surMembres": "{presents} / {membres}",
+      "donsParCategorie": "Dons par catégorie",
+      "voirRegistre": "Voir le registre",
+      "aucunDon": "Aucun don sur cette période.",
+      "sansDonnee": "–"
     }
   }
 }

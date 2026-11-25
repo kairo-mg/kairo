@@ -1415,6 +1415,16 @@ isOneToOne: false
 "current_person_id":
 { Args: { "p_community": string }; Returns: string
                            },
+"dashboard_kpis":
+{ Args: { "p_as_of"?: string,"p_church": string,"p_period"?: string,"p_service_type"?: string,"p_tribe"?: string }; Returns: {
+              "avg_last_4": number,"currency": string,"donation_categories": number,"donations_cents": number,"last_children": number,"last_present": number,"last_service_at": string,"last_service_title": string,"last_visitors": number,"newcomers": number,"period_avg": number,"period_from": string,"period_to": string,"previous_avg": number,"previous_newcomers": number,"to_call": number,"to_follow": number
+            }[]
+                           },
+"dashboard_tribes":
+{ Args: { "p_as_of"?: string,"p_church": string,"p_service_type"?: string }; Returns: {
+              "members": number,"present": number,"tribe_id": string,"tribe_name": string
+            }[]
+                           },
 "decide_department_request":
 { Args: { "p_accept": boolean,"p_request": string }; Returns: undefined
                            },

@@ -25,7 +25,10 @@ test("pasteur : barre du haut, menu, élément actif ; pas d'« Invitations » (
     "Tableau de bord",
   );
   if (info.project.name === "desktop" || info.project.name === "tablette") {
-    await expect(page).toHaveScreenshot("admin-gabarit-vdh.png");
+    await expect(page).toHaveScreenshot("admin-gabarit-vdh.png", {
+      // Le gabarit seulement : le contenu (le tableau de bord, lot 30) dépend des autres tests en parallèle
+      mask: [page.getByRole("main")],
+    });
   }
 });
 
@@ -64,7 +67,10 @@ test("« garder le menu ouvert » : mémorisé après un rechargement, puis repl
   await expect(menu).toHaveAttribute("data-open", "");
   await expect(menu.getByText("Tableau de bord")).toBeVisible();
   if (info.project.name === "desktop") {
-    await expect(page).toHaveScreenshot("admin-gabarit-menu-ouvert.png");
+    await expect(page).toHaveScreenshot("admin-gabarit-menu-ouvert.png", {
+      // Le gabarit seulement : le contenu (le tableau de bord, lot 30) dépend des autres tests en parallèle
+      mask: [page.getByRole("main")],
+    });
   }
 
   await menu.getByRole("button", { name: "Replier le menu" }).click();
@@ -111,7 +117,10 @@ test("deux églises : choisir l'église active ; le menu, les invitations et le 
   await expect(choix.locator("option:checked")).toHaveText("Vases d'honneur Montréal");
   await expect(menu.getByRole("link", { name: "Invitations" })).toBeVisible();
   if (info.project.name === "desktop" || info.project.name === "tablette") {
-    await expect(page).toHaveScreenshot("admin-gabarit-deux-eglises.png");
+    await expect(page).toHaveScreenshot("admin-gabarit-deux-eglises.png", {
+      // Le gabarit seulement : le contenu (le tableau de bord, lot 30) dépend des autres tests en parallèle
+      mask: [page.getByRole("main")],
+    });
   }
 
   // Choisir une option ne change rien tant qu'on n'a pas appuyé sur « Changer » (WCAG 3.2.2)
