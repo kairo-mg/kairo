@@ -40,7 +40,8 @@
       "erreurLien": "Ce lien de connexion n'est plus valable. Demandez un nouveau code.",
       "erreurTechnique": "Nous n'avons pas pu vous connecter pour le moment. Réessayez dans quelques instants.",
       "continuer": "Connexion réussie. Continuer vers l'accueil",
-      "erreurBloque": "Trop d'essais. Attendez 15 minutes, puis demandez un nouveau code."
+      "erreurBloque": "Trop d'essais. Attendez 15 minutes, puis demandez un nouveau code.",
+      "compteSupprime": "Votre compte a été supprimé. Un courriel de confirmation vous a été envoyé. Merci d'avoir fait partie de {eglise}."
     },
     "courrielConnexion": {
       "sujet": "Votre code de connexion · {eglise}",
@@ -323,6 +324,98 @@
           "transferred": "Transféré",
           "left": "Parti"
         }
+      },
+      "onglets": {
+        "titre": "Mon espace",
+        "parcours": "Parcours",
+        "enregistres": "Enregistrés",
+        "fiche": "Fiche"
+      },
+      "parcours": {
+        "indisponible": "Votre parcours sera disponible dès que les présences de votre église seront ouvertes.",
+        "enBref": "{mois} en bref",
+        "dimanches": "{count, plural, =0 {aucun dimanche passé} one {# dimanche} other {# dimanches}}",
+        "presences": "présences",
+        "surDimanches": "{n}/{total}",
+        "semaines": "{count, plural, one {semaine de suite} other {semaines de suite}}",
+        "versets": "{count, plural, one {verset gardé} other {versets gardés}}",
+        "dernieres": "Présence sur les 12 dernières semaines",
+        "semaine": "Semaine du {date} : {etat}",
+        "etat": {
+          "present": "présent",
+          "pending": "semaine en cours",
+          "excused": "absence signalée ou pause",
+          "none": "aucun culte",
+          "absent": "pas de présence"
+        },
+        "protegee": "Une absence signalée ou une présence dans une autre église de la communauté ne coupe pas la suite.",
+        "prochaine": "Prochaine étape",
+        "voir": "Voir",
+        "etape": {
+          "integration": {
+            "titre": "Suivre le parcours d'intégration",
+            "texte": "Parlez-en à l'accueil : il vous indiquera la prochaine session."
+          },
+          "baptism": {
+            "titre": "Se faire baptiser",
+            "texte": "Votre pasteur vous accompagnera dans cette étape."
+          },
+          "commitment": {
+            "titre": "Prendre l'engagement de membre",
+            "texte": "Votre pasteur vous présentera cet engagement."
+          },
+          "tribe": {
+            "titre": "Rejoindre une tribu",
+            "texte": "Parlez-en à l'accueil : une tribu vous accueillera."
+          },
+          "department": {
+            "titre": "Rejoindre un département",
+            "texte": "Servir avec d'autres : choisissez un département dans « Mon église »."
+          }
+        },
+        "prive": "Votre parcours est privé : vous seul le voyez."
+      },
+      "enregistres": {
+        "titre": "Enregistrés",
+        "vide": "Rien d'enregistré pour l'instant.",
+        "aide": "Enregistrez un verset, une annonce ou un programme pour le retrouver ici.",
+        "enregistrer": "Enregistrer",
+        "enregistre": "Enregistré",
+        "retirer": "Retirer",
+        "erreur": "Réessayez.",
+        "type": {
+          "verse": "Verset",
+          "message": "Annonce",
+          "service": "Programme"
+        }
+      },
+      "fiche": {
+        "titre": "Ma fiche",
+        "tribu": "Tribu",
+        "departements": "Départements",
+        "courriel": "Courriel",
+        "aucune": "Aucune",
+        "aucun": "Aucun",
+        "nonRenseigne": "Non renseigné",
+        "courrielAide": "Votre courriel sert à vous connecter : pour le changer, adressez-vous à l'accueil.",
+        "modifier": "Modifier mes informations",
+        "prenom": "Prénom",
+        "nom": "Nom",
+        "sexe": "Sexe",
+        "nonPrecise": "Non précisé",
+        "femme": "Femme",
+        "homme": "Homme",
+        "naissance": "Date de naissance",
+        "telephone": "Téléphone",
+        "enregistrer": "Enregistrer ma fiche",
+        "fait": "Votre fiche est enregistrée.",
+        "erreurFormulaire": "Vérifiez les champs : prénom et nom obligatoires, téléphone et date valides.",
+        "erreur": "La fiche n'a pas pu être enregistrée. Réessayez.",
+        "enCours": "Enregistrement…",
+        "eglises": "Mes églises",
+        "origine": "Église d'origine · {statut} depuis {date}",
+        "autre": "{statut} depuis {date}",
+        "versReglages": "Télécharger mes données ou supprimer mon compte : dans les Réglages"
       }
     },
     "notifications": {
@@ -484,6 +577,25 @@
       "notes": {
         "avis": "Les avis de sécurité (un accès ou un rôle sensible qui vous concerne) arrivent toujours.",
         "iphone": "Sur iPhone, les notifications demandent d'installer l'application sur l'écran d'accueil (voir Aide)."
+      },
+      "donnees": {
+        "titre": "Confidentialité et données",
+        "anniversaire": {
+          "titre": "Qui est prévenu de mon anniversaire",
+          "leaders": "Mes responsables (tribu, départements)",
+          "nobody": "Personne",
+          "aide": "Ni l'année ni votre âge ne sont jamais indiqués.",
+          "enregistrer": "Enregistrer ce choix",
+          "fait": "Votre choix est enregistré.",
+          "erreur": "Le choix n'a pas pu être enregistré. Réessayez."
+        },
+        "telecharger": "Télécharger mes données",
+        "supprimer": "Supprimer mon compte"
+      },
+      "langue": {
+        "titre": "Langue",
+        "francais": "Français",
+        "aide": "L'anglais et l'espagnol arriveront en 2027."
       }
     },
     "installer": {
@@ -574,6 +686,54 @@
         "direct": "Le direct en ligne ne compte pas : la série suit les présences pointées."
       },
       "privee": "Votre série est privée : vous seul la voyez. Il n'y a aucun classement."
+    },
+    "donnees": {
+      "titreOnglet": "Mes données · {eglise}",
+      "titre": "Mes données",
+      "retour": "Retour aux réglages",
+      "intro": "Voici ce que {eglise} conserve à votre sujet. Le fichier complet se télécharge plus bas.",
+      "resume": "En résumé",
+      "nom": "Nom",
+      "courriel": "Courriel",
+      "telephone": "Téléphone",
+      "naissance": "Date de naissance",
+      "aucun": "Aucun",
+      "appartenance": "Membre depuis le {depuis}",
+      "groupes": "Groupes",
+      "presences": "Présences",
+      "absences": "Absences signalées",
+      "messages": "Messages reçus",
+      "enregistres": "Enregistrés",
+      "appareils": "Appareils (notifications)",
+      "nombre": "{count, plural, =0 {aucune} one {#} other {#}}",
+      "exclus": "Les notes et visites pastorales ne figurent pas dans ce fichier : elles appartiennent à l'église. Vous pouvez en parler à votre pasteur.",
+      "telecharger": "Télécharger le fichier complet (JSON)"
+    },
+    "supprimer": {
+      "titreOnglet": "Supprimer mon compte · {eglise}",
+      "titre": "Supprimer mon compte",
+      "retour": "Retour aux réglages",
+      "quoi": "Ce qui va se passer",
+      "efface": "Votre nom, vos coordonnées, votre date de naissance, vos préférences, vos enregistrés et votre compte de connexion seront effacés.",
+      "reste": "Vos présences passées restent, sans votre nom, seulement pour les statistiques de l'église.",
+      "courriel": "Vous recevrez un courriel de confirmation.",
+      "definitif": "C'est définitif : votre compte ne pourra pas être restauré.",
+      "avant": "Vous pouvez d'abord garder une copie de vos données.",
+      "telechargerAvant": "Télécharger mes données",
+      "bloque": {
+        "role": "Vous avez un rôle dans l'église (responsable, accueil, pasteur…). Demandez d'abord à {eglise} de vous le retirer.",
+        "enfants": "Vous êtes responsable d'un foyer avec des enfants. Adressez-vous à l'accueil de {eglise} pour décider de leurs fiches."
+      },
+      "comprends": "Je comprends que la suppression est définitive.",
+      "confirmation": "Pour confirmer, tapez votre nom complet : {nom}",
+      "bouton": "Supprimer définitivement mon compte",
+      "annuler": "Annuler",
+      "erreur": {
+        "nom": "Cochez la case et tapez votre nom complet exactement.",
+        "role": "Vous avez encore un rôle dans l'église : demandez d'abord qu'il vous soit retiré.",
+        "enfants": "Vous êtes responsable d'un foyer avec des enfants : adressez-vous à l'accueil.",
+        "technique": "La suppression n'a pas pu se faire. Réessayez plus tard."
+      }
     }
   },
   "admin": {

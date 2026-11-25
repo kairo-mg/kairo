@@ -729,14 +729,14 @@ isOneToOne: false
                   ]
                 },"persons": {
                   Row: {
-                    "anonymized_at": string | null,"birth_date": string | null,"community_id": string,"created_at": string,"email": string | null,"first_name": string,"id": string,"last_name": string,"locale": string,"phone": string | null,"sex": string | null,"user_id": string | null
+                    "anonymized_at": string | null,"birth_date": string | null,"birthday_visibility": string,"community_id": string,"created_at": string,"email": string | null,"first_name": string,"id": string,"last_name": string,"locale": string,"phone": string | null,"sex": string | null,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "anonymized_at"?: string | null,"birth_date"?: string | null,"community_id": string,"created_at"?: string,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"locale"?: string,"phone"?: string | null,"sex"?: string | null,"user_id"?: string | null
+                    "anonymized_at"?: string | null,"birth_date"?: string | null,"birthday_visibility"?: string,"community_id": string,"created_at"?: string,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"locale"?: string,"phone"?: string | null,"sex"?: string | null,"user_id"?: string | null
                   }
                   Update: {
-                    "anonymized_at"?: string | null,"birth_date"?: string | null,"community_id"?: string,"created_at"?: string,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"locale"?: string,"phone"?: string | null,"sex"?: string | null,"user_id"?: string | null
+                    "anonymized_at"?: string | null,"birth_date"?: string | null,"birthday_visibility"?: string,"community_id"?: string,"created_at"?: string,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"locale"?: string,"phone"?: string | null,"sex"?: string | null,"user_id"?: string | null
                   }
                   Relationships: [
                     
@@ -817,6 +817,44 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "persons"
       referencedColumns: ["community_id","id"]
+    }
+                  ]
+                },"saved_items": {
+                  Row: {
+                    "church_id": string,"community_id": string,"created_at": string,"id": string,"kind": string,"message_id": string | null,"person_id": string,"service_id": string | null,"verse_day": number | null,"verse_locale": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"kind": string,"message_id"?: string | null,"person_id": string,"service_id"?: string | null,"verse_day"?: number | null,"verse_locale"?: string | null
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"message_id"?: string | null,"person_id"?: string,"service_id"?: string | null,"verse_day"?: number | null,"verse_locale"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "saved_items_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "saved_items_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_items_service_id_fkey"
+      columns: ["service_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_items_verse_locale_verse_day_fkey"
+      columns: ["verse_locale","verse_day"]
+isOneToOne: false
+      referencedRelation: "daily_verses"
+      referencedColumns: ["locale","day_of_year"]
     }
                   ]
                 },"sensitive_access_grants": {
@@ -1208,6 +1246,9 @@ isOneToOne: false
 "decide_role_proposal":
 { Args: { "p_confirm": boolean,"p_proposal": string }; Returns: string
                            },
+"delete_my_account":
+{ Args: { "p_community": string,"p_confirmation": string }; Returns: undefined
+                           },
 "delete_person_loi25":
 { Args: { "p_confirmation": string,"p_membership": string }; Returns: undefined
                            },
@@ -1373,9 +1414,22 @@ isOneToOne: false
               "created_for_date": string,"first_name": string,"id": string,"last_name": string,"membership_id": string,"read_at": string,"status": string,"weeks_absent": number
             }[]
                            },
+"my_account_deletion_blockers":
+{ Args: { "p_community": string }; Returns: {
+              "has_children": boolean,"has_role": boolean
+            }[]
+                           },
+"my_data_export":
+{ Args: { "p_community": string }; Returns: Json
+                           },
 "my_email_preferences":
 { Args: { "p_community": string }; Returns: {
               "church_id": string,"church_name": string,"email_announcements": boolean,"has_email": boolean
+            }[]
+                           },
+"my_journey":
+{ Args: { "p_as_of"?: string,"p_church": string }; Returns: {
+              "completed_steps": (string)[],"departments": number,"has_tribe": boolean,"last_week_ends": (string)[],"last_weeks": (string)[],"month_presences": number,"month_saved_verses": number,"month_start": string,"month_sundays": number,"requirements": Json,"status": Database["public"]['Enums']["membership_status"]
             }[]
                            },
 "my_member_card":
@@ -1396,6 +1450,16 @@ isOneToOne: false
 "my_notifications":
 { Args: { "p_community": string }; Returns: {
               "birthday_on": string,"created_at": string,"first_name": string,"id": string,"kind": string,"last_name": string,"live_platforms": (string)[],"live_session_id": string,"membership_id": string,"message_id": string,"message_title": string,"notice_action": string,"notice_role": string,"notice_scope": string,"notice_subject": string,"read_at": string,"weeks_absent": number
+            }[]
+                           },
+"my_profile":
+{ Args: { "p_church": string }; Returns: {
+              "birth_date": string,"churches": Json,"departments": (string)[],"email": string,"first_name": string,"last_name": string,"phone": string,"sex": string,"tribe": string
+            }[]
+                           },
+"my_saved_items":
+{ Args: { "p_church": string }; Returns: {
+              "at": string,"detail": string,"id": string,"kind": string,"message_id": string,"saved_at": string,"service_id": string,"title": string,"verse_day": number
             }[]
                            },
 "my_sent_messages":
@@ -1535,6 +1599,9 @@ isOneToOne: false
 "run_due_absence_jobs":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"save_item":
+{ Args: { "p_church": string,"p_kind": string,"p_message"?: string,"p_service"?: string,"p_verse_day"?: number }; Returns: string
+                           },
 "save_live_platform":
 { Args: { "p_church": string,"p_id"?: string,"p_name": string,"p_position": number,"p_url": string }; Returns: string
                            },
@@ -1589,6 +1656,9 @@ isOneToOne: false
 "set_membership_requirements":
 { Args: { "p_church": string,"p_keys": (string)[] }; Returns: undefined
                            },
+"set_my_birthday_visibility":
+{ Args: { "p_community": string,"p_visibility": string }; Returns: undefined
+                           },
 "set_my_email_announcements":
 { Args: { "p_church": string,"p_consent": boolean }; Returns: undefined
                            },
@@ -1615,11 +1685,17 @@ isOneToOne: false
 "transfer_principal_pastor":
 { Args: { "p_membership": string }; Returns: string
                            },
+"unsave_item":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "unsubscribe_email_announcements":
 { Args: { "p_token": string }; Returns: string
                            },
 "update_church_settings":
 { Args: { "p_absence_threshold": number,"p_church": string,"p_dept_join_policy": string,"p_notes_retention_years": number }; Returns: undefined
+                           },
+"update_my_profile":
+{ Args: { "p_birth_date"?: string,"p_community": string,"p_first_name": string,"p_last_name": string,"p_phone"?: string,"p_sex"?: string }; Returns: undefined
                            },
 "verse_of_the_day":
 { Args: { "p_at"?: string,"p_church": string }; Returns: {

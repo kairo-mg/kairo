@@ -10,6 +10,7 @@ import { getCurrentCommunity } from "../lib/community";
 import { egliseDuFidele, tailleDuBonjour } from "../lib/fidele";
 import { getServerSupabase } from "../lib/supabase/server";
 import { BarreFidele } from "./barre-fidele";
+import { BoutonEnregistrer } from "./enregistrer";
 import { BoutonPartager } from "./partager";
 import { PucePublic } from "./messages/puce-public";
 import { PartagerVerset } from "./verset-du-jour";
@@ -107,6 +108,23 @@ export default async function HomePage() {
         dateCivile(new Date(prochain.startsAt), timeZone),
       )
     : 0;
+  // V06-25 · Ce qui est déjà enregistré (le verset du jour, le prochain programme)
+  const { data: enregistres } =
+    supabase && eglise
+      ? await supabase.rpc("my_saved_items", { p_church: eglise })
+      : { data: null };
+  const versetEnregistre =
+    (enregistres ?? []).find((e) => e.kind === "verse" && e.verse_day === verset?.day_of_year)
+      ?.id ?? null;
+  const programmeEnregistre =
+    (enregistres ?? []).find((e) => e.kind === "service" && e.service_id === prochain?.id)?.id ??
+    null;
+  const te = await getTranslations("fidele.moi.enregistres");
+  const libellesEnregistrer = {
+    enregistrer: te("enregistrer"),
+    enregistre: te("enregistre"),
+    erreur: te("erreur"),
+  };
   const heureDe = (instant: string) =>
     format.dateTime(new Date(instant), { hour: "numeric", minute: "2-digit", timeZone });
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
@@ -211,7 +229,18 @@ export default async function HomePage() {
           {verset ? (
             <>
               <p className="font-heading text-verse">{verset.text}</p>
-              <PartagerVerset texte={verset.text} reference={verset.reference} />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-foreground/15 pt-1.5">
+                <PartagerVerset texte={verset.text} reference={verset.reference} />
+                {eglise !== null && (
+                  <BoutonEnregistrer
+                    churchId={eglise}
+                    cible={{ kind: "verse", verseDay: verset.day_of_year }}
+                    enregistreId={versetEnregistre}
+                    libelles={libellesEnregistrer}
+                    surFonce
+                  />
+                )}
+              </div>
             </>
           ) : (
             <p className="pb-3 text-item">{tv("indisponible")}</p>
@@ -280,6 +309,14 @@ export default async function HomePage() {
               >
                 {t("programme.agenda")}
               </Link>
+              {eglise !== null && (
+                <BoutonEnregistrer
+                  churchId={eglise}
+                  cible={{ kind: "service", serviceId: prochain.id }}
+                  enregistreId={programmeEnregistre}
+                  libelles={libellesEnregistrer}
+                />
+              )}
               <BoutonPartager
                 texte={t("programme.partageTexte", {
                   titre: prochain.title,

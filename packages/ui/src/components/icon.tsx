@@ -179,6 +179,15 @@ const PATHS = {
       <path d="m8.6 13.3-1.3 7.2 4.7-2.5 4.7 2.5-1.3-7.2" />
     </>
   ),
+  // Enregistrer (V06-25, planche « save ») ; pleine quand l'élément est enregistré
+  bookmark: <path d="M6 3h12v18l-6-4-6 4z" />,
+  "bookmark-filled": <path d="M6 3h12v18l-6-4-6 4z" fill="currentColor" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </>
+  ),
   // Absente de la planche : une porte, et une flèche qui en sort
   "sign-out": (
     <>
