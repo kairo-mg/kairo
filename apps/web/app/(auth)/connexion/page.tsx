@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ConnexionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string | string[] }>;
+  searchParams: Promise<{ erreur?: string | string[]; compte?: string | string[] }>;
 }) {
   // Le proxy réécrit déjà toute adresse inconnue vers la page neutre : ce cas ne devrait pas arriver
   const community = await getCurrentCommunity();
@@ -41,7 +41,7 @@ export default async function ConnexionPage({
   if ((await getCurrentPerson()) !== null) redirect(destination);
 
   // Seulement deux valeurs connues ; tout le reste est ignoré (rien de la requête n'est affiché tel quel)
-  const { erreur } = await searchParams;
+  const { erreur, compte } = await searchParams;
   const erreurInitiale = erreur === "lien" || erreur === "fiche" ? erreur : undefined;
 
   const t = await getTranslations("auth.connexion");
@@ -67,6 +67,15 @@ export default async function ConnexionPage({
         <p className="text-center text-item leading-normal text-muted-foreground">
           {t("texte", { eglise: community.name })}
         </p>
+        {/* V06-26 · Après « Supprimer mon compte » : la confirmation (une valeur connue, rien de la requête affiché) */}
+        {compte === "supprime" && (
+          <p
+            role="status"
+            className="rounded-card border border-border bg-card p-4 text-copy text-foreground"
+          >
+            {t("compteSupprime", { eglise: community.name })}
+          </p>
+        )}
         <FormulaireConnexion
           destination={destination}
           eglise={community.name}
