@@ -596,7 +596,9 @@
         "titre": "Langue",
         "francais": "Français",
         "aide": "L'anglais et l'espagnol arriveront en 2027."
-      }
+      },
+      "avis": "Donner mon avis",
+      "avisDetail": "Un problème, une idée ? Écrivez à l'équipe de l'église."
     },
     "installer": {
       "titreOnglet": "Installer l'application · {eglise}",
@@ -734,6 +736,20 @@
         "enfants": "Vous êtes responsable d'un foyer avec des enfants : adressez-vous à l'accueil.",
         "technique": "La suppression n'a pas pu se faire. Réessayez plus tard."
       }
+    },
+    "avis": {
+      "titreOnglet": "Donner mon avis · {eglise}",
+      "titre": "Donner mon avis",
+      "retour": "Retour aux réglages",
+      "intro": "L'application est en essai. Dites-nous ce qui ne marche pas, ce qui est difficile ou ce qui vous manque : l'équipe de l'église lit chaque message.",
+      "message": "Votre message",
+      "aideMessage": "2 000 caractères au plus. N'écrivez pas d'information confidentielle sur une autre personne.",
+      "envoyer": "Envoyer",
+      "enCours": "Envoi…",
+      "fait": "Merci ! Votre message a été envoyé.",
+      "erreurFormulaire": "Écrivez un message de 2 000 caractères au plus.",
+      "erreur": "Le message n'a pas pu être envoyé. Réessayez.",
+      "trop": "Vous avez envoyé beaucoup de messages aujourd'hui. Réessayez demain."
     }
   },
   "admin": {
@@ -813,7 +829,8 @@
       "dons": "Dons",
       "exports": "Exports",
       "aFaireCompteur": "{count, plural, one {# action à faire cette semaine} other {# actions à faire cette semaine}}",
-      "import": "Importer des membres"
+      "import": "Importer des membres",
+      "avis": "Donner mon avis"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -2047,8 +2064,44 @@
       },
       "doublonDe": "doublon de la ligne {ligne}",
       "rienEcrit": "Simulation : rien n'a été enregistré.",
-      "plusDe": "Seules les 200 premières lignes rejetées sont montrées.",
-      "separateur": " · "
+      "plusDe": "Seules les 200 premières lignes rejetées sont montrées."
+    },
+    "avis": {
+      "title": "Donner mon avis",
+      "intro": "Pendant l'essai, signalez ce qui ne marche pas ou ce qui manque. Le super admin de l'église trie chaque retour : bloquant, important ou plus tard.",
+      "envoyerTitre": "Envoyer un retour",
+      "message": "Votre message",
+      "aideMessage": "2 000 caractères au plus. Dites sur quel écran et ce que vous faisiez.",
+      "envoyer": "Envoyer",
+      "enCours": "Enregistrement…",
+      "fait": "Merci ! Votre retour a été envoyé.",
+      "trie": "Retour trié.",
+      "erreurs": {
+        "formulaire": "Vérifiez le message ou le niveau choisi.",
+        "refus": "Vous n'avez pas le droit de faire cela.",
+        "trop": "Beaucoup de retours aujourd'hui : réessayez demain.",
+        "technique": "L'action n'a pas pu se faire. Réessayez."
+      },
+      "triTitre": "Retours reçus",
+      "aucun": "Aucun retour pour l'instant.",
+      "auteurInconnu": "Personne inconnue",
+      "de": "De {auteur}, le {date}",
+      "page": "Écran : {page}",
+      "niveau": "Niveau",
+      "choisir": "Choisir…",
+      "niveaux": {
+        "blocking": "Bloquant",
+        "important": "Important",
+        "later": "Plus tard"
+      },
+      "etats": {
+        "new": "Nouveau",
+        "triaged": "Trié",
+        "done": "Fait"
+      },
+      "traite": "Traité",
+      "enregistrer": "Enregistrer",
+      "enregistrerPour": "Enregistrer le tri du retour de {auteur}"
     }
   }
 }
