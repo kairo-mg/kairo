@@ -229,6 +229,64 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"donation_categories": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"id": string,"name": string,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"name": string,"position"?: number
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"name"?: string,"position"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"donations": {
+                  Row: {
+                    "amount_cents": number,"archived_at": string | null,"category_id": string,"church_id": string,"community_id": string,"created_at": string,"currency": string,"donated_on": string,"id": string,"payment_method_id": string,"person_id": string | null,"recorded_by": string,"service_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"archived_at"?: string | null,"category_id": string,"church_id": string,"community_id": string,"created_at"?: string,"currency": string,"donated_on": string,"id"?: string,"payment_method_id": string,"person_id"?: string | null,"recorded_by": string,"service_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"archived_at"?: string | null,"category_id"?: string,"church_id"?: string,"community_id"?: string,"created_at"?: string,"currency"?: string,"donated_on"?: string,"id"?: string,"payment_method_id"?: string,"person_id"?: string | null,"recorded_by"?: string,"service_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "donations_community_id_church_id_category_id_fkey"
+      columns: ["community_id","church_id","category_id"]
+isOneToOne: false
+      referencedRelation: "donation_categories"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "donations_community_id_church_id_payment_method_id_fkey"
+      columns: ["community_id","church_id","payment_method_id"]
+isOneToOne: false
+      referencedRelation: "payment_methods"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "donations_community_id_church_id_service_id_fkey"
+      columns: ["community_id","church_id","service_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "donations_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "donations_community_id_recorded_by_fkey"
+      columns: ["community_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"group_members": {
                   Row: {
                     "church_id": string,"community_id": string,"created_at": string,"decided_at": string | null,"decided_by_person_id": string | null,"group_id": string,"group_type": string,"id": string,"membership_id": string,"requested_at": string,"status": string
@@ -296,6 +354,46 @@ isOneToOne: false
                     {
       foreignKeyName: "households_community_id_responsible_person_id_fkey"
       columns: ["community_id","responsible_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
+                },"inventory_items": {
+                  Row: {
+                    "archived_at": string | null,"category": string | null,"church_id": string,"community_id": string,"created_at": string,"id": string,"location": string | null,"name": string,"quantity": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"category"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"location"?: string | null,"name": string,"quantity"?: number
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"category"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"location"?: string | null,"name"?: string,"quantity"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"inventory_movements": {
+                  Row: {
+                    "church_id": string,"community_id": string,"id": string,"item_id": string,"quantity_change": number,"reason": string | null,"recorded_at": string,"recorded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"id"?: string,"item_id": string,"quantity_change": number,"reason"?: string | null,"recorded_at"?: string,"recorded_by"?: string | null
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"id"?: string,"item_id"?: string,"quantity_change"?: number,"reason"?: string | null,"recorded_at"?: string,"recorded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inventory_movements_community_id_church_id_item_id_fkey"
+      columns: ["community_id","church_id","item_id"]
+isOneToOne: false
+      referencedRelation: "inventory_items"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "inventory_movements_community_id_recorded_by_fkey"
+      columns: ["community_id","recorded_by"]
 isOneToOne: false
       referencedRelation: "persons"
       referencedColumns: ["community_id","id"]
@@ -599,6 +697,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"monthly_reports": {
+                  Row: {
+                    "church_id": string,"closed_at": string | null,"community_id": string,"created_at": string,"figures": NonNullable<Json>,"id": string,"month": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"closed_at"?: string | null,"community_id": string,"created_at"?: string,"figures"?: NonNullable<Json>,"id"?: string,"month": string
+                  }
+                  Update: {
+                    "church_id"?: string,"closed_at"?: string | null,"community_id"?: string,"created_at"?: string,"figures"?: NonNullable<Json>,"id"?: string,"month"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"notification_preferences": {
                   Row: {
                     "alerts": boolean,"announcements": boolean,"church_id": string,"community_id": string,"groups": boolean,"id": string,"live": boolean,"live_during_quiet": boolean,"person_id": string,"quiet_end": string,"quiet_hours": boolean,"quiet_start": string,"updated_at": string
@@ -726,6 +838,20 @@ isOneToOne: false
       referencedRelation: "memberships"
       referencedColumns: ["community_id","church_id","id"]
     }
+                  ]
+                },"payment_methods": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"id": string,"name": string,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"name": string,"position"?: number
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"name"?: string,"position"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"persons": {
                   Row: {
@@ -989,6 +1115,26 @@ isOneToOne: false
       referencedColumns: ["community_id","id"]
     }
                   ]
+                },"transfers": {
+                  Row: {
+                    "church_id": string,"community_id": string,"decided_at": string | null,"id": string,"person_id": string,"requested_at": string,"status": string,"to_church_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"decided_at"?: string | null,"id"?: string,"person_id": string,"requested_at"?: string,"status"?: string,"to_church_id": string
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"decided_at"?: string | null,"id"?: string,"person_id"?: string,"requested_at"?: string,"status"?: string,"to_church_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "transfers_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"tribes": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"description": string | null,"id": string,"name": string
@@ -1065,6 +1211,12 @@ isOneToOne: false
               "id": string,"is_super_admin": boolean,"name": string,"timezone": string
             }[]
                            },
+"archive_donation":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"archive_donation_option":
+{ Args: { "p_church": string,"p_id": string,"p_kind": string }; Returns: undefined
+                           },
 "archive_group":
 { Args: { "p_group": string,"p_type": string }; Returns: undefined
                            },
@@ -1131,6 +1283,9 @@ isOneToOne: false
                            },
 "can_read_audit_row":
 { Args: { "p_church": string,"p_community": string,"p_row": string,"p_table": string }; Returns: boolean
+                           },
+"can_read_donations":
+{ Args: { "p_church": string }; Returns: boolean
                            },
 "can_read_household":
 { Args: { "p_household": string }; Returns: boolean
@@ -1254,6 +1409,11 @@ isOneToOne: false
                            },
 "designate_first_principal_pastor":
 { Args: { "p_church": string,"p_person": string }; Returns: string
+                           },
+"donation_totals":
+{ Args: { "p_church": string,"p_from": string,"p_to": string }; Returns: {
+              "category_id": string,"category_name": string,"currency": string,"donations": number,"named_cents": number,"offerings_cents": number,"total_cents": number
+            }[]
                            },
 "email_unsubscribe_token":
 { Args: { "p_membership": string }; Returns: string
@@ -1541,6 +1701,9 @@ isOneToOne: false
 "record_checkin_family":
 { Args: { "p_church": string,"p_membership": string,"p_people": (string)[],"p_service": string }; Returns: number
                            },
+"record_donation":
+{ Args: { "p_amount_cents": number,"p_category": string,"p_church": string,"p_donated_on": string,"p_method": string,"p_person"?: string,"p_service"?: string }; Returns: string
+                           },
 "record_member_card_attendance":
 { Args: { "p_church": string,"p_service": string,"p_token": string }; Returns: string
                            },
@@ -1598,6 +1761,9 @@ isOneToOne: false
                            },
 "run_due_absence_jobs":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"save_donation_option":
+{ Args: { "p_church": string,"p_id"?: string,"p_kind": string,"p_name": string,"p_position"?: number }; Returns: string
                            },
 "save_item":
 { Args: { "p_church": string,"p_kind": string,"p_message"?: string,"p_service"?: string,"p_verse_day"?: number }; Returns: string
@@ -1693,6 +1859,9 @@ isOneToOne: false
                            },
 "update_church_settings":
 { Args: { "p_absence_threshold": number,"p_church": string,"p_dept_join_policy": string,"p_notes_retention_years": number }; Returns: undefined
+                           },
+"update_donation":
+{ Args: { "p_amount_cents": number,"p_category": string,"p_donated_on": string,"p_id": string,"p_method": string,"p_person"?: string,"p_service"?: string }; Returns: undefined
                            },
 "update_my_profile":
 { Args: { "p_birth_date"?: string,"p_community": string,"p_first_name": string,"p_last_name": string,"p_phone"?: string,"p_sex"?: string }; Returns: undefined

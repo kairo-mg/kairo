@@ -649,3 +649,16 @@ insert into public.memberships (id, community_id, church_id, person_id, status, 
 insert into public.group_members (community_id, church_id, membership_id, group_type, group_id, status) values
   ('0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003', 'ae000012-0000-4000-8000-000000000001',
    'tribe', 'd1000011-0000-4000-8000-000000000001', 'active');
+
+-- ---------------------------------------------------------------------------
+-- Lot 28 · Les dons (décision 21) : les catégories Dîme, Offrande, Missions, Construction et des modes de paiement,
+-- à Saint-Hyacinthe. Aucun don : la saisie arrive au lot 29 (V07-04).
+-- ---------------------------------------------------------------------------
+insert into public.donation_categories (id, community_id, church_id, name, position)
+select ('d0c00000-0000-4000-8000-00000000000' || n)::uuid, '0a000000-0000-4000-8000-000000000001',
+       '0c000000-0000-4000-8000-000000000001', nom, n
+from (values (1, 'Dîme'), (2, 'Offrande'), (3, 'Missions'), (4, 'Construction')) as v (n, nom);
+insert into public.payment_methods (id, community_id, church_id, name, position)
+select ('d0d00000-0000-4000-8000-00000000000' || n)::uuid, '0a000000-0000-4000-8000-000000000001',
+       '0c000000-0000-4000-8000-000000000001', nom, n
+from (values (1, 'Comptant'), (2, 'Chèque'), (3, 'Virement Interac'), (4, 'Carte de débit')) as v (n, nom);

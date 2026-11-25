@@ -30,7 +30,8 @@ export type AdminMenuLabel =
   | "direct"
   | "statuts"
   | "sensitiveAccess"
-  | "sensitiveNotes";
+  | "sensitiveNotes"
+  | "dons";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
 
@@ -93,6 +94,13 @@ export function adminMenu(church: {
     (church.isSuperAdmin || ["media", "pastor"].some((role) => roles.includes(role)))
   ) {
     principal.push({ href: "/admin/direct", label: "direct", icon: "live" });
+  }
+  // V07-01 : les dons (catégories et modes ; la saisie arrive avec V07-04), pour le trésorier, le pasteur et le super admin
+  if (
+    hasModule(church.modules ?? [], "donations") &&
+    (church.isSuperAdmin || ["treasurer", "pastor"].some((role) => roles.includes(role)))
+  ) {
+    principal.push({ href: "/admin/dons", label: "dons", icon: "sliders" });
   }
   if (church.hasSensitiveNotes)
     principal.push({ href: "/admin/notes-confidentielles", label: "sensitiveNotes", icon: "user" });

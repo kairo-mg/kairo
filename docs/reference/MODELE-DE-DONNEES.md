@@ -97,8 +97,8 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 
 | Table | Colonnes clés | Lecteurs |
 | --- | --- | --- |
-| `donation_categories` | `name`, `archived_at` | Trésorier ; pasteur |
-| `payment_methods` | `name`, `archived_at` | Trésorier |
+| `donation_categories` | `name` (unique dans l'église), `position`, `archived_at` (lot 28) | Trésorier, pasteur, super admin (lecture et réglage) |
+| `payment_methods` | `name` (unique dans l'église), `position`, `archived_at` (lot 28) | Trésorier, pasteur, super admin (lecture et réglage) |
 | `donations` | `service_id`, `category_id`, `payment_method_id`, `amount_cents`, `currency`, `donated_on`, `person_id` (nul = quête), `recorded_by`, `archived_at` | Trésorier ; pasteur (totaux) ; voir [SECURITE-RLS](../guides/SECURITE-RLS.md) |
 | `exports` | `kind`, `filters jsonb`, `exported_by`, `exported_at` | Super admin |
 | Vues `dashboard_*` | Agrégats par semaine, mois, tribu, catégorie · `security_invoker` | Pasteur ; trésorier (dons) |
@@ -250,4 +250,8 @@ La série n’est pas stockée (décision 17) : `private.streak_weeks(personne, 
 `saved_items` (personne, église, type `verse` / `message` / `service`, cible unique par personne) : lecture par la personne seule, écriture par `save_item` (cible visible au moment d’enregistrer : verset de la langue de la communauté, message reçu et envoyé, programme qui la concerne) et `unsave_item` ; audit masqué ; effacés avec la fiche. `my_saved_items`, `my_journey` (mois en bref, 12 semaines, données de la prochaine étape) et `my_profile` projettent seulement les données de la personne connectée ; `update_my_profile` modifie prénom, nom, sexe, naissance et téléphone (jamais le courriel).
 
 `persons.birthday_visibility` (`leaders` par défaut, ou `nobody`) est lu par `generate_birthday_reminders`. `my_data_export` rend un JSON de tout ce qui concerne la personne, sauf `pastoral_notes` et `pastoral_visits`, et jamais les clés des appareils. La suppression Loi 25 est `private.erase_person` (garde-fous : aucun rôle actif, aucun enfant à charge ; puis les six étapes de V05-11), appelée par `delete_person_loi25` (super admin, `aal2`, nom complet, aucune autre église active) et `delete_my_account` (la personne, session active, nom complet ; toutes ses églises) ; `my_account_deletion_blockers` dit à l’écran ce qui l’empêche.
+
+### Dons · lot 28
+
+`donations` porte `amount_cents integer` (1 à 100 000 000) et la devise de l’église posée par `record_donation`. Deux politiques de lecture : nominatifs (`person_id` renseigné) par `has_sensitive_access(église, 'named_donations')`, quêtes par `can_read_donations` (trésorier, pasteur, super admin ; aal2, session, module `donations`). Aucune écriture directe : `record_donation`, `update_donation`, `archive_donation` (trésorier seulement, vérifications dans `private.check_donation`). `donation_totals` additionne sans aucun nom. L’audit des dons est complet (avant et après) et `can_read_audit_row` le réserve à qui lit les dons nominatifs. `inventory_items`, `inventory_movements`, `transfers` et `monthly_reports` existent vides, RLS activée, sans politique ni droit.
 
