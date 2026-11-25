@@ -263,3 +263,7 @@ La série n’est pas stockée (décision 17) : `private.streak_weeks(personne, 
 
 `private.service_attendance_stats` (vue, schéma privé) agrège par culte : présents, visiteurs, enfants. `dashboard_kpis(église, période, tribu, type, instant)` (pasteur ou super admin, aal2, module `presences`) rend les indicateurs de la période (mois, trimestre, année) et de la précédente, filtrés par tribu et type de culte ; les dons via `donation_totals` seulement si `can_read_donations`, les fidèles à suivre via `follow_up_list` seulement avec `pastoral_care`. `dashboard_tribes` rend, par tribu, les présents au dernier culte et les membres actifs. Aucune de ces sorties ne contient de donnée personnelle.
 
+### Graphiques et « À faire » · lot 31
+
+`dashboard_weekly_presence(église, tribu, type, instant)` rend, pour les 12 dernières semaines (lundi à dimanche, fuseau de l’église), la présence moyenne par culte et celle de la même semaine 52 semaines plus tôt. `dashboard_monthly(église, tribu, instant)` rend, pour les 12 derniers mois, les arrivées et les dons (null sans `can_read_donations`), avec le même mois un an plus tôt. `dashboard_todo(église, instant)` compte les fidèles à appeler (`follow_up_list`, module `pastoral_care`), les visiteurs et nouveaux venus des 7 derniers jours, les invitations d’administration expirées depuis moins de 30 jours (super admin seulement) et leur total. Toutes réservées au pasteur et au super admin (`can_read_dashboard`), sans aucune donnée personnelle.
+
