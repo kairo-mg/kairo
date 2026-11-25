@@ -1,19 +1,23 @@
+import { getPublicStorageUrl, initiales } from "@kairo/core";
 import { Button } from "@kairo/ui/components/button";
 import { Icon } from "@kairo/ui/components/icon";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../lib/auth";
 import { getCurrentCommunity } from "../../lib/community";
+import { egliseDuFidele } from "../../lib/fidele";
 import { getServerSupabase } from "../../lib/supabase/server";
 import { FormulaireAdmin } from "../admin/(espace)/formulaire-admin";
 import { BarreFidele } from "../barre-fidele";
 import { changerCourriels } from "./actions";
 
-// V06-01 · « Moi » (onglet de la barre du bas). Pour l'instant : signaler une absence (V05-15, déplacé de l'accueil),
-// les courriels d'annonces (V06-08 : consentement par église, LCAP) et se déconnecter. La carte de membre, la série, le parcours, la fiche modifiable et les réglages s'ajoutent avec leurs
-// tâches de la 0.6.0 (lots 25 et 26).
+// V06-01 · « Moi » (onglet de la barre du bas) : signaler une absence (V05-15, déplacé de l'accueil), les courriels
+// d'annonces (V06-08 : consentement par église, LCAP) et se déconnecter.
+// V06-20 · La carte de membre (planche « fiche ») : initiales (la photo arrive avec V06-23), nom, statut, tribu, date
+//   d'arrivée (mois et année), l'église et son logo. Lue par my_member_card : la sienne seulement.
+// Le parcours, la fiche modifiable et « Ma fiche » arrivent avec le lot 26.
 export async function generateMetadata(): Promise<Metadata> {
   const community = await getCurrentCommunity();
   const t = await getTranslations("fidele.moi");
@@ -28,11 +32,19 @@ export default async function MoiPage() {
   if (community === null) notFound();
   const person = await getCurrentPerson();
   if (person === null) redirect("/connexion");
-  const [t, tc, supabase] = await Promise.all([
+  const [t, tc, format, supabase] = await Promise.all([
     getTranslations("fidele.moi"),
     getTranslations("fidele.moi.courriels"),
+    getFormatter(),
     getServerSupabase(),
   ]);
+  const eglise = supabase ? await egliseDuFidele(supabase, person.id) : null;
+  const { data: cartes } =
+    supabase && eglise
+      ? await supabase.rpc("my_member_card", { p_church: eglise })
+      : { data: null };
+  const carte = cartes?.[0] ?? null;
+  const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
   const { data: preferences } = supabase
     ? await supabase.rpc("my_email_preferences", { p_community: community.id })
     : { data: [] };
@@ -64,9 +76,56 @@ export default async function MoiPage() {
             <Icon name="settings" className="size-5.5" />
           </Link>
         </header>
-        <p className="text-item font-semibold text-foreground">
-          {person.firstName} {person.lastName}
-        </p>
+        {carte !== null ? (
+          <section
+            aria-label={t("carte.titre")}
+            className="flex flex-col gap-1.5 rounded-3xl bg-brand-dark px-5 pt-5 pb-4 text-brand-foreground"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <span
+                aria-hidden="true"
+                className="flex size-14 items-center justify-center rounded-full bg-brand-foreground text-title font-extrabold text-brand-dark"
+              >
+                {initiales(carte.first_name, carte.last_name)}
+              </span>
+              {logo !== null && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={logo}
+                  alt={t("carte.logo", { eglise: carte.church_name })}
+                  width={36}
+                  height={36}
+                  className="size-9 rounded-lg bg-brand object-cover"
+                />
+              )}
+            </div>
+            <p className="mt-2 text-greeting font-extrabold">
+              {carte.first_name} {carte.last_name}
+            </p>
+            <p className="text-copy">
+              {[
+                t(`carte.statut.${carte.status}`),
+                carte.tribe_name,
+                t("carte.depuis", {
+                  date: format.dateTime(new Date(carte.joined_at), {
+                    month: "long",
+                    year: "numeric",
+                    timeZone: carte.timezone,
+                  }),
+                }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            <p className="mt-3 border-t border-brand-foreground/20 pt-3 text-small">
+              {carte.church_name}
+            </p>
+          </section>
+        ) : (
+          <p className="text-item font-semibold text-foreground">
+            {person.firstName} {person.lastName}
+          </p>
+        )}
         {!!absenceChurches?.length && (
           <Link
             href="/absences"

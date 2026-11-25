@@ -309,7 +309,21 @@
         "erreur": "Votre choix n'a pas pu être enregistré. Réessayez.",
         "enCours": "Enregistrement…"
       },
-      "reglages": "Réglages"
+      "reglages": "Réglages",
+      "carte": {
+        "titre": "Ma carte de membre",
+        "logo": "Logo de {eglise}",
+        "depuis": "depuis {date}",
+        "statut": {
+          "visitor": "Visiteur",
+          "newcomer": "Nouveau venu",
+          "assembly": "Assemblée",
+          "member": "Membre",
+          "child": "Enfant",
+          "transferred": "Transféré",
+          "left": "Parti"
+        }
+      }
     },
     "notifications": {
       "titreOnglet": "Notifications · {eglise}",
