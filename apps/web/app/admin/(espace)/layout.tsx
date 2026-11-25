@@ -118,7 +118,11 @@ export default async function EspaceAdministrationLayout({ children }: { childre
           <RailFooter person={nom}>
             {/* V02-16 : ses appareils connectés, et la déconnexion à distance */}
             <MenuAdministration
-              items={[{ href: "/admin/appareils", label: t("appareils"), icon: "device" }]}
+              items={[
+                // V08-02 : un retour pendant la bêta, pour chaque responsable
+                { href: "/admin/avis", label: t("avis"), icon: "megaphone" },
+                { href: "/admin/appareils", label: t("appareils"), icon: "device" },
+              ]}
             />
             <RailPinButton
               initialOpen={ouvert}

@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 24 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 fait (#100), lot 13 fait (#101), lot 14 fait (#102), lot 15 fait (#103), lot 16 fait (#104), lot 17 fait (#105), lot 18 fait (#106) : 0.5.0 complète ; stabilisation des tests faite (#107) ; lot 19 fait (#108), lot 20 fait (#109), lot 21 fait (#110), lot 22 fait (#111), lot 23 fait (#112), lot 24 fait (#113), lot 25 fait (#114), lot 26 fait (#115), lot 27 reporté pour l'instant, lot 28 fait (#116), lot 29 fait (#117) ; lot F (fluidité, hors plan) fait (#118), lot 30 fait (#119) ; lot M (mesure de fluidité, hors plan) fait (#120), lot 31 en relecture (#121).*
+*Mis à jour le 25 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 fait (#100), lot 13 fait (#101), lot 14 fait (#102), lot 15 fait (#103), lot 16 fait (#104), lot 17 fait (#105), lot 18 fait (#106) : 0.5.0 complète ; stabilisation des tests faite (#107) ; lot 19 fait (#108), lot 20 fait (#109), lot 21 fait (#110), lot 22 fait (#111), lot 23 fait (#112), lot 24 fait (#113), lot 25 fait (#114), lot 26 fait (#115), lot 27 reporté pour l'instant, lot 28 fait (#116), lot 29 fait (#117) ; lot F (fluidité, hors plan) fait (#118), lot 30 fait (#119) ; lot M (mesure de fluidité, hors plan) fait (#120), lot 31 fait (#121), lot 32 (facultatif) reporté pour l'instant, lot 33 en relecture (#122).*
 
 ## Les règles d'un lot, en bref
 
@@ -83,7 +83,7 @@ La 0.4.0 a toutes ses tâches fusionnées (#94 à #99) ; sa clôture formelle re
 | 28 🔒 (#116, fait) | Dons (base) | V07-01 catégories et modes (E) · V07-02 `donations` en cents (E) · V07-03 RLS des dons (E) · V07-15 tables vides 2027 (P) | 7 h | Dons nominatifs verrouillés (règle 6) |
 | 29 🔒 (#117, fait) | Saisie et exports | V07-04 saisie des quêtes et dons nominatifs (E) · V07-09 exports Excel journalisés (E) | 7 h | |
 | 30 (#119, fait) | Tableau de bord | V07-08 vues SQL agrégées (E) · V07-05 indicateurs clés (E) · V07-07 filtres (E) | 8 h | Vues sans données personnelles |
-| 31 (#121, en relecture) | Graphiques et « À faire » | V07-06 graphiques (E) · V07-10 « À faire cette semaine » (E) | 8 h | |
+| 31 (#121, fait) | Graphiques et « À faire » | V07-06 graphiques (E) · V07-10 « À faire cette semaine » (E) | 8 h | |
 | 32 *(facultatif)* | Démarrage et formation | V07-11 démarrage guidé (S) · V07-12 mode formation (S) · V07-13 écran « Abonnement » (S) | 8 h | V07-12 sert à la formation (V10-05) : à garder si possible |
 | — | Revue du gel | V07-14 (E, réunion, A et B) | 1 h | Pas de code |
 
@@ -91,7 +91,7 @@ La 0.4.0 a toutes ses tâches fusionnées (#94 à #99) ; sa clôture formelle re
 
 | Lot | Thème | Tâches | Est. | Notes |
 | --- | --- | --- | --- | --- |
-| 33 | Préparer la bêta | V08-01 comptes et guide (E) · V08-02 collecte des retours (E) · V08-13 script d'import, fichier fictif (E) | 6 h | |
+| 33 (#122, en relecture) | Préparer la bêta | V08-01 comptes et guide (E) · V08-02 collecte des retours (E) · V08-13 script d'import, fichier fictif (E) | 6 h | |
 | 34 | Production | V08-04 Supabase Pro et Vercel Pro (E) · V08-05 domaine (E) · V08-06 courriels, SPF/DKIM/DMARC (E) · V08-07 migrations par la CI avec approbation (E) · V08-08 sauvegardes et test de restauration (E) | 8 h | **Les tableaux de bord sont faits par Melki** ; un agent prépare les scripts et la marche à suivre |
 | 35 | Revues | V08-09 revue de sécurité (E) · V08-10 accessibilité, téléphone d'entrée de gamme (E) · V08-11 politique de confidentialité (E) · V08-12 procédure d'incident (E) | 7 h | |
 | — | Corrections | V08-03 problèmes bloquants et importants (E, A et B) | 10 h | Au fil des retours, en petits lots de corrections |

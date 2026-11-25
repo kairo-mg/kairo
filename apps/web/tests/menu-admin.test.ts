@@ -19,6 +19,8 @@ describe("adminMenu", () => {
       title: "sectionAdministration",
       items: [
         { href: "/admin/invitations", label: "invitations", icon: "mail" },
+        // V08-13
+        { href: "/admin/import", label: "import", icon: "upload" },
         // V05-08
         { href: "/admin/statuts", label: "statuts", icon: "check" },
         { href: "/admin/roles", label: "roles", icon: "lock" },
