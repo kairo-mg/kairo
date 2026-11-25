@@ -272,6 +272,10 @@ export {
   centsDepuisSaisie,
   donationOptionArchiveSchema,
   donationOptionSchema,
+  donIdSchema,
+  donNominatifSchema,
   formaterMontant,
+  periodeSchema,
+  quetesSchema,
   totalCents,
 } from "./dons";

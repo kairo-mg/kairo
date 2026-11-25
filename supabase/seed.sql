@@ -662,3 +662,45 @@ insert into public.payment_methods (id, community_id, church_id, name, position)
 select ('d0d00000-0000-4000-8000-00000000000' || n)::uuid, '0a000000-0000-4000-8000-000000000001',
        '0c000000-0000-4000-8000-000000000001', nom, n
 from (values (1, 'Comptant'), (2, 'Chèque'), (3, 'Virement Interac'), (4, 'Carte de débit')) as v (n, nom);
+
+
+-- ---------------------------------------------------------------------------
+-- Lot 29 · La saisie des dons et les exports : dons-tresorier@test.local, trésorier à Montréal (0c…03, double
+-- authentification), à l'écart des autres tests ; les catégories et modes de Montréal. Les cultes passés de Montréal
+-- (lot 25) servent à saisir des quêtes ; le donateur nominatif est « Lumière Test » (serie-fidele@).
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000013-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'dons-tresorier@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000013-0000-4000-8000-0000000000a1', 'ab000013-0000-4000-8000-000000000001', 'ab000013-0000-4000-8000-000000000001',
+  '{"sub": "ab000013-0000-4000-8000-000000000001", "email": "dons-tresorier@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values ('ab000013-0000-4000-8000-000000000201', 'ab000013-0000-4000-8000-000000000001',
+        'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR');
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000013-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000013-0000-4000-8000-000000000001',
+   'Trésorière', 'Montréal', 'dons-tresorier@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000013-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000013-0000-4000-8000-000000000001', 'member', true);
+insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
+  ('af000013-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ae000013-0000-4000-8000-000000000001', 'treasurer', 'church', null, false);
+insert into public.donation_categories (id, community_id, church_id, name, position)
+select ('d0c00013-0000-4000-8000-00000000000' || n)::uuid, '0a000000-0000-4000-8000-000000000001',
+       '0c000000-0000-4000-8000-000000000003', nom, n
+from (values (1, 'Dîme'), (2, 'Offrande')) as v (n, nom);
+insert into public.payment_methods (id, community_id, church_id, name, position)
+select ('d0d00013-0000-4000-8000-00000000000' || n)::uuid, '0a000000-0000-4000-8000-000000000001',
+       '0c000000-0000-4000-8000-000000000003', nom, n
+from (values (1, 'Comptant'), (2, 'Chèque')) as v (n, nom);
