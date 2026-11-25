@@ -26,7 +26,7 @@ import {
   enregistrerAppareil,
   enregistrerPreferences,
   retirerAppareil,
-} from "../app/moi/reglages/actions";
+} from "../app/(fidele)/moi/reglages/actions";
 import { POST as reveil } from "../app/api/push/file/route";
 import { POST as deconnexion } from "../app/auth/deconnexion/route";
 import { configurationPush } from "../lib/push/config";

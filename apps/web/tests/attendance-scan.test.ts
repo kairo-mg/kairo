@@ -13,7 +13,7 @@ vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("../lib/supabase/admin", () => ({ createAdminClient: mocks.createAdminClient }));
 vi.mock("../lib/qr", () => ({ lireEntree: mocks.lireEntree, COOKIE_ENTREE: "kairo-entree" }));
 import { getAttendanceScan } from "../lib/attendance-scan";
-import { confirmAttendance } from "../app/presence/actions";
+import { confirmAttendance } from "../app/(fidele)/presence/actions";
 
 const serviceId = "ed000000-0000-4000-8000-000000000003";
 const rpc = vi.fn();

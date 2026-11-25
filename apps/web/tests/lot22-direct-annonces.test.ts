@@ -17,7 +17,7 @@ import {
   lancerDirect,
   retirerPlateforme,
 } from "../app/admin/(espace)/direct/actions";
-import { marquerMessageLu } from "../app/messages/actions";
+import { marquerMessageLu } from "../app/(fidele)/messages/actions";
 
 const EGLISE = "0c000000-0000-4000-8000-000000000001";
 const FACEBOOK = "a2200000-0000-4000-8000-000000000001";

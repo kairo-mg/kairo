@@ -31,7 +31,7 @@ kairo/
 │       ├── app/
 │       │   ├── layout.tsx           thème de la communauté (variables CSS)
 │       │   ├── (neutre)/            pages neutres : adresse inconnue (404), indisponible (503)
-│       │   ├── (fidele)/            espace fidèle : accueil, agenda, presence, eglise, moi
+│       │   ├── (fidele)/            espace fidèle : accueil, agenda, presence, eglise, moi (layout : barre du bas)
 │       │   ├── (auth)/              connexion des fidèles
 │       │   ├── c/[churchSlug]/      entrée par QR : inscription, présence
 │       │   ├── admin/

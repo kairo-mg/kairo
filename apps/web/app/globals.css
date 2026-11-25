@@ -198,6 +198,19 @@
     color: var(--foreground);
   }
 
+  /* Lot F · Comme une application : pas de rectangle gris au toucher (le retour visuel vient de active:), pas de délai
+     de double-toucher sur les liens et les boutons. Le zoom manuel de la page reste possible. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  a,
+  button,
+  summary,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
   h1,
   h2,
   h3,
@@ -238,4 +251,20 @@
     height: 53.98mm;
     box-sizing: border-box;
   }
+}
+
+/* Lot F · L'arrivée d'un écran : un fondu et une petite montée (180 ms), jamais si le téléphone demande de réduire les
+   animations (motion-safe: dans les composants). */
+@keyframes entree {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@utility animate-entree {
+  animation: entree 180ms ease-out both;
 }

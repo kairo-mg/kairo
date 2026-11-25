@@ -9,7 +9,7 @@ const { getServerSupabase, journaliserErreur } = vi.hoisted(() => ({
 vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/journal", () => ({ journaliserErreur, journaliser: vi.fn() }));
 
-import { mettreEnPause, reprendre } from "../app/serie/actions";
+import { mettreEnPause, reprendre } from "../app/(fidele)/serie/actions";
 
 const EGLISE = "0c000000-0000-4000-8000-000000000003";
 const PRET = { etat: "pret" } as const;

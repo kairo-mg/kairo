@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   // peuvent être bloqués. (« * » vaut exactement un morceau d'adresse : vdh.localhost, pas a.b.localhost.)
   allowedDevOrigins: ["*.localhost"],
 
+  // Lot F · Un écran déjà visité reste prêt 30 secondes dans le navigateur : revenir sur un onglet est instantané. Après
+  // une action, router.refresh() vide ce cache (les formulaires le font) : aucun changement n'attend 30 secondes.
+  experimental: {
+    staleTimes: { dynamic: 30 },
+  },
+
   // Cahier 6.6 et décision 19 : l'application n'est jamais indexée par les moteurs de recherche.
   // Cet en-tête est posé sur TOUTES les réponses, y compris les fichiers statiques : cette règle s'exécute
   // avant le proxy. On ne bloque PAS dans robots.txt : un robot bloqué ne lit jamais « ne pas indexer ».

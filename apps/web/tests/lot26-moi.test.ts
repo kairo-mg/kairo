@@ -27,9 +27,9 @@ import {
   enregistrer,
   modifierFiche,
   retirerEnregistre,
-} from "../app/moi/actions";
-import { GET as telecharger } from "../app/moi/donnees/fichier/route";
-import { POST as supprimer } from "../app/moi/supprimer/confirmer/route";
+} from "../app/(fidele)/moi/actions";
+import { GET as telecharger } from "../app/(fidele)/moi/donnees/fichier/route";
+import { POST as supprimer } from "../app/(fidele)/moi/supprimer/confirmer/route";
 
 const EGLISE = "0c000000-0000-4000-8000-000000000003";
 const COMMUNAUTE = {
