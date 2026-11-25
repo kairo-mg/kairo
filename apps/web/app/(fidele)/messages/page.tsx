@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
+import { FUSEAU_DE_REPLI, fuseauDeLEgliseDuFidele } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { PucePublic } from "./puce-public";
 
@@ -28,9 +29,13 @@ export default async function MessagesPage() {
     getFormatter(),
     getServerSupabase(),
   ]);
-  const { data } = supabase
-    ? await supabase.rpc("my_messages", { p_community: community.id })
-    : { data: [] };
+  // Les messages et le fuseau de SON église (pour la date) en même temps
+  const [{ data }, { timeZone }] = supabase
+    ? await Promise.all([
+        supabase.rpc("my_messages", { p_community: community.id }),
+        fuseauDeLEgliseDuFidele(supabase, person.id),
+      ])
+    : [{ data: [] }, { timeZone: FUSEAU_DE_REPLI }];
   const messages = data ?? [];
 
   return (
@@ -61,7 +66,7 @@ export default async function MessagesPage() {
                     {m.title}
                   </span>
                   <span className="text-small text-muted-foreground">
-                    {format.dateTime(new Date(m.sent_at), { dateStyle: "full" })}
+                    {format.dateTime(new Date(m.sent_at), { dateStyle: "full", timeZone })}
                   </span>
                 </Link>
               </li>

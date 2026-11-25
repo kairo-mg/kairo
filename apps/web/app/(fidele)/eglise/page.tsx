@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
+import { appartenanceDuFidele } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
 import { demanderDepartement, quitterDepartement } from "../../departements/actions";
@@ -31,18 +32,36 @@ export default async function EglisePage() {
     getTranslations("fidele.accueil.departements"),
     getServerSupabase(),
   ]);
-  // Ce que la RLS laisse voir : les départements de ses églises, et SES adhésions
-  const [{ data: departements }, { data: adhesions }] = supabase
+  // Les départements de SON église et SES adhésions. La RLS ne suffit pas à l'affichage : un pasteur ou un super admin
+  // lit les départements de toutes ses églises et TOUTES les adhésions de l'église ; il verrait « Membre » partout.
+  // Les trois lectures partent EN MÊME TEMPS (un seul aller-retour) : son appartenance, les départements que la RLS
+  // laisse voir (avec leur église), et SES adhésions, filtrées sur SA fiche par la jointure vers memberships. Le filtre
+  // par église se fait ensuite ici, une fois l'appartenance connue.
+  const [moi, { data: tousDepartements }, { data: sesAdhesions }] = supabase
     ? await Promise.all([
-        supabase.from("departments").select("id, name").is("archived_at", null).order("name"),
+        appartenanceDuFidele(supabase, person.id),
+        supabase
+          .from("departments")
+          .select("id, name, church_id")
+          .is("archived_at", null)
+          .order("name"),
         supabase
           .from("group_members")
-          .select("group_id, status")
+          .select("group_id, status, membership_id, memberships!inner(person_id)")
+          .eq("memberships.person_id", person.id)
           .eq("group_type", "department")
           .in("status", ["pending", "active"]),
       ])
-    : [{ data: [] }, { data: [] }];
-  const statut = new Map((adhesions ?? []).map((a) => [a.group_id, a.status] as const));
+    : [null, { data: [] }, { data: [] }];
+  // Sans appartenance : aucune église, donc aucun département affiché
+  const departements =
+    moi === null ? [] : (tousDepartements ?? []).filter((d) => d.church_id === moi.eglise);
+  const idsDepartements = new Set(departements.map((d) => d.id));
+  // Seulement les adhésions de CETTE appartenance, à un département de CETTE église (comme avant)
+  const adhesions = (sesAdhesions ?? []).filter(
+    (a) => a.membership_id === moi?.appartenance && idsDepartements.has(a.group_id),
+  );
+  const statut = new Map(adhesions.map((a) => [a.group_id, a.status] as const));
   const messages = {
     succes: td("succes"),
     formulaire: td("technique"),
@@ -62,11 +81,11 @@ export default async function EglisePage() {
             {td("titre")}
           </h2>
           <p className="text-item leading-normal text-muted-foreground">{td("texte")}</p>
-          {(departements ?? []).length === 0 ? (
+          {departements.length === 0 ? (
             <p className="text-small text-muted-foreground">{td("aucun")}</p>
           ) : (
             <ul className="flex flex-col gap-3">
-              {(departements ?? []).map((d) => {
+              {departements.map((d) => {
                 const etat = statut.get(d.id);
                 return (
                   <li

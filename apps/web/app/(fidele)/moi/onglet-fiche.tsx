@@ -9,7 +9,8 @@ import { modifierFiche } from "./actions";
 // données et la suppression du compte sont dans les Réglages (V06-26).
 type Eglise = { name: string; status: string; home: boolean; joined_at: string };
 
-export async function OngletFiche({ eglise }: { eglise: string }) {
+// fuseau : celui de l'église (la carte de membre, déjà lue par la page « Moi »)
+export async function OngletFiche({ eglise, fuseau }: { eglise: string; fuseau: string }) {
   const [t, ts, format, supabase] = await Promise.all([
     getTranslations("fidele.moi.fiche"),
     getTranslations("fidele.moi.carte.statut"),
@@ -131,7 +132,11 @@ export async function OngletFiche({ eglise }: { eglise: string }) {
             <span className="text-small text-muted-foreground">
               {t(e.home ? "origine" : "autre", {
                 statut: ts(e.status as never),
-                date: format.dateTime(new Date(e.joined_at), { month: "long", year: "numeric" }),
+                date: format.dateTime(new Date(e.joined_at), {
+                  month: "long",
+                  year: "numeric",
+                  timeZone: fuseau,
+                }),
               })}
             </span>
           </div>

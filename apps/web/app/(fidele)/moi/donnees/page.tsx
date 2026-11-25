@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
+import { fuseauDeLEgliseDuFidele } from "../../../../lib/fidele";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 
 // V06-26 · « Mes données » (Loi 25, droit d'accès) : un résumé lisible de ce que l'église conserve sur la personne, et
@@ -47,17 +48,31 @@ export default async function DonneesPage() {
     getServerSupabase(),
   ]);
   if (supabase === null) notFound();
-  const { data } = await supabase.rpc("my_data_export", { p_community: community.id });
+  // Les données et le fuseau de SON église (pour les dates d'appartenance) en même temps
+  const [{ data }, { timeZone }] = await Promise.all([
+    supabase.rpc("my_data_export", { p_community: community.id }),
+    fuseauDeLEgliseDuFidele(supabase, person.id),
+  ]);
   if (data === null) notFound();
   const d = data as Export;
-  const date = (iso: string) =>
-    format.dateTime(new Date(iso), { day: "numeric", month: "long", year: "numeric" });
+  // Un instant (date d'appartenance) : au fuseau de l'église. Une date civile (naissance) : lue en UTC, à midi, pour ne
+  // jamais glisser d'un jour.
+  const date = (iso: string, fuseau: string = timeZone) =>
+    format.dateTime(new Date(iso), {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: fuseau,
+    });
   const presences = d.attendances ?? [];
   const lignes: [string, string][] = [
     [t("nom"), `${d.person?.first_name ?? ""} ${d.person?.last_name ?? ""}`],
     [t("courriel"), d.person?.email ?? t("aucun")],
     [t("telephone"), d.person?.phone ?? t("aucun")],
-    [t("naissance"), d.person?.birth_date ? date(`${d.person.birth_date}T12:00:00Z`) : t("aucun")],
+    [
+      t("naissance"),
+      d.person?.birth_date ? date(`${d.person.birth_date}T12:00:00Z`, "UTC") : t("aucun"),
+    ],
     ...(d.memberships ?? []).map((m): [string, string] => [
       m.church,
       t("appartenance", { depuis: date(m.joined_at) }),
