@@ -553,19 +553,45 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"notifications": {
+                },"notification_preferences": {
                   Row: {
-                    "absence_alert_id": string | null,"birthday_membership_id": string | null,"birthday_on": string | null,"church_id": string,"community_id": string,"created_at": string,"id": string,"kind": string,"live_session_id": string | null,"message_id": string | null,"person_id": string,"read_at": string | null
+                    "alerts": boolean,"announcements": boolean,"church_id": string,"community_id": string,"groups": boolean,"id": string,"live": boolean,"live_during_quiet": boolean,"person_id": string,"quiet_end": string,"quiet_hours": boolean,"quiet_start": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "absence_alert_id"?: string | null,"birthday_membership_id"?: string | null,"birthday_on"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"kind": string,"live_session_id"?: string | null,"message_id"?: string | null,"person_id": string,"read_at"?: string | null
+                    "alerts"?: boolean,"announcements"?: boolean,"church_id": string,"community_id": string,"groups"?: boolean,"id"?: string,"live"?: boolean,"live_during_quiet"?: boolean,"person_id": string,"quiet_end"?: string,"quiet_hours"?: boolean,"quiet_start"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "absence_alert_id"?: string | null,"birthday_membership_id"?: string | null,"birthday_on"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"live_session_id"?: string | null,"message_id"?: string | null,"person_id"?: string,"read_at"?: string | null
+                    "alerts"?: boolean,"announcements"?: boolean,"church_id"?: string,"community_id"?: string,"groups"?: boolean,"id"?: string,"live"?: boolean,"live_during_quiet"?: boolean,"person_id"?: string,"quiet_end"?: string,"quiet_hours"?: boolean,"quiet_start"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "notification_preferences_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "absence_alert_id": string | null,"access_grant_id": string | null,"birthday_membership_id": string | null,"birthday_on": string | null,"church_id": string,"community_id": string,"created_at": string,"id": string,"kind": string,"live_session_id": string | null,"member_role_id": string | null,"message_id": string | null,"notice_action": string | null,"person_id": string,"read_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "absence_alert_id"?: string | null,"access_grant_id"?: string | null,"birthday_membership_id"?: string | null,"birthday_on"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"kind": string,"live_session_id"?: string | null,"member_role_id"?: string | null,"message_id"?: string | null,"notice_action"?: string | null,"person_id": string,"read_at"?: string | null
+                  }
+                  Update: {
+                    "absence_alert_id"?: string | null,"access_grant_id"?: string | null,"birthday_membership_id"?: string | null,"birthday_on"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"live_session_id"?: string | null,"member_role_id"?: string | null,"message_id"?: string | null,"notice_action"?: string | null,"person_id"?: string,"read_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_access_grant_id_fkey"
+      columns: ["access_grant_id"]
+isOneToOne: false
+      referencedRelation: "sensitive_access_grants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "notifications_birthday_fkey"
       columns: ["community_id","church_id","birthday_membership_id"]
 isOneToOne: false
@@ -589,6 +615,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "live_sessions"
       referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "notifications_member_role_id_fkey"
+      columns: ["member_role_id"]
+isOneToOne: false
+      referencedRelation: "member_roles"
+      referencedColumns: ["id"]
     },{
       foreignKeyName: "notifications_message_fkey"
       columns: ["community_id","church_id","message_id"]
@@ -662,6 +694,52 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"push_deliveries": {
+                  Row: {
+                    "attempts": number,"church_id": string,"claimed_at": string | null,"community_id": string,"created_at": string,"finished_at": string | null,"id": string,"not_before": string | null,"notification_id": string,"person_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"church_id": string,"claimed_at"?: string | null,"community_id": string,"created_at"?: string,"finished_at"?: string | null,"id"?: string,"not_before"?: string | null,"notification_id": string,"person_id": string,"status"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"church_id"?: string,"claimed_at"?: string | null,"community_id"?: string,"created_at"?: string,"finished_at"?: string | null,"id"?: string,"not_before"?: string | null,"notification_id"?: string,"person_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_deliveries_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "push_deliveries_notification_id_fkey"
+      columns: ["notification_id"]
+isOneToOne: true
+      referencedRelation: "notifications"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"church_id": string,"community_id": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"person_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"church_id": string,"community_id": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"person_id": string
+                  }
+                  Update: {
+                    "auth"?: string,"church_id"?: string,"community_id"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"person_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
                   ]
                 },"role_proposals": {
                   Row: {
@@ -1023,6 +1101,11 @@ isOneToOne: false
               "body": string,"church_name": string,"community_id": string,"default_locale": string,"email": string,"first_name": string,"recipient_id": string,"title": string,"unsubscribe_token": string
             }[]
                            },
+"claim_push_deliveries":
+{ Args: { "p_limit"?: number,"p_now"?: string }; Returns: {
+              "birthday_on": string,"church_name": string,"community_id": string,"first_name": string,"kind": string,"last_name": string,"live_platforms": (string)[],"locale": string,"message_id": string,"message_title": string,"notice_action": string,"notice_role": string,"notice_scope": string,"notice_subject": string,"notification_id": string,"subscriptions": Json,"weeks_absent": number
+            }[]
+                           },
 "clear_login_failures":
 { Args: { "p_email": string,"p_kind": string }; Returns: undefined
                            },
@@ -1096,6 +1179,9 @@ isOneToOne: false
                            },
 "finish_message_emails":
 { Args: { "p_failed": (string)[],"p_sent": (string)[] }; Returns: undefined
+                           },
+"finish_push_deliveries":
+{ Args: { "p_expired_endpoints": (string)[],"p_failed": (string)[],"p_sent": (string)[] }; Returns: undefined
                            },
 "follow_up_list":
 { Args: { "p_church": string }; Returns: {
@@ -1251,9 +1337,14 @@ isOneToOne: false
               "body": string,"church_id": string,"id": string,"read_at": string,"sent_at": string,"show_on_home": boolean,"target_name": string,"target_type": string,"title": string
             }[]
                            },
+"my_notification_preferences":
+{ Args: { "p_church": string }; Returns: {
+              "alerts": boolean,"announcements": boolean,"devices": number,"groups": boolean,"live": boolean,"live_during_quiet": boolean,"quiet_end": string,"quiet_hours": boolean,"quiet_start": string
+            }[]
+                           },
 "my_notifications":
 { Args: { "p_community": string }; Returns: {
-              "birthday_on": string,"created_at": string,"first_name": string,"id": string,"kind": string,"last_name": string,"live_platforms": (string)[],"live_session_id": string,"membership_id": string,"message_id": string,"message_title": string,"read_at": string,"weeks_absent": number
+              "birthday_on": string,"created_at": string,"first_name": string,"id": string,"kind": string,"last_name": string,"live_platforms": (string)[],"live_session_id": string,"membership_id": string,"message_id": string,"message_title": string,"notice_action": string,"notice_role": string,"notice_scope": string,"notice_subject": string,"read_at": string,"weeks_absent": number
             }[]
                            },
 "my_sent_messages":
@@ -1308,6 +1399,9 @@ isOneToOne: false
 "propose_role":
 { Args: { "p_membership": string,"p_role": Database["public"]['Enums']["app_role"],"p_scope_id"?: string,"p_scope_type"?: string }; Returns: string
                            },
+"quiet_hours_end":
+{ Args: { "p_end": string,"p_now": string,"p_start": string,"p_timezone": string }; Returns: string
+                           },
 "read_pastoral_notes":
 { Args: { "p_membership": string }; Returns: {
               "author_person_id": string,"body": string,"created_at": string,"id": string,"restricted": boolean
@@ -1344,6 +1438,9 @@ isOneToOne: false
               "attendance_recorded": boolean,"membership_id": string
             }[]
                            },
+"remove_push_subscription":
+{ Args: { "p_endpoint"?: string,"p_id"?: string }; Returns: boolean
+                           },
 "rename_group":
 { Args: { "p_group": string,"p_name": string,"p_type": string }; Returns: undefined
                            },
@@ -1378,6 +1475,9 @@ isOneToOne: false
                            },
 "save_live_platform":
 { Args: { "p_church": string,"p_id"?: string,"p_name": string,"p_position": number,"p_url": string }; Returns: string
+                           },
+"save_push_subscription":
+{ Args: { "p_auth": string,"p_church": string,"p_endpoint": string,"p_p256dh": string }; Returns: string
                            },
 "save_service":
 { Args: { "p_audience": string,"p_audience_id": string,"p_church": string,"p_duration": number,"p_id"?: string,"p_local_start": string,"p_location": string,"p_recurrence": string,"p_title": string,"p_type": string }; Returns: string
@@ -1429,6 +1529,9 @@ isOneToOne: false
                            },
 "set_my_email_announcements":
 { Args: { "p_church": string,"p_consent": boolean }; Returns: undefined
+                           },
+"set_my_notification_preferences":
+{ Args: { "p_alerts": boolean,"p_announcements": boolean,"p_church": string,"p_groups": boolean,"p_live": boolean,"p_live_during_quiet": boolean,"p_quiet_end": string,"p_quiet_hours": boolean,"p_quiet_start": string }; Returns: undefined
                            },
 "set_pastoral_note_legal_hold":
 { Args: { "p_hold": boolean,"p_note": string }; Returns: undefined

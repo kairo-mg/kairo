@@ -1,4 +1,5 @@
 import { Button } from "@kairo/ui/components/button";
+import { Icon } from "@kairo/ui/components/icon";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -52,7 +53,17 @@ export default async function MoiPage() {
   return (
     <>
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-        <h1 className="pt-4 text-display font-extrabold text-foreground">{t("titre")}</h1>
+        <header className="flex items-center justify-between gap-3 pt-4">
+          <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
+          {/* L'engrenage (planche « fiche ») : les réglages, dont les notifications (lot 24) */}
+          <Link
+            href="/moi/reglages"
+            aria-label={t("reglages")}
+            className="flex size-button shrink-0 items-center justify-center rounded-full bg-muted text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <Icon name="settings" className="size-5.5" />
+          </Link>
+        </header>
         <p className="text-item font-semibold text-foreground">
           {person.firstName} {person.lastName}
         </p>

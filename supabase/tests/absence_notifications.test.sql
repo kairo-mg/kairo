@@ -12,7 +12,8 @@ $$;
 
 update public.memberships set joined_at='2026-10-01' where id='ae000000-0000-4000-8000-000000000009';
 select public.generate_absence_alerts('0c000000-0000-4000-8000-000000000001','2026-11-23T01:00:00Z');
--- V06-04 : la table porte aussi les notifications de messages (seed.sql) ; on compte celles des alertes
+-- V06-04 : la table porte aussi les notifications de messages (seed.sql) ; on compte celles des alertes. Lot 24 : et les
+-- avis de rôle sensible (créés par les rôles des données de test), que chacun lit pour lui-même
 select is((select count(*) from public.notifications where kind='absence_alert'),(select count(*) from public.absence_alerts),'une notification par alerte dans la même transaction');
 select tests.absence_login('tribu@test.local');
 select ok(exists(select 1 from public.my_absence_notifications('0c000000-0000-4000-8000-000000000001') where membership_id='ae000000-0000-4000-8000-000000000009'),'le destinataire reçoit les noms utiles');
@@ -23,7 +24,7 @@ select is((select count(*)::integer from public.my_absence_notifications('0c0000
 select throws_ok($$update public.notifications set read_at=now()$$,'42501',null,'pas d’écriture directe');
 select tests.clear_authentication();
 select tests.absence_login('tribu@test.local','aal1');
-select is((select count(*)::integer from public.notifications),0,'sans aal2 les notifications pastorales sont fermées');
+select is((select count(*)::integer from public.notifications where kind='absence_alert'),0,'sans aal2 les notifications pastorales sont fermées');
 select tests.clear_authentication();
 select tests.absence_login('superadmin@test.local');
 select is((select count(*)::integer from public.notifications),0,'superadmin ne voit pas les notifications des tiers');
@@ -41,7 +42,7 @@ select is((select count(*)::integer from public.my_absence_notifications('0c0000
 select throws_ok($$select public.mark_absence_notification_read('e1400000-0000-4000-8000-000000000099')$$,'42501',null,'marquage d’autrui ou inconnu refusé');
 select tests.clear_authentication();
 select tests.absence_login('tresorier@test.local');
-select is((select count(*)::integer from public.notifications),0,'tresorier ne voit pas les notifications des tiers');
+select is((select count(*)::integer from public.notifications where kind='absence_alert'),0,'tresorier ne voit pas les notifications des tiers');
 select is((select count(*)::integer from public.my_absence_notifications('0c000000-0000-4000-8000-000000000001')),0,'tresorier ne contourne pas via la projection');
 select throws_ok($$select public.mark_absence_notification_read('e1400000-0000-4000-8000-000000000099')$$,'42501',null,'marquage d’autrui ou inconnu refusé');
 select tests.clear_authentication();
@@ -52,7 +53,7 @@ select throws_ok($$select public.mark_absence_notification_read('e1400000-0000-4
 select tests.clear_authentication();
 update public.member_roles set archived_at=now() where membership_id='ae000001-0000-4000-8000-000000000004';
 select tests.absence_login('tribu@test.local');
-select is((select count(*)::integer from public.notifications),0,'la perte du rôle ferme les notifications historiques');
+select is((select count(*)::integer from public.notifications where kind='absence_alert'),0,'la perte du rôle ferme les notifications historiques');
 select tests.clear_authentication();
 select is(has_table_privilege('anon','public.notifications','select'),false,'notifications anonymes refusées');
 select * from finish();

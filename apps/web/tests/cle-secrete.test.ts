@@ -10,9 +10,13 @@ const AUTORISES = [
   // V06-07 : la file des courriels d'un message (claim_message_emails, finish_message_emails : clé secrète seulement)
   "app/admin/(espace)/messages/actions.ts",
   "app/admin/invitation/actions.ts",
+  // V06-18 : la file des notifications poussées (claim_push_deliveries, finish_push_deliveries : clé secrète seulement),
+  // réveillée par la base (secret partagé) ou lancée après un envoi
+  "app/api/push/file/route.ts",
   "app/inscription/actions.ts",
   "lib/attendance-scan.ts",
   "lib/member-invitations.ts",
+  "lib/push/lancer.ts",
   "lib/securite/blocage.ts",
   "lib/securite/double-authentification.ts",
 ];

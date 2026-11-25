@@ -42,6 +42,9 @@ export default defineConfig({
     timezoneId: "America/Toronto",
     colorScheme: "light",
     trace: "retain-on-failure",
+    // V06-17 · Le service worker de l'application est bloqué dans les tests : une page servie par son cache ou une requête
+    // qu'il intercepte fausserait les autres parcours. Le test de l'application installable (pwa.spec.ts) l'autorise.
+    serviceWorkers: "block",
   },
   expect: {
     // Une capture tolère l'anticrénelage des polices, pas un changement de mise en page

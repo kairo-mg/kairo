@@ -531,3 +531,29 @@ select ('a7200005-0000-4000-8000-00000000000' || right(s.id::text, 1))::uuid, s.
        (s.local_start + make_interval(mins => s.duration_minutes)) at time zone 'America/Toronto',
        s.local_start at time zone 'America/Toronto', s.audience, s.location
 from public.service_schedules s where s.id::text like 'a7100005-%';
+
+-- ---------------------------------------------------------------------------
+-- Lot 24 · Notifications et application installable : notif-fidele@test.local (Montréal, 0c…03), un compte à part pour
+-- le test de parcours (il change ses préférences et enregistre un appareil fictif).
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000010-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'notif-fidele@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000010-0000-4000-8000-0000000000a1', 'ab000010-0000-4000-8000-000000000001', 'ab000010-0000-4000-8000-000000000001',
+  '{"sub": "ab000010-0000-4000-8000-000000000001", "email": "notif-fidele@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000010-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000010-0000-4000-8000-000000000001',
+   'Notification', 'Test', 'notif-fidele@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000010-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000010-0000-4000-8000-000000000001', 'member', true);

@@ -119,7 +119,8 @@ describe("l'envoi (V06-07)", () => {
       p_audience: { cible: { type: "church" } },
       p_show_on_home: true,
     });
-    expect(after).toHaveBeenCalledTimes(1);
+    // Deux files après la réponse : les notifications poussées (V06-18) et les courriels
+    expect(after).toHaveBeenCalledTimes(2);
   });
   it("un refus de la base : pas de file", async () => {
     rpc.mockResolvedValue({ data: null, error: { code: "42501", message: "refus" } });
@@ -150,7 +151,8 @@ describe("l'envoi (V06-07)", () => {
     expect(after).not.toHaveBeenCalled();
     rpc.mockResolvedValue({ data: [{ id: MESSAGE, emails_pending: 3 }], error: null });
     await reprendreEnvois(form({ messageId: MESSAGE }));
-    expect(after).toHaveBeenCalledTimes(1);
+    // Deux files après la réponse : les notifications poussées (V06-18) et les courriels
+    expect(after).toHaveBeenCalledTimes(2);
   });
 });
 

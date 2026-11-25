@@ -2,18 +2,36 @@ import { themeVariables } from "@kairo/core";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import type { CSSProperties, ReactNode } from "react";
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
+import { hexColorSchema } from "@kairo/core";
 import { getCurrentCommunity } from "../lib/community";
 import { montserrat } from "./fonts";
+import { ServiceWorker } from "./service-worker";
 import "./globals.css";
 
 // viewport-fit=cover : sans lui, les zones sûres d'un téléphone (encoche, barre du bas) valent toujours zéro, et
 // l'utilitaire « pb-safe » du thème ne sert à rien.
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-};
+// V06-17 · La couleur de la barre du téléphone : la couleur principale de l'église (la base), sinon celle du navigateur
+export async function generateViewport(): Promise<Viewport> {
+  const community = await getCurrentCommunity();
+  const couleur = hexColorSchema.safeParse(community?.primaryColor);
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    ...(couleur.success ? { themeColor: couleur.data } : {}),
+  };
+}
+
+// V06-17 · L'application installable : le manifeste (app/manifest.ts) est relié par Next.js ; l'iPhone, lui, lit encore
+// ses propres balises (icône de l'écran d'accueil, nom, ouverture sans barre d'adresse).
+export async function generateMetadata(): Promise<Metadata> {
+  const community = await getCurrentCommunity();
+  return {
+    icons: { apple: [{ url: "/icone/180", sizes: "180x180", type: "image/png" }] },
+    appleWebApp: { capable: true, title: community?.name, statusBarStyle: "default" },
+  };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const community = await getCurrentCommunity();
@@ -34,6 +52,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         {/* Les composants client reçoivent ainsi la langue et les textes (next-intl) */}
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <ServiceWorker />
       </body>
     </html>
   );

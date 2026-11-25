@@ -307,7 +307,8 @@
         "fait": "Votre choix est enregistré.",
         "erreur": "Votre choix n'a pas pu être enregistré. Réessayez.",
         "enCours": "Enregistrement…"
-      }
+      },
+      "reglages": "Réglages"
     },
     "notifications": {
       "titreOnglet": "Notifications · {eglise}",
@@ -331,7 +332,16 @@
       "typeDirect": "Direct",
       "typeAnniversaire": "Anniversaire",
       "lireMessage": "Lire le message",
-      "ouvrirDirect": "Regarder le direct"
+      "ouvrirDirect": "Regarder le direct",
+      "typeAvis": "Avis de sécurité",
+      "avis": {
+        "accesAccorde": "{nom} a maintenant accès aux {portee, select, pastoral_notes {notes pastorales} named_donations {dons nominatifs} other {données protégées}} de l'église. Si ce n'est pas normal, parlez-en au pasteur principal.",
+        "accesRetire": "L'accès de {nom} aux {portee, select, pastoral_notes {notes pastorales} named_donations {dons nominatifs} other {données protégées}} de l'église est retiré.",
+        "roleAttribue": "{nom} a reçu le rôle de {role, select, pastor {pasteur} treasurer {trésorier} tribe_leader {responsable de tribu} lead_pastor {pasteur principal} other {responsable}}. Si ce n'est pas normal, parlez-en au pasteur principal."
+      },
+      "pousse": {
+        "message": "Nouveau message : {titre}"
+      }
     },
     "desabonnement": {
       "titreOnglet": "Se désabonner · {eglise}",
@@ -400,6 +410,99 @@
       "inactif": "L'agenda n'est pas activé pour votre église.",
       "heureEglise": "{heure} · toute l'église",
       "ajouterNom": "Ajouter « {titre} » ({jour}) au calendrier"
+    },
+    "reglages": {
+      "titreOnglet": "Réglages · {eglise}",
+      "titre": "Réglages",
+      "retour": "Retour à Moi",
+      "notifications": "Notifications",
+      "aide": "Aide",
+      "installer": "Installer l'application",
+      "installerDetail": "Indispensable sur iPhone pour les notifications",
+      "appareil": {
+        "titre": "Sur ce téléphone",
+        "verification": "Vérification…",
+        "activer": "Recevoir les notifications ici",
+        "desactiver": "Ne plus les recevoir ici",
+        "enCours": "Un instant…",
+        "actif": "Les notifications arrivent sur ce téléphone.",
+        "installerDabord": "Sur iPhone, ajoutez d'abord l'application à l'écran d'accueil, puis ouvrez-la depuis son icône : c'est là que les notifications peuvent être activées.",
+        "voirGuide": "Voir comment installer l'application",
+        "bloque": "Les notifications sont bloquées pour cette application. Pour les recevoir, autorisez-les dans les réglages du téléphone ou du navigateur, puis revenez ici.",
+        "incompatible": "Ce navigateur ne peut pas recevoir de notifications. Les nouvelles restent dans la cloche de l'accueil.",
+        "erreur": "Les notifications n'ont pas pu être réglées sur ce téléphone. Réessayez."
+      },
+      "types": {
+        "announcements": {
+          "titre": "Annonces de l'église",
+          "detail": "Programme, informations importantes"
+        },
+        "groups": {
+          "titre": "Ma tribu et mes départements",
+          "detail": "Messages de mes responsables"
+        },
+        "live": {
+          "titre": "Début du direct",
+          "detail": "Quand le culte commence en ligne"
+        },
+        "alerts": {
+          "titre": "Suivi de mes groupes",
+          "detail": "Pour les responsables : absences et anniversaires"
+        }
+      },
+      "calme": {
+        "titre": "Heures calmes",
+        "detail": "Aucune notification sur le téléphone pendant ces heures : elles arrivent ensuite.",
+        "de": "De",
+        "a": "à",
+        "direct": "Le début du direct quand même",
+        "directDetail": "Même pendant les heures calmes"
+      },
+      "preferences": {
+        "types": "Ce que je reçois",
+        "enregistrer": "Enregistrer mes choix",
+        "fait": "Vos choix sont enregistrés.",
+        "erreurFormulaire": "Vérifiez les heures calmes : le début et la fin doivent être différents.",
+        "erreur": "Vos choix n'ont pas pu être enregistrés. Réessayez.",
+        "enCours": "Enregistrement…"
+      },
+      "notes": {
+        "avis": "Les avis de sécurité (un accès ou un rôle sensible qui vous concerne) arrivent toujours.",
+        "iphone": "Sur iPhone, les notifications demandent d'installer l'application sur l'écran d'accueil (voir Aide)."
+      }
+    },
+    "installer": {
+      "titreOnglet": "Installer l'application · {eglise}",
+      "titre": "Installer l'application",
+      "retour": "Retour",
+      "nomParDefaut": "Mon église",
+      "description": "L'application de {eglise} : messages, agenda, direct et présence.",
+      "intro": "Ajoutez {eglise} à l'écran d'accueil de votre téléphone : l'application s'ouvre d'un geste, comme les autres, et peut vous envoyer des notifications.",
+      "installerMaintenant": "Installer l'application",
+      "dejaInstallee": "L'application est installée sur ce téléphone.",
+      "iphone": {
+        "titre": "Sur iPhone",
+        "safari": "Ouvrez cette page dans Safari.",
+        "safariBouton": "Safari",
+        "partager": "Touchez le bouton Partager, en bas de l'écran.",
+        "partagerBouton": "Partager",
+        "ecranAccueil": "Choisissez « Sur l'écran d'accueil », puis « Ajouter ».",
+        "ecranAccueilBouton": "Sur l'écran d'accueil",
+        "ouvrir": "Ouvrez {eglise} depuis l'écran d'accueil, puis activez les notifications dans Moi, Réglages.",
+        "ouvrirBouton": "Recevoir les notifications ici",
+        "notifications": "Sur iPhone (iOS 16.4 et plus), les notifications ne fonctionnent que dans l'application ajoutée à l'écran d'accueil."
+      },
+      "android": {
+        "titre": "Sur Android",
+        "chrome": "Ouvrez cette page dans Chrome.",
+        "chromeBouton": "Chrome",
+        "menu": "Touchez le menu, en haut à droite.",
+        "menuBouton": "Menu",
+        "installer": "Choisissez « Installer l'application » (ou « Ajouter à l'écran d'accueil »).",
+        "installerBouton": "Installer l'application",
+        "ouvrir": "Ouvrez {eglise} depuis l'écran d'accueil, puis activez les notifications dans Moi, Réglages.",
+        "ouvrirBouton": "Recevoir les notifications ici"
+      }
     }
   },
   "admin": {

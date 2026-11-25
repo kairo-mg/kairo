@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Lot 22 · Le direct (V06-11) et la lecture d'un message (V06-09) : entrées revalidées par Zod (règle 4) avant tout
 // appel, la base décide (droits, module), l'erreur de la base devient un message d'écran.
-const { getServerSupabase, verifierAccesAdmin } = vi.hoisted(() => ({
+const { getServerSupabase, verifierAccesAdmin, lancerFilePush } = vi.hoisted(() => ({
   getServerSupabase: vi.fn(),
   verifierAccesAdmin: vi.fn(),
+  lancerFilePush: vi.fn(),
 }));
 vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/admin/acces", () => ({ verifierAccesAdmin }));
+vi.mock("../lib/push/lancer", () => ({ lancerFilePush }));
 
 import {
   arreterDirect,
@@ -111,6 +113,8 @@ describe("« On est en direct » (V06-11, V06-12)", () => {
       p_church: EGLISE,
       p_platforms: [FACEBOOK, YOUTUBE],
     });
+    // V06-18 · Les notifications du direct partent sur les téléphones, après la réponse
+    expect(lancerFilePush).toHaveBeenCalledTimes(1);
   });
   it("aucune plateforme cochée ou un identifiant inventé : refusé sans appeler la base", async () => {
     expect(await lancerDirect(PRET, form({}))).toEqual({ etat: "erreur", erreur: "formulaire" });
@@ -119,6 +123,7 @@ describe("« On est en direct » (V06-11, V06-12)", () => {
       erreur: "formulaire",
     });
     expect(rpc).not.toHaveBeenCalled();
+    expect(lancerFilePush).not.toHaveBeenCalled();
   });
   it("hors de l'administration (pas d'accès) : refusé sans appeler la base", async () => {
     verifierAccesAdmin.mockResolvedValue({ ok: false, raison: "aal1" });

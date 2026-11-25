@@ -5,3 +5,5 @@ packages:
 allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
+  # esbuild (service worker, V06-17) : son binaire vient de ses dépendances optionnelles, le script n’est pas nécessaire
+  esbuild: false
