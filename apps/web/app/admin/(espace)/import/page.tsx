@@ -66,7 +66,6 @@ export default async function ImportPage() {
     doublonDe: t("doublonDe"),
     rienEcrit: t("rienEcrit"),
     plusDe: t("plusDe"),
-    separateur: t("separateur"),
   };
   return (
     <div className="flex min-w-0 flex-col gap-5">

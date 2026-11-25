@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@kairo/ui/components/button";
+import { useLocale } from "next-intl";
 import { useActionState } from "react";
 import { simulerImportMembres, type EtatImport } from "./actions";
 
@@ -25,10 +26,11 @@ type Textes = {
   doublonDe: string;
   rienEcrit: string;
   plusDe: string;
-  separateur: string;
 };
 
 export function FormulaireImport({ textes }: { textes: Textes }) {
+  // Les raisons d'une ligne, en liste dans la langue de l'interface (« a, b et c » en français)
+  const liste = new Intl.ListFormat(useLocale(), { style: "long", type: "conjunction" });
   const [etat, envoyer, enCours] = useActionState(simulerImportMembres, {
     etat: "pret",
   } as EtatImport);
@@ -112,7 +114,7 @@ export function FormulaireImport({ textes }: { textes: Textes }) {
                       <th scope="row" className="py-1 font-semibold tabular-nums">
                         {r.ligne}
                       </th>
-                      <td className="py-1">{r.raisons.map(raison).join(textes.separateur)}</td>
+                      <td className="py-1">{liste.format(r.raisons.map(raison))}</td>
                     </tr>
                   ))}
                 </tbody>
