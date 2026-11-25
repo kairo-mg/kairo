@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 24 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 fait (#100), lot 13 fait (#101), lot 14 fait (#102), lot 15 fait (#103), lot 16 fait (#104), lot 17 fait (#105), lot 18 fait (#106) : 0.5.0 complète ; stabilisation des tests faite (#107) ; lot 19 fait (#108), lot 20 fait (#109), lot 21 fait (#110), lot 22 fait (#111), lot 23 fait (#112), lot 24 fait (#113), lot 25 en relecture (#114).*
+*Mis à jour le 24 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 fait (#100), lot 13 fait (#101), lot 14 fait (#102), lot 15 fait (#103), lot 16 fait (#104), lot 17 fait (#105), lot 18 fait (#106) : 0.5.0 complète ; stabilisation des tests faite (#107) ; lot 19 fait (#108), lot 20 fait (#109), lot 21 fait (#110), lot 22 fait (#111), lot 23 fait (#112), lot 24 fait (#113), lot 25 fait (#114), lot 26 en relecture (#115).*
 
 ## Les règles d'un lot, en bref
 
@@ -72,8 +72,8 @@ La 0.4.0 a toutes ses tâches fusionnées (#94 à #99) ; sa clôture formelle re
 | 22 | Annonces, anniversaires, direct | V06-09 annonces côté fidèle (E) · V06-10 rappel des anniversaires (E) · V06-11 plateformes et bouton du direct (E) · V06-12 notification et page Direct (E) | 8 h | |
 | 23 | Agenda | V06-13 partager (E) · V06-14 agenda semaine/mois, filtres (E) · V06-15 prochain programme, .ics (E) | 7 h | |
 | 24 | PWA et notifications | V06-17 PWA Serwist (E) · V06-18 Web Push, heures calmes (E) · V06-19 aide « Installer l'application » (E) | 8 h | |
-| 25 (#114, en relecture) | Carte et série | V06-20 carte de membre (E) · V06-21 série de présences (E) · V06-27 tables des badges (P) | 7 h | Jamais de classement ni de badge lié aux dons (règle 16) |
-| 26 🔒 | « Moi » | V06-22 parcours du mois (E) · V06-25 fiche modifiable, enregistrés (E) · V06-26 réglages, téléchargement des données, **suppression du compte** (E) | 8 h | Loi 25 |
+| 25 (#114, fait) | Carte et série | V06-20 carte de membre (E) · V06-21 série de présences (E) · V06-27 tables des badges (P) | 7 h | Jamais de classement ni de badge lié aux dons (règle 16) |
+| 26 🔒 (#115, en relecture) | « Moi » | V06-22 parcours du mois (E) · V06-25 fiche modifiable, enregistrés (E) · V06-26 réglages, téléchargement des données, **suppression du compte** (E) | 8 h | Loi 25 |
 | 27 *(facultatif)* | Confort | V06-16 flux iCalendar (S) · V06-23 photo de profil (S) · V06-24 carte en image (S) · V06-28 « Donner mon avis » (S) | 9 h | Report proposé, **sauf V06-28** si la bêta l'utilise (V08-02) |
 
 ### 0.7.0 · Dons et pilotage · gel des fonctionnalités le 13 décembre
