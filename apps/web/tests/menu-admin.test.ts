@@ -220,3 +220,18 @@ it("V07-01 : « Dons » pour le trésorier, le pasteur et le super admin, module
   expect(dons({ ...base, roles: ["treasurer"], modules: [] })).toBe(false);
   expect(dons({ ...base, roles: ["welcome", "media", "tribe_leader", "dept_leader"] })).toBe(false);
 });
+
+it("V07-09 : « Exports » pour le pasteur et le super admin (présences ou dons), le trésorier (dons)", () => {
+  const exports = (value: Parameters<typeof adminMenu>[0]) =>
+    adminMenu(value)
+      .flatMap((group) => group.items)
+      .some((item) => item.href === "/admin/exports");
+  const base = { isSuperAdmin: false, isPrincipalPastor: false };
+  expect(exports({ ...base, roles: ["pastor"], modules: ["presences"] })).toBe(true);
+  expect(exports({ ...base, isSuperAdmin: true, roles: [], modules: ["donations"] })).toBe(true);
+  expect(exports({ ...base, roles: ["treasurer"], modules: ["donations"] })).toBe(true);
+  expect(exports({ ...base, roles: ["treasurer"], modules: ["presences"] })).toBe(false);
+  expect(
+    exports({ ...base, roles: ["welcome", "media"], modules: ["presences", "donations"] }),
+  ).toBe(false);
+});
