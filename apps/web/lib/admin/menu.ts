@@ -31,7 +31,8 @@ export type AdminMenuLabel =
   | "statuts"
   | "sensitiveAccess"
   | "sensitiveNotes"
-  | "dons";
+  | "dons"
+  | "exports";
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
 
@@ -101,6 +102,15 @@ export function adminMenu(church: {
     (church.isSuperAdmin || ["treasurer", "pastor"].some((role) => roles.includes(role)))
   ) {
     principal.push({ href: "/admin/dons", label: "dons", icon: "sliders" });
+  }
+  // V07-09 : les exports Excel (présences : pasteur, super admin ; dons : aussi le trésorier)
+  const pasteurOuAdmin = church.isSuperAdmin || roles.includes("pastor");
+  if (
+    (hasModule(church.modules ?? [], "presences") && pasteurOuAdmin) ||
+    (hasModule(church.modules ?? [], "donations") &&
+      (pasteurOuAdmin || roles.includes("treasurer")))
+  ) {
+    principal.push({ href: "/admin/exports", label: "exports", icon: "download" });
   }
   if (church.hasSensitiveNotes)
     principal.push({ href: "/admin/notes-confidentielles", label: "sensitiveNotes", icon: "user" });

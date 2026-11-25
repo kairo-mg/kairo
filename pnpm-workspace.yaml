@@ -7,3 +7,6 @@ allowBuilds:
   "@swc/core": false
   # esbuild (service worker, V06-17) : son binaire vient de ses dépendances optionnelles, le script n’est pas nécessaire
   esbuild: false
+# ExcelJS (exports, V07-09) dépend de uuid 8 (alerte GHSA modérée, corrigée en 11.1.1) : la version corrigée, même API v4
+overrides:
+  "exceljs>uuid": "11.1.1"
