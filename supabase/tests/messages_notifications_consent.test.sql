@@ -137,7 +137,10 @@ reset role;
 grant select on lot20_jeton to anon;
 
 set local role anon;
-select is(public.unsubscribe_email_announcements((select overlay(jeton placing 'A' from length(jeton) for 1) from lot20_jeton)),
+-- Le dernier caractère est remplacé par un AUTRE (« A », ou « B » s'il valait déjà « A » : sinon, une fois sur 64, le
+-- jeton restait intact et le test échouait au hasard)
+select is(public.unsubscribe_email_announcements((select overlay(jeton placing
+    case when right(jeton, 1) = 'A' then 'B' else 'A' end from length(jeton) for 1) from lot20_jeton)),
   null, 'un lien trafiqué : aucun effet');
 select is(public.unsubscribe_email_announcements('pas-un-jeton'), null, 'un lien mal formé : aucun effet');
 select is(public.unsubscribe_email_announcements((select jeton from lot20_jeton)), 'Vases d''honneur Saint-Hyacinthe',
