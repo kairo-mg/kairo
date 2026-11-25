@@ -809,7 +809,8 @@
       "followUp": "Fidèles à suivre",
       "statuts": "Statuts et parcours",
       "messages": "Messages et annonces",
-      "direct": "Lancer le direct"
+      "direct": "Lancer le direct",
+      "dons": "Dons"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -1774,6 +1775,35 @@
       "lienExemple": "https://www.youtube.com/@votre-eglise",
       "erreurFormulaire": "Vérifiez les champs : un nom et un lien qui commence par https://, au moins une plateforme cochée.",
       "erreurDeja": "Une plateforme porte déjà ce nom."
+    },
+    "dons": {
+      "title": "Dons",
+      "intro": "Les catégories de dons et les modes de paiement de l'église. Une catégorie retirée reste sur les dons passés.",
+      "category": {
+        "titre": "Catégories de dons",
+        "vide": "Aucune catégorie pour l'instant.",
+        "ajouter": "Ajouter une catégorie",
+        "ajouterBouton": "Ajouter la catégorie",
+        "exemple": "Par exemple : Missions"
+      },
+      "method": {
+        "titre": "Modes de paiement",
+        "vide": "Aucun mode de paiement pour l'instant.",
+        "ajouter": "Ajouter un mode de paiement",
+        "ajouterBouton": "Ajouter le mode",
+        "exemple": "Par exemple : Virement Interac"
+      },
+      "nom": "Nom",
+      "modifierNom": "Modifier {nom}",
+      "enregistrer": "Enregistrer",
+      "enregistre": "Enregistré.",
+      "retirer": "Retirer",
+      "retirerNom": "Retirer {nom}",
+      "retiree": "Retiré.",
+      "ajoutee": "Ajouté.",
+      "erreurFormulaire": "Le nom doit faire de 1 à 60 caractères.",
+      "erreurDeja": "Ce nom existe déjà.",
+      "bientot": "La saisie des quêtes et des dons nominatifs arrive bientôt sur cette page."
     }
   }
 }
