@@ -33,7 +33,8 @@ test("pasteur : mot de passe, code de vérification, administration, déconnexio
 }) => {
   await seConnecterAdmin(page, "pasteur@test.local");
   await expect(page.getByRole("heading", { level: 1, name: "Tableau de bord" })).toBeVisible();
-  await expect(page.getByText("Bonjour, Pasteur.")).toBeVisible();
+  // Lot 30 : le pasteur arrive sur le tableau de bord (indicateurs de son église)
+  await expect(page.getByRole("region", { name: "Indicateurs clés" })).toBeVisible();
   for (const cookie of (await context.cookies()).filter((c) => c.name.startsWith("sb-"))) {
     expect(cookie.httpOnly, cookie.name).toBe(true);
   }
