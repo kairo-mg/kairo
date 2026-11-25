@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { NextResponse, type NextRequest } from "next/server";
 import { verifierAccesAdmin } from "../admin/acces";
 import { journaliserErreur } from "../journal";
-import { getServerSupabase } from "../supabase/server";
+import { getServerSupabaseLong } from "../supabase/server";
 import { classeurDons, classeurPresences, type LigneDon, type LignePresence } from "./excel";
 
 // V07-09 · Un export Excel : un formulaire POST (jamais un simple lien : un export est journalisé, il ne doit pas
@@ -18,7 +18,8 @@ export async function exporter(request: NextRequest, type: "presences" | "dons")
   const formulaire = await request.formData().catch(() => null);
   const periode = periodeSchema.safeParse({ du: formulaire?.get("du"), au: formulaire?.get("au") });
   if (!periode.success) return new NextResponse(null, { status: 400 });
-  const [acces, supabase] = await Promise.all([verifierAccesAdmin(), getServerSupabase()]);
+  // Le client au délai de 15 secondes (EXPORT_TIMEOUT_MS) : l'export d'une année peut dépasser les 3 s par défaut
+  const [acces, supabase] = await Promise.all([verifierAccesAdmin(), getServerSupabaseLong()]);
   if (!acces.ok || supabase === null) return new NextResponse(null, { status: 404 });
   const parametres = { p_church: acces.eglise.id, p_from: periode.data.du, p_to: periode.data.au };
   const { data, error } =

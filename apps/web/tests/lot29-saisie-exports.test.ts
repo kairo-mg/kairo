@@ -5,12 +5,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Lot 29 · La saisie des dons (V07-04) et les exports Excel (V07-09) : Zod avant la base (règle 4), montants en cents,
 // classeurs fabriqués par le serveur (contenu relu ici avec ExcelJS), route protégée (origine, période, droits de la
 // base), jamais le contenu dans le journal.
-const { getServerSupabase, verifierAccesAdmin, journaliserErreur } = vi.hoisted(() => ({
-  getServerSupabase: vi.fn(),
-  verifierAccesAdmin: vi.fn(),
-  journaliserErreur: vi.fn(),
-}));
-vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
+const { getServerSupabase, getServerSupabaseLong, verifierAccesAdmin, journaliserErreur } =
+  vi.hoisted(() => ({
+    getServerSupabase: vi.fn(),
+    getServerSupabaseLong: vi.fn(),
+    verifierAccesAdmin: vi.fn(),
+    journaliserErreur: vi.fn(),
+  }));
+vi.mock("../lib/supabase/server", () => ({ getServerSupabase, getServerSupabaseLong }));
 vi.mock("../lib/admin/acces", () => ({ verifierAccesAdmin }));
 vi.mock("../lib/journal", () => ({ journaliserErreur, journaliser: vi.fn() }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (cle: string) => cle }));
@@ -47,6 +49,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   rpc.mockResolvedValue({ data: 2, error: null });
   getServerSupabase.mockResolvedValue({ rpc });
+  getServerSupabaseLong.mockResolvedValue({ rpc });
   verifierAccesAdmin.mockResolvedValue({
     ok: true,
     eglise: { id: EGLISE, timezone: "America/Toronto" },
@@ -254,5 +257,14 @@ describe("la route d'export (V07-09)", () => {
     expect(r.headers.get("cache-control")).toBe("no-store");
     const classeur = await lire(Buffer.from(await r.arrayBuffer()));
     expect(classeur.worksheets.map((f) => f.name)).toEqual(["dons.feuille", "dons.totaux"]);
+  });
+  it("Lot M : les deux exports passent par le client au délai long, jamais par celui des pages (3 s)", async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    expect((await exporterDons(demande({ du: "2026-11-01", au: "2026-11-30" }))).status).toBe(200);
+    expect((await exporterPresences(demande({ du: "2026-11-01", au: "2026-11-30" }))).status).toBe(
+      200,
+    );
+    expect(getServerSupabaseLong).toHaveBeenCalledTimes(2);
+    expect(getServerSupabase).not.toHaveBeenCalled();
   });
 });

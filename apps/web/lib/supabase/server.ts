@@ -4,6 +4,10 @@ import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { getCurrentCommunity } from "../community";
 
+// Lot M · Le délai maximal d'un appel des EXPORTS Excel (V07-09). Un export d'un an peut dépasser les 3 secondes du
+// délai par défaut (DEFAULT_TIMEOUT_MS, packages/db) : 15 secondes pour ces seules routes, les pages gardent 3 s.
+export const EXPORT_TIMEOUT_MS = 15000;
+
 // Le client Supabase AVEC SESSION, pour les composants serveur, les Server Actions et les routes (V02-01).
 //
 // - Il parle à la cellule de la COMMUNAUTÉ de la requête (décision 24) : c'est là que vivent ses comptes. L'adresse
@@ -13,7 +17,7 @@ import { getCurrentCommunity } from "../community";
 //   requêtes (il porte les cookies d'une seule personne).
 // - Écrire un cookie depuis un composant serveur est interdit par Next.js : on l'ignore alors, car le proxy
 //   (lib/supabase/proxy.ts) a déjà rafraîchi la session avant la page. Dans une Server Action, l'écriture marche.
-export const getServerSupabase = cache(async (): Promise<SessionClient | null> => {
+async function creerClient(timeoutMs?: number): Promise<SessionClient | null> {
   const community = await getCurrentCommunity();
   if (community === null) return null;
 
@@ -35,7 +39,21 @@ export const getServerSupabase = cache(async (): Promise<SessionClient | null> =
         }
       },
     },
-    // V02-16 : la signature du navigateur, pour que « Mes appareils » reconnaisse l'appareil
-    { secure: !isLocalHost(host), userAgent: entetes.get("user-agent") },
+    // V02-16 : la signature du navigateur, pour que « Mes appareils » reconnaisse l'appareil.
+    // timeoutMs absent : le délai par défaut de packages/db (3 secondes).
+    {
+      secure: !isLocalHost(host),
+      userAgent: entetes.get("user-agent"),
+      ...(timeoutMs === undefined ? {} : { timeoutMs }),
+    },
   );
-});
+}
+
+// Le client de toutes les pages, actions et routes : délai par défaut (3 secondes)
+export const getServerSupabase = cache((): Promise<SessionClient | null> => creerClient());
+
+// Le client des SEULES routes d'export (lib/exports/route.ts) : délai de 15 secondes. Une fonction distincte, et non
+// un paramètre de getServerSupabase, car « cache » rendrait le même client à toute la requête, quel que soit le délai.
+export const getServerSupabaseLong = cache((): Promise<SessionClient | null> =>
+  creerClient(EXPORT_TIMEOUT_MS),
+);

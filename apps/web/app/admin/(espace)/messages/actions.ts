@@ -9,6 +9,7 @@ import {
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { verifierAccesAdmin } from "../../../../lib/admin/acces";
+import { getCurrentCommunity } from "../../../../lib/community";
 import { journaliserErreur } from "../../../../lib/journal";
 import { traiterFileCourriels } from "../../../../lib/messages/file-courriels";
 import { createAdminClient } from "../../../../lib/supabase/admin";
@@ -74,11 +75,14 @@ export async function compterDestinataires(formulaire: FormData): Promise<EtatCo
 // poussées sur les téléphones (V06-18)
 async function lancerLaFile(messageId: string) {
   lancerFilePush();
-  const origine = originFromHost((await headers()).get("host"));
-  if (origine === null) return;
+  // La file des courriels part de la cellule de LA communauté de la requête (décision 24), jamais d'une région écrite ici
+  const [community, entetes] = await Promise.all([getCurrentCommunity(), headers()]);
+  const origine = originFromHost(entetes.get("host"));
+  if (origine === null || community === null) return;
+  const cellule = community.cell;
   after(async () => {
     try {
-      await traiterFileCourriels(createAdminClient("ca-central"), messageId, origine);
+      await traiterFileCourriels(createAdminClient(cellule), messageId, origine);
     } catch (erreur) {
       journaliserErreur(
         "messages.file_impossible",
