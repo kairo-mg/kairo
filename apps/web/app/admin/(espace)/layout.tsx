@@ -48,11 +48,16 @@ export default async function EspaceAdministrationLayout({ children }: { childre
   if (community === null) notFound();
 
   const db = await getServerSupabase();
-  const modules = db ? await db.rpc("church_modules", { p_church: eglise.id }) : null;
-  const t = await getTranslations("admin.gabarit");
-  const sensitiveNotes = db
-    ? await db.rpc("has_sensitive_access", { p_church: eglise.id, p_scope: "pastoral_notes" })
-    : null;
+  // Les lectures du gabarit partent en même temps (lot 31) ; « À faire cette semaine » (V07-10) seulement pour le
+  // pasteur et le super admin (la base le revérifie et refuse sinon : pas de compteur)
+  const pasteurOuAdmin = eglise.isSuperAdmin || (autorite?.roles ?? []).includes("pastor");
+  const [modules, t, sensitiveNotes, aFaire] = await Promise.all([
+    db ? db.rpc("church_modules", { p_church: eglise.id }) : null,
+    getTranslations("admin.gabarit"),
+    db ? db.rpc("has_sensitive_access", { p_church: eglise.id, p_scope: "pastoral_notes" }) : null,
+    db && pasteurOuAdmin ? db.rpc("dashboard_todo", { p_church: eglise.id }) : null,
+  ]);
+  const aFaireTotal = aFaire?.error ? 0 : (aFaire?.data?.[0]?.total ?? 0);
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core. Le logo n'est jamais en dur.
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
   const ouvert = jar.get(RAIL_COOKIE)?.value === "1";
@@ -91,11 +96,22 @@ export default async function EspaceAdministrationLayout({ children }: { childre
             roles: autorite?.roles ?? [],
             hasSensitiveNotes: sensitiveNotes?.data === true,
             modules: (modules?.data ?? []).filter((m) => m.enabled).map((m) => m.module_key),
+            aFaire: aFaireTotal,
           }).map((groupe) => (
             <div key={groupe.title ?? "principal"} className="flex flex-col gap-1">
               {groupe.title !== undefined && <RailSection title={t(groupe.title)} />}
               <MenuAdministration
-                items={groupe.items.map((element) => ({ ...element, label: t(element.label) }))}
+                items={groupe.items.map((element) => ({
+                  ...element,
+                  label: t(element.label),
+                  compteur:
+                    element.count === undefined
+                      ? undefined
+                      : {
+                          n: element.count,
+                          libelle: t("aFaireCompteur", { count: element.count }),
+                        },
+                }))}
               />
             </div>
           ))}

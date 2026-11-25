@@ -288,3 +288,4 @@ export {
   type FiltresTableau,
   type Periode,
 } from "./tableau";
+export { abscisse, maximumRond, ordonnee, segments, type Cadre } from "./graphique";

@@ -811,7 +811,8 @@
       "messages": "Messages et annonces",
       "direct": "Lancer le direct",
       "dons": "Dons",
-      "exports": "Exports"
+      "exports": "Exports",
+      "aFaireCompteur": "{count, plural, one {# action à faire cette semaine} other {# actions à faire cette semaine}}"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -1956,7 +1957,49 @@
       "donsParCategorie": "Dons par catégorie",
       "voirRegistre": "Voir le registre",
       "aucunDon": "Aucun don sur cette période.",
-      "sansDonnee": "–"
+      "sansDonnee": "–",
+      "aFaire": {
+        "titre": "À faire cette semaine",
+        "toutFait": "Tout est fait",
+        "restantes": "{n} sur {total}",
+        "appeler": {
+          "titre": "{count, plural, =0 {Personne à appeler} one {# personne à appeler} other {# personnes à appeler}}",
+          "texte": "Absences de plusieurs dimanches et nouveaux venus",
+          "bouton": "Ouvrir le suivi"
+        },
+        "accueillir": {
+          "titre": "{count, plural, =0 {Aucun visiteur à accueillir} one {# visiteur ou nouveau venu à accueillir} other {# visiteurs et nouveaux venus à accueillir}}",
+          "texte": "Pointés ou inscrits ces 7 derniers jours",
+          "bouton": "Voir les fidèles"
+        },
+        "invitations": {
+          "titre": "{count, plural, =0 {Aucune invitation expirée} one {# invitation expirée} other {# invitations expirées}}",
+          "texte": "Des responsables n'ont pas activé leur compte à temps",
+          "bouton": "Renvoyer"
+        }
+      },
+      "graphiques": {
+        "presences": {
+          "titre": "Présences par semaine",
+          "periode": "12 dernières semaines",
+          "description": "Présence moyenne par culte sur les 12 dernières semaines, comparée aux mêmes semaines l'an passé"
+        },
+        "arrivees": {
+          "titre": "Nouveaux venus par mois",
+          "description": "Nouveaux venus de chacun des 12 derniers mois, comparés au même mois l'an passé"
+        },
+        "dons": {
+          "titre": "Dons par mois",
+          "description": "Total des dons de chacun des 12 derniers mois, comparé au même mois l'an passé"
+        },
+        "douzeMois": "12 derniers mois",
+        "semaine": "Semaine du",
+        "mois": "Mois",
+        "cetteAnnee": "Cette année",
+        "anPasse": "L'an passé",
+        "legende": "Trait plein : cette année. Pointillés : la même semaine l'an passé. Une semaine sans culte n'a pas de point.",
+        "legendeBarres": "Barres : cette année. Trait : le même mois l'an passé."
+      }
     }
   }
 }

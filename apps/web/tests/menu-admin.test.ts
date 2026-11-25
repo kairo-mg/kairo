@@ -235,3 +235,13 @@ it("V07-09 : « Exports » pour le pasteur et le super admin (présences ou dons
     exports({ ...base, roles: ["welcome", "media"], modules: ["presences", "donations"] }),
   ).toBe(false);
 });
+
+it("V07-10 : le compteur « À faire » sur le tableau de bord, seulement s'il reste quelque chose", () => {
+  const tableau = (aFaire?: number) =>
+    adminMenu({ isSuperAdmin: false, isPrincipalPastor: false, roles: ["pastor"], aFaire })
+      .flatMap((group) => group.items)
+      .find((item) => item.href === "/admin");
+  expect(tableau(3)?.count).toBe(3);
+  expect(tableau(0)?.count).toBeUndefined();
+  expect(tableau()?.count).toBeUndefined();
+});
