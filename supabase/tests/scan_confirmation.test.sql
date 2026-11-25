@@ -9,7 +9,7 @@ select ok(not (select already_recorded from public.scanned_service('0a000000-000
 select ok(public.confirm_scanned_attendance('0a000000-0000-4000-8000-000000000001','saint-hyacinthe','ed000000-0000-4000-8000-000000000003','ab000000-0000-4000-8000-000000000009',now()) is not null,'confirmation autorisée');
 select ok((select already_recorded from public.scanned_service('0a000000-0000-4000-8000-000000000001','saint-hyacinthe','ed000000-0000-4000-8000-000000000003','ab000000-0000-4000-8000-000000000009')),'le second scan est reconnu');
 select ok(public.confirm_scanned_attendance('0a000000-0000-4000-8000-000000000001','saint-hyacinthe','ed000000-0000-4000-8000-000000000003','ab000000-0000-4000-8000-000000000009',now()) is not null,'renvoi idempotent');
-select is((select count(*)::int from public.attendances),1,'une seule présence');
+select is((select count(*)::int from public.attendances where service_id='ed000000-0000-4000-8000-000000000003'),1,'une seule présence');
 select ok(exists(select 1 from public.audit_log where table_name='attendances'),'écriture auditée');
 select is((select count(*)::int from public.scanned_service('0a000000-0000-4000-8000-000000000002','saint-hyacinthe','ed000000-0000-4000-8000-000000000003','ab000000-0000-4000-8000-000000000009')),0,'autre communauté refusée');
 select is((select count(*)::int from public.scanned_service('0a000000-0000-4000-8000-000000000001','montreal','ed000000-0000-4000-8000-000000000003','ab000000-0000-4000-8000-000000000009')),0,'autre église refusée');

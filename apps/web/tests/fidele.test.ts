@@ -10,6 +10,11 @@ describe("tailleDuBonjour", () => {
   ])("%s : %s", (texte, attendu) => {
     expect(tailleDuBonjour(texte)).toBe(attendu);
   });
+  it("avec la lampe de la série, les paliers baissent (« Bonjour, Lectrice » en plus petit)", () => {
+    expect(tailleDuBonjour("Bonjour, Lectrice")).toBe("text-greeting");
+    expect(tailleDuBonjour("Bonjour, Lectrice", true)).toBe("text-title");
+    expect(tailleDuBonjour("Bonjour, Grâce", true)).toBe("text-greeting");
+  });
   it("compte les caractères, pas les octets (« É » vaut un)", () => {
     expect(tailleDuBonjour("Bonjour, Élisabéthé")).toBe("text-title");
   });
