@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | À quoi ça sert | Développer, tester | Vérifier ce qui est fusionné ; bêta des responsables ; démonstrations | Les vrais fidèles |
 | Base | Supabase dans Docker, sur votre ordinateur | Projet Supabase `kairo-staging` (gratuit), région Canada | Projet Supabase `kairo-prod` (**Pro**), région Canada (Montréal) |
-| Application | `pnpm dev` | Vercel, branche `main` (environnement Preview) | Vercel, environnement Production |
+| Application | `pnpm dev` | Vercel, aperçus des branches (environnement Preview) ; le déploiement Production de `main` n'a pas de base avant 0.8.0 | Vercel, environnement Production |
 | Adresse | `vdh.localhost:3000` | adresse Vercel de préproduction | domaine de l'église ou de Kaïro |
 | Données | Données de test (`seed.sql`), fictives | Fictives uniquement | **Réelles** |
 | Courriels | Mailpit (rien ne part vraiment) : `localhost:54324` | Resend, vers vos adresses seulement | Resend, domaine authentifié |
@@ -37,8 +37,10 @@ Le fichier `apps/web/.env.example` (versionné) liste toutes les variables **san
 | `SEND_EMAIL_HOOK_SECRET` | Serveur seulement | Vérifie que l'appel du crochet vient de Supabase |
 | `NEXT_PUBLIC_SENTRY_DSN` | Navigateur et serveur | Suivi des erreurs (Sentry, région **Europe** : l'adresse contient `ingest.de.sentry.io`, sinon le code l'ignore). Un DSN de navigateur n'est **pas secret** par conception : il part dans la page, d'où le préfixe `NEXT_PUBLIC_`. Absent : Sentry est éteint |
 | `SENTRY_AUTH_TOKEN` | **CI / build seulement** | Envoi des cartes de sources à Sentry (pas encore utilisé). **Secret**, jamais préfixé `NEXT_PUBLIC_` |
-| `NEXT_PUBLIC_POSTHOG_KEY` | Navigateur | Mesure d'usage (avec consentement) |
+| `NEXT_PUBLIC_VERCEL_ENV` | Navigateur | Le nom de l'environnement (`preview`, `production`) donné par Sentry aux erreurs du navigateur (`instrumentation-client.ts` ; le serveur lit `VERCEL_ENV`). **Fournie par Vercel** quand « Automatically expose System Environment Variables » est coché : **ne pas la définir à la main**. Absente : `NODE_ENV` |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Navigateur | Mesure d'usage (avec consentement). **Pas encore lue par le code (à venir)** |
 | `CONTROL_PLANE_TIMEOUT_MS` | Serveur | Délai maximal des appels au plan de contrôle (V01-22), facultatif |
+| `SUPABASE_SLOW_CALL_MS` | Serveur | Seuil d'un appel « lent » à Supabase, en millisecondes, écrit en chiffres seulement (`1000`, jamais `1s`). Un appel au moins aussi long est journalisé (`supabase.appel_lent` : hôte, chemin sans paramètres ni identifiants, méthode, durée). De 0 à 30000. Absente : 1000. Invalide : 1000, signalé une seule fois (`supabase.seuil_invalide`). 0 journalise **tous** les appels (mode mesure) : à réserver aux mesures, à ne pas laisser en production |
 | `PREVIEW_COMMUNITY_HOST` | Serveur | **Preview seulement** : la communauté de test montrée par les adresses `*.vercel.app` du déploiement (V01-14) |
 | `DEV_FALLBACK_HOST` | Serveur | **Local seulement** : la communauté montrée sur `localhost:3000` et `127.0.0.1:3000` (V01-09). Ignorée hors de `NODE_ENV=development` et sur Vercel |
 | `DOCKER_HOST` | Outil local seulement | Variable système Docker facultative, utilisée par le test de charge des présences : vide ou socket Unix local uniquement ; une adresse TCP distante est refusée. Aucun réglage Vercel |
