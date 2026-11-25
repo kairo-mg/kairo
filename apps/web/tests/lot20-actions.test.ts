@@ -10,8 +10,8 @@ vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/community", () => ({ getCurrentCommunity }));
 
 import { seDesabonner } from "../app/desabonnement/actions";
-import { changerCourriels } from "../app/moi/actions";
-import { marquerLue, toutMarquerLu } from "../app/notifications/actions";
+import { changerCourriels } from "../app/(fidele)/moi/actions";
+import { marquerLue, toutMarquerLu } from "../app/(fidele)/notifications/actions";
 
 const rpc = vi.fn();
 const PRET = { etat: "pret" } as const;

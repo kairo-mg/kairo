@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentPerson } from "../../lib/auth";
 import { getCurrentCommunity } from "../../lib/community";
-import { BarreFidele } from "../barre-fidele";
+import { BarreFidele } from "../(fidele)/barre-fidele";
 import { BoutonInstaller } from "./bouton-installer";
 
 // V06-19 · « Installer l'application » (cahier 4.17, planche « reglages » → Aide) : un guide en images pour iPhone (Safari :
