@@ -87,9 +87,9 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | `live_sessions` | `started_by`, `started_at`, `ended_at`, `ended_by`, `platform_ids` ; une seule séance ouverte par église ; « en direct » pendant 6 heures au plus ; `start_live` (notification à chaque fidèle qui a un compte), `end_live`, `current_live_session` (V06-11, V06-12) | Fidèles de l'église (module Direct) |
 | `calendar_feeds` | `person_id`, `token_hash`, `revoked_at` | La personne |
 | `saved_items` | `person_id`, `item_type`, `item_id` | La personne |
-| `streak_pauses` | `person_id`, `starts_on`, `ends_on` | La personne |
-| `badge_rules` | `name`, `icon`, `message`, `condition_type` (liste fermée), `threshold`, `manual` | **P** · écrans en 1.5.0 |
-| `badge_awards` | `badge_rule_id`, `person_id`, `awarded_at`, `awarded_by` | **P** · écrans en 1.5.0 |
+| `streak_pauses` | `person_id`, `starts_on`, `ends_on`, `archived_at` (lot 25 : lue par son titulaire, écrite par `pause_my_streak` et `resume_my_streak`) | La personne |
+| `badge_rules` | `name`, `icon` (liste fermée), `message`, `condition_type` (liste fermée, aucune liée aux dons), `threshold`, `manual`, `archived_at` (lot 25) | **P** · écrans en 1.5.0 |
+| `badge_awards` | `badge_rule_id`, `person_id` (unique ensemble), `awarded_at`, `awarded_by`, `archived_at` (lot 25) | **P** · écrans en 1.5.0 |
 | `feedback` | `person_id`, `page`, `message` | Équipe Kaïro |
 | Storage `profile-photos` | Compartiment **privé**, URL signées courtes | Selon `photo_visibility` |
 
@@ -238,3 +238,10 @@ persons ────────────────────────
 `absence_alerts` porte l’appartenance, le destinataire, le seuil, le dimanche et le statut ouvert/clôturé, avec unicité appartenance/destinataire/dimanche. Sa lecture est réservée au pasteur et au responsable de la tribu actuelle. Le déclencheur `notify_absence_alert` crée une ligne `notifications` avec `kind=absence_alert`, destinataire, référence d’alerte et `read_at`. Aucun contenu pastoral n’y est copié. Les futurs types et contenus génériques seront ajoutés avec le centre de notifications en 0.6.0.
 
 Les quatre tables ont RLS, clés étrangères composées, index et audit masqué. `my_absence_notifications` ne projette que les noms et métadonnées nécessaires à son destinataire encore autorisé ; `mark_absence_notification_read` conserve le premier horodatage. Aucune écriture directe applicative n’est accordée ; les fonctions exposées ont `EXECUTE` explicite et toutes les fonctions privilégiées ont `search_path` vide.
+
+### Série, carte de membre et badges · lot 25
+
+La série n’est pas stockée (décision 17) : `private.streak_weeks(personne, église, instant)` classe chaque semaine (lundi à dimanche, fuseau de l’église) en `present`, `pending` (semaine en cours), `excused` (absence signalée ou pause, si `excused_keeps`), `none` (aucun culte qui compte dans l’église) ou `absent`, à partir des seules présences pointées (`attendances`, jamais le direct). `private.streak` en tire la série, la lampe, le record et « de retour ». `church_settings.streak` est contraint : `scope` (`all`, `sunday`), `excused_keeps`, `max_pause_weeks` (2, 4, 8), `other_churches` ; la désactivation est le module `streak`.
+
+`my_streak(église)` ne rend que la série de la personne connectée (session active, membre, modules `presences` et `streak`) ; `pause_my_streak` (une pause à la fois, à partir d’aujourd’hui, durée maximale) et `resume_my_streak` (raccourcit ou archive) écrivent les pauses. `my_member_card(église)` projette la carte de la personne connectée (nom, statut, tribu active, arrivée, église). `badge_rules` (lecture par les membres de l’église) et `badge_awards` (lecture par la personne seule) n’ont aucune écriture applicative. Toutes ces fonctions sont `SECURITY DEFINER`, `search_path` vide, `EXECUTE` explicite. La suppression d’une fiche efface ses pauses et ses badges (déclencheurs sur `persons.anonymized_at`).
+
