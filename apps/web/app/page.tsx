@@ -17,7 +17,8 @@ import { PartagerVerset } from "./verset-du-jour";
 // L'accueil de l'espace fidèle (planche « accueil ») : sans fiche connectée dans cette communauté, on va à la connexion.
 // V06-02 · L'en-tête : le logo de l'église, la date du jour (fuseau de l'église), « Bonjour, prénom » sur UNE ligne ; la
 //   taille baisse par paliers pour un prénom long, puis « … ». La cloche (V06-04) mène aux notifications, avec un
-//   point quand il y en a de nouvelles ; la lampe (série, V06-21) s'ajoutera à sa gauche.
+//   point quand il y en a de nouvelles ; la lampe (série, V06-21) à sa gauche mène à « Ma série » : le nombre de
+//   semaines de suite (rien à 0), dorée quand la personne est pointée cette semaine.
 // V06-03 · Le verset du jour (daily_verses, fuseau de l'église) et son bouton « Partager ».
 // V06-12 · Quand le culte est en direct, une bannière rouge mène à la page Direct.
 // V06-09 · « Annonces » : les messages reçus que l'auteur a choisi d'afficher sur l'accueil, des 30 derniers jours
@@ -58,6 +59,10 @@ export default async function HomePage() {
     ? await supabase.rpc("my_notifications", { p_community: community.id })
     : { data: [] };
   const nonLues = (notifications ?? []).filter((n) => n.read_at === null).length;
+  // V06-21 · La lampe (série) : aucune ligne si le module Série est inactif (la base décide)
+  const { data: series } =
+    supabase && eglise ? await supabase.rpc("my_streak", { p_church: eglise }) : { data: null };
+  const serie = series?.[0] ?? null;
   // V06-12 · Le direct en cours (module Direct : la base ne renvoie rien sinon) et ses plateformes
   const { data: seances } =
     supabase && eglise
@@ -134,11 +139,25 @@ export default async function HomePage() {
             </span>
             <h1
               title={bonjour}
-              className={`truncate font-extrabold leading-tight text-foreground ${tailleDuBonjour(bonjour)}`}
+              className={`truncate font-extrabold leading-tight text-foreground ${tailleDuBonjour(bonjour, serie !== null)}`}
             >
               {bonjour}
             </h1>
           </div>
+          {serie !== null && (
+            <Link
+              href="/serie"
+              aria-label={t("lampe", { count: serie.current_weeks, allumee: String(serie.lit) })}
+              className={`flex h-button shrink-0 items-center gap-1 rounded-full border px-3 text-item font-bold tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                serie.lit
+                  ? "border-warning bg-warning/20 text-foreground"
+                  : "border-border bg-card text-muted-foreground"
+              }`}
+            >
+              <Icon name="lamp" className="size-5" />
+              {serie.current_weeks > 0 && <span>{serie.current_weeks}</span>}
+            </Link>
+          )}
           <Link
             href="/notifications"
             aria-label={t("cloche", { count: nonLues })}

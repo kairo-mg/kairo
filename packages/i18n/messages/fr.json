@@ -106,7 +106,8 @@
         "agenda": "Agenda",
         "partager": "Partager : {titre}",
         "partageTexte": "{titre} · {quand} · {lieu}"
-      }
+      },
+      "lampe": "{allumee, select, true {Ma série : {count, plural, one {# semaine de suite} other {# semaines de suite}}, lampe allumée cette semaine} other {Ma série : {count, plural, =0 {pointez votre présence pour allumer votre lampe} one {# semaine de suite, pointez cette semaine pour la prolonger} other {# semaines de suite, pointez cette semaine pour la prolonger}}}}"
     },
     "entree": {
       "titreOnglet": "Bienvenue · {eglise}",
@@ -308,7 +309,21 @@
         "erreur": "Votre choix n'a pas pu être enregistré. Réessayez.",
         "enCours": "Enregistrement…"
       },
-      "reglages": "Réglages"
+      "reglages": "Réglages",
+      "carte": {
+        "titre": "Ma carte de membre",
+        "logo": "Logo de {eglise}",
+        "depuis": "depuis {date}",
+        "statut": {
+          "visitor": "Visiteur",
+          "newcomer": "Nouveau venu",
+          "assembly": "Assemblée",
+          "member": "Membre",
+          "child": "Enfant",
+          "transferred": "Transféré",
+          "left": "Parti"
+        }
+      }
     },
     "notifications": {
       "titreOnglet": "Notifications · {eglise}",
@@ -503,6 +518,62 @@
         "ouvrir": "Ouvrez {eglise} depuis l'écran d'accueil, puis activez les notifications dans Moi, Réglages.",
         "ouvrirBouton": "Recevoir les notifications ici"
       }
+    },
+    "serie": {
+      "titreOnglet": "Ma série · {eglise}",
+      "titre": "Ma série",
+      "retour": "Retour à l'accueil",
+      "actuelle": "Série actuelle",
+      "semaines": "{count, plural, one {semaine de suite} other {semaines de suite}}",
+      "message": {
+        "commencer": "Pointez votre présence cette semaine pour allumer votre lampe.",
+        "prolonger": "Pointez votre présence cette semaine pour passer à {suivante}.",
+        "allumee": "Votre lampe brille cette semaine. Merci d'être venu !",
+        "deRetour": "Content de vous revoir ! Votre lampe brille de nouveau."
+      },
+      "pointer": "Pointer ma présence",
+      "record": "Record : {count, plural, one {# semaine} other {# semaines}}, du {du} au {au}",
+      "dernieres": "12 dernières semaines",
+      "surDouze": "{n} sur {total}",
+      "semaine": "Semaine du {date} : {etat}",
+      "etat": {
+        "present": "présent",
+        "pending": "semaine en cours",
+        "excused": "absence signalée ou pause",
+        "none": "aucun culte",
+        "absent": "pas de présence"
+      },
+      "legendeProtegee": "Absence signalée ou pause : la série continue.",
+      "pause": {
+        "titre": "Vous partez en voyage ?",
+        "texte": "{count, plural, one {Mettez la série en pause jusqu'à # semaine.} other {Mettez la série en pause jusqu'à # semaines.}}",
+        "enCoursTitre": "Série en pause",
+        "jusquau": "Jusqu'au {date}. Votre série vous attend.",
+        "retour": "Date de retour",
+        "bouton": "Mettre en pause",
+        "fait": "Votre série est en pause. Bon voyage !",
+        "deja": "Une pause est déjà en cours.",
+        "erreurFormulaire": "Choisissez une date de retour dans les limites proposées.",
+        "erreur": "La pause n'a pas pu être enregistrée. Réessayez.",
+        "enCours": "Enregistrement…"
+      },
+      "reprise": {
+        "bouton": "Reprendre",
+        "fait": "Votre série reprend. Content de vous revoir !",
+        "deja": "La série a déjà repris.",
+        "erreurFormulaire": "La série n'a pas pu reprendre. Réessayez.",
+        "erreur": "La série n'a pas pu reprendre. Réessayez.",
+        "enCours": "Enregistrement…"
+      },
+      "comment": {
+        "titre": "Comment ça marche",
+        "tous": "Une semaine compte dès que vous êtes pointé à un culte ou à une réunion de l'église.",
+        "dimanche": "Une semaine compte dès que vous êtes pointé au culte du dimanche.",
+        "autresEglises": "Une présence dans une autre église de {communaute} compte aussi.",
+        "protegee": "Une absence signalée à votre responsable ou une pause ne coupe pas la série.",
+        "direct": "Le direct en ligne ne compte pas : la série suit les présences pointées."
+      },
+      "privee": "Votre série est privée : vous seul la voyez. Il n'y a aucun classement."
     }
   },
   "admin": {

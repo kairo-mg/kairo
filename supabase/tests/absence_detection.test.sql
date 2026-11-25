@@ -65,7 +65,7 @@ select tests.clear_authentication();
 select throws_ok($$update public.church_settings set absence_threshold=13$$,'23514',null,'la borne du seuil est aussi imposée dans SQL');
 select is(has_function_privilege('authenticated','public.run_due_absence_jobs()','execute'),false,'le planificateur est privé');
 select is(has_function_privilege('service_role','public.generate_absence_alerts(uuid,timestamp with time zone)','execute'),false,'la clé secrète applicative ne lance pas le job');
-select is(has_table_privilege('authenticated','public.streak_pauses','select'),false,'pauses internes non exposées');
+select is(has_table_privilege('authenticated','public.streak_pauses','insert'),false,'pauses : aucune écriture directe (lecture de ses pauses seulement, lot 25)');
 select ok(exists(select 1 from cron.job where jobname='absence-alerts' and schedule='*/5 * * * *'),'planification enregistrée');
 update kairo.community_modules set enabled=false where module_key='pastoral_care';
 select is((select count(*)::integer from public.absence_candidates('0c000000-0000-4000-8000-000000000001','2026-11-23T01:00:00Z')),0,'module fermé : aucune génération');

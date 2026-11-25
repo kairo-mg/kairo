@@ -1,6 +1,6 @@
 -- V03-13 · Les modules : la liste connue, l'état par église, l'activation par le super admin seulement, la dépendance de
 -- la série de présences, et rien d'accessible en direct (schéma kairo fermé).
--- seed.sql : Vases d'honneur, tout actif sauf « birthdays » et « streak » ; Église test, aucun module.
+-- seed.sql : Vases d'honneur, tout actif sauf « birthdays » (« streak » actif depuis le lot 25) ; Église test, aucun module.
 -- Comment lancer : pnpm db:reset puis pnpm test:db.
 begin;
 select plan(16);

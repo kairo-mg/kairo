@@ -10,7 +10,7 @@ create temporary table registration_result as select * from public.register_newc
  '[{"first_name":"Présent (fictif)","birth_date":"2021-01-01","present":true},{"first_name":"Absent (fictif)","birth_date":"2022-01-01","present":false}]',
  'ed000000-0000-4000-8000-000000000003',now());
 select ok((select attendance_recorded from registration_result),'inscription et présence réussissent');
-select is((select count(*)::int from public.attendances),2,'le parent et seulement un enfant sont présents');
+select is((select count(*)::int from public.attendances where service_id='ed000000-0000-4000-8000-000000000003'),2,'le parent et seulement un enfant sont présents');
 select is((select count(*)::int from public.attendances a join public.persons p on p.id=a.person_id where p.first_name='Absent (fictif)'),0,'un enfant non coché ne pointe jamais');
 select is((select count(*)::int from public.attendances where method='qr_screen'),2,'la méthode vient du serveur');
 select ok((select not is_visitor from public.attendances a join public.persons p on p.id=a.person_id where p.first_name='Parent (fictif)'),'nouveau venu de cette église : membre local');

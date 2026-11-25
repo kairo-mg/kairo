@@ -141,6 +141,52 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"badge_awards": {
+                  Row: {
+                    "archived_at": string | null,"awarded_at": string,"awarded_by": string | null,"badge_rule_id": string,"church_id": string,"community_id": string,"id": string,"person_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"awarded_at"?: string,"awarded_by"?: string | null,"badge_rule_id": string,"church_id": string,"community_id": string,"id"?: string,"person_id": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"awarded_at"?: string,"awarded_by"?: string | null,"badge_rule_id"?: string,"church_id"?: string,"community_id"?: string,"id"?: string,"person_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "badge_awards_community_id_awarded_by_fkey"
+      columns: ["community_id","awarded_by"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "badge_awards_community_id_church_id_badge_rule_id_fkey"
+      columns: ["community_id","church_id","badge_rule_id"]
+isOneToOne: false
+      referencedRelation: "badge_rules"
+      referencedColumns: ["community_id","church_id","id"]
+    },{
+      foreignKeyName: "badge_awards_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
+                },"badge_rules": {
+                  Row: {
+                    "archived_at": string | null,"church_id": string,"community_id": string,"condition_type": string | null,"created_at": string,"icon": string,"id": string,"manual": boolean,"message": string | null,"name": string,"threshold": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"condition_type"?: string | null,"created_at"?: string,"icon": string,"id"?: string,"manual"?: boolean,"message"?: string | null,"name": string,"threshold"?: number | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"condition_type"?: string | null,"created_at"?: string,"icon"?: string,"id"?: string,"manual"?: boolean,"message"?: string | null,"name"?: string,"threshold"?: number | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"church_settings": {
                   Row: {
                     "absence_threshold": number,"church_id": string,"community_id": string,"created_at": string,"dept_join_policy": string,"id": string,"membership_requirements": NonNullable<Json>,"notes_retention_years": number,"streak": NonNullable<Json>,"youth_autonomy_age": number
@@ -1332,6 +1378,11 @@ isOneToOne: false
               "church_id": string,"church_name": string,"email_announcements": boolean,"has_email": boolean
             }[]
                            },
+"my_member_card":
+{ Args: { "p_church": string }; Returns: {
+              "church_name": string,"first_name": string,"joined_at": string,"last_name": string,"status": Database["public"]['Enums']["membership_status"],"timezone": string,"tribe_name": string
+            }[]
+                           },
 "my_messages":
 { Args: { "p_community": string,"p_home_only"?: boolean,"p_message"?: string }; Returns: {
               "body": string,"church_id": string,"id": string,"read_at": string,"sent_at": string,"show_on_home": boolean,"target_name": string,"target_type": string,"title": string
@@ -1360,6 +1411,11 @@ isOneToOne: false
               "created_at": string,"id": string,"is_current": boolean,"last_active_at": string,"user_agent": string
             }[]
                            },
+"my_streak":
+{ Args: { "p_as_of"?: string,"p_church": string }; Returns: {
+              "current_weeks": number,"excused_keeps": boolean,"last_week_ends": (string)[],"last_weeks": (string)[],"lit": boolean,"max_pause_weeks": number,"other_churches": boolean,"pause_until": string,"record_from": string,"record_to": string,"record_weeks": number,"scope": string,"today": string,"welcome_back": boolean
+            }[]
+                           },
 "normalize_full_name":
 { Args: { "p_text": string }; Returns: string
                            },
@@ -1386,6 +1442,9 @@ isOneToOne: false
 { Args: { "p_membership": string }; Returns: {
               "can_read": boolean,"can_write": boolean
             }[]
+                           },
+"pause_my_streak":
+{ Args: { "p_church": string,"p_until": string }; Returns: string
                            },
 "person_in_scope":
 { Args: { "p_person": string }; Returns: boolean
@@ -1449,6 +1508,9 @@ isOneToOne: false
                            },
 "restore_membership":
 { Args: { "p_membership": string }; Returns: undefined
+                           },
+"resume_my_streak":
+{ Args: { "p_church": string }; Returns: undefined
                            },
 "review_member_invitation":
 { Args: { "p_approve": boolean,"p_invitation": string }; Returns: undefined

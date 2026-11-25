@@ -160,6 +160,25 @@ const PATHS = {
       <circle cx="12" cy="19" r="1" />
     </>
   ),
+  // La lampe de la série (V06-21, planche « serie ») : la flamme est pleine
+  lamp: (
+    <>
+      <path d="M2.8 13.6c0 2.4 3.1 3.9 7.4 3.9 3.6 0 6.2-1.1 7.5-3.1l3.6-3.2h-4.4c-1.6-.9-3.9-1.4-6.7-1.4-4.3 0-7.4 1.5-7.4 3.8z" />
+      <path d="M7.6 10.1 8.6 8h3.2l1 2.1" />
+      <path d="M7.5 20.3h5.4" />
+      <path d="M10.2 17.5v2.8" />
+      <path
+        d="M21.3 8.9c-1.1-.5-1.6-1.7-.9-3.4.5 1.1 1.8 1.6 1.8 2.7 0 .6-.5.9-.9.7z"
+        fill="currentColor"
+      />
+    </>
+  ),
+  award: (
+    <>
+      <circle cx="12" cy="9" r="5.5" />
+      <path d="m8.6 13.3-1.3 7.2 4.7-2.5 4.7 2.5-1.3-7.2" />
+    </>
+  ),
   // Absente de la planche : une porte, et une flèche qui en sort
   "sign-out": (
     <>
