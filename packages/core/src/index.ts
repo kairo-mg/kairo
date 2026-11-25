@@ -279,3 +279,12 @@ export {
   quetesSchema,
   totalCents,
 } from "./dons";
+export {
+  PERIODES,
+  douziemes,
+  ecart,
+  filtresTableauSchema,
+  lireFiltresTableau,
+  type FiltresTableau,
+  type Periode,
+} from "./tableau";
