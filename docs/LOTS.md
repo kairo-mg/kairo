@@ -2,7 +2,7 @@
 
 L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 décembre 2026), regroupées en **lots** (règles : [`guides/WORKFLOW-GIT.md`](guides/WORKFLOW-GIT.md), « Travailler par lots »). La fiche de chaque version reste la source de vérité pour le détail, les critères d'acceptation et la colonne « État » ; ce fichier dit **dans quel ordre** et **avec quoi** chaque tâche part.
 
-*Mis à jour le 24 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 fait (#100), lot 13 fait (#101), lot 14 fait (#102), lot 15 fait (#103), lot 16 fait (#104), lot 17 fait (#105), lot 18 fait (#106) : 0.5.0 complète ; stabilisation des tests faite (#107) ; lot 19 fait (#108), lot 20 fait (#109), lot 21 fait (#110), lot 22 fait (#111), lot 23 fait (#112), lot 24 fait (#113), lot 25 fait (#114), lot 26 fait (#115), lot 27 reporté pour l'instant, lot 28 fait (#116), lot 29 fait (#117) ; lot F (fluidité, hors plan) fait (#118), lot 30 en relecture (#119).*
+*Mis à jour le 24 novembre 2026. Lots 9 à 11 faits (#97 à #99), lot 12 fait (#100), lot 13 fait (#101), lot 14 fait (#102), lot 15 fait (#103), lot 16 fait (#104), lot 17 fait (#105), lot 18 fait (#106) : 0.5.0 complète ; stabilisation des tests faite (#107) ; lot 19 fait (#108), lot 20 fait (#109), lot 21 fait (#110), lot 22 fait (#111), lot 23 fait (#112), lot 24 fait (#113), lot 25 fait (#114), lot 26 fait (#115), lot 27 reporté pour l'instant, lot 28 fait (#116), lot 29 fait (#117) ; lot F (fluidité, hors plan) fait (#118), lot 30 fait (#119) ; lot M (mesure de fluidité, hors plan) en relecture.*
 
 ## Les règles d'un lot, en bref
 
@@ -82,7 +82,7 @@ La 0.4.0 a toutes ses tâches fusionnées (#94 à #99) ; sa clôture formelle re
 | --- | --- | --- | --- | --- |
 | 28 🔒 (#116, fait) | Dons (base) | V07-01 catégories et modes (E) · V07-02 `donations` en cents (E) · V07-03 RLS des dons (E) · V07-15 tables vides 2027 (P) | 7 h | Dons nominatifs verrouillés (règle 6) |
 | 29 🔒 (#117, fait) | Saisie et exports | V07-04 saisie des quêtes et dons nominatifs (E) · V07-09 exports Excel journalisés (E) | 7 h | |
-| 30 (#119, en relecture) | Tableau de bord | V07-08 vues SQL agrégées (E) · V07-05 indicateurs clés (E) · V07-07 filtres (E) | 8 h | Vues sans données personnelles |
+| 30 (#119, fait) | Tableau de bord | V07-08 vues SQL agrégées (E) · V07-05 indicateurs clés (E) · V07-07 filtres (E) | 8 h | Vues sans données personnelles |
 | 31 | Graphiques et « À faire » | V07-06 graphiques (E) · V07-10 « À faire cette semaine » (E) | 8 h | |
 | 32 *(facultatif)* | Démarrage et formation | V07-11 démarrage guidé (S) · V07-12 mode formation (S) · V07-13 écran « Abonnement » (S) | 8 h | V07-12 sert à la formation (V10-05) : à garder si possible |
 | — | Revue du gel | V07-14 (E, réunion, A et B) | 1 h | Pas de code |
@@ -115,6 +115,27 @@ Demandé par Melki le 25 novembre 2026 après un essai sur iPhone (« pas fluide
 - **Le toucher** : pas de rectangle gris, pas de délai de double-toucher, un léger enfoncement des onglets et des boutons, une entrée de 180 ms à chaque écran ; **rien de tout cela si le téléphone demande de réduire les animations** (`motion-safe:`, `motion-reduce:`).
 - **Écarté après essai** : des squelettes `loading.tsx`. Next.js envoie alors la page avant de savoir si elle est permise : une page refusée répondait 200 au lieu de 404, une redirection se faisait dans le navigateur (décision 19 et 26 tests en échec). Le retour au toucher de la barre les remplace.
 - **Reste à faire par Melki (tableau de bord Vercel)** : placer les fonctions près de la base (Vercel → Settings → Functions → région la plus proche de Montréal, la base `kairo-staging` étant en `ca-central-1`) ; aucun réglage de région n'est dans le dépôt. Et essayer l'application **installée sur l'écran d'accueil**, pas dans un onglet de Safari.
+
+### Hors plan · Lot M, mesure de fluidité (en relecture)
+
+Demandé par Melki le 25 novembre 2026, à la suite du lot F : savoir où part le temps de l'accueil (2,35 à 2,57 s sur iPhone, application installée, alors que le SQL ne prend que 1 à 32 ms). Ce qui est fait :
+
+- **Le journal des appels lents dit lequel** : `supabase.appel_lent` (packages/db/src/timeout.ts) ajoute le **chemin nettoyé** (ex. `/rest/v1/rpc/my_streak`, sans requête ni hôte ; identifiants, courriels, segments encodés, jetons et noms de fichiers de Storage masqués en `:id`) et la méthode. La règle de V01-22 (« jamais le chemin ») est révisée, note datée dans la fiche 0.1.0. **Seuil réglable** par `SUPABASE_SLOW_CALL_MS` (0 à 30000, défaut 1000 ; une valeur invalide revient au défaut, signalée une seule fois ; 0 journalise tout, pour mesurer).
+- **Corrections d'un audit** (autorisées par Melki) :
+  - « Église » : seulement les départements de SON église et SES adhésions (un pasteur voyait « Membre » partout), en un seul aller-retour.
+  - Le fuseau de l'église vient de `my_member_card` (et non plus du verset du jour, qui sans verset retombait sur l'heure UTC du serveur) ; les dates des messages, notifications, enregistrés, de la fiche, des données et des messages de l'administration sont affichées à l'heure de l'église ; nom de l'église sur la page Direct.
+  - En-têtes de sécurité (`X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, plus d'`X-Powered-By`) ; délai de 15 s pour les exports Excel ; la cellule de la communauté au lieu de « ca-central » écrit en dur (messages) ; `--skip-vault` dans la migration vers la préproduction ; variables documentées.
+- **Mesures locales** (base Docker sur la même machine, construction de production, `SUPABASE_SLOW_CALL_MS=0`, fidèle de test, médiane de 3) :
+
+  | Écran | Réponse du serveur | Chaîne d'appels | Rendu (estimé) | Appels |
+  | --- | --- | --- | --- | --- |
+  | Accueil | 90 ms | 53 ms (5 étapes l'une après l'autre) | 37 ms | 15 (somme 164 ms) |
+  | « Église » | 43 ms | 13 ms (2 étapes) | 30 ms | 4 |
+  | Accueil, démarrage à froid du serveur | 580 ms | 255 ms | 325 ms | 19 |
+
+  Dans le navigateur, l'accueil se charge en 306 ms (dont 200 après l'arrivée de la page). Aucune vérification de session par le réseau à chaque requête ; `get_community_theme` est appelé deux fois de suite quand son cache de 60 s expire (proxy, puis page).
+- **Ce que ça dit** : en local, le serveur répond vite ; les 2,4 s mesurées sur iPhone viennent donc de ce qui n'existe pas ici : la distance entre Vercel et Supabase multipliée par les 5 à 7 étapes successives de l'accueil, et les démarrages à froid. À confirmer sur l'aperçu avec `SUPABASE_SLOW_CALL_MS=50` et les journaux Vercel.
+- **Reste à faire** (rapport de la demande de fusion) : une fonction SQL unique pour l'accueil, `<Suspense>` après les vérifications d'accès, le préchargement des onglets ; et, de l'audit : la règle pour un fidèle de plusieurs églises, l'église vérifiée à l'envoi de chaque formulaire de l'administration, les allers-retours en série de l'administration, la clé ES256 en local, une fonction `my_home_church` (migration) qui ferait gagner un aller-retour à chaque page fidèle. `CELLULE_FILE_PUSH` reste « ca-central » au pilote : à boucler sur les cellules en 2027.
 
 ## Décisions en attente (avant les lots concernés)
 
