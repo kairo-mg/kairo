@@ -8,6 +8,8 @@ import { verifierAccesAdmin } from "../../../lib/admin/acces";
 import { getActiveChurchAuthority, getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
 import { getServerSupabase } from "../../../lib/supabase/server";
+import { AFaire } from "./a-faire";
+import { GraphiqueBarres, GraphiqueLignes, type Point } from "./graphiques";
 
 // V02-08, V02-12 · Le tableau de bord de l'administration (planche « tableau »).
 // Lot 30 · Pour le pasteur et le super admin, module Présences actif (la base le revérifie : dashboard_kpis) :
@@ -16,7 +18,9 @@ import { getServerSupabase } from "../../../lib/supabase/server";
 //    totaux), fidèles à suivre (module Suivi pastoral) ; la présence par tribu au dernier culte ; les dons par catégorie ;
 //  - V07-07 · les filtres dans l'adresse : période (mois, trimestre, année), tribu, type de culte ;
 //  - V07-08 · tout vient des agrégats de la base : des nombres, jamais un nom de personne.
-// Les graphiques (V07-06) et « À faire cette semaine » (V07-10) arrivent au lot 31. Les autres rôles gardent l'accueil.
+// Lot 31 · V07-10 « À faire cette semaine » en tête, puis les indicateurs ; V07-06 les graphiques (présences des 12
+//   dernières semaines comparées à l'an passé, nouveaux venus et dons des 12 derniers mois), en SVG. Les autres rôles
+//   gardent l'accueil.
 export async function generateMetadata(): Promise<Metadata> {
   const community = await getCurrentCommunity();
   const t = await getTranslations("admin.accueil");
@@ -85,30 +89,47 @@ export default async function AdminPage({
   if (!hasModule(actifs, "presences")) return accueil;
 
   const filtres = lireFiltresTableau(await searchParams);
-  const [td, format, { data: kpis }, { data: tribus }, { data: types }, { data: listeTribus }] =
-    await Promise.all([
-      getTranslations("admin.tableau"),
-      getFormatter(),
-      supabase.rpc("dashboard_kpis", {
-        p_church: eglise.id,
-        p_period: filtres.periode,
-        p_tribe: filtres.tribu,
-        p_service_type: filtres.type,
-      }),
-      supabase.rpc("dashboard_tribes", { p_church: eglise.id, p_service_type: filtres.type }),
-      supabase
-        .from("service_types")
-        .select("id,name")
-        .eq("church_id", eglise.id)
-        .is("archived_at", null)
-        .order("name"),
-      supabase
-        .from("tribes")
-        .select("id,name")
-        .eq("church_id", eglise.id)
-        .is("archived_at", null)
-        .order("name"),
-    ]);
+  const [
+    td,
+    format,
+    { data: kpis },
+    { data: tribus },
+    { data: types },
+    { data: listeTribus },
+    { data: semaines },
+    { data: mois },
+    { data: aFaire },
+  ] = await Promise.all([
+    getTranslations("admin.tableau"),
+    getFormatter(),
+    supabase.rpc("dashboard_kpis", {
+      p_church: eglise.id,
+      p_period: filtres.periode,
+      p_tribe: filtres.tribu,
+      p_service_type: filtres.type,
+    }),
+    supabase.rpc("dashboard_tribes", { p_church: eglise.id, p_service_type: filtres.type }),
+    supabase
+      .from("service_types")
+      .select("id,name")
+      .eq("church_id", eglise.id)
+      .is("archived_at", null)
+      .order("name"),
+    supabase
+      .from("tribes")
+      .select("id,name")
+      .eq("church_id", eglise.id)
+      .is("archived_at", null)
+      .order("name"),
+    // Lot 31 · V07-06 et V07-10 : les séries des graphiques et « À faire », dans la même vague
+    supabase.rpc("dashboard_weekly_presence", {
+      p_church: eglise.id,
+      p_tribe: filtres.tribu,
+      p_service_type: filtres.type,
+    }),
+    supabase.rpc("dashboard_monthly", { p_church: eglise.id, p_tribe: filtres.tribu }),
+    supabase.rpc("dashboard_todo", { p_church: eglise.id }),
+  ]);
   const k = kpis?.[0];
   const { data: categories } =
     k && k.donations_cents !== null
@@ -136,6 +157,31 @@ export default async function AdminPage({
     if (filtres.type) params.set("type", filtres.type);
     return `/admin?${params.toString()}`;
   };
+  const jourCourt = (date: string) =>
+    format.dateTime(new Date(`${date}T12:00:00Z`), {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    });
+  const moisCourt = (date: string) =>
+    format.dateTime(new Date(`${date}T12:00:00Z`), { month: "short", timeZone: "UTC" });
+  const pointsSemaines: Point[] = (semaines ?? []).map((w) => ({
+    libelle: jourCourt(w.week_end),
+    valeur: w.average,
+    precedent: w.last_year_average,
+  }));
+  const pointsArrivees: Point[] = (mois ?? []).map((m) => ({
+    libelle: moisCourt(m.month),
+    valeur: m.newcomers,
+    precedent: m.last_year_newcomers,
+  }));
+  const deviseDons = (mois ?? []).find((m) => m.currency !== null)?.currency ?? null;
+  const pointsDons: Point[] = (mois ?? []).map((m) => ({
+    libelle: moisCourt(m.month),
+    valeur: m.donations_cents === null ? null : Number(m.donations_cents) / 100,
+    precedent:
+      m.last_year_donations_cents === null ? null : Number(m.last_year_donations_cents) / 100,
+  }));
   const ecartMoyenne = signe(ecart(k?.last_present, k?.avg_last_4));
   const ecartArrivees = signe(ecart(k?.newcomers, k?.previous_newcomers));
   const totalDons = (categories ?? []).reduce((s, c) => s + Number(c.total_cents), 0);
@@ -227,6 +273,8 @@ export default async function AdminPage({
         </button>
       </form>
 
+      {aFaire?.[0] && <AFaire todo={aFaire[0]} />}
+
       <section aria-label={td("indicateurs")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <div className={CARTE}>
           <span className="text-small text-muted-foreground">{td("presents")}</span>
@@ -295,6 +343,86 @@ export default async function AdminPage({
           </Link>
         )}
       </section>
+
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
+        <section className={CARTE} aria-labelledby="tableau-graphique-presences">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2
+              id="tableau-graphique-presences"
+              className="text-title font-semibold text-foreground"
+            >
+              {td("graphiques.presences.titre")}
+            </h2>
+            <span className="text-small text-muted-foreground">
+              {td("graphiques.presences.periode")}
+            </span>
+          </div>
+          <GraphiqueLignes
+            titre={td("graphiques.presences.titre")}
+            description={td("graphiques.presences.description")}
+            colonnes={[
+              td("graphiques.semaine"),
+              td("graphiques.cetteAnnee"),
+              td("graphiques.anPasse"),
+            ]}
+            points={pointsSemaines}
+            format={(v) => format.number(v, { maximumFractionDigits: 1 })}
+          />
+          <p className="text-meta text-muted-foreground">{td("graphiques.legende")}</p>
+        </section>
+        <section className={CARTE} aria-labelledby="tableau-graphique-arrivees">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2
+              id="tableau-graphique-arrivees"
+              className="text-title font-semibold text-foreground"
+            >
+              {td("graphiques.arrivees.titre")}
+            </h2>
+            <span className="text-small text-muted-foreground">{td("graphiques.douzeMois")}</span>
+          </div>
+          <GraphiqueBarres
+            titre={td("graphiques.arrivees.titre")}
+            description={td("graphiques.arrivees.description")}
+            colonnes={[
+              td("graphiques.mois"),
+              td("graphiques.cetteAnnee"),
+              td("graphiques.anPasse"),
+            ]}
+            points={pointsArrivees}
+            format={(v) => format.number(v, { maximumFractionDigits: 1 })}
+          />
+          <p className="text-meta text-muted-foreground">{td("graphiques.legendeBarres")}</p>
+        </section>
+        {deviseDons !== null && (
+          <section className={CARTE} aria-labelledby="tableau-graphique-dons">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 id="tableau-graphique-dons" className="text-title font-semibold text-foreground">
+                {td("graphiques.dons.titre")}
+              </h2>
+              <span className="text-small text-muted-foreground">{td("graphiques.douzeMois")}</span>
+            </div>
+            <GraphiqueBarres
+              titre={td("graphiques.dons.titre")}
+              description={td("graphiques.dons.description")}
+              colonnes={[
+                td("graphiques.mois"),
+                td("graphiques.cetteAnnee"),
+                td("graphiques.anPasse"),
+              ]}
+              points={pointsDons}
+              format={(v) =>
+                format.number(v, {
+                  style: "currency",
+                  currency: deviseDons,
+                  currencyDisplay: "narrowSymbol",
+                  notation: "compact",
+                })
+              }
+            />
+            <p className="text-meta text-muted-foreground">{td("graphiques.legendeBarres")}</p>
+          </section>
+        )}
+      </div>
 
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
         <section className={CARTE} aria-labelledby="tableau-tribus">

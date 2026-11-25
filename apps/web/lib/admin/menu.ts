@@ -33,7 +33,8 @@ export type AdminMenuLabel =
   | "sensitiveNotes"
   | "dons"
   | "exports";
-export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName };
+// count : le compteur à côté de l'élément (V07-10 : « À faire cette semaine » sur le tableau de bord), absent si 0
+export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName; count?: number };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
 
 export function adminMenu(church: {
@@ -43,8 +44,17 @@ export function adminMenu(church: {
   roles?: readonly string[];
   modules?: readonly string[];
   hasSensitiveNotes?: boolean;
+  // V07-10 : le nombre d'actions « À faire cette semaine » (pasteur, super admin)
+  aFaire?: number;
 }): AdminMenuGroup[] {
-  const principal: AdminMenuItem[] = [{ href: "/admin", label: "tableauDeBord", icon: "grid" }];
+  const principal: AdminMenuItem[] = [
+    {
+      href: "/admin",
+      label: "tableauDeBord",
+      icon: "grid",
+      ...(church.aFaire && church.aFaire > 0 ? { count: church.aFaire } : {}),
+    },
+  ];
   const roles = church.roles ?? [];
   if (
     (church.isSuperAdmin || roles.includes("pastor")) &&

@@ -8,11 +8,19 @@ import { isActiveItem } from "../../../lib/admin/menu";
 
 // V02-12 · Les liens du menu, déjà traduits par le layout. Un composant client pour une seule raison : savoir quelle
 // page est ouverte (usePathname), y compris après une navigation sans rechargement.
-type Props = { items: { href: string; label: string; icon: IconName }[] };
+// compteur : une pastille (V07-10, « À faire cette semaine »), lue aussi par les lecteurs d'écran
+type Props = {
+  items: {
+    href: string;
+    label: string;
+    icon: IconName;
+    compteur?: { n: number; libelle: string };
+  }[];
+};
 
 export function MenuAdministration({ items }: Props) {
   const chemin = usePathname();
-  return items.map(({ href, label, icon }) => {
+  return items.map(({ href, label, icon, compteur }) => {
     const actif = isActiveItem(chemin, href);
     return (
       <Link
@@ -23,6 +31,17 @@ export function MenuAdministration({ items }: Props) {
       >
         <Icon name={icon} className={railIconClass(actif)} />
         <RailLabel>{label}</RailLabel>
+        {compteur !== undefined && (
+          <>
+            <span
+              aria-hidden="true"
+              className="absolute top-1 left-7 flex min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-meta leading-4 font-bold text-white"
+            >
+              {compteur.n}
+            </span>
+            <span className="sr-only">{compteur.libelle}</span>
+          </>
+        )}
       </Link>
     );
   });
