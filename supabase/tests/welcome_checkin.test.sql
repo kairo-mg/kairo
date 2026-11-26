@@ -1,12 +1,24 @@
 begin;
-select plan(33);
+select plan(34);
 -- Les occurrences de ce test sont en cours pour exercer la fenêtre de preuve physique.
 insert into public.service_types(id,community_id,church_id,name) values('ed000000-0000-4000-8000-000000000001','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000001','Présences (fictif)');
 insert into public.service_schedules(id,community_id,church_id,service_type_id,title,local_start,duration_minutes,audience,location) values('ed000000-0000-4000-8000-000000000002','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000001','ed000000-0000-4000-8000-000000000001','Présences (fictif)',now()::timestamp,90,'church','Salle (fictif)');
 insert into public.services(id,community_id,church_id,schedule_id,service_type_id,title,starts_at,ends_at,occurrence_at,audience,location) values('ed000000-0000-4000-8000-000000000003','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000001','ed000000-0000-4000-8000-000000000002','ed000000-0000-4000-8000-000000000001','Présences (fictif)',now(),now()+interval '90 minutes',now(),'church','Salle (fictif)');
 create temporary table card_tokens(label text primary key,token text);
 grant select,insert on card_tokens to authenticated;
-select tests.authenticate_as('accueil@test.local');
+-- Lot P6 · Le pointage par carte exige une session active (my_session_is_active) : chaque compte a la sienne, comme
+-- une vraie connexion. Sans elle (appareil déconnecté à distance), le pointage est refusé (dernier cas de la section).
+create temporary table wc_sessions as select email,id as user_id,gen_random_uuid() as session_id from auth.users;
+grant select on wc_sessions to authenticated;
+insert into auth.sessions(id,user_id,aal,created_at,updated_at) select session_id,user_id,'aal2',now(),now() from wc_sessions;
+create function tests.wc_login(p_email text,p_aal text default 'aal2') returns void language plpgsql as $$
+begin
+  perform tests.authenticate_as(p_email,p_aal);
+  perform set_config('request.jwt.claims',(current_setting('request.jwt.claims')::jsonb
+    || jsonb_build_object('session_id',(select session_id from pg_temp.wc_sessions where email=p_email)))::text,true);
+end;
+$$;
+select tests.wc_login('accueil@test.local');
 select is((select count(*)::int from public.checkin_services('0c000000-0000-4000-8000-000000000001')),1,'liste bornée aux cultes en cours');
 select ok(exists(select 1 from public.welcome_directory('0c000000-0000-4000-8000-000000000001',null,'fidele') where first_name='Fidèle'),'recherche sans accents');
 select is((select count(*)::int from public.welcome_directory('0c000000-0000-4000-8000-000000000001',null,'Test Fidele')),1,'recherche par mots dans un ordre quelconque');
@@ -32,18 +44,21 @@ select is((select count(*)::int from public.attendances),2,'une seule présence 
 select is((select method from public.attendances where person_id='ad000002-0000-4000-8000-000000000001'),'manual','enfant pointé manuellement');
 select tests.clear_authentication();
 select ok(exists(select 1 from public.audit_log where table_name='attendances'),'les pointages sont audités');
-select tests.authenticate_as('accueil@test.local','aal1');
+select tests.wc_login('accueil@test.local','aal1');
 select throws_ok($$select * from public.welcome_directory('0c000000-0000-4000-8000-000000000001')$$,'42501',null,'sans aal2 : pas de coordonnées des tiers');
 select throws_ok($$select public.record_member_card_attendance('0c000000-0000-4000-8000-000000000001','ed000000-0000-4000-8000-000000000003',(select token from card_tokens where label='new'))$$,'42501',null,'sans aal2 : pas de pointage carte');
 select tests.clear_authentication();
-select tests.authenticate_as('fidele@test.local','aal1');
+select tests.authenticate_as('accueil@test.local');
+select throws_ok($$select public.record_member_card_attendance('0c000000-0000-4000-8000-000000000001','ed000000-0000-4000-8000-000000000003',(select token from card_tokens where label='new'))$$,'42501',null,'appareil déconnecté à distance (aucune session) : pas de pointage carte');
+select tests.clear_authentication();
+select tests.wc_login('fidele@test.local','aal1');
 select throws_ok($$select public.record_checkin_family('0c000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000000','00000000-0000-4000-8000-000000000000','{}'::uuid[])$$,'42501',null,'le refus de rôle précède toute validation du culte ou du foyer');
 select throws_ok($$select * from public.checkin_services('0c000000-0000-4000-8000-000000000001')$$,'42501',null,'fidèle : pas de liste accueil des cultes');
 select throws_ok($$select * from public.checkin_household('0c000000-0000-4000-8000-000000000001','ed000000-0000-4000-8000-000000000003','ae000000-0000-4000-8000-000000000009')$$,'42501',null,'fidèle : pas de recherche accueil');
 select throws_ok($$select public.record_member_card_attendance('0c000000-0000-4000-8000-000000000001','ed000000-0000-4000-8000-000000000003',(select token from card_tokens where label='new'))$$,'42501',null,'fidèle : la carte ne donne aucun droit de pointage accueil');
 select tests.clear_authentication();
 update kairo.community_modules set enabled=false where community_id='0a000000-0000-4000-8000-000000000001' and module_key='presences';
-select tests.authenticate_as('accueil@test.local');
+select tests.wc_login('accueil@test.local');
 select throws_ok($$select * from public.checkin_household('0c000000-0000-4000-8000-000000000001','ed000000-0000-4000-8000-000000000003','ae000000-0000-4000-8000-000000000009')$$,'42501',null,'module fermé : noms du foyer fermés');
 select throws_ok($$select public.record_member_card_attendance('0c000000-0000-4000-8000-000000000001','ed000000-0000-4000-8000-000000000003',(select token from card_tokens where label='new'))$$,'42501',null,'module fermé : carte refusée');
 select tests.clear_authentication();
@@ -51,7 +66,7 @@ update kairo.community_modules set enabled=true where community_id='0a000000-000
 insert into public.service_types(id,community_id,church_id,name) values('ee000000-0000-4000-8000-000000000001','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000003','Présences (fictif)');
 insert into public.service_schedules(id,community_id,church_id,service_type_id,title,local_start,duration_minutes,audience,location) values('ee000000-0000-4000-8000-000000000002','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000003','ee000000-0000-4000-8000-000000000001','Présences (fictif)',now()::timestamp,90,'church','Salle (fictif)');
 insert into public.services(id,community_id,church_id,schedule_id,service_type_id,title,starts_at,ends_at,occurrence_at,audience,location) values('ee000000-0000-4000-8000-000000000003','0a000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000003','ee000000-0000-4000-8000-000000000002','ee000000-0000-4000-8000-000000000001','Présences (fictif)',now(),now()+interval '90 minutes',now(),'church','Salle (fictif)');
-select tests.authenticate_as('multi@test.local');
+select tests.wc_login('multi@test.local');
 select ok(public.record_member_card_attendance('0c000000-0000-4000-8000-000000000003','ee000000-0000-4000-8000-000000000003',(select token from card_tokens where label='new')) is not null,'carte d’une autre église de la communauté acceptée par le personnel autorisé');
 select ok((select is_visitor from public.attendances where service_id='ee000000-0000-4000-8000-000000000003'),'visiteur calculé dans l’église visitée');
 select is((select church_id from public.attendances where service_id='ee000000-0000-4000-8000-000000000003'),'0c000000-0000-4000-8000-000000000003'::uuid,'présence rattachée au lieu du culte');
