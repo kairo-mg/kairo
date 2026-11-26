@@ -16,8 +16,8 @@ function contenus(dossier: string): string[] {
 
 describe("contenus rendus sous Suspense", () => {
   const fichiers = contenus(join(__dirname, "..", "app"));
-  it("il y en a (accueil, agenda, « Moi »)", () => {
-    expect(fichiers.length).toBeGreaterThanOrEqual(3);
+  it("il y en a (accueil, agenda, « Moi », Église, Messages, Notifications)", () => {
+    expect(fichiers.length).toBeGreaterThanOrEqual(6);
   });
   it.each(fichiers)("%s ne fait ni redirect() ni notFound()", (fichier) => {
     // Les commentaires ne comptent pas : seul le code

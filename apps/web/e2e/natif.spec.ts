@@ -62,8 +62,14 @@ test("transitions, clavier et défilement de l'espace fidèle", async ({ page },
   // Retour : la position de défilement de l'écran quitté est retrouvée. Next le fait déjà (vérifié : le réglage
   // experimental.scrollRestoration n'y change rien) ; ce test garde ce comportement.
   await page.goto(`${BASE}/moi?onglet=fiche`);
-  const hauteur = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-  expect(hauteur, "l'écran doit défiler pour ce test").toBeGreaterThan(200);
+  // Lot P3 · Le contenu arrive après le squelette (<Suspense>) : la hauteur se mesure une fois qu'il est là (avant, la
+  // mesure tombait parfois sur le squelette, plus court : 64 px au lieu de plus de 200)
+  await expect(page.locator("[data-chargement]")).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight), {
+      message: "l'écran doit défiler pour ce test",
+    })
+    .toBeGreaterThan(200);
   await page.evaluate(() => window.scrollTo(0, 200));
   await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(200);
   await barre.getByRole("link", { name: "Église" }).click();
