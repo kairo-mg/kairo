@@ -21,7 +21,15 @@ async function premiereReponse(page: Page, adresse: string) {
 
 test("sans session : 307 vers la connexion, avant tout squelette", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "une fois suffit");
-  for (const chemin of ["/", "/agenda", "/moi", "/moi?onglet=fiche"]) {
+  for (const chemin of [
+    "/",
+    "/agenda",
+    "/moi",
+    "/moi?onglet=fiche",
+    "/eglise",
+    "/messages",
+    "/notifications",
+  ]) {
     const { statut, lieu } = await premiereReponse(page, `${BASE}${chemin}`);
     expect(statut, chemin).toBe(307);
     expect(lieu, chemin).toMatch(/\/connexion/);

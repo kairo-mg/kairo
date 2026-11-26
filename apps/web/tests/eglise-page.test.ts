@@ -49,20 +49,30 @@ function from(table: string) {
   return requete;
 }
 
-// Ce que la page affiche : chaque formulaire de département (son identifiant et son bouton), et le texte « aucun »
+// Ce que la page affiche : chaque formulaire de département (son identifiant et son bouton), et le texte « aucun ».
+// Lot P3 (suite) · Les départements sont rendus sous <Suspense> par un composant asynchrone (contenu-eglise.tsx) : le
+// parcours le rend comme React le ferait (en appelant la fonction avec ses propriétés), puis continue dans son arbre.
 type Noeud = { type?: unknown; props?: Record<string, unknown> } | null | undefined;
-function parcourir(noeud: unknown, visite: (n: Noeud) => void): void {
-  if (Array.isArray(noeud)) return noeud.forEach((n) => parcourir(n, visite));
+async function parcourir(noeud: unknown, visite: (n: Noeud) => void): Promise<void> {
+  if (Array.isArray(noeud)) {
+    for (const n of noeud) await parcourir(n, visite);
+    return;
+  }
   if (noeud === null || typeof noeud !== "object") return;
   const n = noeud as Noeud;
   visite(n);
-  parcourir(n?.props?.children, visite);
+  if (typeof n?.type === "function" && n.type.name === "ContenuEglise") {
+    const rendu: unknown = await (n.type as (p: unknown) => Promise<unknown>)(n.props);
+    await parcourir(rendu, visite);
+    return;
+  }
+  await parcourir(n?.props?.children, visite);
 }
 async function affichage() {
   const arbre = await EglisePage();
   const departements: { id: unknown; bouton: unknown }[] = [];
   let aucun = false;
-  parcourir(arbre, (n) => {
+  await parcourir(arbre, (n) => {
     if (n?.props?.bouton !== undefined) {
       const champ = n.props.children as { props: { value: unknown } };
       departements.push({ id: champ.props.value, bouton: n.props.bouton });
