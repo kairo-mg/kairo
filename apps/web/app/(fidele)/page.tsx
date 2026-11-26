@@ -1,19 +1,20 @@
-import { dateCivile, getPublicStorageUrl, joursEntre } from "@kairo/core";
+import {
+  accueilFideleSchema,
+  dateCivile,
+  getPublicStorageUrl,
+  joursEntre,
+  type AccueilFidele,
+} from "@kairo/core";
+import type { SessionClient } from "@kairo/db";
 import { Icon } from "@kairo/ui/components/icon";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
-import { programmesDuFidele } from "../../lib/agenda";
-import { getCurrentPerson } from "../../lib/auth";
+import { getCurrentPerson, getSessionUser } from "../../lib/auth";
 import { getCurrentCommunity } from "../../lib/community";
-import {
-  appartenanceDuFideleConnecte,
-  egliseDuFidele,
-  FUSEAU_DE_REPLI,
-  fuseauDuFidele,
-  tailleDuBonjour,
-} from "../../lib/fidele";
+import { FUSEAU_DE_REPLI, tailleDuBonjour } from "../../lib/fidele";
+import { journaliser, journaliserErreur, journaliserException } from "../../lib/journal";
 import { getServerSupabase } from "../../lib/supabase/server";
 import { BoutonEnregistrer } from "./enregistrer";
 import { BoutonPartager } from "./partager";
@@ -45,90 +46,57 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  // Lot P2 · La personne et son église EN MÊME TEMPS (my_home_church) : un aller-retour de moins
-  const [person] = await Promise.all([
-    getCurrentPerson(),
-    appartenanceDuFideleConnecte(community.id),
-  ]);
-  if (person === null) redirect("/connexion");
-
-  const [t, tv, te, format, supabase] = await Promise.all([
+  // Lot P2 (P2-04) · TOUT l'accueil en UN appel (fidele_home), lu par un schéma Zod (packages/core). Avant : la fiche,
+  // l'église, huit lectures, puis deux autres, soit quatre à cinq allers-retours à la suite.
+  // La session d'abord : vérifiée sur place (clé publique, sans appel à la base). Un visiteur non connecté va à la
+  // connexion sans appeler fidele_home (qui lui serait refusé).
+  const [t, tv, te, format, supabase, utilisateur] = await Promise.all([
     getTranslations("fidele.accueil"),
     getTranslations("fidele.accueil.verset"),
     getTranslations("fidele.moi.enregistres"),
     getFormatter(),
     getServerSupabase(),
+    getSessionUser(),
   ]);
-  const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
+  if (utilisateur === null) redirect("/connexion");
+  const accueil = supabase
+    ? await lireAccueil(supabase, community.id)
+    : { etat: "erreur" as const };
+  // Pas de fiche dans cette communauté (ou session inactive) : à la connexion
+  if (accueil.etat === "absent") redirect("/connexion");
+  // Une panne ou une forme inattendue : l'accueil s'affiche quand même, blocs de l'église vides (journalisé). Le prénom
+  // vient alors de la fiche ; sans fiche, à la connexion.
+  const a: AccueilFidele | null = accueil.etat === "ok" ? accueil.accueil : null;
+  const prenom = a?.first_name ?? (await getCurrentPerson())?.firstName ?? null;
+  if (prenom === null) redirect("/connexion");
+
   const maintenant = new Date();
-  // Lot F · Les lectures de l'accueil partent EN MÊME TEMPS (chacune est un aller-retour vers la base) : la page attend
-  // la plus lente, plus la somme de toutes.
-  const rien = Promise.resolve({ data: null });
-  const [
-    { data: versets },
-    { data: notifications },
-    { data: series },
-    { data: seances },
-    { data: recus },
-    { data: agendaActif },
-    { data: enregistres },
-    { timeZone },
-  ] = await Promise.all([
-    supabase && eglise ? supabase.rpc("verse_of_the_day", { p_church: eglise }) : rien,
-    // V06-04 · Le nombre de notifications non lues, pour la cloche
-    supabase ? supabase.rpc("my_notifications", { p_community: community.id }) : rien,
-    // V06-21 · La lampe (série) : aucune ligne si le module Série est inactif (la base décide)
-    supabase && eglise ? supabase.rpc("my_streak", { p_church: eglise }) : rien,
-    // V06-12 · Le direct en cours (module Direct : la base ne renvoie rien sinon)
-    supabase && eglise ? supabase.rpc("current_live_session", { p_church: eglise }) : rien,
-    // V06-09 · Les annonces de l'accueil (module Annonces : la base ne renvoie rien sinon)
-    supabase ? supabase.rpc("my_messages", { p_community: community.id, p_home_only: true }) : rien,
-    supabase && eglise ? supabase.rpc("has_module", { p_church: eglise, p_key: "agenda" }) : rien,
-    // V06-25 · Ce qui est déjà enregistré (le verset du jour, le prochain programme)
-    supabase && eglise ? supabase.rpc("my_saved_items", { p_church: eglise }) : rien,
-    // Le fuseau de SON église (my_member_card : rendu même sans verset du jour), pour la date, les heures, les jours
-    supabase && eglise
-      ? fuseauDuFidele(supabase, eglise)
-      : Promise.resolve({ timeZone: FUSEAU_DE_REPLI }),
-  ]);
-  const verset = versets?.[0] ?? null;
-  const nonLues = (notifications ?? []).filter((n) => n.read_at === null).length;
-  const serie = series?.[0] ?? null;
-  const seance = seances?.[0] ?? null;
-  const annonces = (recus ?? []).filter((m) => m.church_id === eglise).slice(0, 3);
-  // Ce qui dépend des premières lectures, encore en parallèle : les plateformes du direct, le prochain programme
-  // (V06-15, 60 jours au plus)
-  const [{ data: plateformesEnDirect }, programmes] = await Promise.all([
-    supabase && seance
-      ? supabase
-          .from("live_platforms")
-          .select("name")
-          .in("id", seance.platform_ids)
-          .order("position")
-      : rien,
-    supabase && eglise && agendaActif
-      ? programmesDuFidele(
-          supabase,
-          person.id,
-          eglise,
-          maintenant,
-          new Date(maintenant.getTime() + 60 * 86_400_000),
-        )
-      : Promise.resolve([]),
-  ]);
-  const prochain = programmes.find((p) => Date.parse(p.endsAt) > maintenant.getTime()) ?? null;
+  const eglise = a?.church?.id ?? null;
+  const timeZone = a?.church?.timezone ?? FUSEAU_DE_REPLI;
+  const verset = a?.verse ?? null;
+  const nonLues = a?.unread ?? 0;
+  const serie = a?.streak ?? null;
+  const seance = a?.live ?? null;
+  const plateformesEnDirect = (seance?.platforms ?? []).map((name) => ({ name }));
+  const annonces = a?.announcements ?? [];
+  const prochain = a?.next_service
+    ? {
+        id: a.next_service.id,
+        title: a.next_service.title,
+        startsAt: a.next_service.starts_at,
+        endsAt: a.next_service.ends_at,
+        location: a.next_service.location,
+        groupe: a.next_service.group_name,
+      }
+    : null;
   const dans = prochain
     ? joursEntre(
         dateCivile(maintenant, timeZone),
         dateCivile(new Date(prochain.startsAt), timeZone),
       )
     : 0;
-  const versetEnregistre =
-    (enregistres ?? []).find((e) => e.kind === "verse" && e.verse_day === verset?.day_of_year)
-      ?.id ?? null;
-  const programmeEnregistre =
-    (enregistres ?? []).find((e) => e.kind === "service" && e.service_id === prochain?.id)?.id ??
-    null;
+  const versetEnregistre = a?.saved_verse_id ?? null;
+  const programmeEnregistre = a?.saved_service_id ?? null;
   const libellesEnregistrer = {
     enregistrer: te("enregistrer"),
     enregistre: te("enregistre"),
@@ -137,7 +105,7 @@ export default async function HomePage() {
   const heureDe = (instant: string) =>
     format.dateTime(new Date(instant), { hour: "numeric", minute: "2-digit", timeZone });
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
-  const bonjour = t("bonjour", { prenom: person.firstName });
+  const bonjour = t("bonjour", { prenom });
   const aujourdhui = format.dateTime(maintenant, {
     weekday: "long",
     day: "numeric",
@@ -394,4 +362,29 @@ export default async function HomePage() {
       </main>
     </>
   );
+}
+
+// fidele_home : « ok » (l'accueil lu et validé), « absent » (aucune fiche ou session inactive : la base rend null) ou
+// « erreur » (panne, refus, forme inattendue : journalisé, sans aucune donnée de la personne).
+async function lireAccueil(
+  supabase: SessionClient,
+  communityId: string,
+): Promise<{ etat: "ok"; accueil: AccueilFidele } | { etat: "absent" } | { etat: "erreur" }> {
+  try {
+    const { data, error } = await supabase.rpc("fidele_home", { p_community: communityId });
+    if (error !== null) {
+      journaliserErreur("accueil.lecture_refusee", error, "fidele_home");
+      return { etat: "erreur" };
+    }
+    if (data === null) return { etat: "absent" };
+    const lu = accueilFideleSchema.safeParse(data);
+    if (!lu.success) {
+      journaliser("accueil.forme_inattendue", "zod");
+      return { etat: "erreur" };
+    }
+    return { etat: "ok", accueil: lu.data };
+  } catch (erreur) {
+    journaliserException("accueil.lecture_refusee", erreur, "fidele_home");
+    return { etat: "erreur" };
+  }
 }
