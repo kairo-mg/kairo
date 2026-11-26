@@ -310,3 +310,4 @@ export {
 } from "./import-membres";
 export * from "./avis";
 export * from "./accueil-fidele";
+export * from "./ecrans-fidele";

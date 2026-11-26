@@ -1,3 +1,11 @@
+import {
+  agendaFideleSchema,
+  egliseFideleSchema,
+  moiFideleSchema,
+  type AgendaFidele,
+  type EgliseFidele,
+  type MoiFidele,
+} from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
 import { cache } from "react";
 import { getServerSupabase } from "./supabase/server";
@@ -89,6 +97,58 @@ export async function fuseauDeLEgliseDuFidele(
   return a === null
     ? { timeZone: FUSEAU_DE_REPLI, nomEglise: null }
     : { timeZone: a.timeZone, nomEglise: a.nomEglise };
+}
+
+// Lot P2 (suite) · Chaque écran de l'espace fidèle en UN appel : fidele_agenda (P2-05), fidele_moi (P2-06) et
+// fidele_eglise. La réponse est LUE par le schéma Zod de packages/core (règle 4). null si la personne n'a pas de fiche
+// ou de session active, si la base répond en erreur, ou si la forme est inattendue : l'écran se vide plutôt que
+// d'afficher une réponse à moitié lue.
+async function lireEcran<T>(
+  appel: () => PromiseLike<{ data: unknown; error: unknown }>,
+  schema: { safeParse(valeur: unknown): { success: true; data: T } | { success: false } },
+): Promise<T | null> {
+  try {
+    const { data, error } = await appel();
+    if (error !== null || data === null) return null;
+    const lu = schema.safeParse(data);
+    return lu.success ? lu.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function agendaDuFidele(
+  supabase: SessionClient,
+  communityId: string,
+  de: Date,
+  a: Date,
+): Promise<AgendaFidele | null> {
+  return lireEcran(
+    () =>
+      supabase.rpc("fidele_agenda", {
+        p_community: communityId,
+        p_from: de.toISOString(),
+        p_to: a.toISOString(),
+      }),
+    agendaFideleSchema,
+  );
+}
+
+export function moiDuFidele(
+  supabase: SessionClient,
+  communityId: string,
+): Promise<MoiFidele | null> {
+  return lireEcran(() => supabase.rpc("fidele_moi", { p_community: communityId }), moiFideleSchema);
+}
+
+export function egliseDuFideleEcran(
+  supabase: SessionClient,
+  communityId: string,
+): Promise<EgliseFidele | null> {
+  return lireEcran(
+    () => supabase.rpc("fidele_eglise", { p_community: communityId }),
+    egliseFideleSchema,
+  );
 }
 
 // V06-02 · La taille du « Bonjour, prénom » de l'accueil (planche : 22 px, réduit pour un prénom long, puis coupé avec
