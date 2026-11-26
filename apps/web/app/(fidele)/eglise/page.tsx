@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
-import { appartenanceDuFidele } from "../../../lib/fidele";
+import { egliseDuFideleEcran } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
 import { demanderDepartement, quitterDepartement } from "../../departements/actions";
@@ -24,44 +24,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function EglisePage() {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  const person = await getCurrentPerson();
-  if (person === null) redirect("/connexion");
-
-  const [t, td, supabase] = await Promise.all([
+  // Lot P2 (suite) · La fiche et l'écran EN MÊME TEMPS : fidele_eglise rend, en UN appel, les départements de SON église
+  // et le statut de SES adhésions (avant : la fiche, PUIS l'appartenance, les départements et les adhésions). La règle
+  // du lot M est dans la fonction SQL : un pasteur ou un super admin lit les départements de toutes ses églises et
+  // TOUTES les adhésions de l'église ; filtrés sur SON église et SA fiche, il ne voit pas « Membre » partout.
+  const supabase = await getServerSupabase();
+  const [person, ecran, t, td] = await Promise.all([
+    getCurrentPerson(),
+    supabase ? egliseDuFideleEcran(supabase, community.id) : Promise.resolve(null),
     getTranslations("fidele.eglise"),
     getTranslations("fidele.accueil.departements"),
-    getServerSupabase(),
   ]);
-  // Les départements de SON église et SES adhésions. La RLS ne suffit pas à l'affichage : un pasteur ou un super admin
-  // lit les départements de toutes ses églises et TOUTES les adhésions de l'église ; il verrait « Membre » partout.
-  // Les trois lectures partent EN MÊME TEMPS (un seul aller-retour) : son appartenance, les départements que la RLS
-  // laisse voir (avec leur église), et SES adhésions, filtrées sur SA fiche par la jointure vers memberships. Le filtre
-  // par église se fait ensuite ici, une fois l'appartenance connue.
-  const [moi, { data: tousDepartements }, { data: sesAdhesions }] = supabase
-    ? await Promise.all([
-        appartenanceDuFidele(supabase, community.id),
-        supabase
-          .from("departments")
-          .select("id, name, church_id")
-          .is("archived_at", null)
-          .order("name"),
-        supabase
-          .from("group_members")
-          .select("group_id, status, membership_id, memberships!inner(person_id)")
-          .eq("memberships.person_id", person.id)
-          .eq("group_type", "department")
-          .in("status", ["pending", "active"]),
-      ])
-    : [null, { data: [] }, { data: [] }];
-  // Sans appartenance : aucune église, donc aucun département affiché
-  const departements =
-    moi === null ? [] : (tousDepartements ?? []).filter((d) => d.church_id === moi.eglise);
-  const idsDepartements = new Set(departements.map((d) => d.id));
-  // Seulement les adhésions de CETTE appartenance, à un département de CETTE église (comme avant)
-  const adhesions = (sesAdhesions ?? []).filter(
-    (a) => a.membership_id === moi?.appartenance && idsDepartements.has(a.group_id),
+  if (person === null) redirect("/connexion");
+  // Sans appartenance (ou réponse illisible) : aucune église, donc aucun département affiché
+  const departements = ecran?.departments ?? [];
+  const statut = new Map(
+    departements.flatMap((d) => (d.status === null ? [] : [[d.id, d.status] as const])),
   );
-  const statut = new Map(adhesions.map((a) => [a.group_id, a.status] as const));
   const messages = {
     succes: td("succes"),
     formulaire: td("technique"),

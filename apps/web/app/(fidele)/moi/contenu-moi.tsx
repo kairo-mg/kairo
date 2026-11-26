@@ -4,7 +4,7 @@ import { Button } from "@kairo/ui/components/button";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Suspense } from "react";
-import { egliseDuFidele, FUSEAU_DE_REPLI } from "../../../lib/fidele";
+import { FUSEAU_DE_REPLI, moiDuFidele } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
 import { changerCourriels } from "./actions";
@@ -39,16 +39,14 @@ export async function ContenuMoi({
     getFormatter(),
     getServerSupabase(),
   ]);
-  const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
-  // Lot F · Les lectures de « Moi » partent en même temps
-  const rien = Promise.resolve({ data: null });
-  const [{ data: cartes }, { data: preferences }, { data: absenceChurches }] = await Promise.all([
-    supabase && eglise ? supabase.rpc("my_member_card", { p_church: eglise }) : rien,
-    supabase ? supabase.rpc("my_email_preferences", { p_community: community.id }) : rien,
-    // Le lien n'apparaît que si la personne peut signaler une absence (module Suivi pastoral actif dans son église)
-    supabase ? supabase.rpc("my_absence_churches", { p_community: community.id }) : rien,
-  ]);
-  const carte = cartes?.[0] ?? null;
+  // Lot P2 (suite) · P2-06 · Tout « Moi » en UN appel (fidele_moi) : l'église, la carte (my_member_card), les courriels
+  // d'annonces (my_email_preferences) et les églises où signaler une absence (my_absence_churches, module Suivi
+  // pastoral actif). Avant : trois lectures, répétées à chaque préchargement de l'onglet.
+  const ecran = supabase ? await moiDuFidele(supabase, community.id) : null;
+  const eglise = ecran?.church_id ?? null;
+  const carte = ecran?.member_card ?? null;
+  const preferences = ecran?.email_preferences ?? [];
+  const absenceChurches = ecran?.absence_churches ?? [];
   // Le fuseau de l'église pour les dates des onglets : celui de la carte (my_member_card), sans lecture de plus
   const fuseau = carte?.timezone ?? FUSEAU_DE_REPLI;
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
@@ -142,7 +140,7 @@ export async function ContenuMoi({
           </Suspense>
         </>
       )}
-      {!!absenceChurches?.length && (
+      {absenceChurches.length > 0 && (
         <Link
           prefetch={false}
           href="/absences"
@@ -151,7 +149,7 @@ export async function ContenuMoi({
           {t("absences")}
         </Link>
       )}
-      {(preferences ?? []).length > 0 && (
+      {preferences.length > 0 && (
         <section
           aria-labelledby="moi-courriels"
           className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
@@ -160,7 +158,7 @@ export async function ContenuMoi({
             {tc("titre")}
           </h2>
           <p className="text-small text-muted-foreground">{tc("texte")}</p>
-          {(preferences ?? []).map((p) => (
+          {preferences.map((p) => (
             <div key={p.church_id} className="flex flex-col gap-2 border-t border-border pt-3">
               <p className="text-item font-semibold text-foreground">
                 {tc("choix", { eglise: p.church_name })}

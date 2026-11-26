@@ -52,7 +52,7 @@ export default async function AgendaPage({
   return (
     // La clé suit l'adresse : changer de filtre ou de jour montre le squelette, puis la nouvelle liste
     <Suspense key={JSON.stringify(q)} fallback={<SqueletteAgenda libelle={t("chargement")} />}>
-      <ContenuAgenda supabase={supabase} personId={person.id} eglise={eglise} q={q} />
+      <ContenuAgenda supabase={supabase} communityId={community.id} q={q} />
     </Suspense>
   );
 }
