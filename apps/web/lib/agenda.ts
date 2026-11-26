@@ -1,64 +1,41 @@
 import type { Programme } from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
-import { fuseauDuFidele } from "./fidele";
+import { agendaDuFidele, FUSEAU_DE_REPLI } from "./fidele";
 
 // Lot 23 · Les programmes d'un fidèle (V06-14, V06-15) : ceux de toute l'église et ceux de SES groupes (tribu,
-// départements). La RLS des cultes (can_read_service) protège déjà les données ; ce filtre retire en plus ce qu'un
+// départements). La RLS des cultes (can_read_service) protège déjà les données ; le filtre retire en plus ce qu'un
 // responsable ou l'accueil peut lire par son rôle mais qui ne le concerne pas comme fidèle.
+// Lot P2 (suite) · P2-05 · Tout vient de fidele_agenda en UN appel (avant : le module et le fuseau, puis
+// l'appartenance, puis quatre lectures : trois allers-retours à la suite). La règle est la même, dans la fonction SQL.
 
 export type ProgrammeAffiche = Programme & { groupe: string | null };
 
-// Le fuseau de l'église du fidèle (fuseauDuFidele : my_member_card, toujours rendu, même sans verset du jour)
-export async function fuseauDeLEglise(supabase: SessionClient, eglise: string): Promise<string> {
-  return (await fuseauDuFidele(supabase, eglise)).timeZone;
-}
+export type AgendaAffiche = { timeZone: string; actif: boolean; programmes: ProgrammeAffiche[] };
 
-export async function programmesDuFidele(
+// L'agenda d'un fidèle entre deux instants. Sans réponse lisible (pas d'église, erreur) : un agenda vide, à l'heure de
+// repli, comme avant quand le module ou le fuseau manquaient.
+export async function agendaAffiche(
   supabase: SessionClient,
-  personId: string,
-  eglise: string,
+  communityId: string,
   de: Date,
   a: Date,
-): Promise<ProgrammeAffiche[]> {
-  const { data: appartenance } = await supabase
-    .from("memberships")
-    .select("id")
-    .eq("church_id", eglise)
-    .eq("person_id", personId)
-    .is("archived_at", null)
-    .maybeSingle();
-  if (appartenance === null) return [];
-  const [{ data: groupes }, { data: services }, { data: tribus }, { data: departements }] =
-    await Promise.all([
-      supabase
-        .from("group_members")
-        .select("group_id")
-        .eq("membership_id", appartenance.id)
-        .eq("status", "active"),
-      supabase
-        .from("services")
-        .select("id,title,starts_at,ends_at,location,audience,audience_id")
-        .eq("church_id", eglise)
-        .is("archived_at", null)
-        .gte("ends_at", de.toISOString())
-        .lt("starts_at", a.toISOString())
-        .order("starts_at")
-        .limit(300),
-      supabase.from("tribes").select("id,name").eq("church_id", eglise),
-      supabase.from("departments").select("id,name").eq("church_id", eglise),
-    ]);
-  const miens = new Set((groupes ?? []).map((g) => g.group_id));
-  const noms = new Map([...(tribus ?? []), ...(departements ?? [])].map((g) => [g.id, g.name]));
-  return (services ?? [])
-    .filter((s) => s.audience === "church" || (s.audience_id !== null && miens.has(s.audience_id)))
-    .map((s) => ({
+): Promise<AgendaAffiche> {
+  const ecran = await agendaDuFidele(supabase, communityId, de, a);
+  if (ecran === null || ecran.church === null) {
+    return { timeZone: FUSEAU_DE_REPLI, actif: false, programmes: [] };
+  }
+  return {
+    timeZone: ecran.church.timezone,
+    actif: ecran.agenda,
+    programmes: ecran.services.map((s) => ({
       id: s.id,
       title: s.title,
       startsAt: s.starts_at,
       endsAt: s.ends_at,
       location: s.location,
-      audience: s.audience as Programme["audience"],
+      audience: s.audience,
       audienceId: s.audience_id,
-      groupe: s.audience_id ? (noms.get(s.audience_id) ?? null) : null,
-    }));
+      groupe: s.group_name,
+    })),
+  };
 }

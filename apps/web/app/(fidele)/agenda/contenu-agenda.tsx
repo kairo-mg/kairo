@@ -14,7 +14,7 @@ import type { SessionClient } from "@kairo/db";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { fuseauDeLEglise, programmesDuFidele, type ProgrammeAffiche } from "../../../lib/agenda";
+import { agendaAffiche, type ProgrammeAffiche } from "../../../lib/agenda";
 
 // Lot P3 · Le CONTENU de l'agenda, rendu sous <Suspense> par page.tsx (squelette d'abord). RÈGLE : ce fichier ne fait
 // JAMAIS redirect() ni notFound() : le code HTTP est déjà parti avec la coque ; les vérifications sont dans page.tsx.
@@ -47,35 +47,35 @@ const midi = (jour: string) => new Date(`${jour}T12:00:00Z`);
 
 export async function ContenuAgenda({
   supabase,
-  personId,
-  eglise,
+  communityId,
   q,
 }: {
   supabase: SessionClient;
-  personId: string;
-  eglise: string;
+  communityId: string;
   q: AgendaQuery;
 }) {
-  const [t, format] = await Promise.all([getTranslations("fidele.agenda"), getFormatter()]);
-  const [{ data: actif }, timeZone] = await Promise.all([
-    supabase.rpc("has_module", { p_church: eglise, p_key: "agenda" }),
-    fuseauDeLEglise(supabase, eglise),
+  const maintenant = new Date();
+  // Lot P2 (suite) · Les trois mois affichés, sans connaître le fuseau d'avance : de la veille (une marge d'un jour, le
+  // fuseau fait le reste) au 2 du 4e mois civil UTC suivant. Le 3e mois de l'église est toujours couvert, quel que soit
+  // son fuseau. Le module, le fuseau et les programmes arrivent en UN appel (fidele_agenda).
+  const moisUtc = maintenant.toISOString().slice(0, 7);
+  const [t, format, { timeZone, actif, programmes: recus }] = await Promise.all([
+    getTranslations("fidele.agenda"),
+    getFormatter(),
+    agendaAffiche(
+      supabase,
+      communityId,
+      new Date(maintenant.getTime() - 86_400_000),
+      new Date(`${ajouterMois(moisUtc, 4)}-02T00:00:00Z`),
+    ),
   ]);
 
-  const maintenant = new Date();
   const aujourdhui = dateCivile(maintenant, timeZone);
   const moisCourant = aujourdhui.slice(0, 7);
   const dernierMois = ajouterMois(moisCourant, 2);
-  // Les trois mois affichés : du début d'aujourd'hui (une marge d'un jour, le fuseau fait le reste) à la fin du 3e mois
-  const programmes = actif
-    ? await programmesDuFidele(
-        supabase,
-        personId,
-        eglise,
-        new Date(maintenant.getTime() - 86_400_000),
-        new Date(`${ajouterMois(moisCourant, 3)}-02T00:00:00Z`),
-      )
-    : [];
+  // La même fin qu'avant le lot P2 (le 2 du 4e mois de l'église) : la fenêtre demandée est plus large, l'affichage non
+  const fin = Date.parse(`${ajouterMois(moisCourant, 3)}-02T00:00:00Z`);
+  const programmes = recus.filter((p) => Date.parse(p.startsAt) < fin);
   const filtres = filtrerProgrammes(programmes, q.filtre);
   const jourDe = (p: ProgrammeAffiche) => dateCivile(new Date(p.startsAt), timeZone);
   const jours = new Set(filtres.map(jourDe));
