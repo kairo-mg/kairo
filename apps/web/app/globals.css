@@ -202,6 +202,11 @@
      de double-toucher sur les liens et les boutons. Le zoom manuel de la page reste possible. */
   html {
     -webkit-tap-highlight-color: transparent;
+    /* Lot P4 · La page ne « rebondit » plus quand on tire au-delà du haut ou du bas (comme une application). Les zones
+       qui défilent à l'intérieur gardent leur élan, sans entraîner la page (overscroll-contain dans les composants). */
+    overscroll-behavior: none;
+    /* Lot P4 · Un champ qui reçoit le focus (ou une ancre) n'est jamais amené sous la barre d'onglets du bas */
+    scroll-padding-bottom: var(--tabbar-height);
   }
   a,
   button,
@@ -253,18 +258,37 @@
   }
 }
 
-/* Lot F · L'arrivée d'un écran : un fondu et une petite montée (180 ms), jamais si le téléphone demande de réduire les
-   animations (motion-safe: dans les composants). */
-@keyframes entree {
+/* Lot P4 · Clavier ouvert : tant qu'un champ de saisie a le focus, la barre d'onglets de l'espace fidèle s'efface. Sinon,
+   sur iPhone, la barre fixe remonte au-dessus du clavier et cache le bouton « Envoyer ». Sans JavaScript (:has). */
+body:has(
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="button"],
+        [type="submit"]
+      ),
+      textarea,
+      select
+    ):focus
+  )
+  [data-barre-fidele] {
+  display: none;
+}
+
+/* Lot P4 · Le passage d'un écran à l'autre (app/(fidele)/template.tsx) : 120 ms, en partant d'une opacité de 0,6 (jamais
+   0 : le contenu est lisible dès la première image) et 4 px plus bas. Rien si l'on réduit les animations (motion-safe:). */
+@keyframes changement-ecran {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    opacity: 0.6;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-@utility animate-entree {
-  animation: entree 180ms ease-out both;
+@utility animate-changement-ecran {
+  animation: changement-ecran 120ms ease-out both;
 }

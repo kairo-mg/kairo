@@ -81,6 +81,7 @@ export function BarreFidele() {
   return (
     <nav
       aria-label={t("libelle")}
+      data-barre-fidele=""
       className="fixed inset-x-0 bottom-0 z-20 h-tabbar border-t border-border bg-card pb-safe"
     >
       <div className="mx-auto flex w-full max-w-md items-start justify-around px-2 pt-1.5">
