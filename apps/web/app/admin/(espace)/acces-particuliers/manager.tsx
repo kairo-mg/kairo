@@ -237,6 +237,7 @@ export function SensitiveAccessManager({
                 )}
                 {!row.grant_id && (
                   <Link
+                    prefetch={false}
                     className="flex min-h-button items-center font-semibold text-primary underline"
                     href="/admin/roles"
                   >

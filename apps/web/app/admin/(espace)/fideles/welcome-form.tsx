@@ -20,6 +20,7 @@ export function WelcomeForm() {
       <div role="status" className="flex flex-col gap-4">
         <p>{t("created")}</p>
         <Link
+          prefetch={false}
           className="flex min-h-button items-center font-semibold text-primary underline"
           href={`/admin/fideles/${state.membershipId}`}
         >
@@ -68,7 +69,11 @@ export function WelcomeForm() {
       <Button type="submit" disabled={pending}>
         {pending ? t("pending") : t("create")}
       </Button>
-      <Link href="/admin/fideles" className="flex min-h-button items-center text-primary underline">
+      <Link
+        prefetch={false}
+        href="/admin/fideles"
+        className="flex min-h-button items-center text-primary underline"
+      >
         {t("back")}
       </Link>
     </form>

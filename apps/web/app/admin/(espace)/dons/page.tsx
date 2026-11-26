@@ -1,10 +1,12 @@
-import { ajouterJours, dateCivile, periodeSchema } from "@kairo/core";
+import { ajouterJours, dateCivile, hasModule, periodeSchema } from "@kairo/core";
 import { Input } from "@kairo/ui/components/input";
+import { Squelette, ZoneEnChargement } from "@kairo/ui/components/squelette";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { verifierAccesAdmin } from "../../../../lib/admin/acces";
-import { getActiveChurchAuthority } from "../../../../lib/auth";
+import { getActiveChurchAuthority, getAdminContext } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../formulaire-admin";
@@ -18,6 +20,9 @@ import { SaisieDons } from "./saisie";
 //  - V07-03 · les totaux et le registre de la période (?du=&au=, 30 jours par défaut, un an au plus) : chacun voit ce
 //    que la base lui permet, le nom du donateur seulement à qui lit les dons nominatifs ;
 //  - V07-01 · les catégories de dons et les modes de paiement (une catégorie retirée reste sur les dons passés).
+// Lot P6 · P6-05 · Les vérifications d'abord (accès, rôle, module Dons lu dans le contexte déjà chargé par le gabarit :
+// un aller-retour de moins), le 404 reste vrai ; puis la page, où la saisie et le registre, qui lisent la base,
+// arrivent chacun sous <Suspense> avec leur squelette.
 const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
 const CHAMP = "flex min-w-0 flex-1 flex-col gap-1 text-small font-semibold text-foreground";
 const TYPES = [
@@ -39,26 +44,24 @@ export default async function DonsPage({
   searchParams: Promise<{ du?: string; au?: string; donateur?: string }>;
 }) {
   const params = await searchParams;
-  const [acces, autorite, supabase] = await Promise.all([
+  const [acces, autorite, contexte, supabase] = await Promise.all([
     verifierAccesAdmin(),
     getActiveChurchAuthority(),
+    getAdminContext(),
     getServerSupabase(),
   ]);
-  if (!acces.ok || supabase === null || autorite === null) notFound();
+  if (!acces.ok || supabase === null || autorite === null || contexte === null) notFound();
   const eglise = acces.eglise;
-  const { data: actif } = await supabase.rpc("has_module", {
-    p_church: eglise.id,
-    p_key: "donations",
-  });
   if (
-    !actif ||
+    !hasModule(contexte.modules, "donations") ||
     !(autorite.isSuperAdmin || autorite.roles.some((r) => r === "treasurer" || r === "pastor"))
   )
     notFound();
 
-  const [t, tf, ...listes] = await Promise.all([
+  const [t, tf, tg, ...listes] = await Promise.all([
     getTranslations("admin.dons"),
     getTranslations("admin.formulaires"),
+    getTranslations("admin.gabarit"),
     ...TYPES.map(({ table }) =>
       supabase
         .from(table)
@@ -93,23 +96,33 @@ export default async function DonsPage({
         <p className="text-small text-muted-foreground">{t("intro")}</p>
       </div>
       {tresorier && (
-        <SaisieDons
+        <Suspense
+          key={`saisie-${params.donateur ?? ""}`}
+          fallback={<SqueletteCarte libelle={tg("chargement")} hauteur="h-96" />}
+        >
+          <SaisieDons
+            supabase={supabase}
+            eglise={eglise.id}
+            timeZone={eglise.timezone}
+            aujourdhui={aujourdhui}
+            categories={options(0)}
+            modes={options(1)}
+            recherche={typeof params.donateur === "string" ? params.donateur.slice(0, 80) : ""}
+          />
+        </Suspense>
+      )}
+      <Suspense
+        key={`registre-${periode.du}-${periode.au}`}
+        fallback={<SqueletteCarte libelle={tg("chargement")} hauteur="h-80" />}
+      >
+        <RegistreDons
           supabase={supabase}
           eglise={eglise.id}
-          timeZone={eglise.timezone}
-          aujourdhui={aujourdhui}
-          categories={options(0)}
-          modes={options(1)}
-          recherche={typeof params.donateur === "string" ? params.donateur.slice(0, 80) : ""}
+          du={periode.du}
+          au={periode.au}
+          tresorier={tresorier}
         />
-      )}
-      <RegistreDons
-        supabase={supabase}
-        eglise={eglise.id}
-        du={periode.du}
-        au={periode.au}
-        tresorier={tresorier}
-      />
+      </Suspense>
       <h2 className="text-title font-semibold text-foreground">{t("reglages")}</h2>
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
         {TYPES.map(({ kind }, i) => {
@@ -184,5 +197,15 @@ export default async function DonsPage({
         })}
       </div>
     </div>
+  );
+}
+
+// La forme d'une carte qui se prépare (saisie, registre) : un titre, des lignes
+function SqueletteCarte({ libelle, hauteur }: { libelle: string; hauteur: "h-80" | "h-96" }) {
+  return (
+    <ZoneEnChargement libelle={libelle} className={CARTE}>
+      <Squelette className="h-6 w-48 rounded-chip" />
+      <Squelette className={`${hauteur} w-full`} />
+    </ZoneEnChargement>
   );
 }

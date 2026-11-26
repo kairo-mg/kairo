@@ -165,6 +165,7 @@ export default async function StatutsPage() {
           <p className="text-small text-muted-foreground">{t("departements")}</p>
           {peutModifier && (
             <Link
+              prefetch={false}
               href="/admin/parametres"
               className="inline-flex min-h-button items-center self-start font-semibold text-primary hover:underline"
             >

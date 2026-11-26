@@ -59,12 +59,14 @@ export async function WelcomeDirectory({
           </form>
           <div className="flex flex-wrap gap-3">
             <Link
+              prefetch={false}
               href="/admin/fideles/ajouter"
               className="inline-flex min-h-button items-center text-primary underline"
             >
               {tc("newcomer")}
             </Link>
             <Link
+              prefetch={false}
               href="/admin/fideles/inviter"
               className="inline-flex min-h-button items-center text-primary underline"
             >
@@ -84,6 +86,7 @@ export async function WelcomeDirectory({
         >
           {!membershipId && (
             <Link
+              prefetch={false}
               href={`/admin/fideles/${person.membership_id}`}
               className="inline-flex min-h-button items-center text-item font-semibold text-primary underline"
             >

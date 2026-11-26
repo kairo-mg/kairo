@@ -72,7 +72,11 @@ export function FormulaireConnexionAdmin({ eglise, etatInitial }: Props) {
   if (etat.etape === "connecte") {
     return (
       <p role="status" className="text-item text-foreground">
-        <Link href="/admin" className="font-semibold text-primary underline underline-offset-4">
+        <Link
+          prefetch={false}
+          href="/admin"
+          className="font-semibold text-primary underline underline-offset-4"
+        >
           {t("continuer")}
         </Link>
       </p>
