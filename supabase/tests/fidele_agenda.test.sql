@@ -26,7 +26,7 @@ from public.memberships m where m.person_id = 'ad000003-0000-4000-8000-000000000
 
 -- Des programmes à Saint-Hyacinthe : un fini il y a 3 jours, un pour la Tribu 2 (pas la sienne) demain, un pour toute
 -- l'église dans 3 jours, un pour la Tribu 3 (la sienne) dans 2 jours, un dans 70 jours (au-delà de la fenêtre), un
--- archivé demain
+-- archivé dans 4 jours
 insert into public.service_types (id, community_id, church_id, name) values
   ('a70000f1-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
    'Culte (agenda fictif)');
@@ -42,7 +42,7 @@ select ('a72000f1-0000-4000-8000-00000000000' || n)::uuid, '0a000000-0000-4000-8
        now() + debut, public_vise, groupe::uuid, 'Salle fictive'
 from (values (1, interval '-3 days', 'church', null), (2, interval '1 day', 'tribe', 'd1000000-0000-4000-8000-000000000002'),
              (3, interval '3 days', 'church', null), (4, interval '2 days', 'tribe', 'd1000000-0000-4000-8000-000000000003'),
-             (5, interval '70 days', 'church', null), (6, interval '1 day', 'church', null)) as v (n, debut, public_vise, groupe);
+             (5, interval '70 days', 'church', null), (6, interval '4 days', 'church', null)) as v (n, debut, public_vise, groupe);
 update public.services set archived_at = now() where id = 'a72000f1-0000-4000-8000-000000000006';
 
 -- Autorisé
