@@ -1678,6 +1678,11 @@ isOneToOne: false
               "church_id": string,"church_name": string,"email_announcements": boolean,"has_email": boolean
             }[]
                            },
+"my_home_church":
+{ Args: { "p_community": string }; Returns: {
+              "church_id": string,"church_name": string,"membership_id": string,"person_id": string,"timezone": string
+            }[]
+                           },
 "my_journey":
 { Args: { "p_as_of"?: string,"p_church": string }; Returns: {
               "completed_steps": (string)[],"departments": number,"has_tribe": boolean,"last_week_ends": (string)[],"last_weeks": (string)[],"month_presences": number,"month_saved_verses": number,"month_start": string,"month_sundays": number,"requirements": Json,"status": Database["public"]['Enums']["membership_status"]
