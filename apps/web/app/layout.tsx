@@ -19,6 +19,8 @@ export async function generateViewport(): Promise<Viewport> {
     width: "device-width",
     initialScale: 1,
     viewportFit: "cover",
+    // Lot P4 · Android : le clavier RÉDUIT la page au lieu de la recouvrir, le bouton d'envoi reste atteignable
+    interactiveWidget: "resizes-content",
     ...(couleur.success ? { themeColor: couleur.data } : {}),
   };
 }

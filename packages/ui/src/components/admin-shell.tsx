@@ -47,11 +47,15 @@ export function AdminShell({ topBar, navLabel, railOpen, rail, skipLabel, childr
           data-open={railOpen ? "" : undefined}
           className="group/rail relative z-10 w-13 shrink-0 data-open:w-58"
         >
-          <div className="absolute inset-y-0 left-0 flex w-13 flex-col gap-1 overflow-x-hidden overflow-y-auto border-r border-border bg-surface px-2 py-2.5 transition-all duration-150 group-has-focus-visible/rail:w-58 group-has-focus-visible/rail:shadow-lg group-hover/rail:w-58 group-hover/rail:shadow-lg group-data-open/rail:w-58 group-data-open/rail:shadow-none">
+          <div className="absolute inset-y-0 left-0 flex w-13 flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain border-r border-border bg-surface px-2 py-2.5 transition-all duration-150 group-has-focus-visible/rail:w-58 group-has-focus-visible/rail:shadow-lg group-hover/rail:w-58 group-hover/rail:shadow-lg group-data-open/rail:w-58 group-data-open/rail:shadow-none">
             {rail}
           </div>
         </nav>
-        <main id="contenu" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto outline-none">
+        <main
+          id="contenu"
+          tabIndex={-1}
+          className="min-w-0 flex-1 overflow-y-auto overscroll-contain outline-none"
+        >
           <div className="mx-auto flex w-full max-w-265 flex-col gap-5 px-5 pt-8 pb-14 md:px-10">
             {children}
           </div>

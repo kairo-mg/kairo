@@ -788,3 +788,29 @@ insert into public.persons (id, community_id, user_id, first_name, last_name, em
 insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
   ('ae000016-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000001',
    'ad000016-0000-4000-8000-000000000001', 'member', true);
+
+-- ---------------------------------------------------------------------------
+-- Lot P4 · Sensation d'application native : natif-fidele@test.local (« Natif Test », Montréal), un compte à part pour
+-- natif.spec.ts (transitions, clavier, défilement), sans gêner fluidite.spec.ts qui tourne en même temps.
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000017-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'natif-fidele@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000017-0000-4000-8000-0000000000a1', 'ab000017-0000-4000-8000-000000000001', 'ab000017-0000-4000-8000-000000000001',
+  '{"sub": "ab000017-0000-4000-8000-000000000001", "email": "natif-fidele@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000017-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000017-0000-4000-8000-000000000001',
+   'Natif', 'Test', 'natif-fidele@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000017-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000017-0000-4000-8000-000000000001', 'member', true);
