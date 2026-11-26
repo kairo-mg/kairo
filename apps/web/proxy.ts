@@ -37,6 +37,15 @@ function neutre(
 }
 
 export async function proxy(request: NextRequest) {
+  // Lot P3 (suite) · P3-06 · OPTIONS : aucune page ni route de l'application n'y répond (pas de CORS, aucun « export
+  // function OPTIONS ») ; avant, Next rendait tout l'accueil (7 appels à la base) pour une réponse que personne ne lit.
+  // Réponse immédiate, sans chercher la communauté ni la session.
+  if (request.method === "OPTIONS") {
+    return new NextResponse(null, {
+      status: 204,
+      headers: { Allow: "GET, HEAD, POST", "Cache-Control": "no-store", "X-Robots-Tag": NOINDEX },
+    });
+  }
   // Seul l'en-tête host compte. JAMAIS x-forwarded-host : le client peut l'écrire lui-même.
   const decision = await routeByHost(request.headers.get("host"), process.env);
 

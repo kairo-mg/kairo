@@ -93,6 +93,21 @@ describe("proxy", () => {
     expect(routeByHost.mock.calls[0]?.[0]).toBeNull();
   });
 
+  it("OPTIONS : 204 immédiat, sans chercher la communauté ni rendre la page (P3-06)", async () => {
+    const reponse = await proxy(
+      new NextRequest("http://vdh.localhost:3000/", {
+        method: "OPTIONS",
+        headers: { host: "vdh.localhost:3000" },
+      }),
+    );
+    expect(reponse.status).toBe(204);
+    expect(reponse.headers.get("allow")).toBe("GET, HEAD, POST");
+    expect(reponse.headers.get("x-middleware-next")).toBeNull();
+    expect(reponse.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(routeByHost).not.toHaveBeenCalled();
+    expect(createSessionClient).not.toHaveBeenCalled();
+  });
+
   it("transmet l'environnement du processus (pour le repli local)", async () => {
     routeByHost.mockResolvedValue({ kind: "serve", community: COMMUNAUTE });
     await proxy(requete("http://localhost:3000/", "localhost:3000"));
