@@ -27,9 +27,11 @@ test("la barre du bas reste en place d'un onglet à l'autre ; animations réduit
     await expect(barre).toHaveAttribute("data-essai", "meme-barre");
   }
 
-  // L'entrée de l'écran : une animation, sauf si l'on réduit les animations
-  const entree = page.locator("main").locator("xpath=..");
-  expect(await entree.evaluate((el) => getComputedStyle(el).animationName)).toBe("entree");
+  // L'entrée de l'écran (lot P4 : template.tsx) : une animation, sauf si l'on réduit les animations
+  const entree = page.locator("[data-ecran-fidele]");
+  expect(await entree.evaluate((el) => getComputedStyle(el).animationName)).toBe(
+    "changement-ecran",
+  );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   expect(await entree.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
