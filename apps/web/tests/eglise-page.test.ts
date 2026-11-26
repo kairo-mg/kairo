@@ -21,9 +21,6 @@ vi.mock("../app/departements/actions", () => ({
 import EglisePage from "../app/(fidele)/eglise/page";
 
 const EGLISE = "0c000000-0000-4000-8000-000000000001";
-const AUTRE_EGLISE = "0c000000-0000-4000-8000-000000000002";
-const APPARTENANCE = "0d000000-0000-4000-8000-000000000001";
-const AUTRE_APPARTENANCE = "0d000000-0000-4000-8000-000000000002";
 const PERSONNE = "0b000000-0000-4000-8000-000000000001";
 
 // Un client fictif qui note chaque table lue et ses filtres, et rend une réponse par table. La réponse d'une table
@@ -75,92 +72,81 @@ async function affichage() {
   return { departements, aucun };
 }
 
+const D1 = "df000000-0000-4000-8000-000000000001";
+const D2 = "df000000-0000-4000-8000-000000000002";
+const D3 = "df000000-0000-4000-8000-000000000003";
+const COMMUNAUTE = "0a000000-0000-4000-8000-000000000001";
+
 beforeEach(() => {
   appels = [];
   retenues = {};
-  reponses.my_home_church = [
-    {
-      person_id: PERSONNE,
-      membership_id: APPARTENANCE,
-      church_id: EGLISE,
-      church_name: "Église fictive",
-      timezone: "America/Toronto",
-    },
-  ];
-  reponses.departments = [{ id: "d1", name: "Accueil", church_id: EGLISE }];
-  reponses.group_members = [];
-  getCurrentCommunity.mockResolvedValue({ id: "0a000000-0000-4000-8000-000000000001" });
+  // Lot P2 (suite) · fidele_eglise : les départements de SON église et le statut de SES adhésions, en un appel. Le
+  // filtrage (son église, sa fiche, son appartenance) est dans la fonction SQL : supabase/tests/fidele_eglise.test.sql.
+  reponses.fidele_eglise = {
+    church_id: EGLISE,
+    departments: [{ id: D1, name: "Accueil (fictif)", status: null }],
+  } as unknown as unknown[];
+  getCurrentCommunity.mockResolvedValue({ id: COMMUNAUTE });
   getCurrentPerson.mockResolvedValue({ id: PERSONNE, firstName: "Grâce", lastName: "Fictive" });
   getServerSupabase.mockResolvedValue({ from, rpc });
 });
 
 describe("Mon église : les départements et les adhésions de la personne", () => {
-  it("filtre les adhésions sur SA fiche (jointure vers memberships) et l'appartenance sur SA fiche", async () => {
+  it("lit l'écran par fidele_eglise, pour CETTE communauté, sans aucune lecture de table", async () => {
     await EglisePage();
-    const departements = appels.find((a) => a.table === "departments");
-    const adhesions = appels.find((a) => a.table === "group_members");
-    expect(departements?.filtres).toContainEqual(["select", "id, name, church_id"]);
-    expect(departements?.filtres).toContainEqual(["is", "archived_at", null]);
-    expect(adhesions?.filtres).toContainEqual([
-      "select",
-      "group_id, status, membership_id, memberships!inner(person_id)",
-    ]);
-    expect(adhesions?.filtres).toContainEqual(["eq", "memberships.person_id", PERSONNE]);
-    expect(adhesions?.filtres).toContainEqual(["eq", "group_type", "department"]);
-    expect(adhesions?.filtres).toContainEqual(["in", "status", ["pending", "active"]]);
-    // L'appartenance est celle de SA fiche (lot P2 : my_home_church la retrouve elle-même, dans CETTE communauté)
-    const appartenance = appels.find((a) => a.table === "my_home_church");
-    expect(appartenance?.filtres).toContainEqual([
-      "args",
-      { p_community: "0a000000-0000-4000-8000-000000000001" },
+    expect(appels).toEqual([
+      { table: "fidele_eglise", filtres: [["args", { p_community: COMMUNAUTE }]] },
     ]);
   });
 
-  it("les trois lectures partent ensemble, sans attendre l'appartenance (un seul aller-retour)", async () => {
-    let libererAppartenance = () => {};
-    retenues.my_home_church = new Promise<void>((resolve) => (libererAppartenance = resolve));
+  it("l'écran part EN MÊME TEMPS que la fiche (un seul aller-retour)", async () => {
+    let libererFiche = () => {};
+    const fiche = new Promise<void>((resolve) => (libererFiche = resolve));
+    getCurrentPerson.mockImplementation(async () => {
+      await fiche;
+      return { id: PERSONNE, firstName: "Grâce", lastName: "Fictive" };
+    });
     const page = EglisePage();
-    await vi.waitFor(() =>
-      expect(appels.map((a) => a.table).sort()).toEqual([
-        "departments",
-        "group_members",
-        "my_home_church",
-      ]),
-    );
-    // L'appartenance n'est toujours pas rendue : les deux autres lectures ne l'ont pas attendue
-    libererAppartenance();
+    // La fiche n'est pas encore rendue : fidele_eglise est pourtant déjà parti
+    await vi.waitFor(() => expect(appels.map((a) => a.table)).toEqual(["fidele_eglise"]));
+    libererFiche();
     await page;
-    expect(appels).toHaveLength(3);
+    expect(appels).toHaveLength(1);
   });
 
-  it("n'affiche que les départements de SON église, avec SES statuts", async () => {
-    reponses.departments = [
-      { id: "d1", name: "Accueil", church_id: EGLISE },
-      { id: "d2", name: "Chorale", church_id: EGLISE },
-      { id: "d3", name: "Louange", church_id: EGLISE },
-      { id: "dx", name: "Médias", church_id: AUTRE_EGLISE },
-    ];
-    reponses.group_members = [
-      { group_id: "d1", status: "active", membership_id: APPARTENANCE },
-      { group_id: "d2", status: "pending", membership_id: APPARTENANCE },
-      // Son adhésion dans une AUTRE église (autre appartenance) : sans effet ici
-      { group_id: "dx", status: "active", membership_id: AUTRE_APPARTENANCE },
-      { group_id: "d3", status: "active", membership_id: AUTRE_APPARTENANCE },
-    ];
+  it("affiche chaque département avec le bon bouton selon SON statut", async () => {
+    reponses.fidele_eglise = {
+      church_id: EGLISE,
+      departments: [
+        { id: D1, name: "Accueil (fictif)", status: "active" },
+        { id: D2, name: "Chorale (fictif)", status: "pending" },
+        { id: D3, name: "Louange (fictif)", status: null },
+      ],
+    } as unknown as unknown[];
     const { departements, aucun } = await affichage();
     expect(aucun).toBe(false);
     expect(departements).toEqual([
-      { id: "d1", bouton: "quitter" },
-      { id: "d2", bouton: "retirer" },
-      { id: "d3", bouton: "demander" },
+      { id: D1, bouton: "quitter" },
+      { id: D2, bouton: "retirer" },
+      { id: D3, bouton: "demander" },
     ]);
   });
 
-  it("sans appartenance active : la liste est vide, même si la base rend des départements", async () => {
-    reponses.my_home_church = [];
-    reponses.group_members = [{ group_id: "d1", status: "active", membership_id: APPARTENANCE }];
-    const { departements, aucun } = await affichage();
-    expect(departements).toEqual([]);
-    expect(aucun).toBe(true);
+  it("sans appartenance : aucun département", async () => {
+    reponses.fidele_eglise = { church_id: null, departments: [] } as unknown as unknown[];
+    expect(await affichage()).toEqual({ departements: [], aucun: true });
+  });
+
+  it("une réponse illisible n'affiche rien plutôt qu'à moitié (règle 4)", async () => {
+    reponses.fidele_eglise = {
+      church_id: EGLISE,
+      departments: [{ id: D1, name: "Accueil (fictif)", status: "left" }],
+    } as unknown as unknown[];
+    expect(await affichage()).toEqual({ departements: [], aucun: true });
+  });
+
+  it("sans fiche dans cette communauté : vers la connexion", async () => {
+    getCurrentPerson.mockResolvedValue(null);
+    await expect(EglisePage()).rejects.toThrow(/NEXT_REDIRECT/);
   });
 });
