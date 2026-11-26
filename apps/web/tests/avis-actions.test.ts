@@ -7,11 +7,13 @@ const mocks = vi.hoisted(() => ({
   db: vi.fn(),
   person: vi.fn(),
   eglise: vi.fn(),
+  communaute: vi.fn(),
 }));
 vi.mock("../lib/admin/acces", () => ({ verifierAccesAdmin: mocks.access }));
 vi.mock("../lib/supabase/server", () => ({ getServerSupabase: mocks.db }));
 vi.mock("../lib/auth", () => ({ getCurrentPerson: mocks.person }));
 vi.mock("../lib/fidele", () => ({ egliseDuFidele: mocks.eglise }));
+vi.mock("../lib/community", () => ({ getCurrentCommunity: mocks.communaute }));
 import { envoyerAvisAdmin, trierAvis } from "../app/admin/(espace)/avis/actions";
 import { envoyerAvisFidele } from "../app/(fidele)/moi/avis/actions";
 
@@ -32,6 +34,7 @@ beforeEach(() => {
   mocks.access.mockResolvedValue({ ok: true, eglise: { id: EGLISE, isSuperAdmin: true } });
   mocks.person.mockResolvedValue({ id: "ad000000-0000-4000-8000-000000000009" });
   mocks.eglise.mockResolvedValue(EGLISE);
+  mocks.communaute.mockResolvedValue({ id: "0a000000-0000-4000-8000-000000000001" });
   rpc.mockResolvedValue({ data: RETOUR, error: null });
 });
 

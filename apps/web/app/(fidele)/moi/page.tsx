@@ -7,7 +7,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
-import { egliseDuFidele, FUSEAU_DE_REPLI } from "../../../lib/fidele";
+import { appartenanceDuFideleConnecte, egliseDuFidele, FUSEAU_DE_REPLI } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
 import { changerCourriels } from "./actions";
@@ -42,7 +42,11 @@ export default async function MoiPage({
   const onglet: Onglet = ONGLETS.includes(demande as Onglet) ? (demande as Onglet) : "parcours";
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  const person = await getCurrentPerson();
+  // Lot P2 · La personne et son église EN MÊME TEMPS (my_home_church) : un aller-retour de moins
+  const [person] = await Promise.all([
+    getCurrentPerson(),
+    appartenanceDuFideleConnecte(community.id),
+  ]);
   if (person === null) redirect("/connexion");
   const [t, tc, format, supabase] = await Promise.all([
     getTranslations("fidele.moi"),
@@ -50,7 +54,7 @@ export default async function MoiPage({
     getFormatter(),
     getServerSupabase(),
   ]);
-  const eglise = supabase ? await egliseDuFidele(supabase, person.id) : null;
+  const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
   // Lot F · Les lectures de « Moi » partent en même temps
   const rien = Promise.resolve({ data: null });
   const [{ data: cartes }, { data: preferences }, { data: absenceChurches }] = await Promise.all([

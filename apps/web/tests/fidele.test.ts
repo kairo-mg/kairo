@@ -37,8 +37,13 @@ const PERSONNE = "0b000000-0000-4000-8000-000000000001";
 function clientFictif(options: {
   carte?: { data: unknown; error?: unknown } | Error;
   appartenances?: { id: string; church_id: string }[];
+  maison?: { data: unknown; error?: unknown } | Error;
 }) {
-  const rpc = vi.fn(async () => {
+  const rpc = vi.fn(async (nom: string) => {
+    if (nom === "my_home_church") {
+      if (options.maison instanceof Error) throw options.maison;
+      return { error: null, ...(options.maison ?? { data: [] }) };
+    }
     if (options.carte instanceof Error) throw options.carte;
     return options.carte ?? { data: [], error: null };
   });
@@ -91,37 +96,49 @@ describe("fuseauDuFidele", () => {
   });
 });
 
+// Lot P2 · L'église du fidèle vient de my_home_church : UN appel, avec la communauté (la base retrouve la personne)
+const COMMUNAUTE = "0a000000-0000-4000-8000-000000000001";
+const MAISON = {
+  person_id: PERSONNE,
+  membership_id: APPARTENANCE,
+  church_id: EGLISE,
+  church_name: "Église fictive",
+  timezone: "America/Vancouver",
+};
+
 describe("appartenanceDuFidele, egliseDuFidele, fuseauDeLEgliseDuFidele", () => {
-  it("rend l'église ET l'appartenance de SA fiche (non archivée, église d'origine d'abord)", async () => {
-    const { client, from, filtres } = clientFictif({
-      appartenances: [{ id: APPARTENANCE, church_id: EGLISE }],
-    });
-    expect(await appartenanceDuFidele(client, PERSONNE)).toEqual({
+  it("rend l'église, l'appartenance, le nom et le fuseau en UN appel à my_home_church", async () => {
+    const { client, rpc, from } = clientFictif({ maison: { data: [MAISON] } });
+    expect(await appartenanceDuFidele(client, COMMUNAUTE)).toEqual({
       eglise: EGLISE,
       appartenance: APPARTENANCE,
+      personne: PERSONNE,
+      nomEglise: "Église fictive",
+      timeZone: "America/Vancouver",
     });
-    expect(from).toHaveBeenCalledWith("memberships");
-    expect(filtres).toContainEqual(["eq", "person_id", PERSONNE]);
-    expect(filtres).toContainEqual(["is", "archived_at", null]);
-    expect(filtres).toContainEqual(["order", "is_home_church", { ascending: false }]);
-    expect(await egliseDuFidele(client, PERSONNE)).toBe(EGLISE);
+    expect(rpc).toHaveBeenCalledWith("my_home_church", { p_community: COMMUNAUTE });
+    expect(from).not.toHaveBeenCalled();
+    expect(await egliseDuFidele(client, COMMUNAUTE)).toBe(EGLISE);
+    expect(await fuseauDeLEgliseDuFidele(client, COMMUNAUTE)).toEqual({
+      timeZone: "America/Vancouver",
+      nomEglise: "Église fictive",
+    });
+    // Le fuseau vient de la même ligne : jamais my_member_card en plus
+    expect(rpc).not.toHaveBeenCalledWith("my_member_card", expect.anything());
   });
-  it("aucune appartenance : null, et le fuseau de repli sans appeler my_member_card", async () => {
-    const { client, rpc } = clientFictif({ appartenances: [] });
-    expect(await appartenanceDuFidele(client, PERSONNE)).toBeNull();
-    expect(await egliseDuFidele(client, PERSONNE)).toBeNull();
-    expect(await fuseauDeLEgliseDuFidele(client, PERSONNE)).toEqual({
-      timeZone: "UTC",
-      nomEglise: null,
-    });
-    expect(rpc).not.toHaveBeenCalled();
-  });
-  it("avec une appartenance : le fuseau de cette église", async () => {
-    const { client, rpc } = clientFictif({
-      appartenances: [{ id: APPARTENANCE, church_id: EGLISE }],
-      carte: { data: [{ timezone: "America/Vancouver", church_name: "Église fictive" }] },
-    });
-    expect((await fuseauDeLEgliseDuFidele(client, PERSONNE)).timeZone).toBe("America/Vancouver");
-    expect(rpc).toHaveBeenCalledWith("my_member_card", { p_church: EGLISE });
+  it("aucune appartenance, une erreur ou une panne : null, et le fuseau de repli", async () => {
+    for (const maison of [
+      { data: [] },
+      { data: null, error: { code: "42501" } },
+      new Error("panne"),
+    ]) {
+      const { client } = clientFictif({ maison });
+      expect(await appartenanceDuFidele(client, COMMUNAUTE)).toBeNull();
+      expect(await egliseDuFidele(client, COMMUNAUTE)).toBeNull();
+      expect(await fuseauDeLEgliseDuFidele(client, COMMUNAUTE)).toEqual({
+        timeZone: "UTC",
+        nomEglise: null,
+      });
+    }
   });
 });

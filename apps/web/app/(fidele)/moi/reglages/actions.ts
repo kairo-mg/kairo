@@ -8,6 +8,7 @@ import {
 import { cookies } from "next/headers";
 import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
 import { getCurrentPerson } from "../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../lib/community";
 import { egliseDuFidele } from "../../../../lib/fidele";
 import { journaliserErreur } from "../../../../lib/journal";
 import { COOKIE_APPAREIL } from "../../../../lib/push/appareil";
@@ -22,9 +23,13 @@ export type EtatAppareil = { ok: true } | { ok: false };
 export async function enregistrerAppareil(entree: unknown): Promise<EtatAppareil> {
   const saisie = pushSubscriptionSchema.safeParse(entree);
   if (!saisie.success) return { ok: false };
-  const [personne, supabase] = await Promise.all([getCurrentPerson(), getServerSupabase()]);
-  if (personne === null || supabase === null) return { ok: false };
-  const eglise = await egliseDuFidele(supabase, personne.id);
+  const [personne, supabase, communaute] = await Promise.all([
+    getCurrentPerson(),
+    getServerSupabase(),
+    getCurrentCommunity(),
+  ]);
+  if (personne === null || supabase === null || communaute === null) return { ok: false };
+  const eglise = await egliseDuFidele(supabase, communaute.id);
   if (eglise === null) return { ok: false };
   const { data: id, error } = await supabase.rpc("save_push_subscription", {
     p_church: eglise,

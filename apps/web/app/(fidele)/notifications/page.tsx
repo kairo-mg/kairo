@@ -4,7 +4,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
-import { FUSEAU_DE_REPLI, fuseauDeLEgliseDuFidele } from "../../../lib/fidele";
+import {
+  appartenanceDuFideleConnecte,
+  FUSEAU_DE_REPLI,
+  fuseauDeLEgliseDuFidele,
+} from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
 import { marquerLue, toutMarquerLu } from "./actions";
@@ -28,7 +32,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NotificationsPage() {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  const person = await getCurrentPerson();
+  // Lot P2 · La personne et son église EN MÊME TEMPS (my_home_church) : un aller-retour de moins
+  const [person] = await Promise.all([
+    getCurrentPerson(),
+    appartenanceDuFideleConnecte(community.id),
+  ]);
   if (person === null) redirect("/connexion");
   const [t, format, supabase] = await Promise.all([
     getTranslations("fidele.notifications"),
@@ -39,7 +47,7 @@ export default async function NotificationsPage() {
   const [{ data }, { timeZone }] = supabase
     ? await Promise.all([
         supabase.rpc("my_notifications", { p_community: community.id }),
-        fuseauDeLEgliseDuFidele(supabase, person.id),
+        fuseauDeLEgliseDuFidele(supabase, community.id),
       ])
     : [{ data: [] }, { timeZone: FUSEAU_DE_REPLI }];
   const notifications = data ?? [];

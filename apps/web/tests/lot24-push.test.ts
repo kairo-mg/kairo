@@ -15,6 +15,13 @@ const { getServerSupabase, getCurrentPerson, createAdminClient, cookieStore, sen
 vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/supabase/admin", () => ({ createAdminClient }));
 vi.mock("../lib/auth", () => ({ getCurrentPerson }));
+// Lot P2 · L'église de la personne (my_home_church) : testée dans fidele.test.ts ; ici, celle de la communauté fictive
+vi.mock("../lib/community", () => ({
+  getCurrentCommunity: async () => ({ id: "0a000000-0000-4000-8000-000000000001" }),
+}));
+vi.mock("../lib/fidele", () => ({
+  egliseDuFidele: async () => "0c000000-0000-4000-8000-000000000001",
+}));
 vi.mock("next/headers", () => ({ cookies: async () => cookieStore }));
 vi.mock("web-push", () => ({ default: { sendNotification } }));
 vi.mock("next-intl/server", () => ({

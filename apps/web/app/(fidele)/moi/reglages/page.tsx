@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
-import { egliseDuFidele } from "../../../../lib/fidele";
+import { appartenanceDuFideleConnecte, egliseDuFidele } from "../../../../lib/fidele";
 import { configurationPush } from "../../../../lib/push/config";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../../admin/(espace)/formulaire-admin";
@@ -39,13 +39,17 @@ const CHOIX = [
 export default async function ReglagesPage() {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  const person = await getCurrentPerson();
+  // Lot P2 · La personne et son église EN MÊME TEMPS (my_home_church) : un aller-retour de moins
+  const [person] = await Promise.all([
+    getCurrentPerson(),
+    appartenanceDuFideleConnecte(community.id),
+  ]);
   if (person === null) redirect("/connexion");
   const [t, supabase] = await Promise.all([
     getTranslations("fidele.reglages"),
     getServerSupabase(),
   ]);
-  const eglise = supabase ? await egliseDuFidele(supabase, person.id) : null;
+  const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
   if (supabase === null || eglise === null) notFound();
   const { data } = await supabase.rpc("my_notification_preferences", { p_church: eglise });
   const p = data?.[0];

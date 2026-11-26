@@ -39,7 +39,7 @@ export default async function EglisePage() {
   // par église se fait ensuite ici, une fois l'appartenance connue.
   const [moi, { data: tousDepartements }, { data: sesAdhesions }] = supabase
     ? await Promise.all([
-        appartenanceDuFidele(supabase, person.id),
+        appartenanceDuFidele(supabase, community.id),
         supabase
           .from("departments")
           .select("id, name, church_id")

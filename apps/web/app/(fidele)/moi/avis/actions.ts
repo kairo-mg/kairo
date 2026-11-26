@@ -3,6 +3,7 @@
 import { avisSchema } from "@kairo/core";
 import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
 import { getCurrentPerson } from "../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../lib/community";
 import { egliseDuFidele } from "../../../../lib/fidele";
 import { journaliserErreur } from "../../../../lib/journal";
 import { getServerSupabase } from "../../../../lib/supabase/server";
@@ -18,9 +19,14 @@ export async function envoyerAvisFidele(
     message: formulaire.get("message"),
   });
   if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
-  const [personne, supabase] = await Promise.all([getCurrentPerson(), getServerSupabase()]);
-  if (personne === null || supabase === null) return { etat: "erreur", erreur: "refus" };
-  const eglise = await egliseDuFidele(supabase, personne.id);
+  const [personne, supabase, communaute] = await Promise.all([
+    getCurrentPerson(),
+    getServerSupabase(),
+    getCurrentCommunity(),
+  ]);
+  if (personne === null || supabase === null || communaute === null)
+    return { etat: "erreur", erreur: "refus" };
+  const eglise = await egliseDuFidele(supabase, communaute.id);
   if (eglise === null) return { etat: "erreur", erreur: "refus" };
   const { error } = await supabase.rpc("submit_feedback", {
     p_church: eglise,

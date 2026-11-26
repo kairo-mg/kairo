@@ -7,7 +7,13 @@ import { notFound, redirect } from "next/navigation";
 import { programmesDuFidele } from "../../lib/agenda";
 import { getCurrentPerson } from "../../lib/auth";
 import { getCurrentCommunity } from "../../lib/community";
-import { egliseDuFidele, FUSEAU_DE_REPLI, fuseauDuFidele, tailleDuBonjour } from "../../lib/fidele";
+import {
+  appartenanceDuFideleConnecte,
+  egliseDuFidele,
+  FUSEAU_DE_REPLI,
+  fuseauDuFidele,
+  tailleDuBonjour,
+} from "../../lib/fidele";
 import { getServerSupabase } from "../../lib/supabase/server";
 import { BoutonEnregistrer } from "./enregistrer";
 import { BoutonPartager } from "./partager";
@@ -39,7 +45,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  const person = await getCurrentPerson();
+  // Lot P2 · La personne et son église EN MÊME TEMPS (my_home_church) : un aller-retour de moins
+  const [person] = await Promise.all([
+    getCurrentPerson(),
+    appartenanceDuFideleConnecte(community.id),
+  ]);
   if (person === null) redirect("/connexion");
 
   const [t, tv, te, format, supabase] = await Promise.all([
@@ -49,7 +59,7 @@ export default async function HomePage() {
     getFormatter(),
     getServerSupabase(),
   ]);
-  const eglise = supabase ? await egliseDuFidele(supabase, person.id) : null;
+  const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
   const maintenant = new Date();
   // Lot F · Les lectures de l'accueil partent EN MÊME TEMPS (chacune est un aller-retour vers la base) : la page attend
   // la plus lente, plus la somme de toutes.
