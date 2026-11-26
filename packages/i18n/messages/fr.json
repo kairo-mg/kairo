@@ -831,7 +831,8 @@
       "exports": "Exports",
       "aFaireCompteur": "{count, plural, one {# action à faire cette semaine} other {# actions à faire cette semaine}}",
       "import": "Importer des membres",
-      "avis": "Donner mon avis"
+      "avis": "Donner mon avis",
+      "chargement": "Chargement…"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
