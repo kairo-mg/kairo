@@ -1,0 +1,210 @@
+import { getPublicStorageUrl, initiales, type Community } from "@kairo/core";
+import { Squelette, ZoneEnChargement } from "@kairo/ui/components/squelette";
+import { Button } from "@kairo/ui/components/button";
+import { getFormatter, getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { Suspense } from "react";
+import { egliseDuFidele, FUSEAU_DE_REPLI } from "../../../lib/fidele";
+import { getServerSupabase } from "../../../lib/supabase/server";
+import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
+import { changerCourriels } from "./actions";
+import { OngletEnregistres } from "./onglet-enregistres";
+import { OngletFiche } from "./onglet-fiche";
+import { OngletParcours } from "./onglet-parcours";
+
+export const ONGLETS = ["parcours", "enregistres", "fiche"] as const;
+export type Onglet = (typeof ONGLETS)[number];
+
+// Lot P3 · Le CONTENU de « Moi », rendu sous <Suspense> par page.tsx (squelette d'abord). RÈGLE : ce fichier ne fait
+// JAMAIS redirect() ni notFound() : le code HTTP est déjà parti avec la coque ; les vérifications sont dans page.tsx.
+// V06-01 · « Moi » (onglet de la barre du bas) : signaler une absence (V05-15, déplacé de l'accueil), les courriels
+// d'annonces (V06-08 : consentement par église, LCAP) et se déconnecter.
+// V06-20 · La carte de membre (planche « fiche ») : initiales (la photo arrive avec V06-23), nom, statut, tribu, date
+//   d'arrivée (mois et année), l'église et son logo. Lue par my_member_card : la sienne seulement.
+// Lot 26 · Trois onglets (planche « fiche ») : Parcours (V06-22), Enregistrés et Fiche (V06-25). L'onglet est dans
+//   l'adresse (?onglet=), rendu par le serveur : il marche sans JavaScript et « retour » revient au précédent.
+export async function ContenuMoi({
+  community,
+  person,
+  onglet,
+}: {
+  community: Community;
+  person: { firstName: string; lastName: string };
+  onglet: Onglet;
+}) {
+  const [t, tc, tn, format, supabase] = await Promise.all([
+    getTranslations("fidele.moi"),
+    getTranslations("fidele.moi.courriels"),
+    getTranslations("fidele.navigation"),
+    getFormatter(),
+    getServerSupabase(),
+  ]);
+  const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
+  // Lot F · Les lectures de « Moi » partent en même temps
+  const rien = Promise.resolve({ data: null });
+  const [{ data: cartes }, { data: preferences }, { data: absenceChurches }] = await Promise.all([
+    supabase && eglise ? supabase.rpc("my_member_card", { p_church: eglise }) : rien,
+    supabase ? supabase.rpc("my_email_preferences", { p_community: community.id }) : rien,
+    // Le lien n'apparaît que si la personne peut signaler une absence (module Suivi pastoral actif dans son église)
+    supabase ? supabase.rpc("my_absence_churches", { p_community: community.id }) : rien,
+  ]);
+  const carte = cartes?.[0] ?? null;
+  // Le fuseau de l'église pour les dates des onglets : celui de la carte (my_member_card), sans lecture de plus
+  const fuseau = carte?.timezone ?? FUSEAU_DE_REPLI;
+  const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
+  const messages = {
+    succes: tc("fait"),
+    formulaire: tc("erreur"),
+    refus: tc("erreur"),
+    deja: tc("erreur"),
+    lie: tc("erreur"),
+    technique: tc("erreur"),
+    enCours: tc("enCours"),
+  };
+
+  return (
+    <>
+      {carte !== null ? (
+        <section
+          aria-label={t("carte.titre")}
+          className="flex flex-col gap-1.5 rounded-3xl bg-brand-dark px-5 pt-5 pb-4 text-brand-foreground"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-14 items-center justify-center rounded-full bg-brand-foreground text-title font-extrabold text-brand-dark"
+            >
+              {initiales(carte.first_name, carte.last_name)}
+            </span>
+            {logo !== null && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logo}
+                alt={t("carte.logo", { eglise: carte.church_name })}
+                width={36}
+                height={36}
+                className="size-9 rounded-lg bg-brand object-cover"
+              />
+            )}
+          </div>
+          <p className="mt-2 text-greeting font-extrabold">
+            {carte.first_name} {carte.last_name}
+          </p>
+          <p className="text-copy">
+            {[
+              t(`carte.statut.${carte.status}`),
+              carte.tribe_name,
+              t("carte.depuis", {
+                date: format.dateTime(new Date(carte.joined_at), {
+                  month: "long",
+                  year: "numeric",
+                  timeZone: carte.timezone,
+                }),
+              }),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          <p className="mt-3 border-t border-brand-foreground/20 pt-3 text-small">
+            {carte.church_name}
+          </p>
+        </section>
+      ) : (
+        <p className="text-item font-semibold text-foreground">
+          {person.firstName} {person.lastName}
+        </p>
+      )}
+      {eglise !== null && (
+        <>
+          <nav
+            aria-label={t("onglets.titre")}
+            className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1"
+          >
+            {ONGLETS.map((o) => (
+              <Link
+                prefetch={false}
+                key={o}
+                href={o === "parcours" ? "/moi" : `/moi?onglet=${o}`}
+                aria-current={onglet === o ? "page" : undefined}
+                className={`flex min-h-button items-center justify-center rounded-lg text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                  onglet === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+                }`}
+              >
+                {t(`onglets.${o}`)}
+              </Link>
+            ))}
+          </nav>
+          {/* Lot P3 · Le contenu de l'onglet a son propre squelette : changer d'onglet garde la carte à l'écran */}
+          <Suspense key={onglet} fallback={<SqueletteOnglet libelle={tn("chargement")} />}>
+            {onglet === "parcours" && <OngletParcours eglise={eglise} />}
+            {onglet === "enregistres" && <OngletEnregistres eglise={eglise} fuseau={fuseau} />}
+            {onglet === "fiche" && <OngletFiche eglise={eglise} fuseau={fuseau} />}
+          </Suspense>
+        </>
+      )}
+      {!!absenceChurches?.length && (
+        <Link
+          prefetch={false}
+          href="/absences"
+          className="flex min-h-button items-center rounded-card border border-border bg-card p-4 font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {t("absences")}
+        </Link>
+      )}
+      {(preferences ?? []).length > 0 && (
+        <section
+          aria-labelledby="moi-courriels"
+          className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+        >
+          <h2 id="moi-courriels" className="text-title font-bold text-foreground">
+            {tc("titre")}
+          </h2>
+          <p className="text-small text-muted-foreground">{tc("texte")}</p>
+          {(preferences ?? []).map((p) => (
+            <div key={p.church_id} className="flex flex-col gap-2 border-t border-border pt-3">
+              <p className="text-item font-semibold text-foreground">
+                {tc("choix", { eglise: p.church_name })}
+              </p>
+              <p className="text-small text-muted-foreground">
+                {p.email_announcements ? tc("abonne") : tc("nonAbonne")}
+              </p>
+              {p.has_email ? (
+                <FormulaireAdmin
+                  action={changerCourriels}
+                  bouton={p.email_announcements ? tc("seDesabonner") : tc("sAbonner")}
+                  variant={p.email_announcements ? "outline" : "default"}
+                  reinitialiser={false}
+                  messages={messages}
+                >
+                  <input type="hidden" name="churchId" value={p.church_id} />
+                  <input
+                    type="hidden"
+                    name="consent"
+                    value={p.email_announcements ? "non" : "oui"}
+                  />
+                </FormulaireAdmin>
+              ) : (
+                <p className="text-small text-muted-foreground">{tc("sansCourriel")}</p>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+      <form action="/auth/deconnexion" method="post">
+        <Button type="submit" variant="outline" className="w-full">
+          {t("deconnexion")}
+        </Button>
+      </form>
+    </>
+  );
+}
+
+// La forme d'un onglet (une carte et quelques lignes)
+function SqueletteOnglet({ libelle }: { libelle: string }) {
+  return (
+    <ZoneEnChargement libelle={libelle} className="flex flex-col gap-3">
+      <Squelette className="h-24" />
+      <Squelette className="h-40" />
+    </ZoneEnChargement>
+  );
+}

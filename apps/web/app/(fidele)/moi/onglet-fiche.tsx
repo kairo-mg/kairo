@@ -144,6 +144,7 @@ export async function OngletFiche({ eglise, fuseau }: { eglise: string; fuseau: 
       </section>
 
       <Link
+        prefetch={false}
         href="/moi/reglages"
         className="flex min-h-button items-center rounded-card border border-border bg-card p-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >

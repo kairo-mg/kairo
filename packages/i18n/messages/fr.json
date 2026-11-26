@@ -286,7 +286,8 @@
       "eglise": "Église",
       "presence": "Pointer ma présence",
       "agenda": "Agenda",
-      "moi": "Moi"
+      "moi": "Moi",
+      "chargement": "Chargement…"
     },
     "eglise": {
       "titreOnglet": "Mon église · {eglise}",

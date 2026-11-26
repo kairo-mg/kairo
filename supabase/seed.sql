@@ -814,3 +814,26 @@ insert into public.persons (id, community_id, user_id, first_name, last_name, em
 insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
   ('ae000017-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
    'ad000017-0000-4000-8000-000000000001', 'member', true);
+
+-- ---------------------------------------------------------------------------
+-- Lot P3 · Les codes HTTP : sans-eglise@test.local (« Sans Église », Vases d'honneur), une fiche SANS appartenance :
+-- l'agenda lui répond « introuvable » (404), avant tout squelette (codes-http.spec.ts).
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000018-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'sans-eglise@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000018-0000-4000-8000-0000000000a1', 'ab000018-0000-4000-8000-000000000001', 'ab000018-0000-4000-8000-000000000001',
+  '{"sub": "ab000018-0000-4000-8000-000000000001", "email": "sans-eglise@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000018-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000018-0000-4000-8000-000000000001',
+   'Sans', 'Église', 'sans-eglise@test.local');
