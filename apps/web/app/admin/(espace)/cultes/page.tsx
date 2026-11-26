@@ -3,7 +3,7 @@ import { Input } from "@kairo/ui/components/input";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getActiveChurchAuthority } from "../../../../lib/auth";
+import { getActiveChurchAuthority, getAdminContext } from "../../../../lib/auth";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../formulaire-admin";
 import { archiveService, archiveServiceType, saveService, saveServiceType } from "./actions";
@@ -28,17 +28,18 @@ async function readServices(
 }
 
 // Planche « agenda-admin » : formulaire à gauche, occurrences à droite. Aucun rappel fictif avant V06.
+// Lot P6b · Les modules viennent du contexte déjà lu par le gabarit (admin_context) : une étape de moins.
 export default async function CultesPage() {
-  const [authority, db, t, tf] = await Promise.all([
+  const [authority, contexte, db, t, tf] = await Promise.all([
     getActiveChurchAuthority(),
+    getAdminContext(),
     getServerSupabase(),
     getTranslations("admin.services"),
     getTranslations("admin.formulaires"),
   ]);
-  if (!authority || !db) redirect("/admin/connexion");
+  if (!authority || !contexte || !db) redirect("/admin/connexion");
   const church = authority.eglise;
-  const { data: modules } = await db.rpc("church_modules", { p_church: church.id });
-  const enabled = (modules ?? []).filter((m) => m.enabled).map((m) => m.module_key);
+  const enabled = contexte.modules;
   if (
     (!hasModule(enabled, "presences") && !hasModule(enabled, "agenda")) ||
     (!authority.isSuperAdmin && !authority.roles.includes("pastor"))

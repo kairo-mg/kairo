@@ -402,7 +402,7 @@ export async function ContenuTableau({
               <Link
                 prefetch={false}
                 href="/admin/dons"
-                className="text-small font-semibold text-primary"
+                className="inline-flex min-h-button items-center text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 {td("voirRegistre")}
               </Link>

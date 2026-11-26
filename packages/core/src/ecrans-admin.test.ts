@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contexteAdminSchema, tableauDeBordSchema } from "./ecrans-admin";
+import { contexteAdminSchema, ficheAdminSchema, tableauDeBordSchema } from "./ecrans-admin";
 
 // Lot P6 · Les formes rendues par admin_context et admin_dashboard : complètes, minimales, et refusées si elles changent.
 // Données fictives.
@@ -136,5 +136,85 @@ describe("tableauDeBordSchema", () => {
       Object.entries(complet).filter(([cle]) => cle !== "tribes"),
     );
     expect(tableauDeBordSchema.safeParse(sansTribus).success).toBe(false);
+  });
+});
+
+describe("ficheAdminSchema", () => {
+  const complet = {
+    membership: {
+      id: "ae000000-0000-4000-8000-000000000009",
+      person_id: "ad000000-0000-4000-8000-000000000009",
+      status: "assembly",
+      consent_at: null,
+      consent_by_person_id: null,
+      archived_at: null,
+    },
+    person: {
+      first_name: "Fidèle",
+      last_name: "Test",
+      sex: null,
+      email: "fidele@test.local",
+      phone: null,
+      anonymized_at: null,
+    },
+    groups: [{ group_type: "tribe", group_id: TRIBU }],
+    tribes: [{ id: TRIBU, name: "Tribu 3" }],
+    departments: [],
+    household: [
+      { person_id: "ad000000-0000-4000-8000-000000000009", relation: "responsible" },
+      { person_id: "ad000002-0000-4000-8000-000000000001", relation: "child" },
+    ],
+    people: [
+      {
+        id: "ad000002-0000-4000-8000-000000000001",
+        first_name: "Enfant",
+        last_name: "Test",
+        birth_date: "2019-11-26",
+      },
+    ],
+    people_memberships: [
+      {
+        id: "ae000002-0000-4000-8000-000000000001",
+        person_id: "ad000002-0000-4000-8000-000000000001",
+      },
+    ],
+    notes_retention_years: 5,
+    note_permissions: { can_read: true, can_write: true },
+    visit_access: true,
+    history: [
+      {
+        id: "af000000-0000-4000-8000-000000000001",
+        old_status: null,
+        new_status: "assembly",
+        reason: "registration",
+        changed_at: "2026-11-26T19:47:11.769612+00:00",
+      },
+    ],
+    path: [{ step_key: "baptism", required: true, done: false, completed_on: null }],
+    can_record_step: true,
+  };
+
+  it("accepte une fiche complète", () => {
+    expect(ficheAdminSchema.parse(complet)).toEqual(complet);
+  });
+
+  it("refuse un motif d'historique ou une étape inconnus", () => {
+    expect(
+      ficheAdminSchema.safeParse({
+        ...complet,
+        history: [{ ...complet.history[0], reason: "autre" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      ficheAdminSchema.safeParse({ ...complet, path: [{ ...complet.path[0], step_key: "autre" }] })
+        .success,
+    ).toBe(false);
+  });
+
+  it("refuse une forme qui change (fiche manquante)", () => {
+    const sansFiche = Object.fromEntries(
+      Object.entries(complet).filter(([cle]) => cle !== "person"),
+    );
+    expect(ficheAdminSchema.safeParse(sansFiche).success).toBe(false);
   });
 });

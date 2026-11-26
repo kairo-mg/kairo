@@ -10,12 +10,16 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   ageAu,
+  ficheAdminSchema,
   membershipIdSchema,
   type MembershipStepKey,
   type StatusChangeReason,
 } from "@kairo/core";
+import { Squelette } from "@kairo/ui/components/squelette";
+import { cache, Suspense } from "react";
 import { getActiveChurchAuthority } from "../../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../../lib/community";
+import { journaliserErreur } from "../../../../../lib/journal";
 import { getServerSupabase } from "../../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../formulaire-admin";
 import { MemberCard } from "../member-card";
@@ -33,27 +37,31 @@ import {
 // tribu (la base décide : assign_tribe). La RLS décide de ce qui se lit : une fiche hors de son périmètre est introuvable.
 // Cartes de la planche qui arrivent avec leurs données : « Présences » (0.4.0), « Suivi pastoral » (0.5.0) ; boutons
 // « Modifier », « Officialiser », « Archiver » (0.5.0).
+// Lot P6b · P6-04 · Toute la fiche en UN appel (admin_member_file, lu par un schéma Zod), une fois par requête : le titre
+// de l'onglet (generateMetadata) et la page se partagent la même lecture. Avant : onze étapes et 18 appels.
+// null : hors de son périmètre, inexistante, ou réponse d'une forme inattendue (la page répond 404, sans rien révéler).
 type Props = { params: Promise<{ id: string }> };
 
-async function lireFiche(id: string) {
+const lireFiche = cache(async (id: string) => {
   if (!membershipIdSchema.safeParse(id).success) return null;
   const [supabase, autorite] = await Promise.all([getServerSupabase(), getActiveChurchAuthority()]);
   if (supabase === null || autorite === null) return null;
-  const { data: appartenance } = await supabase
-    .from("memberships")
-    .select("id, person_id, status, consent_at, consent_by_person_id, church_id, archived_at")
-    .eq("id", id)
-    .eq("church_id", autorite.eglise.id)
-    .maybeSingle();
-  if (appartenance === null) return null;
-  const { data: personne } = await supabase
-    .from("persons")
-    .select("first_name, last_name, sex, email, phone, anonymized_at")
-    .eq("id", appartenance.person_id)
-    .maybeSingle();
-  if (personne === null) return null;
-  return { supabase, autorite, appartenance, personne };
-}
+  const { data, error } = await supabase.rpc("admin_member_file", {
+    p_church: autorite.eglise.id,
+    p_membership: id,
+  });
+  if (error !== null) {
+    journaliserErreur("admin.fiche_illisible", error, "admin_member_file");
+    return null;
+  }
+  if (data === null) return null;
+  const lu = ficheAdminSchema.safeParse(data);
+  if (!lu.success) {
+    journaliserErreur("admin.fiche_illisible", { code: "forme" }, "admin_member_file");
+    return null;
+  }
+  return { autorite, fiche: lu.data, appartenance: lu.data.membership, personne: lu.data.person };
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [community, t, lu] = await Promise.all([
@@ -90,79 +98,36 @@ export default async function FichePage({ params }: Props) {
     if (autorite === null) redirect("/admin/connexion");
     notFound();
   }
-  const { supabase, autorite, appartenance, personne } = lu;
+  const { autorite, fiche, appartenance, personne } = lu;
   const { eglise } = autorite;
-  const [t, tf, format] = await Promise.all([
+  const [t, tf, format, ta, tp, ts] = await Promise.all([
     getTranslations("admin.fideles"),
     getTranslations("admin.formulaires"),
     getFormatter(),
+    getTranslations("admin.fideles.archivage"),
+    getTranslations("admin.fideles.parcours"),
+    getTranslations("admin.statuts.etapes"),
   ]);
-
-  const [{ data: adhesions }, { data: tribus }, { data: departements }] = await Promise.all([
-    supabase
-      .from("group_members")
-      .select("group_type, group_id")
-      .eq("membership_id", appartenance.id)
-      .eq("status", "active"),
-    supabase
-      .from("tribes")
-      .select("id, name")
-      .eq("church_id", eglise.id)
-      .is("archived_at", null)
-      .order("name"),
-    supabase.from("departments").select("id, name").eq("church_id", eglise.id),
-  ]);
+  const adhesions = fiche.groups;
+  const tribus = fiche.tribes;
+  const departements = fiche.departments;
   // V03-05 · Le foyer : ses membres, avec un lien vers leur fiche dans cette église (la RLS filtre ce qui se lit)
-  const { data: liens } = await supabase
-    .from("household_members")
-    .select("household_id")
-    .eq("person_id", appartenance.person_id)
-    .eq("church_id", eglise.id)
-    .is("archived_at", null);
-  const foyers = (liens ?? []).map((l) => l.household_id);
-  const { data: membresFoyer } =
-    foyers.length > 0
-      ? await supabase
-          .from("household_members")
-          .select("person_id, relation")
-          .in("household_id", foyers)
-          .is("archived_at", null)
-          .order("relation", { ascending: false })
-      : { data: [] };
-  const idsFoyer = [
-    ...new Set([
-      ...(membresFoyer ?? []).map((m) => m.person_id),
-      ...(appartenance.consent_by_person_id ? [appartenance.consent_by_person_id] : []),
-    ]),
-  ];
-  const [{ data: personnesFoyer }, { data: appartenancesFoyer }] =
-    idsFoyer.length > 0
-      ? await Promise.all([
-          supabase
-            .from("persons")
-            .select("id, first_name, last_name, birth_date")
-            .in("id", idsFoyer),
-          supabase
-            .from("memberships")
-            .select("id, person_id")
-            .in("person_id", idsFoyer)
-            .eq("church_id", eglise.id)
-            .is("archived_at", null),
-        ])
-      : [{ data: [] }, { data: [] }];
+  const membresFoyer = fiche.household;
+  const personnesFoyer = fiche.people;
+  const appartenancesFoyer = fiche.people_memberships;
   const nomDe = (personId: string) => {
-    const p = (personnesFoyer ?? []).find((x) => x.id === personId);
+    const p = personnesFoyer.find((x) => x.id === personId);
     return p ? `${p.first_name} ${p.last_name}` : null;
   };
   const parentConsentant = appartenance.consent_by_person_id
     ? nomDe(appartenance.consent_by_person_id)
     : null;
 
-  const tribu = (adhesions ?? []).find((g) => g.group_type === "tribe")?.group_id ?? null;
-  const nomTribu = tribu ? (tribus ?? []).find((g) => g.id === tribu)?.name : undefined;
-  const nomsDepartements = (adhesions ?? [])
+  const tribu = adhesions.find((g) => g.group_type === "tribe")?.group_id ?? null;
+  const nomTribu = tribu ? tribus.find((g) => g.id === tribu)?.name : undefined;
+  const nomsDepartements = adhesions
     .filter((g) => g.group_type === "department")
-    .map((g) => (departements ?? []).find((d) => d.id === g.group_id)?.name)
+    .map((g) => departements.find((d) => d.id === g.group_id)?.name)
     .filter((n): n is string => Boolean(n));
   // V05-10 · Une fiche archivée se consulte (pour la restaurer) mais ne se modifie plus
   const archivee = appartenance.archived_at !== null;
@@ -170,43 +135,18 @@ export default async function FichePage({ params }: Props) {
     !archivee &&
     (autorite.isSuperAdmin || autorite.roles.some((r) => r === "welcome" || r === "pastor"));
   const peutArchiver = autorite.isSuperAdmin || autorite.roles.includes("pastor");
-  const { data: reglages } = peutArchiver
-    ? await supabase
-        .from("church_settings")
-        .select("notes_retention_years")
-        .eq("church_id", eglise.id)
-        .maybeSingle()
-    : { data: null };
-  const ta = await getTranslations("admin.fideles.archivage");
+  const reglages = peutArchiver ? { notes_retention_years: fiche.notes_retention_years } : null;
   const nom = `${personne.first_name} ${personne.last_name}`;
-  const { data: notePermissions } = await supabase.rpc("pastoral_note_permissions", {
-    p_membership: appartenance.id,
-  });
-  const noteAccess = notePermissions?.[0];
-  const { data: visitAccess } = await supabase.rpc("can_access_pastoral_visits", {
-    p_membership: appartenance.id,
-  });
-
+  const noteAccess = fiche.note_permissions;
+  const visitAccess = fiche.visit_access;
   // V05-06 · L'historique du statut (la RLS le montre à la personne, au pasteur, au super admin et aux responsables de
   // son périmètre ; pas à l'accueil, décision 25 : la carte n'apparaît alors pas)
-  const { data: historique } = await supabase
-    .from("membership_status_history")
-    .select("id, old_status, new_status, reason, changed_at")
-    .eq("membership_id", appartenance.id)
-    .order("changed_at", { ascending: false })
-    .limit(20);
+  const historique = fiche.history;
   // V05-08, V05-09 · Le parcours vers membre, pour un nouveau venu ou une personne de l'assemblée (la base le lit
   // pour qui voit l'appartenance ; elle décide aussi qui note une étape et qui officialise)
-  const enParcours = appartenance.status === "newcomer" || appartenance.status === "assembly";
-  const [{ data: parcours }, { data: peutNoter }] = enParcours
-    ? await Promise.all([
-        supabase.rpc("membership_path", { p_membership: appartenance.id }),
-        supabase.rpc("can_record_membership_step", { p_membership: appartenance.id }),
-      ])
-    : [{ data: [] }, { data: false }];
-  const etapesExigeesManquantes = (parcours ?? []).some((e) => e.required && !e.done);
-  const tp = await getTranslations("admin.fideles.parcours");
-  const ts = await getTranslations("admin.statuts.etapes");
+  const parcours = fiche.path;
+  const peutNoter = fiche.can_record_step;
+  const etapesExigeesManquantes = parcours.some((e) => e.required && !e.done);
 
   const MOTIFS = {
     initial: "initial",
@@ -480,7 +420,7 @@ export default async function FichePage({ params }: Props) {
                   defaultValue={tribu ?? "aucune"}
                   className="h-button rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {(tribus ?? []).map((g) => (
+                  {tribus.map((g) => (
                     <option key={g.id} value={g.id}>
                       {g.name}
                     </option>
@@ -497,14 +437,14 @@ export default async function FichePage({ params }: Props) {
           <h2 id="fiche-foyer" className="text-title font-bold text-foreground">
             {t("foyer")}
           </h2>
-          {(membresFoyer ?? []).length === 0 ? (
+          {membresFoyer.length === 0 ? (
             <p className="text-item text-muted-foreground">{t("foyerAucun")}</p>
           ) : (
             <ul className="text-item">
-              {(membresFoyer ?? []).map((m) => {
-                const p = (personnesFoyer ?? []).find((x) => x.id === m.person_id);
+              {membresFoyer.map((m) => {
+                const p = personnesFoyer.find((x) => x.id === m.person_id);
                 if (p === undefined) return null;
-                const lien = (appartenancesFoyer ?? []).find((a) => a.person_id === m.person_id);
+                const lien = appartenancesFoyer.find((a) => a.person_id === m.person_id);
                 const estCetteFiche = m.person_id === appartenance.person_id;
                 const details = [
                   t(`relations.${m.relation as "responsible" | "child"}`),
@@ -544,17 +484,29 @@ export default async function FichePage({ params }: Props) {
           />
         )}
         {visitAccess && <PastoralVisits membershipId={appartenance.id} canWrite />}
-        <AttendanceVisits churchId={eglise.id} membershipId={appartenance.id} />
+        {/* Lot P6b · Les présences lisent la base à part : la fiche s'affiche sans les attendre. Leur squelette est muet
+            (aria-hidden, sans rôle « status ») : la page est déjà là, seul un bloc secondaire arrive, et un second
+            message d'état brouillerait celui d'une action (« Fiche restaurée. ») pour un lecteur d'écran */}
+        <Suspense
+          fallback={
+            <div aria-hidden="true" className={CARTE}>
+              <Squelette className="h-6 w-40 rounded-chip" />
+              <Squelette className="h-24 w-full" />
+            </div>
+          }
+        >
+          <AttendanceVisits churchId={eglise.id} membershipId={appartenance.id} />
+        </Suspense>
         {peutAssigner && !archivee && (
           <MemberCard membershipId={appartenance.id} name={nom} church={eglise.name} />
         )}
-        {(parcours ?? []).length > 0 && (
+        {parcours.length > 0 && (
           <section aria-labelledby="fiche-parcours" className={CARTE}>
             <h2 id="fiche-parcours" className="text-title font-bold text-foreground">
               {tp("titre")}
             </h2>
             <ul className="text-item">
-              {(parcours ?? []).map((e) => {
+              {parcours.map((e) => {
                 const cle = e.step_key as MembershipStepKey;
                 const nomEtape = ts(`${cle}.nom`);
                 return (
@@ -635,13 +587,13 @@ export default async function FichePage({ params }: Props) {
               ))}
           </section>
         )}
-        {(historique ?? []).length > 0 && (
+        {historique.length > 0 && (
           <section aria-labelledby="fiche-historique" className={CARTE}>
             <h2 id="fiche-historique" className="text-title font-bold text-foreground">
               {t("historique.titre")}
             </h2>
             <ul className="text-item">
-              {(historique ?? []).map((h) => (
+              {historique.map((h) => (
                 <li key={h.id} className={LIGNE}>
                   <span className="font-semibold text-foreground">
                     {h.old_status
