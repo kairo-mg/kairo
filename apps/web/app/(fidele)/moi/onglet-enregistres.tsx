@@ -52,6 +52,7 @@ export async function OngletEnregistres({ eglise, fuseau }: { eglise: string; fu
               </span>
               {lien !== null ? (
                 <Link
+                  prefetch={false}
                   href={lien}
                   className="text-item font-semibold text-foreground underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >

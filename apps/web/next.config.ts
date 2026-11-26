@@ -13,7 +13,9 @@ const nextConfig: NextConfig = {
   // Lot F · Un écran déjà visité reste prêt 30 secondes dans le navigateur : revenir sur un onglet est instantané. Après
   // une action, router.refresh() vide ce cache (les formulaires le font) : aucun changement n'attend 30 secondes.
   experimental: {
-    staleTimes: { dynamic: 30 },
+    // Lot P3 · Un onglet préchargé (barre du bas, prefetch={true}) est gardé 30 s au plus, comme une page visitée : jamais
+    // les 5 minutes par défaut (une cloche ou un direct en retard). 30 s est le minimum accepté par Next.
+    staleTimes: { dynamic: 30, static: 30 },
   },
 
   // Lot M · Pas d'en-tête « X-Powered-By: Next.js » : inutile d'annoncer à un attaquant l'outil et sa famille de failles.

@@ -158,6 +158,7 @@ export async function ContenuAgenda({
             {jourLong(q.jour)}
           </h2>
           <Link
+            prefetch={false}
             href={adresse(q, { jour: undefined })}
             className="inline-flex min-h-button items-center text-small font-semibold text-primary"
           >
@@ -212,6 +213,7 @@ export async function ContenuAgenda({
                 const choisi = q.jour === jour;
                 return (
                   <Link
+                    prefetch={false}
                     key={jour}
                     href={adresse(q, { jour: choisi ? undefined : jour })}
                     aria-current={choisi ? "date" : undefined}
@@ -237,6 +239,7 @@ export async function ContenuAgenda({
               })}
             </nav>
             <Link
+              prefetch={false}
               href={adresse(q, { vue: "mois", mois: moisCourant, jour: undefined })}
               className="inline-flex min-h-button items-center gap-1 self-center text-small font-semibold text-primary"
             >
@@ -252,6 +255,7 @@ export async function ContenuAgenda({
             <div className="flex items-center justify-between">
               {mois > moisCourant ? (
                 <Link
+                  prefetch={false}
                   href={adresse(q, { mois: ajouterMois(mois, -1), jour: undefined })}
                   aria-label={t("moisPrecedent")}
                   className="flex size-button items-center justify-center rounded-button text-foreground"
@@ -266,6 +270,7 @@ export async function ContenuAgenda({
               </span>
               {mois < dernierMois ? (
                 <Link
+                  prefetch={false}
                   href={adresse(q, { mois: ajouterMois(mois, 1), jour: undefined })}
                   aria-label={t("moisSuivant")}
                   className="flex size-button items-center justify-center rounded-button text-foreground"
@@ -292,6 +297,7 @@ export async function ContenuAgenda({
                   <span key={`vide-${i}`} />
                 ) : (
                   <Link
+                    prefetch={false}
                     key={jour}
                     href={adresse(q, { jour: q.jour === jour ? undefined : jour })}
                     aria-current={q.jour === jour ? "date" : undefined}
@@ -324,6 +330,7 @@ export async function ContenuAgenda({
               )}
             </div>
             <Link
+              prefetch={false}
               href={adresse(q, { vue: "semaine", mois: undefined, jour: undefined })}
               className="inline-flex min-h-button items-center gap-1 self-center text-small font-semibold text-primary"
             >
@@ -336,6 +343,7 @@ export async function ContenuAgenda({
         <nav aria-label={t("filtrer")} className="flex flex-wrap gap-2">
           {FILTRES.map((f) => (
             <Link
+              prefetch={false}
               key={f.cle}
               href={adresse(q, { filtre: f.cle })}
               aria-current={q.filtre === f.cle ? "true" : undefined}

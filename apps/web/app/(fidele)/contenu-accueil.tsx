@@ -128,6 +128,7 @@ export async function ContenuAccueil({
           </div>
           {serie !== null && (
             <Link
+              prefetch={false}
               href="/serie"
               aria-label={t("lampe", { count: serie.current_weeks, allumee: String(serie.lit) })}
               className={`flex h-button shrink-0 items-center gap-1 rounded-full border px-3 text-item font-bold tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
@@ -141,6 +142,7 @@ export async function ContenuAccueil({
             </Link>
           )}
           <Link
+            prefetch={false}
             href="/notifications"
             aria-label={t("cloche", { count: nonLues })}
             className="relative flex size-button shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -157,6 +159,7 @@ export async function ContenuAccueil({
 
         {seance !== null && (
           <Link
+            prefetch={false}
             href="/direct"
             className="flex min-h-button items-center gap-3 rounded-card border border-destructive/30 bg-card px-4 py-3.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
@@ -268,6 +271,7 @@ export async function ContenuAccueil({
                 {t("programme.ajouter")}
               </a>
               <Link
+                prefetch={false}
                 href="/agenda"
                 className="inline-flex min-h-button items-center rounded-button bg-primary/10 px-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
@@ -318,6 +322,7 @@ export async function ContenuAccueil({
               {annonces.map((m) => (
                 <li key={m.id}>
                   <Link
+                    prefetch={false}
                     href={`/messages/${m.id}`}
                     className="flex min-h-button flex-col gap-1.5 px-4 py-3.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
@@ -336,6 +341,7 @@ export async function ContenuAccueil({
               ))}
               <li>
                 <Link
+                  prefetch={false}
                   href="/messages"
                   className="flex min-h-button items-center justify-between px-4 py-3 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >

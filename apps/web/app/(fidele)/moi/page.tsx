@@ -46,6 +46,7 @@ export default async function MoiPage({
         <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
         {/* L'engrenage (planche « fiche ») : les réglages, dont les notifications (lot 24) */}
         <Link
+          prefetch={false}
           href="/moi/reglages"
           aria-label={t("reglages")}
           className="flex size-button shrink-0 items-center justify-center rounded-full bg-muted text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

@@ -122,6 +122,7 @@ export async function ContenuMoi({
           >
             {ONGLETS.map((o) => (
               <Link
+                prefetch={false}
                 key={o}
                 href={o === "parcours" ? "/moi" : `/moi?onglet=${o}`}
                 aria-current={onglet === o ? "page" : undefined}
@@ -143,6 +144,7 @@ export async function ContenuMoi({
       )}
       {!!absenceChurches?.length && (
         <Link
+          prefetch={false}
           href="/absences"
           className="flex min-h-button items-center rounded-card border border-border bg-card p-4 font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
