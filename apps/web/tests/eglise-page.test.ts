@@ -32,6 +32,12 @@ type Appel = { table: string; filtres: [string, ...unknown[]][] };
 let appels: Appel[] = [];
 const reponses: Record<string, unknown[]> = {};
 let retenues: Record<string, Promise<void>> = {};
+// my_home_church (lot P2) : l'appartenance de la personne connectée, par une fonction de la base
+function rpc(nom: string, args: unknown) {
+  appels.push({ table: nom, filtres: [["args", args]] });
+  const attente = retenues[nom] ?? Promise.resolve();
+  return attente.then(() => ({ data: reponses[nom] ?? [], error: null }));
+}
 function from(table: string) {
   const appel: Appel = { table, filtres: [] };
   appels.push(appel);
@@ -72,12 +78,20 @@ async function affichage() {
 beforeEach(() => {
   appels = [];
   retenues = {};
-  reponses.memberships = [{ id: APPARTENANCE, church_id: EGLISE }];
+  reponses.my_home_church = [
+    {
+      person_id: PERSONNE,
+      membership_id: APPARTENANCE,
+      church_id: EGLISE,
+      church_name: "Église fictive",
+      timezone: "America/Toronto",
+    },
+  ];
   reponses.departments = [{ id: "d1", name: "Accueil", church_id: EGLISE }];
   reponses.group_members = [];
   getCurrentCommunity.mockResolvedValue({ id: "0a000000-0000-4000-8000-000000000001" });
   getCurrentPerson.mockResolvedValue({ id: PERSONNE, firstName: "Grâce", lastName: "Fictive" });
-  getServerSupabase.mockResolvedValue({ from });
+  getServerSupabase.mockResolvedValue({ from, rpc });
 });
 
 describe("Mon église : les départements et les adhésions de la personne", () => {
@@ -94,21 +108,23 @@ describe("Mon église : les départements et les adhésions de la personne", () 
     expect(adhesions?.filtres).toContainEqual(["eq", "memberships.person_id", PERSONNE]);
     expect(adhesions?.filtres).toContainEqual(["eq", "group_type", "department"]);
     expect(adhesions?.filtres).toContainEqual(["in", "status", ["pending", "active"]]);
-    // L'appartenance est celle de SA fiche, non archivée
-    const appartenance = appels.find((a) => a.table === "memberships");
-    expect(appartenance?.filtres).toContainEqual(["eq", "person_id", PERSONNE]);
-    expect(appartenance?.filtres).toContainEqual(["is", "archived_at", null]);
+    // L'appartenance est celle de SA fiche (lot P2 : my_home_church la retrouve elle-même, dans CETTE communauté)
+    const appartenance = appels.find((a) => a.table === "my_home_church");
+    expect(appartenance?.filtres).toContainEqual([
+      "args",
+      { p_community: "0a000000-0000-4000-8000-000000000001" },
+    ]);
   });
 
   it("les trois lectures partent ensemble, sans attendre l'appartenance (un seul aller-retour)", async () => {
     let libererAppartenance = () => {};
-    retenues.memberships = new Promise<void>((resolve) => (libererAppartenance = resolve));
+    retenues.my_home_church = new Promise<void>((resolve) => (libererAppartenance = resolve));
     const page = EglisePage();
     await vi.waitFor(() =>
       expect(appels.map((a) => a.table).sort()).toEqual([
         "departments",
         "group_members",
-        "memberships",
+        "my_home_church",
       ]),
     );
     // L'appartenance n'est toujours pas rendue : les deux autres lectures ne l'ont pas attendue
@@ -141,7 +157,7 @@ describe("Mon église : les départements et les adhésions de la personne", () 
   });
 
   it("sans appartenance active : la liste est vide, même si la base rend des départements", async () => {
-    reponses.memberships = [];
+    reponses.my_home_church = [];
     reponses.group_members = [{ group_id: "d1", status: "active", membership_id: APPARTENANCE }];
     const { departements, aucun } = await affichage();
     expect(departements).toEqual([]);

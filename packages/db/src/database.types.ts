@@ -1515,6 +1515,9 @@ isOneToOne: false
               "amount_cents": number,"category_name": string,"currency": string,"donated_on": string,"donor_name": string,"is_named": boolean,"method_name": string,"service_title": string
             }[]
                            },
+"fidele_home":
+{ Args: { "p_at"?: string,"p_community": string }; Returns: Json
+                           },
 "finish_message_emails":
 { Args: { "p_failed": (string)[],"p_sent": (string)[] }; Returns: undefined
                            },
@@ -1676,6 +1679,11 @@ isOneToOne: false
 "my_email_preferences":
 { Args: { "p_community": string }; Returns: {
               "church_id": string,"church_name": string,"email_announcements": boolean,"has_email": boolean
+            }[]
+                           },
+"my_home_church":
+{ Args: { "p_community": string }; Returns: {
+              "church_id": string,"church_name": string,"membership_id": string,"person_id": string,"timezone": string
             }[]
                            },
 "my_journey":

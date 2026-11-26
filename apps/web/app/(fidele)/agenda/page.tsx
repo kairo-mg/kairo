@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 import { getCurrentPerson } from "../../../lib/auth";
 import { fuseauDeLEglise, programmesDuFidele, type ProgrammeAffiche } from "../../../lib/agenda";
 import { getCurrentCommunity } from "../../../lib/community";
-import { egliseDuFidele } from "../../../lib/fidele";
+import { appartenanceDuFideleConnecte, egliseDuFidele } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 
 // V06-14 · L'agenda des fidèles (planche « agenda ») : les sept prochains jours, dépliables en mois ; la liste qui défile
@@ -65,7 +65,11 @@ export default async function AgendaPage({
 }) {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  const person = await getCurrentPerson();
+  // Lot P2 · La personne et son église EN MÊME TEMPS (my_home_church) : un aller-retour de moins
+  const [person] = await Promise.all([
+    getCurrentPerson(),
+    appartenanceDuFideleConnecte(community.id),
+  ]);
   if (person === null) redirect("/connexion");
   const [brut, t, format, supabase] = await Promise.all([
     searchParams,
@@ -73,7 +77,7 @@ export default async function AgendaPage({
     getFormatter(),
     getServerSupabase(),
   ]);
-  const eglise = supabase ? await egliseDuFidele(supabase, person.id) : null;
+  const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
   if (supabase === null || eglise === null) notFound();
   const q = agendaQuerySchema.parse({
     filtre: brut.filtre,

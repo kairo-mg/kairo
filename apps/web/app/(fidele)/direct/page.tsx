@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
-import { egliseDuFidele, fuseauDuFidele } from "../../../lib/fidele";
+import { appartenanceDuFideleConnecte, egliseDuFidele, fuseauDuFidele } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { BoutonPartager } from "../partager";
 
@@ -26,14 +26,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DirectPage() {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  const person = await getCurrentPerson();
+  // Lot P2 · La personne et son église EN MÊME TEMPS (my_home_church) : un aller-retour de moins
+  const [person] = await Promise.all([
+    getCurrentPerson(),
+    appartenanceDuFideleConnecte(community.id),
+  ]);
   if (person === null) redirect("/connexion");
   const [t, format, supabase] = await Promise.all([
     getTranslations("fidele.direct"),
     getFormatter(),
     getServerSupabase(),
   ]);
-  const eglise = supabase ? await egliseDuFidele(supabase, person.id) : null;
+  const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
   if (supabase === null || eglise === null) notFound();
   const { data: actif } = await supabase.rpc("has_module", { p_church: eglise, p_key: "live" });
   if (!actif) notFound();

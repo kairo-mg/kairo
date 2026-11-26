@@ -1,32 +1,57 @@
 import type { SessionClient } from "@kairo/db";
+import { cache } from "react";
+import { getServerSupabase } from "./supabase/server";
 
-// V06-01 · L'église d'un fidèle dans la communauté : son église d'origine, sinon sa première appartenance active. Filtré
-// sur SA fiche : un pasteur ou un responsable lit aussi d'autres appartenances (in_scope). null s'il n'en a aucune.
-// Rend aussi l'identifiant de CETTE appartenance (même aller-retour), pour filtrer ce qui est à la personne : un pasteur
-// lit toutes les adhésions de son église, la page « Mon église » ne doit montrer que les siennes.
-export type AppartenanceDuFidele = { eglise: string; appartenance: string };
+// V06-01 · L'église d'un fidèle dans la communauté : son église d'origine, sinon sa première appartenance active.
+// Lot P2 (P2-02) · Par my_home_church (P2-01) : UN aller-retour, sans connaître la personne d'avance (la fonction la
+// retrouve elle-même). Avant : la fiche (getCurrentPerson) PUIS l'appartenance, deux allers-retours à la suite. Une page
+// lance maintenant cet appel EN MÊME TEMPS que getCurrentPerson.
+// Ne rend que ce qui est à la personne connectée (un pasteur lit aussi d'autres appartenances : la fonction filtre sur
+// SA fiche). null si elle n'en a aucune, ou si la base répond en erreur.
+// « cache » de React : une seule lecture par requête, même si la page et une action la demandent.
+export type AppartenanceDuFidele = {
+  eglise: string;
+  appartenance: string;
+  personne: string;
+  nomEglise: string;
+  timeZone: string;
+};
 
-export async function appartenanceDuFidele(
-  supabase: SessionClient,
-  personId: string,
+export const appartenanceDuFidele = cache(
+  async (supabase: SessionClient, communityId: string): Promise<AppartenanceDuFidele | null> => {
+    let ligne;
+    try {
+      const { data, error } = await supabase.rpc("my_home_church", { p_community: communityId });
+      ligne = error === null ? data?.[0] : undefined;
+    } catch {
+      ligne = undefined;
+    }
+    return ligne
+      ? {
+          eglise: ligne.church_id,
+          appartenance: ligne.membership_id,
+          personne: ligne.person_id,
+          nomEglise: ligne.church_name,
+          timeZone: ligne.timezone,
+        }
+      : null;
+  },
+);
+
+// La même chose avec le client de la requête : à lancer EN MÊME TEMPS que getCurrentPerson() (Promise.all). Le résultat
+// est gardé pour la requête : egliseDuFidele et fuseauDeLEgliseDuFidele, appelés ensuite, ne refont pas l'appel.
+export async function appartenanceDuFideleConnecte(
+  communityId: string,
 ): Promise<AppartenanceDuFidele | null> {
-  const { data } = await supabase
-    .from("memberships")
-    .select("id, church_id")
-    .eq("person_id", personId)
-    .is("archived_at", null)
-    .order("is_home_church", { ascending: false })
-    .order("joined_at", { ascending: true })
-    .limit(1);
-  const ligne = data?.[0];
-  return ligne ? { eglise: ligne.church_id, appartenance: ligne.id } : null;
+  const supabase = await getServerSupabase();
+  return supabase === null ? null : appartenanceDuFidele(supabase, communityId);
 }
 
 export async function egliseDuFidele(
   supabase: SessionClient,
-  personId: string,
+  communityId: string,
 ): Promise<string | null> {
-  return (await appartenanceDuFidele(supabase, personId))?.eglise ?? null;
+  return (await appartenanceDuFidele(supabase, communityId))?.eglise ?? null;
 }
 
 // Le fuseau (et le nom) de l'église d'un fidèle, pour afficher heures et jours à l'heure de SON église (règle 7).
@@ -54,16 +79,16 @@ export async function fuseauDuFidele(
   }
 }
 
-// Les deux d'un coup, pour une page qui n'a pas encore l'église : deux allers-retours à la suite (l'église, puis son
-// fuseau), à lancer DANS le Promise.all de la page pour qu'ils courent pendant ses autres lectures.
+// Le fuseau (et le nom) de l'église du fidèle, pour une page qui n'a pas encore l'église : UN aller-retour depuis P2
+// (my_home_church rend le fuseau), à lancer dans le Promise.all de la page.
 export async function fuseauDeLEgliseDuFidele(
   supabase: SessionClient,
-  personId: string,
+  communityId: string,
 ): Promise<FuseauDuFidele> {
-  const eglise = await egliseDuFidele(supabase, personId);
-  return eglise === null
+  const a = await appartenanceDuFidele(supabase, communityId);
+  return a === null
     ? { timeZone: FUSEAU_DE_REPLI, nomEglise: null }
-    : fuseauDuFidele(supabase, eglise);
+    : { timeZone: a.timeZone, nomEglise: a.nomEglise };
 }
 
 // V06-02 · La taille du « Bonjour, prénom » de l'accueil (planche : 22 px, réduit pour un prénom long, puis coupé avec

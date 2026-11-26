@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
-import { fuseauDeLEgliseDuFidele } from "../../../../lib/fidele";
+import { appartenanceDuFideleConnecte, fuseauDeLEgliseDuFidele } from "../../../../lib/fidele";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 
 // V06-26 · « Mes données » (Loi 25, droit d'accès) : un résumé lisible de ce que l'église conserve sur la personne, et
@@ -40,7 +40,11 @@ type Export = {
 export default async function DonneesPage() {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  const person = await getCurrentPerson();
+  // Lot P2 · La personne et son église EN MÊME TEMPS (my_home_church) : un aller-retour de moins
+  const [person] = await Promise.all([
+    getCurrentPerson(),
+    appartenanceDuFideleConnecte(community.id),
+  ]);
   if (person === null) redirect("/connexion");
   const [t, format, supabase] = await Promise.all([
     getTranslations("fidele.donnees"),
@@ -51,7 +55,7 @@ export default async function DonneesPage() {
   // Les données et le fuseau de SON église (pour les dates d'appartenance) en même temps
   const [{ data }, { timeZone }] = await Promise.all([
     supabase.rpc("my_data_export", { p_community: community.id }),
-    fuseauDeLEgliseDuFidele(supabase, person.id),
+    fuseauDeLEgliseDuFidele(supabase, community.id),
   ]);
   if (data === null) notFound();
   const d = data as Export;

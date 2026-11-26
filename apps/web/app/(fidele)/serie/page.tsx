@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
-import { egliseDuFidele } from "../../../lib/fidele";
+import { appartenanceDuFideleConnecte, egliseDuFidele } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
 import { mettreEnPause, reprendre } from "./actions";
@@ -35,14 +35,18 @@ const CASE: Record<EtatSemaine, string> = {
 export default async function SeriePage() {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
-  const person = await getCurrentPerson();
+  // Lot P2 · La personne et son église EN MÊME TEMPS (my_home_church) : un aller-retour de moins
+  const [person] = await Promise.all([
+    getCurrentPerson(),
+    appartenanceDuFideleConnecte(community.id),
+  ]);
   if (person === null) redirect("/connexion");
   const [t, format, supabase] = await Promise.all([
     getTranslations("fidele.serie"),
     getFormatter(),
     getServerSupabase(),
   ]);
-  const eglise = supabase ? await egliseDuFidele(supabase, person.id) : null;
+  const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
   if (supabase === null || eglise === null) notFound();
   // Aucune ligne : module Série inactif, ou la personne n'est pas membre (la base décide, règle 11)
   const { data } = await supabase.rpc("my_streak", { p_church: eglise });

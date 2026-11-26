@@ -270,3 +270,8 @@ La série n’est pas stockée (décision 17) : `private.streak_weeks(personne, 
 ### Retours de la bêta · lot 33
 
 `feedback` (V08-02) : un retour envoyé pendant la bêta. `community_id`, `church_id`, `person_id` (l'auteur, toujours la personne connectée), `page` (le chemin de l'écran d'origine, 200 caractères au plus), `message` (1 à 2 000 caractères), `severity` (`blocking`, `important`, `later` ; nul tant que le retour est nouveau), `status` (`new`, `triaged`, `done`), `triaged_by`, `triaged_at`, `created_at`, `archived_at`. Lecture : l'auteur lit les siens, le super admin (aal2) ceux de son église. Écriture uniquement par `submit_feedback(église, page, message)` (une appartenance active dans l'église ; 20 retours par personne sur 24 heures) et `triage_feedback(retour, niveau, fait)` (super admin). Audit masqué (le message peut citer quelqu'un).
+
+### Un écran, un aller-retour · lot P2
+
+`my_home_church(communauté)` rend, pour la personne connectée seulement (session active, fiche non anonymisée), son église d'origine, sinon sa plus ancienne appartenance active : `person_id`, `membership_id`, `church_id`, `church_name`, `timezone`. `SECURITY DEFINER` (lecture de `kairo.churches`), exécution pour `authenticated` seulement. `fidele_home(communauté, instant)` rend tout l'accueil de l'espace fidèle en un objet `jsonb` (prénom, église, verset du jour, notifications non lues, série, direct et plateformes, trois annonces de son église, module Agenda, prochain programme dans les 60 jours, enregistrements) ; `SECURITY INVOKER` : elle compose les fonctions existantes et ses lectures passent par la RLS de la personne ; `null` sans fiche dans la communauté ou avec une session inactive.
+
