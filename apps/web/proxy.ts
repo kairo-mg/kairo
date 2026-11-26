@@ -70,7 +70,8 @@ export const config = {
   matcher: [
     // Sauf aussi le crochet d'envoi de Supabase Auth (V02-15) : appelé par le serveur de Supabase, à une adresse qui n'est
     // celle d'aucune communauté ; il vérifie lui-même la signature de l'appel. De même, le réveil de la file des
-    // notifications poussées (V06-18), appelé par la base, qui vérifie son secret
-    "/((?!_next/static|_next/image|favicon\\.ico|api/auth/courriel$|api/push/file$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+    // notifications poussées (V06-18), appelé par la base, qui vérifie son secret. Et la santé de l'application (lot P5),
+    // appelée par un service de surveillance à n'importe quelle adresse ; elle ne rend aucune donnée
+    "/((?!_next/static|_next/image|favicon\\.ico|api/auth/courriel$|api/push/file$|api/sante$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
   ],
 };

@@ -126,6 +126,7 @@ describe("matcher", () => {
     "/api/v1/attendances",
     "/robots.txt",
     "/adresse-inconnue",
+    "/api/sante/autre",
   ])("passe par le proxy : %s", (chemin) => {
     expect(passe(chemin)).toBe(true);
   });
@@ -137,6 +138,7 @@ describe("matcher", () => {
     "/logo.png",
     "/icons/icone.svg",
     "/polices/montserrat.woff2",
+    "/api/sante",
   ])("ne passe pas par le proxy : %s", (chemin) => {
     expect(passe(chemin)).toBe(false);
   });
