@@ -1515,6 +1515,9 @@ isOneToOne: false
               "amount_cents": number,"category_name": string,"currency": string,"donated_on": string,"donor_name": string,"is_named": boolean,"method_name": string,"service_title": string
             }[]
                            },
+"fidele_home":
+{ Args: { "p_at"?: string,"p_community": string }; Returns: Json
+                           },
 "finish_message_emails":
 { Args: { "p_failed": (string)[],"p_sent": (string)[] }; Returns: undefined
                            },
