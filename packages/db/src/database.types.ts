@@ -1263,6 +1263,9 @@ isOneToOne: false
 "admin_dashboard":
 { Args: { "p_as_of"?: string,"p_church": string,"p_period"?: string,"p_service_type"?: string,"p_tribe"?: string }; Returns: Json
                            },
+"admin_member_file":
+{ Args: { "p_church": string,"p_membership": string }; Returns: Json
+                           },
 "archive_donation":
 { Args: { "p_id": string }; Returns: undefined
                            },

@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { appRoleSchema } from "./schemas/roles";
+import { MEMBERSHIP_STEP_KEYS, STATUS_CHANGE_REASONS } from "./follow-up";
+import { appRoleSchema, membershipStatusSchema } from "./schemas/roles";
 
 // Lot P6 · Ce que rendent admin_context (P6-01) et admin_dashboard : le contexte de chaque page de l'administration et
 // le tableau de bord, chacun en un objet. L'application les LIT par ces schémas (règle 4 : on ne fait pas confiance à
@@ -104,3 +105,62 @@ export const tableauDeBordSchema = z.object({
   service_type_options: z.array(optionSchema),
 });
 export type TableauDeBord = z.infer<typeof tableauDeBordSchema>;
+
+// Lot P6b · P6-04 · La fiche d'un fidèle (admin_member_file) : ce que la page lisait en onze étapes, dans ses formes
+// d'origine. Les motifs de l'historique et les étapes du parcours suivent les listes fermées de packages/core.
+const idNom = z.object({ id: z.uuid(), name: z.string() });
+export const ficheAdminSchema = z.object({
+  membership: z.object({
+    id: z.uuid(),
+    person_id: z.uuid(),
+    status: membershipStatusSchema,
+    consent_at: horodatage.nullable(),
+    consent_by_person_id: z.uuid().nullable(),
+    archived_at: horodatage.nullable(),
+  }),
+  person: z.object({
+    first_name: z.string(),
+    last_name: z.string(),
+    sex: z.enum(["male", "female"]).nullable(),
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
+    anonymized_at: horodatage.nullable(),
+  }),
+  groups: z.array(z.object({ group_type: z.enum(["tribe", "department"]), group_id: z.uuid() })),
+  tribes: z.array(idNom),
+  departments: z.array(idNom),
+  household: z.array(z.object({ person_id: z.uuid(), relation: z.enum(["responsible", "child"]) })),
+  people: z.array(
+    z.object({
+      id: z.uuid(),
+      first_name: z.string(),
+      last_name: z.string(),
+      birth_date: jour.nullable(),
+    }),
+  ),
+  people_memberships: z.array(z.object({ id: z.uuid(), person_id: z.uuid() })),
+  notes_retention_years: entier.nullable(),
+  note_permissions: z.object({ can_read: z.boolean(), can_write: z.boolean() }).nullable(),
+  visit_access: z.boolean(),
+  history: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        old_status: membershipStatusSchema.nullable(),
+        new_status: membershipStatusSchema,
+        reason: z.enum(STATUS_CHANGE_REASONS),
+        changed_at: horodatage,
+      }),
+    )
+    .max(20),
+  path: z.array(
+    z.object({
+      step_key: z.enum(MEMBERSHIP_STEP_KEYS),
+      required: z.boolean(),
+      done: z.boolean(),
+      completed_on: jour.nullable(),
+    }),
+  ),
+  can_record_step: z.boolean(),
+});
+export type FicheAdmin = z.infer<typeof ficheAdminSchema>;
