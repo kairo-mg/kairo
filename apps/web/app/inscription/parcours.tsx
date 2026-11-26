@@ -227,6 +227,7 @@ export function Parcours({
               libelle={t("fiche.prenom")}
               erreur={erreurs.prenom}
               autoComplete="given-name"
+              clavier={CLAVIER_NOM}
               valeur={saisie.prenom}
               onChange={(v) => changer("prenom", v)}
             />
@@ -235,6 +236,7 @@ export function Parcours({
               libelle={t("fiche.nom")}
               erreur={erreurs.nom}
               autoComplete="family-name"
+              clavier={CLAVIER_NOM}
               valeur={saisie.nom}
               onChange={(v) => changer("nom", v)}
             />
@@ -277,6 +279,7 @@ export function Parcours({
             erreur={erreurs.contact}
             aide={t("fiche.contactAide")}
             autoComplete="email"
+            clavier={CLAVIER_CONTACT}
             valeur={saisie.contact}
             onChange={(v) => changer("contact", v)}
           />
@@ -490,6 +493,23 @@ function Erreur({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
+// Lot P7 · P7-02 · Le clavier du téléphone : une majuscule au début des prénoms et des noms ; pour le courriel ou le
+// téléphone, ni majuscule automatique ni correction (iOS mettait une majuscule au courriel), et la touche « suivant ».
+// inputMode reste celui du texte : le même champ accepte un courriel ou un numéro.
+type Clavier = {
+  autoCapitalize?: "words" | "none";
+  autoCorrect?: "off";
+  spellCheck?: boolean;
+  enterKeyHint?: "next";
+};
+const CLAVIER_NOM: Clavier = { autoCapitalize: "words", enterKeyHint: "next" };
+const CLAVIER_CONTACT: Clavier = {
+  autoCapitalize: "none",
+  autoCorrect: "off",
+  spellCheck: false,
+  enterKeyHint: "next",
+};
+
 function ChampTexte(props: {
   id: string;
   libelle: string;
@@ -499,6 +519,7 @@ function ChampTexte(props: {
   aide?: string;
   type?: string;
   autoComplete?: string;
+  clavier?: Clavier;
 }) {
   const decrit = [
     props.erreur ? `erreur-${props.id}` : null,
@@ -519,6 +540,7 @@ function ChampTexte(props: {
           id={props.id}
           type={props.type ?? "text"}
           autoComplete={props.autoComplete}
+          {...props.clavier}
           value={props.valeur}
           onChange={(e) => props.onChange(e.target.value)}
           aria-invalid={props.erreur !== undefined || undefined}

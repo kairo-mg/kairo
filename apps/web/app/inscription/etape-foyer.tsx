@@ -144,6 +144,7 @@ export function EtapeFoyer({
                   <Champ
                     id={`enfant-${enfant.cle}-prenom`}
                     libelle={t("foyer.prenom")}
+                    majuscule
                     valeur={enfant.prenom}
                     erreur={erreur?.prenom}
                     onChange={(v) => changerEnfant(enfant.cle, "prenom", v)}
@@ -229,6 +230,8 @@ function Erreur({ id, children }: { id: string; children: ReactNode }) {
 function Champ(props: {
   id: string;
   libelle: string;
+  // Lot P7 · P7-02 : une majuscule au début du prénom, sur le clavier du téléphone
+  majuscule?: boolean;
   valeur: string;
   onChange: (v: string) => void;
   erreur?: string;
@@ -243,6 +246,7 @@ function Champ(props: {
       <Input
         id={props.id}
         type={props.type ?? "text"}
+        {...(props.majuscule ? { autoCapitalize: "words", autoComplete: "off" } : {})}
         value={props.valeur}
         onChange={(e) => props.onChange(e.target.value)}
         aria-invalid={props.erreur !== undefined || undefined}

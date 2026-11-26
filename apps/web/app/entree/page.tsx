@@ -77,13 +77,17 @@ export default async function EntreePage({ searchParams }: Props) {
             <p className="text-item font-semibold text-foreground">
               {t("question", { communaute: community.name })}
             </p>
+            {/* Lot P7 · P7-01 : les deux seules suites possibles sont préchargées pendant que la personne lit l'écran ;
+                le formulaire s'affiche alors au toucher, sans attendre le réseau */}
             <Link
+              prefetch
               href="/inscription"
               className="inline-flex h-button items-center justify-center rounded-button bg-primary px-4 text-small font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               {t("creer")}
             </Link>
             <Link
+              prefetch
               href="/connexion"
               className="inline-flex h-button items-center justify-center rounded-button border border-input bg-background px-4 text-small font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
