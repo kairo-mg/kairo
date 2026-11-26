@@ -311,3 +311,4 @@ export {
 export * from "./avis";
 export * from "./accueil-fidele";
 export * from "./ecrans-fidele";
+export * from "./ecrans-admin";

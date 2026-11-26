@@ -16,10 +16,10 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { RAIL_COOKIE, RAIL_COOKIE_PATH, adminMenu, initials } from "../../../lib/admin/menu";
+import { aFaireDeLaSemaine } from "../../../lib/admin/a-faire";
 import { verifierAccesAdmin } from "../../../lib/admin/acces";
-import { getActiveChurchAuthority, getAdminChurches } from "../../../lib/auth";
+import { getAdminContext } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
-import { getServerSupabase } from "../../../lib/supabase/server";
 import { MenuAdministration } from "./menu-administration";
 import { SelecteurEglise } from "./selecteur-eglise";
 import { SurveillanceInactivite } from "./surveillance-inactivite";
@@ -39,25 +39,25 @@ export default async function EspaceAdministrationLayout({ children }: { childre
   if (!acces.ok) redirect("/admin/connexion");
   const { eglise, personne } = acces;
 
-  const [community, jar, eglises, autorite] = await Promise.all([
+  // Lot P6 : les églises, les rôles, le pasteur principal, les modules et l'accès aux notes confidentielles viennent du
+  // MÊME appel que la vérification d'accès (admin_context, déjà lu : cache de la requête)
+  const [community, jar, contexte, t] = await Promise.all([
     getCurrentCommunity(),
     cookies(),
-    getAdminChurches(),
-    getActiveChurchAuthority(),
-  ]);
-  if (community === null) notFound();
-
-  const db = await getServerSupabase();
-  // Les lectures du gabarit partent en même temps (lot 31) ; « À faire cette semaine » (V07-10) seulement pour le
-  // pasteur et le super admin (la base le revérifie et refuse sinon : pas de compteur)
-  const pasteurOuAdmin = eglise.isSuperAdmin || (autorite?.roles ?? []).includes("pastor");
-  const [modules, t, sensitiveNotes, aFaire] = await Promise.all([
-    db ? db.rpc("church_modules", { p_church: eglise.id }) : null,
+    getAdminContext(),
     getTranslations("admin.gabarit"),
-    db ? db.rpc("has_sensitive_access", { p_church: eglise.id, p_scope: "pastoral_notes" }) : null,
-    db && pasteurOuAdmin ? db.rpc("dashboard_todo", { p_church: eglise.id }) : null,
   ]);
-  const aFaireTotal = aFaire?.error ? 0 : (aFaire?.data?.[0]?.total ?? 0);
+  if (community === null || contexte === null) notFound();
+  const roles = contexte.roles;
+  const modulesActifs = contexte.modules;
+  // V07-10 « À faire cette semaine » seulement pour le pasteur et le super admin, module Présences actif (la base le
+  // revérifie et refuse sinon : pas de compteur). Lu une fois par requête : le tableau de bord reprend cette lecture.
+  const pasteurOuAdmin = eglise.isSuperAdmin || roles.includes("pastor");
+  const aFaire =
+    pasteurOuAdmin && modulesActifs.includes("presences")
+      ? await aFaireDeLaSemaine(eglise.id)
+      : null;
+  const aFaireTotal = aFaire?.total ?? 0;
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core. Le logo n'est jamais en dur.
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
   const ouvert = jar.get(RAIL_COOKIE)?.value === "1";
@@ -84,7 +84,7 @@ export default async function EspaceAdministrationLayout({ children }: { childre
             )
           }
           organization={community.name}
-          context={<SelecteurEglise eglises={eglises} active={eglise} />}
+          context={<SelecteurEglise eglises={contexte.churches} active={eglise} />}
           actions={<AdminAvatar initials={initials(personne.firstName, personne.lastName)} />}
         />
       }
@@ -92,10 +92,10 @@ export default async function EspaceAdministrationLayout({ children }: { childre
         <>
           {adminMenu({
             isSuperAdmin: eglise.isSuperAdmin,
-            isPrincipalPastor: autorite?.isPrincipalPastor === true,
-            roles: autorite?.roles ?? [],
-            hasSensitiveNotes: sensitiveNotes?.data === true,
-            modules: (modules?.data ?? []).filter((m) => m.enabled).map((m) => m.module_key),
+            isPrincipalPastor: contexte.isPrincipalPastor,
+            roles,
+            hasSensitiveNotes: contexte.hasSensitiveNotes,
+            modules: modulesActifs,
             aFaire: aFaireTotal,
           }).map((groupe) => (
             <div key={groupe.title ?? "principal"} className="flex flex-col gap-1">
@@ -150,11 +150,8 @@ export default async function EspaceAdministrationLayout({ children }: { childre
         })}
         sessionId={acces.utilisateur.sessionId}
         enabled={
-          (autorite?.isSuperAdmin === true ||
-            autorite?.roles.some((role) => role === "pastor" || role === "welcome") === true) &&
-          (modules?.data ?? []).some(
-            (module) => module.module_key === "presences" && module.enabled,
-          )
+          (eglise.isSuperAdmin || roles.some((role) => role === "pastor" || role === "welcome")) &&
+          modulesActifs.includes("presences")
         }
       />
       {children}
