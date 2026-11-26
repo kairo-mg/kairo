@@ -15,7 +15,7 @@ import {
   type MembershipStepKey,
   type StatusChangeReason,
 } from "@kairo/core";
-import { Squelette, ZoneEnChargement } from "@kairo/ui/components/squelette";
+import { Squelette } from "@kairo/ui/components/squelette";
 import { cache, Suspense } from "react";
 import { getActiveChurchAuthority } from "../../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../../lib/community";
@@ -100,14 +100,13 @@ export default async function FichePage({ params }: Props) {
   }
   const { autorite, fiche, appartenance, personne } = lu;
   const { eglise } = autorite;
-  const [t, tf, format, ta, tp, ts, tg] = await Promise.all([
+  const [t, tf, format, ta, tp, ts] = await Promise.all([
     getTranslations("admin.fideles"),
     getTranslations("admin.formulaires"),
     getFormatter(),
     getTranslations("admin.fideles.archivage"),
     getTranslations("admin.fideles.parcours"),
     getTranslations("admin.statuts.etapes"),
-    getTranslations("admin.gabarit"),
   ]);
   const adhesions = fiche.groups;
   const tribus = fiche.tribes;
@@ -485,13 +484,15 @@ export default async function FichePage({ params }: Props) {
           />
         )}
         {visitAccess && <PastoralVisits membershipId={appartenance.id} canWrite />}
-        {/* Lot P6b · Les présences lisent la base à part : la fiche s'affiche sans les attendre */}
+        {/* Lot P6b · Les présences lisent la base à part : la fiche s'affiche sans les attendre. Leur squelette est muet
+            (aria-hidden, sans rôle « status ») : la page est déjà là, seul un bloc secondaire arrive, et un second
+            message d'état brouillerait celui d'une action (« Fiche restaurée. ») pour un lecteur d'écran */}
         <Suspense
           fallback={
-            <ZoneEnChargement libelle={tg("chargement")} className={CARTE}>
+            <div aria-hidden="true" className={CARTE}>
               <Squelette className="h-6 w-40 rounded-chip" />
               <Squelette className="h-24 w-full" />
-            </ZoneEnChargement>
+            </div>
           }
         >
           <AttendanceVisits churchId={eglise.id} membershipId={appartenance.id} />
