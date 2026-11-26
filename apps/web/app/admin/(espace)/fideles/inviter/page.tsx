@@ -70,6 +70,7 @@ export default async function InviteMemberPage() {
             <p className="break-all font-semibold">{i.email}</p>
             {i.membership_id && (
               <Link
+                prefetch={false}
                 href={`/admin/fideles/${i.membership_id}`}
                 className="flex min-h-button items-center text-primary underline"
               >

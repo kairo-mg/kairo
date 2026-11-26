@@ -59,6 +59,7 @@ export default async function ConfidentialNotesPage({
             {(data ?? []).map((person) => (
               <li key={person.membership_id}>
                 <Link
+                  prefetch={false}
                   className="flex min-h-button items-center break-words font-semibold text-primary underline"
                   href={`/admin/notes-confidentielles?fiche=${person.membership_id}`}
                 >

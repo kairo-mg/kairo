@@ -222,6 +222,7 @@ export default async function FichePage({ params }: Props) {
   return (
     <>
       <Link
+        prefetch={false}
         href="/admin/fideles"
         className="flex min-h-button items-center gap-1 self-start text-small font-semibold text-primary hover:underline"
       >
@@ -516,6 +517,7 @@ export default async function FichePage({ params }: Props) {
                   <li key={m.person_id} className={LIGNE}>
                     {lien && !estCetteFiche ? (
                       <Link
+                        prefetch={false}
                         href={`/admin/fideles/${lien.id}`}
                         className="flex min-h-button items-center font-semibold text-primary hover:underline"
                       >

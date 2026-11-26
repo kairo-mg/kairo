@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ getActiveChurchAuthority: vi.fn(), getServerSupabase: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  getActiveChurchAuthority: vi.fn(),
+  getServerSupabase: vi.fn(),
+  cookie: vi.fn(),
+}));
+// Lot P6 · Le cookie de l'église active (sélecteur) : absent par défaut ; les tests du pointage en un appel le posent
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (nom: string) => mocks.cookie(nom) }),
+}));
 vi.mock("../lib/auth", () => ({ getActiveChurchAuthority: mocks.getActiveChurchAuthority }));
 vi.mock("../lib/supabase/server", () => ({ getServerSupabase: mocks.getServerSupabase }));
 import { recordCard, recordFamily } from "../app/admin/(espace)/pointage/actions";
@@ -21,6 +29,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.getActiveChurchAuthority.mockResolvedValue({ eglise: { id: "active-church" } });
   mocks.getServerSupabase.mockResolvedValue({ rpc });
+  mocks.cookie.mockReturnValue(undefined);
   rpc.mockResolvedValue({ data: "record-id", error: null });
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -111,6 +120,63 @@ describe("pointage accueil", () => {
     ).toEqual({ state: "error" });
   });
 });
+describe("pointage par carte en un appel (lot P6)", () => {
+  const cookieEglise = "0c000000-0000-4000-8000-000000000003";
+  const carte = () => form({ serviceId: service, token: "a".repeat(43) });
+  beforeEach(() => {
+    mocks.cookie.mockImplementation((nom: string) =>
+      nom === "kairo-eglise-active" ? { value: cookieEglise } : undefined,
+    );
+  });
+  it("avec le cookie de l'église active : un seul appel, sans relire l'église active", async () => {
+    expect(await recordCard({ state: "ready" }, carte())).toEqual({ state: "recorded" });
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith("record_member_card_attendance", {
+      p_church: cookieEglise,
+      p_service: service,
+      p_token: "a".repeat(43),
+    });
+    expect(mocks.getActiveChurchAuthority).not.toHaveBeenCalled();
+  });
+  it("cookie périmé (la base refuse le droit) : on retombe sur l'église active calculée", async () => {
+    rpc
+      .mockResolvedValueOnce({ data: null, error: { code: "42501" } })
+      .mockResolvedValueOnce({ data: "record-id", error: null });
+    expect(await recordCard({ state: "ready" }, carte())).toEqual({ state: "recorded" });
+    expect(rpc).toHaveBeenLastCalledWith("record_member_card_attendance", {
+      p_church: "active-church",
+      p_service: service,
+      p_token: "a".repeat(43),
+    });
+  });
+  it("refus du droit pour l'église active elle-même : refusé, sans redemander", async () => {
+    mocks.getActiveChurchAuthority.mockResolvedValue({ eglise: { id: cookieEglise } });
+    rpc.mockResolvedValue({ data: null, error: { code: "42501" } });
+    expect(await recordCard({ state: "ready" }, carte())).toEqual({ state: "error" });
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+  it("carte ou culte refusés (23514) : refusé, sans autre appel", async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: "23514" } });
+    expect(await recordCard({ state: "ready" }, carte())).toEqual({ state: "error" });
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(mocks.getActiveChurchAuthority).not.toHaveBeenCalled();
+  });
+  it("un cookie qui n'est pas un identifiant n'atteint jamais la base", async () => {
+    mocks.cookie.mockReturnValue({ value: "forged" });
+    expect(await recordCard({ state: "ready" }, carte())).toEqual({ state: "recorded" });
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith(
+      "record_member_card_attendance",
+      expect.objectContaining({ p_church: "active-church" }),
+    );
+  });
+  it("cookie refusé et plus aucune église active : refusé", async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: "42501" } });
+    mocks.getActiveChurchAuthority.mockResolvedValue(null);
+    expect(await recordCard({ state: "ready" }, carte())).toEqual({ state: "error" });
+  });
+});
+
 it("affiche la projection minimale pour l'accueil, pas pour le pasteur", () => {
   expect(usesWelcomeDirectory({ roles: ["welcome"], isSuperAdmin: false })).toBe(true);
   expect(usesWelcomeDirectory({ roles: ["welcome", "pastor"], isSuperAdmin: false })).toBe(false);

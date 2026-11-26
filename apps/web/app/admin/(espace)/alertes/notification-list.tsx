@@ -47,6 +47,7 @@ export function NotificationList({ rows }: { rows: Row[] }) {
             </p>
             <div className="flex flex-wrap gap-2">
               <Link
+                prefetch={false}
                 href={`/admin/fideles/${row.membership_id}`}
                 className="flex min-h-button items-center font-semibold text-primary underline"
               >

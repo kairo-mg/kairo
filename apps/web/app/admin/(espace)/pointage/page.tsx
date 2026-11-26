@@ -1,31 +1,31 @@
-import { OfflineCheckin } from "./offline-checkin";
-import { verifierAccesAdmin } from "../../../../lib/admin/acces";
-import { getCurrentCommunity } from "../../../../lib/community";
-import { LiveAttendance } from "./live-attendance";
-import { loadAttendanceSummary } from "./summary-actions";
-import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { checkinFilterSchema, hasModule } from "@kairo/core";
+import { Squelette, ZoneEnChargement } from "@kairo/ui/components/squelette";
 import { getTranslations } from "next-intl/server";
-import { hasModule, serviceIdSchema, checkinFilterSchema } from "@kairo/core";
-import { Input } from "@kairo/ui/components/input";
-import { Button } from "@kairo/ui/components/button";
-import { getActiveChurchAuthority } from "../../../../lib/auth";
+import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
+import { verifierAccesAdmin } from "../../../../lib/admin/acces";
+import { getActiveChurchAuthority, getAdminContext } from "../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../lib/community";
 import { getServerSupabase } from "../../../../lib/supabase/server";
-import { CardScanner } from "./card-scanner";
-import { FamilyForm } from "./family-form";
+import { ContenuPointage } from "./contenu-pointage";
 
+// Lot P6 · P6-05 · Les vérifications d'abord (session, rôle accueil, pasteur ou super admin, filtres, module
+// Présences : 307 et 404 vrais, e2e/admin/codes-http.spec.ts), toutes lues dans le contexte déjà chargé par le gabarit
+// (admin_context) ; puis le squelette, et le contenu (contenu-pointage.tsx) arrive sous <Suspense>.
 export default async function CheckinPage({
   searchParams,
 }: {
   searchParams: Promise<{ culte?: string; q?: string; fiche?: string }>;
 }) {
-  const [authority, db, t, params] = await Promise.all([
+  const [authority, contexte, db, params, access, community] = await Promise.all([
     getActiveChurchAuthority(),
+    getAdminContext(),
     getServerSupabase(),
-    getTranslations("admin.checkin"),
     searchParams,
+    verifierAccesAdmin(),
+    getCurrentCommunity(),
   ]);
-  if (!authority || !db) redirect("/admin/connexion");
+  if (!authority || !contexte || !db) redirect("/admin/connexion");
   if (
     !authority.isSuperAdmin &&
     !authority.roles.some((role) => role === "pastor" || role === "welcome")
@@ -37,123 +37,45 @@ export default async function CheckinPage({
     query: params.q,
   });
   if (!filters.success) notFound();
-  const church = authority.eglise;
-  const { data: modules } = await db.rpc("church_modules", { p_church: church.id });
-  if (
-    !hasModule(
-      (modules ?? []).filter((module) => module.enabled).map((module) => module.module_key),
-      "presences",
-    )
-  )
-    notFound();
-  const { data: services } = await db.rpc("attendance_services", { p_church: church.id });
-  const service =
-    (services ?? []).find((item) => item.id === filters.data.serviceId) ??
-    (!filters.data.serviceId ? services?.[0] : undefined);
-  const query = filters.data.query;
-  const { data: people, error } = service
-    ? await db.rpc("welcome_directory", { p_church: church.id, p_query: query })
-    : { data: [], error: null };
-  let family = null;
-  if (service && params.fiche && serviceIdSchema.safeParse(params.fiche).success) {
-    const result = await db.rpc("checkin_household", {
-      p_church: church.id,
-      p_service: service.id,
-      p_membership: params.fiche,
-    });
-    if (!result.error && result.data) family = result.data;
-  }
-  const summary = service ? await loadAttendanceSummary(service.id) : null;
-  const [access, community] = await Promise.all([verifierAccesAdmin(), getCurrentCommunity()]);
+  if (!hasModule(contexte.modules, "presences")) notFound();
+  const tg = await getTranslations("admin.gabarit");
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-display font-semibold">{t("title")}</h1>
-          <p className="text-small text-muted-foreground">
-            {church.name}
-            {service ? ` · ${service.title}` : ""}
-          </p>
-          {service && (
-            <Link
-              href={`/admin/qr?culte=${service.id}`}
-              className="inline-flex min-h-button items-center text-small text-primary underline"
-            >
-              {t("showQr")}
-            </Link>
-          )}
-        </div>
-        {service && <LiveAttendance key={service.id} serviceId={service.id} initial={summary} />}
-      </header>
-      <form className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-2 text-small font-semibold">
-          {t("service")}
-          <select
-            name="culte"
-            defaultValue={service?.id ?? ""}
-            className="h-button rounded-field border border-input bg-background px-3 text-item"
-          >
-            <option value="">{t("chooseService")}</option>
-            {(services ?? []).map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-1 flex-col gap-2 text-small font-semibold">
-          {t("search")}
-          <Input name="q" defaultValue={query} maxLength={100} />
-        </label>
-        <Button type="submit">{t("searchButton")}</Button>
-      </form>
-      {!service ? (
-        <p className="text-item text-muted-foreground">{t("noService")}</p>
-      ) : (
-        <>
-          {access.ok && community && (
-            <OfflineCheckin
-              key={service.id}
-              serviceId={service.id}
-              sessionId={access.utilisateur.sessionId}
-              scope={{
-                communityId: community.id,
-                userId: access.utilisateur.userId,
-                churchId: church.id,
-              }}
-            />
-          )}
-          {service.is_open && <CardScanner key={service.id} serviceId={service.id} />}
-          <section className="flex flex-col gap-3">
-            <h2 className="text-title font-bold">{t("manualTitle")}</h2>
-            <p className="text-small text-muted-foreground">{t("manualHelp")}</p>
-            {family && params.fiche && (
-              <FamilyForm
-                key={`${service.id}:${params.fiche}`}
-                serviceId={service.id}
-                membershipId={params.fiche}
-                people={family}
-                canRecord={service.is_open}
-              />
-            )}
-            {error && <p role="alert">{t("unavailable")}</p>}
-            {!error && !people?.length && <p className="text-item">{t("empty")}</p>}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {(people ?? []).map((person) => (
-                <Link
-                  key={person.membership_id}
-                  href={`/admin/pointage?culte=${service.id}&q=${encodeURIComponent(query)}&fiche=${person.membership_id}`}
-                  className="flex min-h-button items-center rounded-card border border-border bg-card p-4 text-item font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="min-w-0 break-words">
-                    {person.first_name} {person.last_name}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        </>
-      )}
-    </div>
+    // La clé suit l'adresse : changer de culte, de recherche ou de fiche montre le squelette, puis le nouveau contenu
+    <Suspense
+      key={JSON.stringify([filters.data, params.fiche])}
+      fallback={<SquelettePointage libelle={tg("chargement")} />}
+    >
+      <ContenuPointage
+        db={db}
+        church={authority.eglise}
+        filters={filters.data}
+        fiche={params.fiche}
+        access={access}
+        community={community}
+      />
+    </Suspense>
+  );
+}
+
+// La forme du pointage : le titre, le choix du culte et la recherche, la caméra, des fiches
+function SquelettePointage({ libelle }: { libelle: string }) {
+  return (
+    <ZoneEnChargement libelle={libelle} className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <Squelette className="h-8 w-40 rounded-chip" />
+        <Squelette className="h-4 w-56 rounded-chip" />
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <Squelette className="h-11 w-56 rounded-field" />
+        <Squelette className="h-11 flex-1 rounded-field" />
+        <Squelette className="h-11 w-28 rounded-button" />
+      </div>
+      <Squelette className="h-40 w-full" />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Squelette key={i} className="h-14" />
+        ))}
+      </div>
+    </ZoneEnChargement>
   );
 }

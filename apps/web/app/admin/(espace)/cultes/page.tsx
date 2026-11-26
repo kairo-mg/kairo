@@ -214,6 +214,7 @@ export default async function CultesPage() {
                 <div className="flex min-w-0 flex-wrap items-start gap-2">
                   {hasModule(enabled, "presences") && (
                     <Link
+                      prefetch={false}
                       aria-label={t("qr")}
                       className="inline-flex min-h-11 items-center rounded-button border border-border px-3 text-small text-primary underline"
                       href={`/admin/qr?culte=${service.id}`}

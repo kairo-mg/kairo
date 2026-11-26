@@ -148,6 +148,7 @@ export default async function SuiviPage({ searchParams }: Props) {
                     <tr key={l.membership_id} className="border-b border-border last:border-b-0">
                       <td className="py-3 pr-3 font-semibold">
                         <Link
+                          prefetch={false}
                           href={`/admin/fideles/${l.membership_id}`}
                           aria-label={t("openFile", { name: nom })}
                           className="inline-flex min-h-button items-center text-primary hover:underline"

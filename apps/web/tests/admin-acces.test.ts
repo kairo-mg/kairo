@@ -2,16 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // L'accès à l'administration, décidé à un seul endroit (lib/admin/acces.ts) : le gabarit et la connexion posent la
 // même question, pour que la connexion ne dise jamais « connecté » quand /admin renvoie à la connexion (boucle).
+// Lot P6 · P6-02 : les églises, la session active, l'église active et la fiche viennent d'UN appel (getAdminContext).
 const auth = vi.hoisted(() => ({
   getSessionUser: vi.fn(),
-  getAdminChurchIds: vi.fn(),
-  getActiveChurch: vi.fn(),
-  getCurrentPerson: vi.fn(),
-  isCurrentSessionActive: vi.fn(),
+  getAdminContext: vi.fn(),
 }));
 vi.mock("../lib/auth", () => auth);
 
 import { estRefusInattendu, verifierAccesAdmin } from "../lib/admin/acces";
+import type { AdminContext } from "../lib/auth";
 
 const UTILISATEUR = { userId: "ab000000-0000-4000-8000-000000000002", aal: "aal2" };
 const EGLISE = {
@@ -22,14 +21,26 @@ const EGLISE = {
 };
 const PERSONNE = { id: "ad000000-0000-4000-8000-000000000002", firstName: "P", lastName: "T" };
 
+const CONTEXTE: AdminContext = {
+  sessionActive: true,
+  churches: [EGLISE],
+  activeChurch: EGLISE,
+  person: PERSONNE,
+  roles: ["super_admin"],
+  isPrincipalPastor: false,
+  modules: ["presences"],
+  hasSensitiveNotes: false,
+};
+const contexte = (changement: Partial<AdminContext> | null) =>
+  auth.getAdminContext.mockResolvedValue(
+    changement === null ? null : { ...CONTEXTE, ...changement },
+  );
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "warn").mockImplementation(() => {});
   auth.getSessionUser.mockResolvedValue(UTILISATEUR);
-  auth.getAdminChurchIds.mockResolvedValue([EGLISE.id]);
-  auth.getActiveChurch.mockResolvedValue(EGLISE);
-  auth.getCurrentPerson.mockResolvedValue(PERSONNE);
-  auth.isCurrentSessionActive.mockResolvedValue(true);
+  contexte({});
 });
 
 describe("verifierAccesAdmin", () => {
@@ -44,11 +55,7 @@ describe("verifierAccesAdmin", () => {
 
   it.each([
     ["personne n'est connecté", "session", () => auth.getSessionUser.mockResolvedValue(null)],
-    [
-      "aucun rôle d'administration ici",
-      "aucune_eglise",
-      () => auth.getAdminChurchIds.mockResolvedValue([]),
-    ],
+    ["aucun rôle d'administration ici", "aucune_eglise", () => contexte({ churches: [] })],
     [
       "mot de passe seulement (aal1)",
       "aal1",
@@ -57,28 +64,28 @@ describe("verifierAccesAdmin", () => {
     [
       "cet appareil a été déconnecté à distance (V02-16)",
       "session",
-      () => auth.isCurrentSessionActive.mockResolvedValue(false),
+      () => contexte({ sessionActive: false, activeChurch: null, person: null }),
     ],
-    [
-      "l'église active ne se lit pas",
-      "eglise_active",
-      () => auth.getActiveChurch.mockResolvedValue(null),
-    ],
-    ["la fiche ne se lit pas", "fiche", () => auth.getCurrentPerson.mockResolvedValue(null)],
+    ["le contexte ne se lit pas (erreur de la base)", "session", () => contexte(null)],
+    ["l'église active ne se lit pas", "eglise_active", () => contexte({ activeChurch: null })],
+    ["la fiche ne se lit pas", "fiche", () => contexte({ person: null })],
   ])("%s : refusé (« %s »)", async (_cas, raison, preparer) => {
     preparer();
     expect(await verifierAccesAdmin()).toEqual({ ok: false, raison });
   });
 
-  it("aal1 : ni l'église active ni la fiche ne sont lues (rien de plus qu'il ne faut)", async () => {
+  it("aal1 : refusé même si le contexte contient l'église et la fiche (rien n'est rendu)", async () => {
     auth.getSessionUser.mockResolvedValue({ ...UTILISATEUR, aal: "aal1" });
+    expect(await verifierAccesAdmin()).toEqual({ ok: false, raison: "aal1" });
+  });
+
+  it("un seul appel à la base pour décider (P6-02)", async () => {
     await verifierAccesAdmin();
-    expect(auth.getActiveChurch).not.toHaveBeenCalled();
-    expect(auth.getCurrentPerson).not.toHaveBeenCalled();
+    expect(auth.getAdminContext).toHaveBeenCalledTimes(1);
   });
 
   it("un refus INATTENDU (rôle présent, église ou fiche illisible) est journalisé", async () => {
-    auth.getCurrentPerson.mockResolvedValue(null);
+    contexte({ person: null });
     await verifierAccesAdmin();
     expect(vi.mocked(console.warn)).toHaveBeenCalledWith(
       JSON.stringify({ evenement: "admin.acces_incoherent", code: "fiche" }),

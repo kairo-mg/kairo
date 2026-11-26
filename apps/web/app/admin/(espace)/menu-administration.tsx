@@ -24,6 +24,7 @@ export function MenuAdministration({ items }: Props) {
     const actif = isActiveItem(chemin, href);
     return (
       <Link
+        prefetch
         key={href}
         href={href}
         aria-current={actif ? "page" : undefined}

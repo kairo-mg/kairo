@@ -1,4 +1,11 @@
-import { chooseActiveChurch, toSessionUser, type AppRole, type SessionUser } from "@kairo/core";
+import {
+  activeChurchChoiceSchema,
+  chooseActiveChurch,
+  contexteAdminSchema,
+  toSessionUser,
+  type AppRole,
+  type SessionUser,
+} from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
 import { cookies } from "next/headers";
 import { cache } from "react";
@@ -85,49 +92,92 @@ export async function findAdminChurchIds(
   }
 }
 
-export const getAdminChurchIds = cache(async (): Promise<string[]> => {
-  const [user, community, supabase] = await Promise.all([
+export type AdminChurch = { id: string; name: string; timezone: string; isSuperAdmin: boolean };
+
+// Lot P6 · P6-01 · Le contexte de l'administration en UN appel (fonction SQL admin_context) : les églises administrées,
+// l'église active, la session active, la fiche, ses rôles, le pasteur principal, les modules et l'accès aux notes
+// confidentielles de l'église active. Avant : trois à quatre allers-retours à la suite sur chaque page.
+// Lu une fois par requête (cache de React) : le gabarit, la page et ses actions se le partagent. Toutes les fonctions
+// ci-dessous (églises, église active, autorité) en viennent.
+// null : personne n'est connecté, ou erreur (journalisée) : on refuse, jamais « autorisé par défaut ».
+export type AdminContext = {
+  sessionActive: boolean;
+  churches: AdminChurch[];
+  activeChurch: AdminChurch | null;
+  person: CurrentPerson | null;
+  roles: AppRole[];
+  isPrincipalPastor: boolean;
+  modules: string[];
+  hasSensitiveNotes: boolean;
+};
+
+export const getAdminContext = cache(async (): Promise<AdminContext | null> => {
+  const [user, community, supabase, jar] = await Promise.all([
     getSessionUser(),
     getCurrentCommunity(),
     getServerSupabase(),
+    cookies(),
   ]);
-  if (user === null || community === null || supabase === null) return [];
-  return findAdminChurchIds(supabase, community.id);
-});
-
-// Les églises que la personne connectée administre dans cette communauté, avec leur nom, leur FUSEAU (règle 7) et si
-// elle y est super admin (fonction SQL admin_churches, V02-09). Le choix de l'église active arrive avec V02-13 :
-// d'ici là, les écrans prennent la première.
-export type AdminChurch = { id: string; name: string; timezone: string; isSuperAdmin: boolean };
-
-export const getAdminChurches = cache(async (): Promise<AdminChurch[]> => {
-  const [community, supabase] = await Promise.all([getCurrentCommunity(), getServerSupabase()]);
-  if (community === null || supabase === null) return [];
+  if (user === null || community === null || supabase === null) return null;
+  // Le cookie du sélecteur ne donne AUCUN droit : la base ne le retient que s'il désigne une église administrée
+  const choix = activeChurchChoiceSchema.safeParse(jar.get(EGLISE_ACTIVE_COOKIE)?.value);
   try {
-    const { data, error } = await supabase.rpc("admin_churches", { p_community: community.id });
+    const { data, error } = await supabase.rpc("admin_context", {
+      p_community: community.id,
+      ...(choix.success ? { p_active_church: choix.data } : {}),
+    });
     if (error !== null) {
-      journaliserErreur("auth.eglises_illisibles", error, "admin_churches");
-      return [];
+      journaliserErreur("auth.contexte_illisible", error, "admin_context");
+      return null;
     }
-    if (!Array.isArray(data)) return [];
-    return data.map((e) => ({
+    const lu = contexteAdminSchema.safeParse(data);
+    if (!lu.success) {
+      journaliserErreur("auth.contexte_illisible", { code: "forme" }, "admin_context");
+      return null;
+    }
+    const c = lu.data;
+    const churches = c.churches.map((e) => ({
       id: e.id,
       name: e.name,
       timezone: e.timezone,
-      isSuperAdmin: e.is_super_admin === true,
+      isSuperAdmin: e.is_super_admin,
     }));
+    // La même règle que le sélecteur (packages/core), revérifiée ici : la base et l'écran ne divergent jamais
+    const activeChurch = chooseActiveChurch(churches, choix.success ? choix.data : null);
+    if (c.session_active && (activeChurch?.id ?? null) !== c.active_church_id) {
+      journaliserErreur("auth.contexte_illisible", { code: "eglise_active" }, "admin_context");
+      return null;
+    }
+    return {
+      sessionActive: c.session_active,
+      churches,
+      activeChurch: c.session_active ? activeChurch : null,
+      person:
+        c.person === null
+          ? null
+          : { id: c.person.id, firstName: c.person.first_name, lastName: c.person.last_name },
+      roles: c.roles,
+      isPrincipalPastor: c.is_principal_pastor,
+      modules: c.modules,
+      hasSensitiveNotes: c.sensitive_notes,
+    };
   } catch (erreur) {
-    journaliserException("auth.eglises_illisibles", erreur, "admin_churches");
-    return [];
+    journaliserException("auth.contexte_illisible", erreur, "admin_context");
+    return null;
   }
+});
+
+// Les églises que la personne connectée administre dans cette communauté, avec leur nom, leur FUSEAU (règle 7) et si
+// elle y est super admin (admin_churches, V02-09, par admin_context). Liste vide : pas d'accès à l'administration.
+export const getAdminChurches = cache(async (): Promise<AdminChurch[]> => {
+  return (await getAdminContext())?.churches ?? [];
 });
 
 // L'église ACTIVE de l'administration (V02-13) : celle du gabarit (barre du haut, menu) et de chaque écran.
 // Le choix vient du cookie du sélecteur, retenu SEULEMENT si l'église est administrée par la personne ; sinon la
-// première par ordre alphabétique (admin_churches les trie par nom). null : aucune.
+// première par ordre alphabétique. null : aucune, ou session déconnectée à distance.
 export const getActiveChurch = cache(async (): Promise<AdminChurch | null> => {
-  const [eglises, jar] = await Promise.all([getAdminChurches(), cookies()]);
-  return chooseActiveChurch(eglises, jar.get(EGLISE_ACTIVE_COOKIE)?.value);
+  return (await getAdminContext())?.activeChurch ?? null;
 });
 
 // V02-11 · Après le mot de passe : « totp » si la personne a un TOTP vérifié (on demande son code), sinon « inscrire »
@@ -156,68 +206,14 @@ export type ActiveChurchAuthority = {
 };
 
 export const getActiveChurchAuthority = cache(async (): Promise<ActiveChurchAuthority | null> => {
-  const [eglise, supabase, personne] = await Promise.all([
-    getActiveChurch(),
-    getServerSupabase(),
-    getCurrentPerson(),
-  ]);
-  if (eglise === null || supabase === null) return null;
-  try {
-    const [{ data: principal, error }, roles] = await Promise.all([
-      supabase.rpc("is_principal_pastor", { p_church: eglise.id }),
-      personne === null ? Promise.resolve([]) : sesRoles(supabase, eglise.id, personne.id),
-    ]);
-    if (error !== null)
-      journaliserErreur("auth.pasteur_principal_illisible", error, "is_principal_pastor");
-    return {
-      eglise,
-      isSuperAdmin: eglise.isSuperAdmin,
-      isPrincipalPastor: principal === true,
-      roles,
-    };
-  } catch (erreur) {
-    journaliserException("auth.pasteur_principal_illisible", erreur, "is_principal_pastor");
-    return { eglise, isSuperAdmin: eglise.isSuperAdmin, isPrincipalPastor: false, roles: [] };
-  }
-});
-
-// Ses rôles actifs dans une église : son appartenance (politique « self »), puis ses rôles (politique « self »)
-async function sesRoles(
-  supabase: SessionClient,
-  egliseId: string,
-  personneId: string,
-): Promise<AppRole[]> {
-  const { data: appartenance } = await supabase
-    .from("memberships")
-    .select("id")
-    .eq("church_id", egliseId)
-    .eq("person_id", personneId)
-    .is("archived_at", null)
-    .maybeSingle();
-  if (appartenance === null) return [];
-  const { data } = await supabase
-    .from("member_roles")
-    .select("role")
-    .eq("membership_id", appartenance.id)
-    .is("archived_at", null);
-  return [...new Set((data ?? []).map((r) => r.role))];
-}
-
-// V02-16 · La session de ce jeton existe-t-elle encore ? Non si l'appareil a été déconnecté à distance (« Mes
-// appareils ») : son jeton reste valable jusqu'à une heure, mais sa session est supprimée. FERMÉ par défaut : une
-// erreur donne « non » (la personne se reconnecte), et elle est journalisée.
-export const isCurrentSessionActive = cache(async (): Promise<boolean> => {
-  const supabase = await getServerSupabase();
-  if (supabase === null) return false;
-  try {
-    const { data, error } = await supabase.rpc("my_session_is_active");
-    if (error !== null) {
-      journaliserErreur("auth.session_illisible", error, "my_session_is_active");
-      return false;
-    }
-    return data === true;
-  } catch (erreur) {
-    journaliserException("auth.session_illisible", erreur, "my_session_is_active");
-    return false;
-  }
+  // Lot P6 : tout vient d'admin_context (avant : is_principal_pastor, memberships et member_roles, après l'église)
+  const contexte = await getAdminContext();
+  const eglise = contexte?.activeChurch ?? null;
+  if (contexte === null || eglise === null) return null;
+  return {
+    eglise,
+    isSuperAdmin: eglise.isSuperAdmin,
+    isPrincipalPastor: contexte.isPrincipalPastor,
+    roles: contexte.roles,
+  };
 });
