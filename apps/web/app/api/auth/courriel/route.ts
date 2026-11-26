@@ -6,6 +6,8 @@ import {
 } from "@kairo/core";
 import { NextResponse, type NextRequest } from "next/server";
 import { courrielDeConnexion } from "../../../../lib/courriels/connexion";
+// Lot P1 · Le cache partagé de la recherche de communauté (Vercel seulement)
+import "../../../../lib/cache-partage";
 import { sendEmail } from "../../../../lib/email";
 import { journaliser, journaliserException } from "../../../../lib/journal";
 

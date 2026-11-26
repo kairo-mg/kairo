@@ -20,6 +20,7 @@
     "@sentry/nextjs": "^11.11.0",
     "@serwist/turbopack": "9.5.13",
     "@tailwindcss/postcss": "^4.3.4",
+    "@vercel/functions": "3.11.2",
     "@zxing/browser": "0.2.1",
     "exceljs": "4.4.0",
     "next": "^16.4.5",

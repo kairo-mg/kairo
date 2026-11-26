@@ -9,7 +9,13 @@ export {
   CellsError,
 } from "./cells";
 export type { ChurchRef, Cells, CellsConfig, DbConfig, Env } from "./cells";
-export { getCommunityByHost, createCommunityResolver } from "./community";
+export {
+  getCommunityByHost,
+  createCommunityResolver,
+  setSharedCommunityCache,
+  sharedCommunityKey,
+  type SharedCommunityCache,
+} from "./community";
 export { decideRouting, resolveFallbackHost, resolvePreviewRule, routeByHost } from "./routing";
 export type { PreviewRule, RoutingDecision } from "./routing";
 export type { CommunityLookup, FetchTheme, ResolverOptions } from "./community";

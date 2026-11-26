@@ -1,6 +1,8 @@
 import { routeByHost } from "@kairo/core";
 import { NextResponse, type NextRequest } from "next/server";
 import { avecSession } from "./lib/supabase/proxy";
+// Lot P1 · Le cache partagé de la recherche de communauté, branché avant la première recherche (Vercel seulement)
+import "./lib/cache-partage";
 
 // Depuis Next.js 16, « middleware » s'appelle « proxy » (fichier proxy.ts, exécuté sur Node.js).
 // Il tourne AVANT chaque page et répond à une seule question : « à quelle communauté appartient cette adresse ? ».
