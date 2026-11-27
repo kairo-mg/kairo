@@ -1,5 +1,6 @@
 import { heureCourte } from "@kairo/core";
 import { Icon } from "@kairo/ui/components/icon";
+import { Switch } from "@kairo/ui/components/switch";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -86,7 +87,6 @@ export default async function ReglagesPage() {
   const anniversaire = moi?.birthday_visibility ?? "leaders";
   const ligne =
     "flex min-h-14 items-center gap-3 px-4 py-2.5 focus-within:ring-2 focus-within:ring-ring";
-  const caseACocher = "size-6 shrink-0 accent-primary";
 
   return (
     <>
@@ -139,12 +139,7 @@ export default async function ReglagesPage() {
                       {t(`types.${c.nom}.detail`)}
                     </span>
                   </span>
-                  <input
-                    type="checkbox"
-                    name={c.nom}
-                    defaultChecked={valeurs[c.nom]}
-                    className={caseACocher}
-                  />
+                  <Switch name={c.nom} defaultChecked={valeurs[c.nom]} />
                 </label>
               ))}
             </fieldset>
@@ -164,12 +159,7 @@ export default async function ReglagesPage() {
                   </span>
                   <span className="text-meta text-muted-foreground">{t("calme.detail")}</span>
                 </span>
-                <input
-                  type="checkbox"
-                  name="quietHours"
-                  defaultChecked={p.quiet_hours}
-                  className={caseACocher}
-                />
+                <Switch name="quietHours" defaultChecked={p.quiet_hours} />
               </label>
               <div className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <label className="flex items-center gap-2 text-small text-foreground">
@@ -202,12 +192,7 @@ export default async function ReglagesPage() {
                   </span>
                   <span className="text-meta text-muted-foreground">{t("calme.directDetail")}</span>
                 </span>
-                <input
-                  type="checkbox"
-                  name="liveDuringQuiet"
-                  defaultChecked={p.live_during_quiet}
-                  className={caseACocher}
-                />
+                <Switch name="liveDuringQuiet" defaultChecked={p.live_during_quiet} />
               </label>
             </fieldset>
           </FormulaireAdmin>

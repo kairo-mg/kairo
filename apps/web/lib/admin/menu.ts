@@ -61,7 +61,7 @@ export function adminMenu(church: {
     (church.isSuperAdmin || roles.includes("pastor")) &&
     (hasModule(church.modules ?? [], "presences") || hasModule(church.modules ?? [], "agenda"))
   ) {
-    principal.push({ href: "/admin/cultes", label: "cultes", icon: "grid" });
+    principal.push({ href: "/admin/cultes", label: "cultes", icon: "calendar" });
   }
   if (
     hasModule(church.modules ?? [], "presences") &&
@@ -82,15 +82,15 @@ export function adminMenu(church: {
   }
   // V03-11 : les demandes d'adhésion aux départements, pour qui en décide
   if (church.isSuperAdmin || roles.includes("dept_leader") || roles.includes("pastor")) {
-    principal.push({ href: "/admin/demandes", label: "demandes", icon: "check" });
+    principal.push({ href: "/admin/demandes", label: "demandes", icon: "inbox" });
   }
   // V05-05 : les fidèles à suivre et les alertes d'absence, pour le pasteur et les responsables de tribu
   if (
     hasModule(church.modules ?? [], "pastoral_care") &&
     roles.some((role) => role === "pastor" || role === "tribe_leader")
   ) {
-    principal.push({ href: "/admin/suivi", label: "followUp", icon: "users" });
-    principal.push({ href: "/admin/alertes", label: "absenceAlerts", icon: "mail" });
+    principal.push({ href: "/admin/suivi", label: "followUp", icon: "heart" });
+    principal.push({ href: "/admin/alertes", label: "absenceAlerts", icon: "bell" });
   }
   // V06-06 : les messages et annonces, pour qui peut écrire (pasteur, super admin, responsables de groupe)
   if (
@@ -98,7 +98,7 @@ export function adminMenu(church: {
     (church.isSuperAdmin ||
       ["pastor", "tribe_leader", "dept_leader"].some((role) => roles.includes(role)))
   ) {
-    principal.push({ href: "/admin/messages", label: "messages", icon: "mail" });
+    principal.push({ href: "/admin/messages", label: "messages", icon: "megaphone" });
   }
   // V06-11 : lancer le direct et ses plateformes, pour l'équipe média, le pasteur et le super admin
   if (
@@ -112,7 +112,7 @@ export function adminMenu(church: {
     hasModule(church.modules ?? [], "donations") &&
     (church.isSuperAdmin || ["treasurer", "pastor"].some((role) => roles.includes(role)))
   ) {
-    principal.push({ href: "/admin/dons", label: "dons", icon: "sliders" });
+    principal.push({ href: "/admin/dons", label: "dons", icon: "coin" });
   }
   // V07-09 : les exports Excel (présences : pasteur, super admin ; dons : aussi le trésorier)
   const pasteurOuAdmin = church.isSuperAdmin || roles.includes("pastor");
@@ -124,14 +124,14 @@ export function adminMenu(church: {
     principal.push({ href: "/admin/exports", label: "exports", icon: "download" });
   }
   if (church.hasSensitiveNotes)
-    principal.push({ href: "/admin/notes-confidentielles", label: "sensitiveNotes", icon: "user" });
+    principal.push({ href: "/admin/notes-confidentielles", label: "sensitiveNotes", icon: "lock" });
   const groupes: AdminMenuGroup[] = [{ items: principal }];
   const administration: AdminMenuItem[] = [];
   if (church.isPrincipalPastor)
     administration.push({
       href: "/admin/acces-particuliers",
       label: "sensitiveAccess",
-      icon: "user",
+      icon: "eye",
     });
   if (church.isSuperAdmin) {
     administration.push({ href: "/admin/invitations", label: "invitations", icon: "mail" });
@@ -140,11 +140,11 @@ export function adminMenu(church: {
   }
   // V05-08 : les statuts et le parcours vers membre, pour le pasteur et le super admin
   if (church.isSuperAdmin || roles.includes("pastor")) {
-    administration.push({ href: "/admin/statuts", label: "statuts", icon: "check" });
+    administration.push({ href: "/admin/statuts", label: "statuts", icon: "flag" });
   }
   // V02-14 : les rôles, pour le super admin (rôles non sensibles, propositions) et le pasteur principal (tous)
   if (church.isSuperAdmin || church.isPrincipalPastor) {
-    administration.push({ href: "/admin/roles", label: "roles", icon: "lock" });
+    administration.push({ href: "/admin/roles", label: "roles", icon: "key" });
     // V03-10, V03-14 : les groupes et les paramètres de l'église (icônes de la planche)
     administration.push({ href: "/admin/structures", label: "structures", icon: "users" });
     administration.push({ href: "/admin/parametres", label: "parametres", icon: "sliders" });

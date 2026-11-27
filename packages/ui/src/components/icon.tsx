@@ -194,6 +194,43 @@ const PATHS = {
       <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
     </>
   ),
+  // Lot D1 · Une icône par entrée du menu de l'administration. Tracés de la planche (IC) : heart, coin, chat.
+  heart: (
+    <path d="M12 20s-7.5-4.5-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.5-7.5 10-7.5 10z" />
+  ),
+  coin: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.1 0-2-.4-2.5-1.2M12 6.5V8M12 16v1.5" />
+    </>
+  ),
+  chat: <path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z" />,
+  // Absentes de la planche, dessinées dans son style (trait de 1,75, grille de 24) : une boîte de réception, un drapeau,
+  // une clé, un œil
+  inbox: (
+    <>
+      <path d="M4 13 6.5 5h11L20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" />
+      <path d="M4 13h4.5l1 2h5l1-2H20" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M5 21V4" />
+      <path d="M5 4h11l-2 4 2 4H5" />
+    </>
+  ),
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="m11 12 9-9M16 7l3 3M14 9l2 2" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
   // Absente de la planche : une porte, et une flèche qui en sort
   "sign-out": (
     <>

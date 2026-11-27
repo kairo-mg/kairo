@@ -22,8 +22,8 @@ describe("adminMenu", () => {
         // V08-13
         { href: "/admin/import", label: "import", icon: "upload" },
         // V05-08
-        { href: "/admin/statuts", label: "statuts", icon: "check" },
-        { href: "/admin/roles", label: "roles", icon: "lock" },
+        { href: "/admin/statuts", label: "statuts", icon: "flag" },
+        { href: "/admin/roles", label: "roles", icon: "key" },
         { href: "/admin/structures", label: "structures", icon: "users" },
         { href: "/admin/parametres", label: "parametres", icon: "sliders" },
         { href: "/admin/acces", label: "acces", icon: "shield" },
@@ -39,7 +39,7 @@ describe("adminMenu", () => {
         items: [
           { href: "/admin", label: "tableauDeBord", icon: "grid" },
           { href: "/admin/fideles", label: "fideles", icon: "user" },
-          { href: "/admin/demandes", label: "demandes", icon: "check" },
+          { href: "/admin/demandes", label: "demandes", icon: "inbox" },
         ],
       },
     ]);
@@ -49,8 +49,8 @@ describe("adminMenu", () => {
     expect(adminMenu({ isSuperAdmin: false, isPrincipalPastor: true })[1]).toEqual({
       title: "sectionAdministration",
       items: [
-        { href: "/admin/acces-particuliers", label: "sensitiveAccess", icon: "user" },
-        { href: "/admin/roles", label: "roles", icon: "lock" },
+        { href: "/admin/acces-particuliers", label: "sensitiveAccess", icon: "eye" },
+        { href: "/admin/roles", label: "roles", icon: "key" },
         { href: "/admin/structures", label: "structures", icon: "users" },
         { href: "/admin/parametres", label: "parametres", icon: "sliders" },
         { href: "/admin/acces", label: "acces", icon: "shield" },
@@ -246,4 +246,28 @@ it("V07-10 : le compteur « À faire » sur le tableau de bord, seulement s'il r
   expect(tableau(3)?.count).toBe(3);
   expect(tableau(0)?.count).toBeUndefined();
   expect(tableau()?.count).toBeUndefined();
+});
+
+// Lot D1 · Une icône par entrée, comme sur la planche : deux entrées visibles en même temps ne la partagent jamais
+it("chaque entrée du menu a sa propre icône, quel que soit le rôle", () => {
+  const menu = adminMenu({
+    isSuperAdmin: true,
+    isPrincipalPastor: true,
+    roles: [
+      "pastor",
+      "super_admin",
+      "treasurer",
+      "welcome",
+      "dept_leader",
+      "tribe_leader",
+      "media",
+    ],
+    modules: ["presences", "agenda", "pastoral_care", "announcements", "live", "donations"],
+    hasSensitiveNotes: true,
+  });
+  const icones = menu.flatMap((groupe) => groupe.items.map((item) => item.icon));
+  // Le pied du menu (layout.tsx) : « Votre avis » et « Mes appareils »
+  const toutes = [...icones, "chat", "device"];
+  expect(icones).toHaveLength(21);
+  expect(new Set(toutes).size).toBe(toutes.length);
 });

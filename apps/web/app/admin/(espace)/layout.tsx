@@ -120,7 +120,7 @@ export default async function EspaceAdministrationLayout({ children }: { childre
             <MenuAdministration
               items={[
                 // V08-02 : un retour pendant la bêta, pour chaque responsable
-                { href: "/admin/avis", label: t("avis"), icon: "megaphone" },
+                { href: "/admin/avis", label: t("avis"), icon: "chat" },
                 { href: "/admin/appareils", label: t("appareils"), icon: "device" },
               ]}
             />

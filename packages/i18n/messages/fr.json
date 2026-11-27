@@ -1680,7 +1680,7 @@
         }
       },
       "devenirMembre": "Devenir membre",
-      "devenirMembreTexte": "Les étapes cochées sont exigées avant que le pasteur principal puisse officialiser un membre.",
+      "devenirMembreTexte": "Les étapes activées sont exigées avant que le pasteur principal puisse officialiser un membre.",
       "etapes": {
         "integration": {
           "nom": "Parcours d'intégration suivi",
