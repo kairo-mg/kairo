@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations, useFormatter } from "next-intl";
 import type { PastoralNote } from "@kairo/core";
 import { Button } from "@kairo/ui/components/button";
@@ -26,7 +26,18 @@ export function PastoralNotes({
   const t = useTranslations("admin.pastoralNotes");
   const format = useFormatter();
   const [notes, setNotes] = useState<PastoralNote[] | null>(null);
-  const [body, setBody] = useState("");
+  // Vrai une fois React chargé (même modèle que la connexion de l'administration). Avant, le bouton reste désactivé :
+  // un envoi partirait comme un formulaire ordinaire, en GET, avec le texte de la note dans l'adresse. Le texte saisi
+  // avant ce moment n'est pas perdu : le champ n'est pas piloté par React (il était vidé à l'hydratation, et le bouton
+  // restait désactivé ; vu en e2e sous charge, sensitive-access.spec.ts).
+  const pret = useSyncExternalStore(
+    sansAbonnement,
+    () => true,
+    () => false,
+  );
+  // Le bouton reste grisé tant que le champ est vide (planche) : suivi à la saisie, et relu une fois React chargé (un
+  // texte saisi avant compte aussi)
+  const [rempli, setRempli] = useState(false);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<"saved" | "error" | null>(null);
   const [holds, setHolds] = useState<Set<string>>(new Set());
@@ -135,13 +146,22 @@ export function PastoralNotes({
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
+            const formulaire = event.currentTarget;
+            const body = String(new FormData(formulaire).get("body") ?? "").trim();
+            if (!body) {
+              setStatus("error");
+              return;
+            }
             setPending(true);
             setStatus(null);
             setNotes(null);
             void createPastoralNote({ membershipId, body })
               .then((ok) => {
                 setStatus(ok ? "saved" : "error");
-                if (ok) setBody("");
+                if (ok) {
+                  formulaire.reset();
+                  setRempli(false);
+                }
               })
               .catch(() => setStatus("error"))
               .finally(() => setPending(false));
@@ -154,12 +174,14 @@ export function PastoralNotes({
               required
               maxLength={10000}
               rows={5}
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
+              ref={(champ) => {
+                if (champ !== null && champ.value.trim() !== "" && !rempli) setRempli(true);
+              }}
+              onInput={(event) => setRempli(event.currentTarget.value.trim() !== "")}
               className="w-full rounded-field border border-input bg-background p-3 text-item outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </label>
-          <Button type="submit" disabled={pending || !body.trim()}>
+          <Button type="submit" disabled={!pret || pending || !rempli}>
             {t("save")}
           </Button>
         </form>
@@ -171,4 +193,9 @@ export function PastoralNotes({
       )}
     </section>
   );
+}
+
+// Aucun abonnement : la valeur ne change qu'une fois, au passage du serveur au navigateur
+function sansAbonnement() {
+  return () => {};
 }
