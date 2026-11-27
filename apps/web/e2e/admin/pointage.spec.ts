@@ -182,9 +182,12 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await welcome
       .getByLabel("Aperçu de la caméra pour lire la carte")
       .evaluate((element) => element.scrollIntoView({ block: "center" }));
+    // Le décodage de l'image par la bibliothèque QR se fait dans le navigateur, image après image : sous la charge de la
+    // suite complète (trois navigateurs, le serveur et la base sur la même machine), il dépasse parfois les 5 s par
+    // défaut. Le délai suit la durée réelle de l'opération ; ce qui est vérifié ne change pas.
     await expect(
       welcome.getByText("Carte lue. Confirmez le pointage de son titulaire.", { exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: LECTURE_CAMERA });
     expect(
       await welcome.evaluate(() =>
         (window as unknown as { checkinTestStream: MediaStream }).checkinTestStream
@@ -198,7 +201,7 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await welcome.getByRole("button", { name: "Activer la caméra", exact: true }).click();
     await expect(
       welcome.getByRole("button", { name: "Confirmer le pointage", exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: LECTURE_CAMERA });
     expect(
       await welcome.evaluate(() =>
         (window as unknown as { checkinTestStream: MediaStream }).checkinTestStream
@@ -303,6 +306,9 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
 });
 
 // La caméra est simulée, mais le décodeur traite réellement les pixels du QR émis par l'application.
+// Le délai d'une lecture de carte par la caméra simulée (voir plus haut)
+const LECTURE_CAMERA = 15_000;
+
 async function fakeCamera(page: Page, source: string) {
   await page.evaluate(async (src) => {
     const canvas = document.createElement("canvas");
