@@ -16,6 +16,9 @@ test("pasteur : la liste, la recherche, le filtre par tribu, puis la fiche", asy
   await page.mouse.move(900, 400);
   const tableau = page.getByRole("table");
   await expect(tableau.getByRole("link", { name: "Fidèle Test" })).toBeVisible();
+  // Lot D3 · Les colonnes de la planche : la dernière présence, et le suivi pour le pasteur
+  await expect(tableau.getByRole("columnheader", { name: "Dernière présence" })).toBeVisible();
+  await expect(tableau.getByRole("columnheader", { name: "Suivi" })).toBeVisible();
   if (info.project.name === "desktop") await expect(page).toHaveScreenshot("admin-fideles.png");
 
   // Recherche, sans accent ni majuscule

@@ -1,10 +1,17 @@
-import { correspondAuNom, MEMBERSHIP_STATUSES, type PeopleFilter } from "@kairo/core";
+import {
+  correspondAuNom,
+  FOLLOW_UP_STATES,
+  MEMBERSHIP_STATUSES,
+  type FollowUpState,
+  type PeopleFilter,
+} from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
 import { Button } from "@kairo/ui/components/button";
 import { Input } from "@kairo/ui/components/input";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { initials } from "../../../../lib/admin/menu";
+import { PASTILLE_STATUT } from "../../../../lib/admin/pastilles";
 import type { ActiveChurchAuthority, AdminChurch } from "../../../../lib/auth";
 
 // Lot P6 · P6-05 · Le contenu de la liste des fidèles (V03-08), rendu sous <Suspense> par page.tsx APRÈS les
@@ -12,15 +19,18 @@ import type { ActiveChurchAuthority, AdminChurch } from "../../../../lib/auth";
 // adhésions, tribus, départements, puis les fiches) passent par la RLS, comme avant.
 const LISTE =
   "h-button rounded-field border border-input bg-background px-3 text-item text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const PASTILLE: Record<string, string> = {
-  member: "bg-primary/10 text-brand-dark",
-  assembly: "border border-brand-dark text-brand-dark",
-  newcomer: "bg-warning/20 text-foreground",
-  visitor: "border border-border text-foreground",
-  child: "bg-surface-muted/40 text-foreground",
-  transferred: "bg-surface-muted/40 text-foreground",
-  left: "bg-surface-muted/40 text-foreground",
+// Lot D3 · La colonne « Suivi » (planche « fideles ») : les mêmes états et couleurs que « Fidèles à suivre »
+const SUIVI: Record<
+  FollowUpState,
+  { cle: "toCall" | "toWelcome" | "callDone" | "visitDone"; classe: string }
+> = {
+  to_call: { cle: "toCall", classe: "bg-warning/15 text-foreground" },
+  to_welcome: { cle: "toWelcome", classe: "bg-primary/10 text-foreground" },
+  call_done: { cle: "callDone", classe: "bg-muted text-muted-foreground" },
+  visit_done: { cle: "visitDone", classe: "bg-muted text-muted-foreground" },
 };
+const estEtatSuivi = (v: string | null): v is FollowUpState =>
+  v !== null && (FOLLOW_UP_STATES as readonly string[]).includes(v);
 
 export async function ContenuFideles({
   supabase,
@@ -33,35 +43,48 @@ export async function ContenuFideles({
   autorite: ActiveChurchAuthority | null;
   filtre: PeopleFilter;
 }) {
-  const t = await getTranslations("admin.fideles");
-
-  const [{ data: appartenances }, { data: adhesions }, { data: tribus }, { data: departements }] =
-    await Promise.all([
-      // V05-10 : « Parti » montre les fiches archivées (pour les retrouver et les restaurer) ; sinon, les actives
-      filtre.statut === "left"
-        ? supabase
-            .from("memberships")
-            .select("id, person_id, status")
-            .eq("church_id", eglise.id)
-            .not("archived_at", "is", null)
-        : supabase
-            .from("memberships")
-            .select("id, person_id, status")
-            .eq("church_id", eglise.id)
-            .is("archived_at", null),
-      supabase
-        .from("group_members")
-        .select("membership_id, group_type, group_id")
-        .eq("church_id", eglise.id)
-        .eq("status", "active"),
-      supabase
-        .from("tribes")
-        .select("id, name")
-        .eq("church_id", eglise.id)
-        .is("archived_at", null)
-        .order("name"),
-      supabase.from("departments").select("id, name").eq("church_id", eglise.id),
-    ]);
+  const [t, ts, format] = await Promise.all([
+    getTranslations("admin.fideles"),
+    getTranslations("admin.followUp"),
+    getFormatter(),
+  ]);
+  const [
+    { data: appartenances },
+    { data: adhesions },
+    { data: tribus },
+    { data: departements },
+    { data: activites },
+  ] = await Promise.all([
+    // V05-10 : « Parti » montre les fiches archivées (pour les retrouver et les restaurer) ; sinon, les actives
+    filtre.statut === "left"
+      ? supabase
+          .from("memberships")
+          .select("id, person_id, status")
+          .eq("church_id", eglise.id)
+          .not("archived_at", "is", null)
+      : supabase
+          .from("memberships")
+          .select("id, person_id, status")
+          .eq("church_id", eglise.id)
+          .is("archived_at", null),
+    supabase
+      .from("group_members")
+      .select("membership_id, group_type, group_id")
+      .eq("church_id", eglise.id)
+      .eq("status", "active"),
+    supabase
+      .from("tribes")
+      .select("id, name")
+      .eq("church_id", eglise.id)
+      .is("archived_at", null)
+      .order("name"),
+    supabase.from("departments").select("id, name").eq("church_id", eglise.id),
+    // Lot D3 · Dernière présence et état du suivi, en un appel (la RLS de la personne connectée décide)
+    supabase.rpc("admin_people_activity", { p_church: eglise.id }),
+  ]);
+  const activite = new Map((activites ?? []).map((a) => [a.membership_id, a] as const));
+  // Le suivi est réservé au pasteur et au responsable de tribu (follow_up_list) : la colonne n'est montrée qu'à eux
+  const voitSuivi = autorite?.roles.some((r) => r === "pastor" || r === "tribe_leader") ?? false;
   const { data: fiches } = await supabase
     .from("persons")
     .select("id, first_name, last_name, sex")
@@ -87,6 +110,8 @@ export async function ContenuFideles({
         sexe: f.sex,
         statut: a.status,
         tribu,
+        derniere: activite.get(a.id)?.last_seen_at ?? null,
+        suivi: activite.get(a.id)?.follow_up ?? null,
         departements: siennes
           .filter((g) => g.group_type === "department")
           .map((g) => nomDepartement.get(g.group_id) ?? "")
@@ -105,38 +130,42 @@ export async function ContenuFideles({
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
-        <p className="text-small text-muted-foreground">
-          {t("compte", { affichees: affichees.length, total: lignes.length })}
-        </p>
+      {/* Lot D3 · Planche « fideles » : le titre à gauche, les actions à droite ; la recherche et les filtres sur une
+          ligne en dessous */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+          <p className="text-small text-muted-foreground">
+            {t("compte", { affichees: affichees.length, total: lignes.length })}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          {(autorite?.isSuperAdmin ||
+            autorite?.roles.some((r) => r === "welcome" || r === "pastor")) && (
+            <Link
+              prefetch={false}
+              href="/admin/fideles/ajouter"
+              className="flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {(await getTranslations("admin.welcome"))("title")}
+            </Link>
+          )}
+
+          {(autorite?.isSuperAdmin ||
+            autorite?.roles.some((r) => r === "welcome" || r === "pastor")) && (
+            <Link
+              prefetch={false}
+              href="/admin/fideles/inviter"
+              className="flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {(await getTranslations("admin.memberInvitation"))("title")}
+            </Link>
+          )}
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        {(autorite?.isSuperAdmin ||
-          autorite?.roles.some((r) => r === "welcome" || r === "pastor")) && (
-          <Link
-            prefetch={false}
-            href="/admin/fideles/ajouter"
-            className="flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {(await getTranslations("admin.welcome"))("title")}
-          </Link>
-        )}
-
-        {(autorite?.isSuperAdmin ||
-          autorite?.roles.some((r) => r === "welcome" || r === "pastor")) && (
-          <Link
-            prefetch={false}
-            href="/admin/fideles/inviter"
-            className="flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {(await getTranslations("admin.memberInvitation"))("title")}
-          </Link>
-        )}
-      </div>
-
-      <form method="get" className="flex flex-wrap items-end gap-3" role="search">
+      <form method="get" className="flex flex-wrap items-end gap-3 lg:flex-nowrap" role="search">
         <label className="flex min-w-60 flex-1 flex-col gap-1 text-small font-semibold text-foreground">
           {t("recherche")}
           <Input name="q" type="search" defaultValue={filtre.q} maxLength={60} />
@@ -192,6 +221,14 @@ export async function ContenuFideles({
                 <th scope="col" className="px-2 py-2 font-semibold">
                   {t("colonnes.departements")}
                 </th>
+                <th scope="col" className="px-2 py-2 font-semibold">
+                  {t("colonnes.presence")}
+                </th>
+                {voitSuivi && (
+                  <th scope="col" className="px-2 py-2 font-semibold">
+                    {t("colonnes.suivi")}
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -217,7 +254,7 @@ export async function ContenuFideles({
                   </td>
                   <td className="px-2 py-2.5">
                     <span
-                      className={`rounded-chip px-2 py-0.5 text-meta font-medium ${PASTILLE[l.statut] ?? ""}`}
+                      className={`rounded-chip px-2 py-0.5 text-meta font-medium ${PASTILLE_STATUT[l.statut] ?? ""}`}
                     >
                       {t(`statuts.${l.statut}`)}
                     </span>
@@ -228,6 +265,29 @@ export async function ContenuFideles({
                   <td className="px-2 py-2.5 text-muted-foreground">
                     {l.departements.length > 0 ? l.departements.join(", ") : t("aucun")}
                   </td>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-muted-foreground">
+                    {l.derniere
+                      ? format.dateTime(new Date(l.derniere), {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                          timeZone: eglise.timezone,
+                        })
+                      : t("aucun")}
+                  </td>
+                  {voitSuivi && (
+                    <td className="px-2 py-2.5">
+                      {estEtatSuivi(l.suivi) ? (
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-meta font-semibold whitespace-nowrap ${SUIVI[l.suivi].classe}`}
+                        >
+                          {ts(`states.${SUIVI[l.suivi].cle}`)}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">{t("aucun")}</span>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

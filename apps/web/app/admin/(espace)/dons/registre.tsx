@@ -38,6 +38,11 @@ export async function RegistreDons({
       currency: devise,
       currencyDisplay: "narrowSymbol",
     });
+  // Lot D3 · La rangée d'indicateurs de la planche (« dons ») : le total de la période (par devise), puis chaque
+  // catégorie. Rien de nouveau n'est lu : ce sont les totaux déjà rendus par donation_totals.
+  const parDevise = new Map<string, number>();
+  for (const l of totaux ?? [])
+    parDevise.set(l.currency, (parDevise.get(l.currency) ?? 0) + Number(l.total_cents));
   const jour = (date: string) =>
     format.dateTime(new Date(`${date}T12:00:00Z`), {
       day: "numeric",
@@ -76,6 +81,33 @@ export async function RegistreDons({
           {t("afficher")}
         </button>
       </form>
+
+      {(totaux ?? []).length > 0 && (
+        <ul aria-label={t("indicateurs")} className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[...parDevise].map(([devise, cents]) => (
+            <li
+              key={`total-${devise}`}
+              className="flex flex-col gap-1 rounded-card border-2 border-primary p-4"
+            >
+              <span className="text-small text-muted-foreground">{t("totalPeriode")}</span>
+              <span className="text-title font-bold text-brand-dark tabular-nums">
+                {montant(cents, devise)}
+              </span>
+            </li>
+          ))}
+          {(totaux ?? []).map((l) => (
+            <li
+              key={`indicateur-${l.category_id}-${l.currency}`}
+              className="flex flex-col gap-1 rounded-card border border-border p-4"
+            >
+              <span className="truncate text-small text-muted-foreground">{l.category_name}</span>
+              <span className="text-title font-semibold text-foreground tabular-nums">
+                {montant(Number(l.total_cents), l.currency)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-96 text-left text-copy">
