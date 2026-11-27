@@ -1,3 +1,4 @@
+import { Icon } from "@kairo/ui/components/icon";
 import { getTranslations } from "next-intl/server";
 import type { egliseDuFideleEcran } from "../../../lib/fidele";
 import { FormulaireAdmin } from "../../admin/(espace)/formulaire-admin";
@@ -45,35 +46,62 @@ export async function ContenuEglise({
             return (
               <li
                 key={d.id}
-                className="flex flex-col gap-2 rounded-card border border-border bg-card p-4"
+                className="flex flex-col gap-2 rounded-card border border-border bg-card px-4 py-3.5"
               >
-                <span className="text-item font-semibold text-foreground">{d.name}</span>
-                {etat !== undefined && (
-                  <span className="text-small text-muted-foreground">
-                    {etat === "active" ? td("membre") : td("enAttente")}
+                {/* Lot D2 · La carte de la planche (« Mon église ») : l'icône, le nom, puis « Rejoindre » en contour à
+                    droite, ou la pastille « Membre » / « En attente » */}
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-brand-dark"
+                  >
+                    <Icon name="layers" className="size-5.5" />
                   </span>
+                  <span className="min-w-0 flex-1 text-item font-semibold text-foreground">
+                    {d.name}
+                  </span>
+                  {etat === undefined ? (
+                    <FormulaireAdmin
+                      action={demanderDepartement}
+                      bouton={td("rejoindre")}
+                      boutonNom={td("demanderNom", { departement: d.name })}
+                      variant="outline"
+                      enLigne
+                      messages={messages}
+                    >
+                      <input type="hidden" name="departmentId" value={d.id} />
+                    </FormulaireAdmin>
+                  ) : (
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-meta font-semibold ${
+                        etat === "active"
+                          ? "bg-primary/10 text-brand-dark"
+                          : "bg-brand-secondary/20 text-foreground"
+                      }`}
+                    >
+                      {etat === "active" && <Icon name="check" className="size-3.5" />}
+                      {etat === "active" ? td("membre") : td("enAttente")}
+                    </span>
+                  )}
+                </div>
+                {etat !== undefined && (
+                  <div className="flex justify-end">
+                    <FormulaireAdmin
+                      action={quitterDepartement}
+                      bouton={etat === "active" ? td("quitter") : td("retirer")}
+                      boutonNom={
+                        etat === "active"
+                          ? td("quitterNom", { departement: d.name })
+                          : td("retirerNom", { departement: d.name })
+                      }
+                      variant="outline"
+                      enLigne
+                      messages={messages}
+                    >
+                      <input type="hidden" name="departmentId" value={d.id} />
+                    </FormulaireAdmin>
+                  </div>
                 )}
-                <FormulaireAdmin
-                  action={etat === undefined ? demanderDepartement : quitterDepartement}
-                  bouton={
-                    etat === undefined
-                      ? td("demander")
-                      : etat === "active"
-                        ? td("quitter")
-                        : td("retirer")
-                  }
-                  boutonNom={
-                    etat === undefined
-                      ? td("demanderNom", { departement: d.name })
-                      : etat === "active"
-                        ? td("quitterNom", { departement: d.name })
-                        : td("retirerNom", { departement: d.name })
-                  }
-                  variant={etat === undefined ? "default" : "outline"}
-                  messages={messages}
-                >
-                  <input type="hidden" name="departmentId" value={d.id} />
-                </FormulaireAdmin>
               </li>
             );
           })}

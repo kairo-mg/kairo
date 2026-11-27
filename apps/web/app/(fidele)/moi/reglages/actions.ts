@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  avertissementDirectSchema,
   notificationPreferencesSchema,
   pushEndpointSchema,
   pushSubscriptionSchema,
@@ -103,4 +104,43 @@ export async function enregistrerPreferences(
     return erreurDeLaBase(error.code);
   }
   return { etat: "fait" };
+}
+
+// Lot D2 · L'interrupteur « M'avertir au début du culte » de la page Direct (planche « direct ») : la même préférence
+// que dans les réglages (live). Les autres préférences sont relues puis renvoyées telles quelles : la base n'a qu'une
+// fonction d'écriture, qui décide et journalise.
+export async function changerAvertissementDirect(entree: unknown): Promise<EtatAppareil> {
+  const saisie = avertissementDirectSchema.safeParse(entree);
+  if (!saisie.success) return { ok: false };
+  const supabase = await getServerSupabase();
+  if (supabase === null) return { ok: false };
+  const { churchId, live } = saisie.data;
+  const { data, error: lecture } = await supabase.rpc("my_notification_preferences", {
+    p_church: churchId,
+  });
+  const p = data?.[0];
+  if (lecture !== null || p === undefined) {
+    journaliserErreur(
+      "push.preferences_illisibles",
+      lecture ?? { code: "vide" },
+      "my_notification_preferences",
+    );
+    return { ok: false };
+  }
+  const { error } = await supabase.rpc("set_my_notification_preferences", {
+    p_church: churchId,
+    p_announcements: p.announcements,
+    p_groups: p.groups,
+    p_live: live,
+    p_alerts: p.alerts,
+    p_quiet_hours: p.quiet_hours,
+    p_quiet_start: p.quiet_start,
+    p_quiet_end: p.quiet_end,
+    p_live_during_quiet: p.live_during_quiet,
+  });
+  if (error !== null) {
+    journaliserErreur("push.preferences_refusees", error, "set_my_notification_preferences");
+    return { ok: false };
+  }
+  return { ok: true };
 }

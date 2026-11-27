@@ -19,6 +19,8 @@ type Props = {
   libelles: { enregistrer: string; enregistre: string; erreur: string };
   // Sur une carte sombre (le verset) : texte clair
   surFonce?: boolean;
+  // Lot D1/D2 · L'icône seule, comme les actions du verset sur la planche ; le libellé reste le nom du bouton
+  iconeSeule?: boolean;
 };
 
 export function BoutonEnregistrer({
@@ -27,6 +29,7 @@ export function BoutonEnregistrer({
   enregistreId,
   libelles,
   surFonce = false,
+  iconeSeule = false,
 }: Props) {
   const router = useRouter();
   const enregistre = enregistreId !== null;
@@ -65,12 +68,16 @@ export function BoutonEnregistrer({
         type="submit"
         aria-pressed={affiche}
         aria-busy={enCours}
-        className={`inline-flex min-h-button items-center gap-1.5 rounded-full px-3 text-small font-semibold transition-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 motion-reduce:transition-none ${
-          surFonce ? "text-brand-foreground" : "text-primary"
-        }`}
+        aria-label={iconeSeule ? (affiche ? libelles.enregistre : libelles.enregistrer) : undefined}
+        className={`inline-flex min-h-button items-center rounded-full text-small font-semibold transition-transform focus-visible:ring-2 focus-visible:outline-none active:scale-95 motion-reduce:transition-none ${
+          iconeSeule ? "size-button justify-center" : "gap-1.5 px-3"
+        } ${surFonce ? "text-brand-foreground focus-visible:ring-brand-foreground" : "text-primary focus-visible:ring-ring"}`}
       >
-        <Icon name={affiche ? "bookmark-filled" : "bookmark"} className="size-5" />
-        {affiche ? libelles.enregistre : libelles.enregistrer}
+        <Icon
+          name={affiche ? "bookmark-filled" : "bookmark"}
+          className={iconeSeule ? "size-5.5" : "size-5"}
+        />
+        {!iconeSeule && (affiche ? libelles.enregistre : libelles.enregistrer)}
       </button>
       {erreur && !enCours && (
         <span

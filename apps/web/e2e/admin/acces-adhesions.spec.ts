@@ -48,7 +48,7 @@ test("adhésion : le fidèle demande « Chantres », le responsable accepte, le 
     .getByRole("listitem")
     .filter({ hasText: "Chantres (fictif)" });
   await chantres.getByRole("button", { name: "Demander à rejoindre Chantres (fictif)" }).click();
-  await expect(chantres.getByText("Demande envoyée")).toBeVisible();
+  await expect(chantres.getByText("En attente", { exact: true })).toBeVisible();
 
   // Le responsable de « Chantres » la voit (avec le nom) et l'accepte
   const responsable = await browser.newPage();
@@ -66,7 +66,7 @@ test("adhésion : le fidèle demande « Chantres », le responsable accepte, le 
 
   // Le fidèle en fait partie ; il le quitte (remis en place)
   await fidele.reload();
-  await expect(chantres.getByText("Vous en faites partie")).toBeVisible();
+  await expect(chantres.getByText("Membre", { exact: true })).toBeVisible();
   await chantres.getByRole("button", { name: "Quitter Chantres (fictif)" }).click();
   await expect(
     chantres.getByRole("button", { name: "Demander à rejoindre Chantres (fictif)" }),

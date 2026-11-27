@@ -138,7 +138,7 @@ describe("Mon église : les départements et les adhésions de la personne", () 
     expect(departements).toEqual([
       { id: D1, bouton: "quitter" },
       { id: D2, bouton: "retirer" },
-      { id: D3, bouton: "demander" },
+      { id: D3, bouton: "rejoindre" },
     ]);
   });
 

@@ -30,6 +30,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 import {
+  changerAvertissementDirect,
   enregistrerAppareil,
   enregistrerPreferences,
   retirerAppareil,
@@ -416,5 +417,62 @@ describe("la déconnexion (V06-17, V06-18)", () => {
     await sortir("kairo-appareil=pas-un-uuid");
     expect(rpc).not.toHaveBeenCalled();
     expect(auth.signOut).toHaveBeenCalled();
+  });
+});
+
+// Lot D2 · L'interrupteur « M'avertir au début du culte » de la page Direct : seule la préférence « live » change
+describe("l'avertissement du direct", () => {
+  const actuelles = {
+    announcements: true,
+    groups: false,
+    live: true,
+    alerts: true,
+    quiet_hours: true,
+    quiet_start: "22:00:00",
+    quiet_end: "07:00:00",
+    live_during_quiet: false,
+  };
+  it("couper : les autres préférences sont renvoyées telles quelles", async () => {
+    rpc.mockImplementation(async (nom: string) =>
+      nom === "my_notification_preferences"
+        ? { data: [actuelles], error: null }
+        : { data: null, error: null },
+    );
+    expect(await changerAvertissementDirect({ churchId: EGLISE, live: false })).toEqual({
+      ok: true,
+    });
+    expect(rpc).toHaveBeenCalledWith("my_notification_preferences", { p_church: EGLISE });
+    expect(rpc).toHaveBeenCalledWith("set_my_notification_preferences", {
+      p_church: EGLISE,
+      p_announcements: true,
+      p_groups: false,
+      p_live: false,
+      p_alerts: true,
+      p_quiet_hours: true,
+      p_quiet_start: "22:00:00",
+      p_quiet_end: "07:00:00",
+      p_live_during_quiet: false,
+    });
+  });
+  it("une entrée invalide : refusée avant la base (Zod, règle 4)", async () => {
+    for (const entree of [{ churchId: "x", live: true }, { churchId: EGLISE, live: "on" }, null]) {
+      expect(await changerAvertissementDirect(entree)).toEqual({ ok: false });
+    }
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it("la base refuse la lecture ou l'écriture : refus, rien d'autre n'est écrit", async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: "42501", message: "refus" } });
+    expect(await changerAvertissementDirect({ churchId: EGLISE, live: true })).toEqual({
+      ok: false,
+    });
+    expect(rpc).not.toHaveBeenCalledWith("set_my_notification_preferences", expect.anything());
+    rpc.mockImplementation(async (nom: string) =>
+      nom === "my_notification_preferences"
+        ? { data: [actuelles], error: null }
+        : { data: null, error: { code: "42501", message: "refus" } },
+    );
+    expect(await changerAvertissementDirect({ churchId: EGLISE, live: true })).toEqual({
+      ok: false,
+    });
   });
 });

@@ -205,6 +205,13 @@ const PATHS = {
     </>
   ),
   chat: <path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z" />,
+  // Un département (planche « Mon église », icône par défaut)
+  layers: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5z" />
+      <path d="m3 13 9 5 9-5" />
+    </>
+  ),
   // Absentes de la planche, dessinées dans son style (trait de 1,75, grille de 24) : une boîte de réception, un drapeau,
   // une clé, un œil
   inbox: (
