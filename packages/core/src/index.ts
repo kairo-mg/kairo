@@ -247,6 +247,7 @@ export {
 export {
   abonnementExpire,
   heureCourte,
+  avertissementDirectSchema,
   notificationPreferencesSchema,
   pushDeviceIdSchema,
   pushEndpointSchema,

@@ -1691,6 +1691,9 @@ isOneToOne: false
               "has_children": boolean,"has_role": boolean
             }[]
                            },
+"my_church_groups":
+{ Args: { "p_community": string }; Returns: Json
+                           },
 "my_data_export":
 { Args: { "p_community": string }; Returns: Json
                            },

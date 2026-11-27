@@ -61,14 +61,23 @@ export const moiFideleSchema = z.object({
 });
 export type MoiFidele = z.infer<typeof moiFideleSchema>;
 
-// « Mon église » : les départements de SON église et le statut de SES adhésions
+// « Mon église » : les départements de SON église et le statut de SES adhésions.
+// Lot D2b · Et la carte « Ma tribu » ; pour chaque groupe, son responsable (« Prénom N. ») et son nombre de membres.
+// Absents (base pas encore migrée, ou personne sans appartenance) ou null : l'écran ne les affiche pas.
+const responsableSchema = z.string().nullish();
+const nombreSchema = z.number().int().nonnegative().nullish();
 export const egliseFideleSchema = z.object({
   church_id: z.uuid().nullable(),
+  tribe: z
+    .object({ id: z.uuid(), name: z.string(), leader: responsableSchema, members: nombreSchema })
+    .nullish(),
   departments: z.array(
     z.object({
       id: z.uuid(),
       name: z.string(),
       status: z.enum(["pending", "active"]).nullable(),
+      leader: responsableSchema,
+      members: nombreSchema,
     }),
   ),
 });

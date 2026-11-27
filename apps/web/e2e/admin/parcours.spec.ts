@@ -23,7 +23,7 @@ test("pasteur : « Statuts et parcours » depuis le menu ; le média n'y a pas a
     "Automatique après trois mois et une présence",
   );
   const devenir = page.getByRole("region", { name: "Devenir membre" });
-  await expect(devenir.getByRole("checkbox")).toHaveCount(4);
+  await expect(devenir.getByRole("switch")).toHaveCount(4);
   await page.mouse.move(900, 400);
   await page.screenshot({ path: `tmp/captures/statuts-${info.project.name}.png`, fullPage: true });
 
@@ -56,7 +56,7 @@ test("le baptême devient exigé ; le pasteur le note sur la fiche d'un nouveau 
   await seConnecterAdmin(pasteur, "pasteur@test.local");
   await pasteur.goto(`${BASE}/admin/statuts`, { waitUntil: "domcontentloaded" });
   const devenir = pasteur.getByRole("region", { name: "Devenir membre" });
-  const bapteme = devenir.getByRole("checkbox", { name: /Baptême/ });
+  const bapteme = devenir.getByRole("switch", { name: /Baptême/ });
   try {
     await bapteme.check();
     await devenir.getByRole("button", { name: "Enregistrer les étapes" }).click();

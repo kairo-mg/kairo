@@ -1,5 +1,6 @@
 import { MEMBERSHIP_STEP_KEYS } from "@kairo/core";
 import type { Metadata } from "next";
+import { Switch } from "@kairo/ui/components/switch";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,7 +53,7 @@ export default async function StatutsPage() {
       ? reglages.membership_requirements.filter((v): v is string => typeof v === "string")
       : [],
   );
-  // Les quatre étapes du catalogue, cochées si exigées ; désactivées pour qui ne peut que lire
+  // Les quatre étapes du catalogue, interrupteur allumé si exigées (lot D1) ; désactivées pour qui ne peut que lire
   const etapes = (lectureSeule: boolean) => (
     <fieldset disabled={lectureSeule} className="flex flex-col">
       <legend className="sr-only">{t("devenirMembre")}</legend>
@@ -61,17 +62,11 @@ export default async function StatutsPage() {
           key={cle}
           className="flex min-h-button items-center gap-3 border-b border-border py-2 last:border-b-0"
         >
-          <input
-            type="checkbox"
-            name="etapes"
-            value={cle}
-            defaultChecked={exigees.has(cle)}
-            className="size-5 shrink-0 accent-primary"
-          />
-          <span className="flex flex-col">
+          <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-item font-medium text-foreground">{t(`etapes.${cle}.nom`)}</span>
             <span className="text-meta text-muted-foreground">{t(`etapes.${cle}.aide`)}</span>
           </span>
+          <Switch name="etapes" value={cle} defaultChecked={exigees.has(cle)} />
         </label>
       ))}
     </fieldset>

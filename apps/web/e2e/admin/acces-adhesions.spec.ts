@@ -43,12 +43,22 @@ test("adhésion : le fidèle demande « Chantres », le responsable accepte, le 
   await connecterFidele(fidele, "fidele@test.local");
   // V06-01 : les départements sont dans « Mon église »
   await fidele.goto("http://vdh.localhost:3000/eglise", { waitUntil: "domcontentloaded" });
+  // Lot D2b · La carte « Ma tribu » : le responsable en « Prénom N. » et un nombre, jamais une liste
+  const tribu = fidele.getByRole("region", { name: "Ma tribu" });
+  await expect(tribu).toContainText("Tribu 1");
+  await expect(tribu).toContainText("Responsable : Tribu T. · 2 membres");
+  await expect(
+    fidele
+      .getByRole("region", { name: "Départements" })
+      .getByRole("listitem")
+      .filter({ hasText: "Chantres (fictif)" }),
+  ).toContainText("Resp. : Département T. · 0 membre");
   const chantres = fidele
     .getByRole("region", { name: "Départements" })
     .getByRole("listitem")
     .filter({ hasText: "Chantres (fictif)" });
   await chantres.getByRole("button", { name: "Demander à rejoindre Chantres (fictif)" }).click();
-  await expect(chantres.getByText("Demande envoyée")).toBeVisible();
+  await expect(chantres.getByText("En attente", { exact: true })).toBeVisible();
 
   // Le responsable de « Chantres » la voit (avec le nom) et l'accepte
   const responsable = await browser.newPage();
@@ -66,7 +76,7 @@ test("adhésion : le fidèle demande « Chantres », le responsable accepte, le 
 
   // Le fidèle en fait partie ; il le quitte (remis en place)
   await fidele.reload();
-  await expect(chantres.getByText("Vous en faites partie")).toBeVisible();
+  await expect(chantres.getByText("Membre", { exact: true })).toBeVisible();
   await chantres.getByRole("button", { name: "Quitter Chantres (fictif)" }).click();
   await expect(
     chantres.getByRole("button", { name: "Demander à rejoindre Chantres (fictif)" }),

@@ -196,7 +196,7 @@ export async function ContenuAccueil({
           {verset ? (
             <>
               <p className="font-heading text-verse">{verset.text}</p>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-foreground/15 pt-1.5">
+              <div className="flex flex-wrap items-center gap-1 border-t border-brand-foreground/15 pt-1.5">
                 <PartagerVerset texte={verset.text} reference={verset.reference} />
                 {eglise !== null && (
                   <BoutonEnregistrer
@@ -205,6 +205,7 @@ export async function ContenuAccueil({
                     enregistreId={versetEnregistre}
                     libelles={libellesEnregistrer}
                     surFonce
+                    iconeSeule
                   />
                 )}
               </div>

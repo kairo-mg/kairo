@@ -46,6 +46,9 @@ export const notificationPreferencesSchema = z
   .refine((p) => p.quietStart !== p.quietEnd, { path: ["quietEnd"] });
 export type NotificationPreferences = z.infer<typeof notificationPreferencesSchema>;
 
+// Lot D2 · « M'avertir au début du culte », sur la page Direct : une seule préférence, les autres restent telles quelles
+export const avertissementDirectSchema = z.object({ churchId: z.uuid(), live: z.boolean() });
+
 // « 22:00:00 » (la base) -> « 22:00 » (le champ du formulaire)
 export function heureCourte(valeur: string): string {
   return valeur.slice(0, 5);

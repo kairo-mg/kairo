@@ -65,7 +65,7 @@ export async function ContenuMoi({
       {carte !== null ? (
         <section
           aria-label={t("carte.titre")}
-          className="flex flex-col gap-1.5 rounded-3xl bg-brand-dark px-5 pt-5 pb-4 text-brand-foreground"
+          className="flex flex-col gap-1.5 rounded-3xl bg-linear-150 from-brand-dark from-55% to-brand px-5 pt-5 pb-4 text-brand-foreground"
         >
           <div className="flex items-start justify-between gap-3">
             <span

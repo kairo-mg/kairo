@@ -124,6 +124,28 @@ describe("egliseFideleSchema", () => {
     expect(egliseFideleSchema.safeParse({ church_id: null, departments: [] }).success).toBe(true);
   });
 
+  // Lot D2b
+  it("accepte la carte « Ma tribu » et, par groupe, le responsable et le nombre de membres", () => {
+    const ecran = {
+      church_id: EGLISE,
+      tribe: { id: GROUPE, name: "Tribu 1", leader: "Paul K.", members: 28 },
+      departments: [{ id: ID, name: "Accueil (fictif)", status: null, leader: null, members: 0 }],
+    };
+    expect(egliseFideleSchema.parse(ecran)).toEqual(ecran);
+    expect(egliseFideleSchema.safeParse({ ...ecran, tribe: null }).success).toBe(true);
+  });
+
+  it("refuse un nombre de membres négatif ou non entier", () => {
+    for (const members of [-1, 2.5]) {
+      expect(
+        egliseFideleSchema.safeParse({
+          church_id: EGLISE,
+          departments: [{ id: ID, name: "Accueil (fictif)", status: null, members }],
+        }).success,
+      ).toBe(false);
+    }
+  });
+
   it("refuse un statut d'adhésion qui ne doit jamais paraître (départ, refus)", () => {
     expect(
       egliseFideleSchema.safeParse({

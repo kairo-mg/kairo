@@ -8,12 +8,14 @@ import { getCurrentCommunity } from "../../../lib/community";
 import { appartenanceDuFideleConnecte, egliseDuFidele, fuseauDuFidele } from "../../../lib/fidele";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { BoutonPartager } from "../partager";
+import { AvertirDirect } from "./avertir-direct";
 
 // V06-12 · La page Direct (planche « direct ») : le direct reste sur les pages de l'église ; l'application prévient
 // (notification à « On est en direct ») et renvoie vers chaque plateforme, un bouton par plateforme.
 // V06-13 · « Partager le direct » : le lien PUBLIC de la première plateforme en direct (celui d'une page de l'église,
 // que tout le monde peut ouvrir), par le menu de partage du téléphone.
-// Reporté avec sa tâche : « M'avertir au début du culte » (préférences des notifications, V06-18).
+// Lot D2 · Sans direct : la date du prochain culte de toute l'église ; et l'interrupteur « M'avertir au début du culte »
+// (la préférence « live » des réglages, V06-18).
 export async function generateMetadata(): Promise<Metadata> {
   const community = await getCurrentCommunity();
   const t = await getTranslations("fidele.direct");
@@ -41,7 +43,13 @@ export default async function DirectPage() {
   if (supabase === null || eglise === null) notFound();
   const { data: actif } = await supabase.rpc("has_module", { p_church: eglise, p_key: "live" });
   if (!actif) notFound();
-  const [{ data: plateformes }, { data: seances }, { timeZone, nomEglise }] = await Promise.all([
+  const [
+    { data: plateformes },
+    { data: seances },
+    { timeZone, nomEglise },
+    { data: prochains },
+    { data: preferences },
+  ] = await Promise.all([
     supabase
       .from("live_platforms")
       .select("id,name,url")
@@ -52,7 +60,20 @@ export default async function DirectPage() {
     supabase.rpc("current_live_session", { p_church: eglise }),
     // Le fuseau et le nom de SON église : l'heure du début du direct, le texte du partage
     fuseauDuFidele(supabase, eglise),
+    // Le prochain culte de toute l'église (la RLS ne rend que ce que la personne peut lire)
+    supabase
+      .from("services")
+      .select("starts_at")
+      .eq("church_id", eglise)
+      .eq("audience", "church")
+      .is("archived_at", null)
+      .gt("starts_at", new Date().toISOString())
+      .order("starts_at")
+      .limit(1),
+    supabase.rpc("my_notification_preferences", { p_church: eglise }),
   ]);
+  const prochain = prochains?.[0]?.starts_at ?? null;
+  const avertir = preferences?.[0]?.live ?? null;
   const seance = seances?.[0] ?? null;
   const lienEnDirect = seance
     ? (plateformes ?? []).find((p) => seance.platform_ids.includes(p.id))?.url
@@ -105,7 +126,20 @@ export default async function DirectPage() {
         ) : (
           <section className="flex flex-col gap-2.5 rounded-card border border-border bg-card p-5.5">
             <h2 className="text-item font-bold text-foreground">{t("aucun")}</h2>
-            <p className="text-small text-muted-foreground">{t("prevenu")}</p>
+            <p className="text-small text-muted-foreground">
+              {prochain !== null &&
+                `${t("prochain", {
+                  date: format.dateTime(new Date(prochain), {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    hour: "numeric",
+                    minute: "2-digit",
+                    timeZone,
+                  }),
+                })} `}
+              {t("prevenu")}
+            </p>
           </section>
         )}
 
@@ -160,6 +194,18 @@ export default async function DirectPage() {
             </ul>
           )}
         </section>
+
+        {avertir !== null && (
+          <AvertirDirect
+            churchId={eglise}
+            actif={avertir}
+            libelles={{
+              titre: t("avertir"),
+              detail: t("avertirDetail"),
+              erreur: t("avertirErreur"),
+            }}
+          />
+        )}
       </main>
     </>
   );

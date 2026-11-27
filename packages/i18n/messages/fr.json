@@ -63,10 +63,10 @@
         "titre": "Départements",
         "texte": "Demandez à rejoindre un département : son responsable vous répondra.",
         "aucun": "Aucun département pour l'instant.",
-        "demander": "Demander à rejoindre",
+        "rejoindre": "Rejoindre",
         "demanderNom": "Demander à rejoindre {departement}",
-        "enAttente": "Demande envoyée",
-        "membre": "Vous en faites partie",
+        "enAttente": "En attente",
+        "membre": "Membre",
         "quitter": "Quitter",
         "quitterNom": "Quitter {departement}",
         "retirer": "Retirer ma demande",
@@ -291,6 +291,10 @@
     },
     "eglise": {
       "titreOnglet": "Mon église · {eglise}",
+      "maTribu": "Ma tribu",
+      "responsable": "Responsable : {nom}",
+      "responsableCourt": "Resp. : {nom}",
+      "membres": "{count, plural, one {# membre} other {# membres}}",
       "titre": "Mon église"
     },
     "moi": {
@@ -483,6 +487,10 @@
       "commence": "Commencé à {heure}",
       "aucun": "Aucun direct en ce moment",
       "prevenu": "Vous serez prévenu dès que l'équipe média lance le direct.",
+      "prochain": "Prochain culte : {date}.",
+      "avertir": "M'avertir au début du culte",
+      "avertirDetail": "Notification dès que le direct commence",
+      "avertirErreur": "Votre choix n'a pas été enregistré. Réessayez.",
       "regarderSur": "Regarder sur",
       "aucunePlateforme": "L'église n'a pas encore enregistré ses pages de diffusion.",
       "ouvrir": "{nom} : {etat}. S'ouvre dans un nouvel onglet.",
@@ -1680,7 +1688,7 @@
         }
       },
       "devenirMembre": "Devenir membre",
-      "devenirMembreTexte": "Les étapes cochées sont exigées avant que le pasteur principal puisse officialiser un membre.",
+      "devenirMembreTexte": "Les étapes activées sont exigées avant que le pasteur principal puisse officialiser un membre.",
       "etapes": {
         "integration": {
           "nom": "Parcours d'intégration suivi",
