@@ -320,7 +320,6 @@
         "titre": "Ma carte de membre",
         "logo": "Logo de {eglise}",
         "depuis": "depuis {date}",
-        "maFiche": "Ma fiche",
         "statut": {
           "visitor": "Visiteur",
           "newcomer": "Nouveau venu",
