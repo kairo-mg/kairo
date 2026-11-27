@@ -290,6 +290,46 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await expect(
       welcome.getByRole("heading", { name: "Pointage manuel", exact: true }),
     ).toBeVisible();
+
+    // Lot D4 · La borne d'accueil, sur CE culte (aucune autre donnée partagée n'est touchée) : plein écran par-dessus
+    // le gabarit, recherche, cartes de 44 px, et un toucher qui pointe une personne, confirmé après rechargement
+    await page.goto(`${BASE}/admin/pointage?culte=${service}`, { waitUntil: "domcontentloaded" });
+    await page.getByRole("link", { name: "Ouvrir la borne d'accueil (plein écran)" }).click();
+    await expect(page).toHaveURL(`${BASE}/admin/pointage/borne?culte=${service}`);
+    const titreBorne = page.getByRole("heading", { level: 1, name: `Pointage · ${name}` });
+    await expect(titreBorne).toBeVisible();
+    const boite = await titreBorne.boundingBox();
+    expect(
+      await page.evaluate(
+        ([x, y]) => document.elementFromPoint(x!, y!)?.closest("nav") === null,
+        [boite!.x + 2, boite!.y + 2],
+      ),
+    ).toBe(true);
+    const totalBorne = page.getByTestId("borne-total");
+    const avant = Number(await totalBorne.textContent());
+    const cartes = page.getByRole("button", { name: /^(Pointer .+|.+ : présent)$/ });
+    expect((await cartes.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await page.getByLabel("Rechercher un nom").fill("zzz-personne");
+    await expect(page.getByText("Aucun nom ne correspond.")).toBeVisible();
+    await page.getByLabel("Rechercher un nom").fill("Lecteur Test");
+    await page.getByRole("button", { name: "Pointer Lecteur Test", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Lecteur Test : présent", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(totalBorne).toHaveText(String(avant + 1));
+    await page.getByLabel("Rechercher un nom").fill("");
+    await page.screenshot({ path: "tmp/captures/borne-desktop.png" });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(totalBorne).toHaveText(String(avant + 1));
+    for (const width of [768, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole("link", { name: "Quitter la borne" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Pointage accueil" })).toBeVisible();
   } finally {
     await familyContext.close();
     await welcomeContext.close();
