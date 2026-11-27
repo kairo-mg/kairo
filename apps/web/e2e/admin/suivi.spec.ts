@@ -14,10 +14,10 @@ test("pasteur : « Fidèles à suivre » depuis le menu ; le média n'y a pas ac
   await seConnecterAdmin(page, "pasteur@test.local");
   await page
     .getByRole("navigation", { name: "Administration" })
-    .getByRole("link", { name: "Fidèles à suivre" })
+    .getByRole("link", { name: "Suivi pastoral" })
     .click();
   await expect(page).toHaveURL(`${BASE}/admin/suivi`);
-  await expect(page.getByRole("heading", { level: 1, name: "Fidèles à suivre" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Suivi pastoral" })).toBeVisible();
   await expect(page.getByText("Confidentiel", { exact: true })).toBeVisible();
   await page.mouse.move(900, 400);
   await page.screenshot({ path: `tmp/captures/suivi-${info.project.name}.png`, fullPage: true });

@@ -1266,6 +1266,11 @@ isOneToOne: false
 "admin_member_file":
 { Args: { "p_church": string,"p_membership": string }; Returns: Json
                            },
+"admin_people_activity":
+{ Args: { "p_church": string }; Returns: {
+              "follow_up": string,"last_seen_at": string,"membership_id": string
+            }[]
+                           },
 "archive_donation":
 { Args: { "p_id": string }; Returns: undefined
                            },

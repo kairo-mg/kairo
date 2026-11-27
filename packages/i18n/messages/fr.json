@@ -831,13 +831,14 @@
       "sensitiveAccess": "Accès particuliers",
       "sensitiveNotes": "Notes confidentielles",
       "absenceAlerts": "Alertes d’absence",
-      "followUp": "Fidèles à suivre",
+      "followUp": "Suivi pastoral",
       "statuts": "Statuts et parcours",
       "messages": "Messages et annonces",
       "direct": "Lancer le direct",
       "dons": "Dons",
       "exports": "Exports",
       "aFaireCompteur": "{count, plural, one {# action à faire cette semaine} other {# actions à faire cette semaine}}",
+      "aFaireCloche": "À faire cette semaine : {count, plural, =0 {rien} one {# action} other {# actions}}",
       "import": "Importer des membres",
       "avis": "Donner mon avis",
       "chargement": "Chargement…"
@@ -1131,7 +1132,9 @@
         "sexe": "Sexe",
         "appartenance": "Appartenance",
         "tribu": "Tribu",
-        "departements": "Départements"
+        "departements": "Départements",
+        "presence": "Dernière présence",
+        "suivi": "Suivi"
       },
       "sexesCourts": {
         "male": "H",
@@ -1624,7 +1627,7 @@
       "limit": "Les 100 dernières notifications sont affichées. Lire une notification ne clôture pas le suivi."
     },
     "followUp": {
-      "title": "Fidèles à suivre",
+      "title": "Suivi pastoral",
       "help": "Les personnes de votre périmètre à appeler après une absence, ou à accueillir dans leurs premières semaines. Un appel ou une visite notés sur la fiche changent leur état ici.",
       "confidential": "Confidentiel",
       "filterLabel": "État",
@@ -1860,6 +1863,8 @@
       },
       "registre": {
         "titre": "Registre et totaux",
+        "indicateurs": "Totaux de la période",
+        "totalPeriode": "Total de la période",
         "du": "Du",
         "au": "Au",
         "afficher": "Afficher",

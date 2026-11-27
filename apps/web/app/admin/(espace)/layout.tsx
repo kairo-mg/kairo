@@ -13,6 +13,7 @@ import { Icon } from "@kairo/ui/components/icon";
 import { RailPinButton } from "@kairo/ui/components/rail-pin-button";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { RAIL_COOKIE, RAIL_COOKIE_PATH, adminMenu, initials } from "../../../lib/admin/menu";
@@ -85,7 +86,28 @@ export default async function EspaceAdministrationLayout({ children }: { childre
           }
           organization={community.name}
           context={<SelecteurEglise eglises={contexte.churches} active={eglise} />}
-          actions={<AdminAvatar initials={initials(personne.firstName, personne.lastName)} />}
+          actions={
+            <>
+              {/* Lot D3 · La cloche de la planche (« ka-bell ») : vers « À faire cette semaine », avec un point s'il
+                  reste des actions. Seulement pour qui a ce compteur (pasteur, super admin, module Présences). */}
+              {aFaire !== null && (
+                <Link
+                  href="/admin"
+                  aria-label={t("aFaireCloche", { count: aFaireTotal })}
+                  className="relative flex size-button items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <Icon name="bell" className="size-4.5" />
+                  {aFaireTotal > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-2.5 right-2.5 size-2 rounded-full bg-destructive ring-2 ring-background"
+                    />
+                  )}
+                </Link>
+              )}
+              <AdminAvatar initials={initials(personne.firstName, personne.lastName)} />
+            </>
+          }
         />
       }
       rail={

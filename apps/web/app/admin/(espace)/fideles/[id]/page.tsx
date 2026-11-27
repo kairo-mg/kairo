@@ -169,11 +169,27 @@ export default async function FichePage({ params }: Props) {
         <Icon name="chevron-left" className="size-4" />
         {t("retour")}
       </Link>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-display font-semibold text-foreground">{nom}</h1>
-        <p className="text-small text-muted-foreground">
-          {[nomTribu, ...nomsDepartements].filter(Boolean).join(" · ") || t("aucun")}
-        </p>
+      {/* Lot D3 · Planche « fiche-admin » : le nom et son sous-titre à gauche, l'action principale à droite. Officialiser
+          mène au parcours, où la base revérifie les étapes et le rôle de pasteur principal. */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-display font-semibold text-foreground">{nom}</h1>
+          <p className="text-small text-muted-foreground">
+            {[nomTribu, ...nomsDepartements].filter(Boolean).join(" · ") || t("aucun")}
+          </p>
+        </div>
+        {!archivee &&
+          appartenance.status === "assembly" &&
+          autorite.isPrincipalPastor &&
+          !etapesExigeesManquantes && (
+            <a
+              href="#fiche-parcours"
+              className="inline-flex min-h-button items-center gap-2 rounded-button bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <Icon name="check" className="size-4" />
+              {tp("officialiser")}
+            </a>
+          )}
       </div>
 
       {archivee ? (

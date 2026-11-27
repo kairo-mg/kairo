@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getActiveChurchAuthority } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
+import { PASTILLE_STATUT } from "../../../../lib/admin/pastilles";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../formulaire-admin";
 import { enregistrerEtapes } from "./actions";
@@ -108,7 +109,14 @@ export default async function StatutsPage() {
             <tbody>
               {STATUTS.map((statut) => (
                 <tr key={statut} className="border-b border-border last:border-b-0">
-                  <td className="py-3 pr-3 font-semibold text-foreground">{tStatuts(statut)}</td>
+                  <td className="py-3 pr-3">
+                    {/* Lot D3 · Le statut en pastille, comme dans la liste des fidèles (planche « statuts ») */}
+                    <span
+                      className={`rounded-chip px-2 py-0.5 text-meta font-semibold whitespace-nowrap ${PASTILLE_STATUT[statut] ?? ""}`}
+                    >
+                      {tStatuts(statut)}
+                    </span>
+                  </td>
                   <td className="py-3 pr-3 text-muted-foreground">{t(`lignes.${statut}.qui`)}</td>
                   <td className="py-3 pr-3 text-muted-foreground">
                     {t(`lignes.${statut}.entree`)}
