@@ -291,6 +291,10 @@
     },
     "eglise": {
       "titreOnglet": "Mon église · {eglise}",
+      "maTribu": "Ma tribu",
+      "responsable": "Responsable : {nom}",
+      "responsableCourt": "Resp. : {nom}",
+      "membres": "{count, plural, one {# membre} other {# membres}}",
       "titre": "Mon église"
     },
     "moi": {

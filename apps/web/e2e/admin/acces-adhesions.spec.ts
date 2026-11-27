@@ -43,6 +43,16 @@ test("adhésion : le fidèle demande « Chantres », le responsable accepte, le 
   await connecterFidele(fidele, "fidele@test.local");
   // V06-01 : les départements sont dans « Mon église »
   await fidele.goto("http://vdh.localhost:3000/eglise", { waitUntil: "domcontentloaded" });
+  // Lot D2b · La carte « Ma tribu » : le responsable en « Prénom N. » et un nombre, jamais une liste
+  const tribu = fidele.getByRole("region", { name: "Ma tribu" });
+  await expect(tribu).toContainText("Tribu 1");
+  await expect(tribu).toContainText("Responsable : Tribu T. · 2 membres");
+  await expect(
+    fidele
+      .getByRole("region", { name: "Départements" })
+      .getByRole("listitem")
+      .filter({ hasText: "Chantres (fictif)" }),
+  ).toContainText("Resp. : Département T. · 0 membre");
   const chantres = fidele
     .getByRole("region", { name: "Départements" })
     .getByRole("listitem")
