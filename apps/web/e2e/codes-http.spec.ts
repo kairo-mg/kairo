@@ -58,3 +58,15 @@ test("fiche sans église : l'agenda répond un vrai 404 ; l'accueil et « Moi »
   }
   await expect(page.getByText("Sans Église")).toBeVisible();
 });
+
+// Lot P5 · La santé de l'application : 200 et { etat: ok } sur l'adresse de la communauté ET sur une adresse inconnue
+// (un service de surveillance l'appelle à l'adresse de Vercel) ; jamais en cache ; aucune donnée
+test("santé : 200 sur toute adresse, sans donnée ni cache", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "une fois suffit");
+  for (const hote of ["vdh.localhost:3000", "inconnu.localhost:3000"]) {
+    const reponse = await page.goto(`http://${hote}/api/sante`);
+    expect(reponse?.status(), hote).toBe(200);
+    expect(await reponse?.json(), hote).toEqual({ etat: "ok" });
+    expect(reponse?.headers()["cache-control"], hote).toBe("no-store");
+  }
+});
