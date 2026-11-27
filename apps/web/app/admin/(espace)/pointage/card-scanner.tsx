@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@kairo/ui/components/button";
 import { cardCheckinSchema } from "@kairo/core";
@@ -15,6 +15,13 @@ export function CardScanner({ serviceId }: { serviceId: string }) {
   const [token, setToken] = useState("");
   const [error, setError] = useState(false);
   const generation = useRef(0);
+  // Vrai une fois React chargé : avant, « Activer la caméra » n'aurait aucun effet (vu en e2e sous charge,
+  // pointage.spec.ts) ; le bouton reste donc désactivé jusque-là, et ne trompe personne.
+  const pret = useSyncExternalStore(
+    sansAbonnement,
+    () => true,
+    () => false,
+  );
   const [scanId, setScanId] = useState(0);
   useEffect(() => {
     const counter = generation;
@@ -88,7 +95,7 @@ export function CardScanner({ serviceId }: { serviceId: string }) {
           className="aspect-video w-full rounded-card bg-foreground object-cover"
         />
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={start} disabled={active}>
+          <Button type="button" onClick={start} disabled={!pret || active}>
             {t("startCamera")}
           </Button>
           {active && (
@@ -137,4 +144,9 @@ function CardConfirmation({ serviceId, token }: { serviceId: string; token: stri
       )}
     </form>
   );
+}
+
+// Aucun abonnement : la valeur ne change qu'une fois, au passage du serveur au navigateur
+function sansAbonnement() {
+  return () => {};
 }
