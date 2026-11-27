@@ -170,6 +170,10 @@ export function OfflineCheckin({ scope, sessionId, serviceId }: Props) {
     const timer = window.setInterval(() => {
       if (!document.hidden) void update();
     }, 5000);
+    // Déjà hors ligne à l'ouverture (ou avant que la page soit interactive : l'événement « offline » est alors passé
+    // sans personne pour l'entendre) : le panneau s'ouvre comme si la coupure venait d'arriver. Ouvert dans la page :
+    // l'événement « toggle » met l'état à jour, et la lecture qui suit affiche « Hors ligne ».
+    if (!navigator.onLine && root.current) root.current.open = true;
     void update();
     return () => {
       active = false;

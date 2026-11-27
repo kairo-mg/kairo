@@ -33,8 +33,9 @@ export async function ContenuPointage({
   access: AccesAdmin;
   community: Community | null;
 }) {
-  const [t, { data: services }] = await Promise.all([
+  const [t, tb, { data: services }] = await Promise.all([
     getTranslations("admin.checkin"),
+    getTranslations("admin.borne"),
     db.rpc("attendance_services", { p_church: church.id }),
   ]);
   const service =
@@ -74,16 +75,28 @@ export async function ContenuPointage({
               {t("showQr")}
             </Link>
           )}
+          {/* Lot D4 · La borne d'accueil en plein écran, pour la tablette de l'entrée */}
+          {service && (
+            <Link
+              prefetch={false}
+              href={`/admin/pointage/borne?culte=${service.id}`}
+              className="ml-4 inline-flex min-h-button items-center text-small text-primary underline"
+            >
+              {tb("ouvrir")}
+            </Link>
+          )}
         </div>
         {service && <LiveAttendance key={service.id} serviceId={service.id} initial={summary} />}
       </header>
-      <form className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-2 text-small font-semibold">
+      {/* Une largeur qui ne dépend pas des titres des cultes : sur téléphone, les champs s'empilent sur toute la largeur
+          (un champ de recherche écrasé à quelques lettres n'est pas utilisable) ; plus large, la liste a une largeur fixe */}
+      <form className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <label className="flex min-w-0 flex-col gap-2 text-small font-semibold sm:w-72 sm:shrink-0">
           {t("service")}
           <select
             name="culte"
             defaultValue={service?.id ?? ""}
-            className="h-button rounded-field border border-input bg-background px-3 text-item"
+            className="h-button w-full min-w-0 rounded-field border border-input bg-background px-3 text-item"
           >
             <option value="">{t("chooseService")}</option>
             {(services ?? []).map((item) => (
@@ -93,11 +106,13 @@ export async function ContenuPointage({
             ))}
           </select>
         </label>
-        <label className="flex flex-1 flex-col gap-2 text-small font-semibold">
+        <label className="flex min-w-0 flex-col gap-2 text-small font-semibold sm:flex-1">
           {t("search")}
           <Input name="q" defaultValue={query} maxLength={100} />
         </label>
-        <Button type="submit">{t("searchButton")}</Button>
+        <Button type="submit" className="self-start sm:self-auto">
+          {t("searchButton")}
+        </Button>
       </form>
       {!service ? (
         <p className="text-item text-muted-foreground">{t("noService")}</p>
