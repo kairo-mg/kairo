@@ -1490,6 +1490,27 @@
       "error": "La correction n’a pas pu être enregistrée. Vérifiez vos droits et réessayez.",
       "unavailable": "Les présences en direct sont momentanément indisponibles. Réessayez dans quelques instants."
     },
+    "borne": {
+      "titreOnglet": "Borne d'accueil",
+      "titre": "Pointage · {culte}",
+      "presents": "Présents",
+      "qr": "Afficher le QR d'entrée",
+      "quitter": "Quitter la borne",
+      "rechercher": "Rechercher un nom",
+      "nouveau": "Nouveau venu",
+      "aucun": "Aucun nom ne correspond.",
+      "aucunCulte": "Aucun culte à pointer pour le moment.",
+      "pointer": "Pointer {nom}",
+      "present": "{nom} : présent",
+      "pointe": "{nom} est pointé.",
+      "aide": "Touchez une carte pour pointer une présence. Pour retirer une présence, passez par « Corriger une présence » dans le pointage.",
+      "ouvrir": "Ouvrir la borne d'accueil (plein écran)",
+      "erreurs": {
+        "refused": "Le pointage de {nom} a été refusé.",
+        "unavailable": "Pas de connexion : réessayez dans un instant, ou utilisez le pointage hors ligne.",
+        "needsReason": "Ce culte n'est plus ouvert au pointage : passez par « Corriger une présence »."
+      }
+    },
     "offlineCheckin": {
       "title": "Pointage hors ligne",
       "onlineStatus": "En ligne · {count, plural, =0 {# pointages en attente} one {# pointage en attente} other {# pointages en attente}}",

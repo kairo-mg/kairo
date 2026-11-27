@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const serviceIdSchema = z.uuid();
+// Lot D4 · Un toucher sur une carte de la borne d'accueil : le culte et la personne pointée
+export const pointageBorneSchema = z.object({ serviceId: z.uuid(), personId: z.uuid() });
 const optionalId = z.preprocess(
   (value) => (value === "" || value == null ? undefined : value),
   z.uuid().optional(),
