@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toSessionUser } from "./session";
+import { adresseAConfirmer, toSessionUser } from "./session";
 
 const CLAIMS = {
   sub: "ab000000-0000-4000-8000-000000000001",
@@ -34,5 +34,22 @@ describe("toSessionUser", () => {
     ["sans session", { ...CLAIMS, session_id: undefined }],
   ])("refuse %s", (_cas, claims) => {
     expect(toSessionUser(claims)).toBeNull();
+  });
+});
+
+// Lot E2 · La marque « adresse à confirmer » (connexion directe après l'inscription)
+describe("adresseAConfirmer", () => {
+  it("vrai seulement si app_metadata.adresse_a_confirmer vaut exactement true", () => {
+    expect(adresseAConfirmer({ app_metadata: { adresse_a_confirmer: true } })).toBe(true);
+    for (const claims of [
+      { app_metadata: { adresse_a_confirmer: false } },
+      { app_metadata: { adresse_a_confirmer: "true" } },
+      { app_metadata: {} },
+      { user_metadata: { adresse_a_confirmer: true } },
+      null,
+      undefined,
+    ]) {
+      expect(adresseAConfirmer(claims)).toBe(false);
+    }
   });
 });

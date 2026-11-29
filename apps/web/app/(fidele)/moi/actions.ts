@@ -8,6 +8,7 @@ import {
   retirerEnregistreSchema,
 } from "@kairo/core";
 import { erreurDeLaBase, type EtatAction } from "../../../lib/admin/etat-action";
+import { getAdresseAConfirmer } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
 import { journaliserErreur } from "../../../lib/journal";
 import { getServerSupabase } from "../../../lib/supabase/server";
@@ -25,6 +26,10 @@ export async function changerCourriels(
   if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
   const supabase = await getServerSupabase();
   if (supabase === null) return { etat: "erreur", erreur: "technique" };
+  // Lot E2 · Pas d'annonces par courriel vers une adresse pas encore confirmée (connexion directe après l'inscription) :
+  // quelqu'un qui aurait saisi l'adresse d'un autre ne peut pas l'inscrire à des envois. Se désabonner reste possible.
+  if (saisie.data.consent && (await getAdresseAConfirmer()))
+    return { etat: "erreur", erreur: "refus" };
   const { error } = await supabase.rpc("set_my_email_announcements", {
     p_church: saisie.data.churchId,
     p_consent: saisie.data.consent,

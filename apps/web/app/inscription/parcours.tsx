@@ -90,6 +90,12 @@ export function Parcours({
       });
   }, [serviceEntry]);
 
+  // Lot E2 · Connexion directe : la session est ouverte, le navigateur charge l'espace du fidèle (pas de redirect()
+  // dans l'action : la page suivante doit être chargée avec l'adresse de la communauté, comme après un code)
+  useEffect(() => {
+    if (etat.etat === "connecte") window.location.replace("/");
+  }, [etat.etat]);
+
   // Le titre de l'étape reçoit le focus quand l'étape change (lecteurs d'écran)
   useEffect(() => {
     titre.current?.focus();
@@ -129,6 +135,24 @@ export function Parcours({
         <h1 className="text-display font-bold">{t("validation.title")}</h1>
         <p className="text-item text-muted-foreground">{t("validation.text")}</p>
         <InstallPrompt />
+      </div>
+    );
+
+  if (etat.etat === "connecte")
+    return (
+      <div role="status" className="flex flex-col gap-4 pt-16">
+        <h1 className="text-display font-extrabold text-foreground">
+          {t("fin.titreConnecte", { prenom: saisie.prenom.trim() })}
+        </h1>
+        <p className="text-item leading-normal text-muted-foreground">
+          {t("fin.texteConnecte", { eglise })}
+        </p>
+        <Link
+          href="/"
+          className="text-item font-semibold text-primary underline underline-offset-4"
+        >
+          {t("fin.continuer")}
+        </Link>
       </div>
     );
 

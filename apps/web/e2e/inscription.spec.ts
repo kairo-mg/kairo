@@ -125,50 +125,46 @@ test.describe("jusqu'à la connexion", () => {
   test.skip(({ isMobile }) => isMobile, "un seul navigateur pour un parcours qui écrit");
   test.describe.configure({ mode: "serial" });
 
-  test("une nouvelle personne : fiche créée, code reçu, connectée", async ({ page }) => {
+  // Lot E2 · Connexion directe : une adresse NOUVELLE arrive tout de suite dans son espace, puis confirme son adresse
+  test("une nouvelle personne : fiche créée, connectée tout de suite, puis adresse confirmée", async ({
+    page,
+  }) => {
     const adresse = `nouveau-${Date.now()}@test.local`;
     await scanner(page);
     await page.getByRole("link", { name: "Non, créer ma fiche" }).click();
     await remplirLaFiche(page, adresse);
-    const depuis = Date.now();
     await page
       .getByLabel("J'accepte que Vases d'honneur conserve ma fiche", { exact: false })
       .check();
     await page.getByRole("button", { name: "Créer ma fiche" }).click();
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Vérifiez vos courriels" }),
-    ).toBeVisible();
-    // Le navigateur reste maître de l'installation : l'événement propose le bouton natif.
-    await page.evaluate(() => {
-      const event = new Event("beforeinstallprompt");
-      Object.assign(event, {
-        prompt: async () => {
-          document.documentElement.dataset.installPrompt = "called";
-        },
-        userChoice: Promise.resolve({ outcome: "dismissed" }),
-      });
-      window.dispatchEvent(event);
-    });
-    await page.getByRole("button", { name: "Ajouter à l’écran d’accueil", exact: true }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-install-prompt", "called");
-    await page.getByRole("button", { name: "Comment ajouter cette page ?" }).click();
-    await expect(page.getByText("Sur iPhone :", { exact: false })).toBeVisible();
-    await expect(
-      page.getByRole("region", { name: "Retrouver votre église facilement" }),
-    ).toHaveScreenshot("install-prompt.png");
-    await page.getByRole("button", { name: "Plus tard" }).click();
-    const courriel = await dernierCourriel(adresse, depuis);
-    expect(courriel, "le code de connexion arrive dans Mailpit").not.toBeNull();
-    await page.getByLabel("Code de connexion").fill(courriel!.code);
-    await page.getByRole("button", { name: "Me connecter" }).click();
+    // Aucun code à saisir : l'accueil de SON espace
     await expect(page).toHaveURL("http://vdh.localhost:3000/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Test");
-
     // Un scan, une inscription : le cookie d'entrée n'ouvre plus l'inscription
     expect((await page.context().cookies()).find((c) => c.name === "kairo-entree")?.value).toBe(
       "utilisee",
     );
+
+    // Le bandeau discret : confirmer l'adresse par un code envoyé à l'adresse du compte
+    const bandeau = page.getByRole("region", { name: "Confirmez votre adresse courriel" });
+    await expect(bandeau).toBeVisible();
+    // L'intervalle entre deux envois (config.toml, max_frequency = 1 s) : la connexion directe compte pour un
+    await page.waitForTimeout(1_100);
+    const depuis = Date.now();
+    await bandeau.getByRole("button", { name: "Recevoir un code" }).click();
+    await expect(bandeau.getByRole("status")).toContainText("Un code vient de vous être envoyé");
+    const courriel = await dernierCourriel(adresse, depuis);
+    expect(courriel, "le code de confirmation arrive dans Mailpit").not.toBeNull();
+    await bandeau.getByLabel("Code reçu par courriel").fill(courriel!.code);
+    await bandeau.getByRole("button", { name: "Confirmer" }).click();
+    await expect(page.getByText("Merci, votre adresse est confirmée.")).toBeVisible();
+    // Confirmée pour de bon : le bandeau ne revient pas
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Test");
+    await expect(
+      page.getByRole("region", { name: "Confirmez votre adresse courriel" }),
+    ).toHaveCount(0);
   });
 
   test("V03-05 : un parent (téléphone seulement) et son enfant", async ({ page }) => {
@@ -202,5 +198,24 @@ test.describe("jusqu'à la connexion", () => {
       page.getByRole("heading", { level: 1, name: "Vérifiez vos courriels" }),
     ).toBeVisible();
     expect(await dernierCourriel("fidele@test.local", depuis)).not.toBeNull();
+    // Le navigateur reste maître de l'installation : l'événement propose le bouton natif (déplacé ici depuis le
+    // parcours d'une adresse nouvelle, qui arrive maintenant directement dans son espace, lot E2)
+    await page.evaluate(() => {
+      const event = new Event("beforeinstallprompt");
+      Object.assign(event, {
+        prompt: async () => {
+          document.documentElement.dataset.installPrompt = "called";
+        },
+        userChoice: Promise.resolve({ outcome: "dismissed" }),
+      });
+      window.dispatchEvent(event);
+    });
+    await page.getByRole("button", { name: "Ajouter à l’écran d’accueil", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-install-prompt", "called");
+    await page.getByRole("button", { name: "Comment ajouter cette page ?" }).click();
+    await expect(page.getByText("Sur iPhone :", { exact: false })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Retrouver votre église facilement" }),
+    ).toHaveScreenshot("install-prompt.png");
   });
 });

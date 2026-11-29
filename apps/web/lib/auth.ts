@@ -2,6 +2,7 @@ import {
   activeChurchChoiceSchema,
   chooseActiveChurch,
   contexteAdminSchema,
+  adresseAConfirmer,
   toSessionUser,
   type AppRole,
   type SessionUser,
@@ -32,6 +33,20 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     return toSessionUser(data.claims);
   } catch {
     return null;
+  }
+});
+
+// Lot E2 · L'adresse du compte connecté attend-elle encore sa confirmation (connexion directe après l'inscription) ?
+// Lu dans le jeton déjà vérifié (getClaims, sans appel à la base). Une erreur de lecture donne « non » : sans jeton
+// lisible, la personne n'est de toute façon pas connectée, et la base refuse le reste.
+export const getAdresseAConfirmer = cache(async (): Promise<boolean> => {
+  const supabase = await getServerSupabase();
+  if (supabase === null) return false;
+  try {
+    const { data } = await supabase.auth.getClaims();
+    return adresseAConfirmer(data?.claims);
+  } catch {
+    return false;
   }
 });
 
