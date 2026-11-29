@@ -166,3 +166,34 @@ export const verifyRegistrationCookie = (
   value: string | null | undefined,
   now: number,
 ) => verifyScopeCookie(secret, value, now, "inscription");
+
+// Lot E1 · Le scanner de l'écran « Présence » (dans l'application) lit le QR de l'entrée. On ne suit QUE l'adresse de
+// cette même application, vers une entrée d'église (/c/<église>?t=<jeton>[&service=<culte>]) : un faux QR collé sur
+// l'affiche ne peut ni emmener ailleurs, ni glisser d'autres paramètres. Le jeton est vérifié ensuite par le serveur.
+// Rend le chemin à ouvrir (relatif), ou null.
+export function adresseEntreeScannee(texte: string, origine: string): string | null {
+  let lue: URL;
+  let attendue: URL;
+  try {
+    lue = new URL(texte.trim());
+    attendue = new URL(origine);
+  } catch {
+    return null;
+  }
+  if (lue.origin !== attendue.origin || lue.username || lue.password || lue.hash) return null;
+  if (!/^\/c\/[a-z0-9-]{1,80}$/.test(lue.pathname)) return null;
+  const cles = [...lue.searchParams.keys()];
+  if (cles.some((cle) => cle !== "t" && cle !== "service")) return null;
+  if (lue.searchParams.getAll("t").length !== 1 || lue.searchParams.getAll("service").length > 1)
+    return null;
+  const jeton = lue.searchParams.get("t") ?? "";
+  if (!/^[A-Za-z0-9_-]{1,200}$/.test(jeton)) return null;
+  const service = lue.searchParams.get("service");
+  if (
+    service !== null &&
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(service)
+  )
+    return null;
+  const suite = new URLSearchParams({ t: jeton, ...(service ? { service } : {}) });
+  return `${lue.pathname}?${suite.toString()}`;
+}

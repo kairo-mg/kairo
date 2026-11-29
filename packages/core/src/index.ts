@@ -158,6 +158,7 @@ export {
 } from "./attendance";
 
 export {
+  adresseEntreeScannee,
   signRegistrationCookie,
   verifyRegistrationCookie,
   REGISTRATION_COOKIE_SECONDS,
