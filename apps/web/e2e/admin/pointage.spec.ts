@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import { qrToken, qrWindow } from "../../../../packages/core/src/qr";
 import { expect, test } from "../fixtures";
-import { dernierCourriel } from "../mailpit";
 import { seConnecterAdmin } from "./aides";
 const SECRET = "kairo-local-qr-secret-de-test-0123456789";
 const SCOPE = { community: "0a000000-0000-4000-8000-000000000001", slug: "saint-hyacinthe" };
@@ -98,13 +97,8 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await parent
       .getByLabel("J'accepte que Vases d'honneur conserve ma fiche", { exact: false })
       .check();
-    const since = Date.now();
     await parent.getByRole("button", { name: "Créer ma fiche", exact: true }).click();
-    await expect(parent.getByLabel("Code de connexion")).toBeVisible();
-    const mail = await dernierCourriel(email, since);
-    expect(mail).not.toBeNull();
-    await parent.getByLabel("Code de connexion").fill(mail!.code);
-    await parent.getByRole("button", { name: "Me connecter", exact: true }).click();
+    // Lot E2 · Une adresse nouvelle arrive directement dans son espace, sans code à saisir
     await expect(parent).toHaveURL(`${BASE}/`);
     const scan = () => qrToken(SECRET, { ...SCOPE, service }, qrWindow(Date.now()));
     await parent.goto(`${BASE}/c/saint-hyacinthe?service=${service}&t=${await scan()}`, {
