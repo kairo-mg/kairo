@@ -1316,6 +1316,7 @@
         "lie": "Ce courriel sert à la connexion de la personne : elle seule peut le changer."
       },
       "foyerGestion": {
+        "gerer": "Gérer le foyer",
         "creer": "Créer son foyer",
         "creerAide": "{nom} en sera le responsable ; vous pourrez ensuite y ajouter ses enfants.",
         "cree": "Foyer créé.",

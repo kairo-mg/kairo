@@ -37,7 +37,7 @@ const lire = cache(async (eglise: string, membershipId: string): Promise<Personn
 });
 
 const CHAMP =
-  "h-button rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:bg-muted disabled:text-muted-foreground";
+  "h-button w-full min-w-0 rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:bg-muted disabled:text-muted-foreground";
 const ETIQUETTE = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
 
 async function messagesCommuns() {
@@ -246,118 +246,125 @@ export async function GererFoyer({
   }
 
   const enfants = sonFoyer.members.filter((m) => m.relation === "child");
+  // Replié par défaut : la carte « Foyer » garde sa hauteur dans la grille de la fiche
   return (
-    <div className="flex flex-col gap-4 border-t border-border pt-3">
-      {enfants.length > 0 && (
-        <FormulaireAdmin
-          key="retirer"
-          action={retirerDuFoyer}
-          bouton={t("retirer")}
-          variant="outline"
-          enLigne
-          messages={{
-            ...communs,
-            succes: t("retire"),
-            formulaire: communs.technique,
-            deja: communs.technique,
-            lie: t("responsableReste"),
-          }}
-        >
-          <input type="hidden" name="membershipId" value={membershipId} />
-          <label className={`${ETIQUETTE} min-w-0 flex-1`}>
-            {t("retirerTitre")}
-            <select id="foyer-retrait" name="ligne" required defaultValue="" className={CHAMP}>
-              <option value="" disabled>
-                {t("choisirEnfant")}
-              </option>
-              {enfants.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.first_name} {m.last_name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </FormulaireAdmin>
-      )}
-
-      <FormulaireAdmin
-        key="ajouter"
-        action={ajouterEnfantAuFoyer}
-        bouton={t("ajouterBouton")}
-        messages={{
-          ...communs,
-          succes: t("ajoute"),
-          formulaire: t("erreurAjout"),
-          deja: t("dejaDansFoyer"),
-          lie: communs.technique,
-        }}
-      >
-        <input type="hidden" name="membershipId" value={membershipId} />
-        <h3 className="text-item font-bold text-foreground">{t("ajouter")}</h3>
-        {donnees.candidates.length === 0 ? (
-          <p className="text-small text-muted-foreground">{t("aucunCandidat")}</p>
-        ) : (
-          <label className={ETIQUETTE}>
-            {t("enfant")}
-            <select id="foyer-enfant" name="enfant" required defaultValue="" className={CHAMP}>
-              <option value="" disabled>
-                {t("choisir")}
-              </option>
-              {donnees.candidates.map((c) => (
-                <option key={c.membership_id} value={c.membership_id}>
-                  {c.last_name} {c.first_name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="flex items-start gap-3 text-small text-foreground">
-          <input
-            type="checkbox"
-            name="accord"
-            value="oui"
-            required
-            className="mt-0.5 size-5 shrink-0 accent-primary"
-          />
-          {t("accord")}
-        </label>
-      </FormulaireAdmin>
-
-      <details className="rounded-card border border-border">
-        <summary className="flex min-h-button cursor-pointer items-center gap-2 px-4 text-small font-semibold text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-          <Icon name="archive" className="size-4" />
-          {t("dissoudre")}
-        </summary>
-        <div className="flex flex-col gap-3 border-t border-border p-4">
-          <p className="text-small text-muted-foreground">{t("dissoudreAide")}</p>
+    <details className="group border-t border-border pt-1">
+      <summary className="flex min-h-button cursor-pointer items-center gap-2 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+        <Icon name="users" className="size-4" />
+        {t("gerer")}
+      </summary>
+      <div className="flex min-w-0 flex-col gap-4 pt-3">
+        {enfants.length > 0 && (
           <FormulaireAdmin
-            key="dissoudre"
-            action={dissoudreFoyer}
-            bouton={t("dissoudre")}
-            variant="destructive"
-            reinitialiser={false}
+            key="retirer"
+            action={retirerDuFoyer}
+            bouton={t("retirer")}
+            variant="outline"
+            enLigne
             messages={{
               ...communs,
-              succes: t("dissous"),
+              succes: t("retire"),
               formulaire: communs.technique,
               deja: communs.technique,
-              lie: communs.technique,
+              lie: t("responsableReste"),
             }}
           >
             <input type="hidden" name="membershipId" value={membershipId} />
-            <label className="flex items-start gap-3 text-small text-foreground">
-              <input
-                type="checkbox"
-                name="confirmation"
-                value="oui"
-                required
-                className="mt-0.5 size-5 shrink-0 accent-primary"
-              />
-              {t("dissoudreConfirmer")}
+            <label className={`${ETIQUETTE} min-w-0 flex-1`}>
+              {t("retirerTitre")}
+              <select id="foyer-retrait" name="ligne" required defaultValue="" className={CHAMP}>
+                <option value="" disabled>
+                  {t("choisirEnfant")}
+                </option>
+                {enfants.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.first_name} {m.last_name}
+                  </option>
+                ))}
+              </select>
             </label>
           </FormulaireAdmin>
-        </div>
-      </details>
-    </div>
+        )}
+
+        <FormulaireAdmin
+          key="ajouter"
+          action={ajouterEnfantAuFoyer}
+          bouton={t("ajouterBouton")}
+          messages={{
+            ...communs,
+            succes: t("ajoute"),
+            formulaire: t("erreurAjout"),
+            deja: t("dejaDansFoyer"),
+            lie: communs.technique,
+          }}
+        >
+          <input type="hidden" name="membershipId" value={membershipId} />
+          <h3 className="text-item font-bold text-foreground">{t("ajouter")}</h3>
+          {donnees.candidates.length === 0 ? (
+            <p className="text-small text-muted-foreground">{t("aucunCandidat")}</p>
+          ) : (
+            <label className={ETIQUETTE}>
+              {t("enfant")}
+              <select id="foyer-enfant" name="enfant" required defaultValue="" className={CHAMP}>
+                <option value="" disabled>
+                  {t("choisir")}
+                </option>
+                {donnees.candidates.map((c) => (
+                  <option key={c.membership_id} value={c.membership_id}>
+                    {c.last_name} {c.first_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="flex items-start gap-3 text-small text-foreground">
+            <input
+              type="checkbox"
+              name="accord"
+              value="oui"
+              required
+              className="mt-0.5 size-5 shrink-0 accent-primary"
+            />
+            {t("accord")}
+          </label>
+        </FormulaireAdmin>
+
+        <details className="rounded-card border border-border">
+          <summary className="flex min-h-button cursor-pointer items-center gap-2 px-4 text-small font-semibold text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            <Icon name="archive" className="size-4" />
+            {t("dissoudre")}
+          </summary>
+          <div className="flex flex-col gap-3 border-t border-border p-4">
+            <p className="text-small text-muted-foreground">{t("dissoudreAide")}</p>
+            <FormulaireAdmin
+              key="dissoudre"
+              action={dissoudreFoyer}
+              bouton={t("dissoudre")}
+              variant="destructive"
+              reinitialiser={false}
+              messages={{
+                ...communs,
+                succes: t("dissous"),
+                formulaire: communs.technique,
+                deja: communs.technique,
+                lie: communs.technique,
+              }}
+            >
+              <input type="hidden" name="membershipId" value={membershipId} />
+              <label className="flex items-start gap-3 text-small text-foreground">
+                <input
+                  type="checkbox"
+                  name="confirmation"
+                  value="oui"
+                  required
+                  className="mt-0.5 size-5 shrink-0 accent-primary"
+                />
+                {t("dissoudreConfirmer")}
+              </label>
+            </FormulaireAdmin>
+          </div>
+        </details>
+      </div>
+    </details>
   );
 }

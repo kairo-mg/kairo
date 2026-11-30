@@ -76,6 +76,8 @@ test("pasteur : date de naissance, foyer créé, enfant ajouté puis retiré, fo
   const foyer = page.getByRole("region", { name: "Foyer", exact: true });
   // Après chaque action, l'écran change (le formulaire laisse place au suivant) : on vérifie le nouvel état
   await foyer.getByRole("button", { name: "Créer son foyer", exact: true }).click();
+  // La gestion du foyer est repliée : la carte garde sa hauteur dans la grille de la fiche
+  await foyer.locator("summary").filter({ hasText: "Gérer le foyer" }).click();
   await expect(foyer.getByRole("button", { name: "Ajouter au foyer", exact: true })).toBeVisible();
 
   await page.locator("#foyer-enfant").selectOption({ label: `Foyer ${suffixe} Enfant` });
