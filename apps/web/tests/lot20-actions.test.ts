@@ -63,6 +63,26 @@ describe("courriels d'annonces (V06-08)", () => {
       p_consent: true,
     });
   });
+  // Lot E2 · Une adresse pas encore confirmée (connexion directe après l'inscription) ne reçoit pas d'annonces
+  it("adresse pas encore confirmée : s'abonner est refusé, se désabonner reste possible", async () => {
+    const churchId = "0c000000-0000-4000-8000-000000000001";
+    getServerSupabase.mockResolvedValue({
+      rpc,
+      auth: {
+        getClaims: async () => ({
+          data: { claims: { app_metadata: { adresse_a_confirmer: true } } },
+        }),
+      },
+    });
+    expect(await changerCourriels(PRET, form({ churchId, consent: "oui" }))).toEqual({
+      etat: "erreur",
+      erreur: "refus",
+    });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(await changerCourriels(PRET, form({ churchId, consent: "non" }))).toEqual({
+      etat: "fait",
+    });
+  });
   it("sans courriel (23514) : « formulaire »", async () => {
     rpc.mockResolvedValue({ data: null, error: { code: "23514", message: "x" } });
     expect(

@@ -46,10 +46,10 @@ const EGLISE = "0c000000-0000-4000-8000-000000000001";
 const NOUVEAU = "ab0000ff-0000-4000-8000-000000000001";
 const SAISIE: EtatInscription = { etat: "saisie" };
 
-const session = { auth: { signInWithOtp: vi.fn() } };
+const session = { auth: { signInWithOtp: vi.fn(), verifyOtp: vi.fn() } };
 const admin = {
   rpc: vi.fn(),
-  auth: { admin: { createUser: vi.fn(), deleteUser: vi.fn() } },
+  auth: { admin: { createUser: vi.fn(), deleteUser: vi.fn(), generateLink: vi.fn() } },
 };
 const jar = { get: vi.fn(), set: vi.fn(), delete: vi.fn() };
 
@@ -100,11 +100,14 @@ beforeEach(() => {
   session.auth.signInWithOtp.mockResolvedValue({ error: null });
   admin.auth.admin.createUser.mockResolvedValue({ data: { user: { id: NOUVEAU } }, error: null });
   admin.auth.admin.deleteUser.mockResolvedValue({ error: null });
+  // Lot E2 · Par défaut, la connexion directe échoue (lien non préparé) : on revient au code par courriel
+  admin.auth.admin.generateLink.mockResolvedValue({ data: null, error: { code: "indisponible" } });
+  session.auth.verifyOtp.mockResolvedValue({ error: null });
   base();
 });
 
 describe("une nouvelle personne, avec un courriel", () => {
-  it("compte créé, fiche avec la version du consentement, code envoyé, cookie effacé", async () => {
+  it("compte créé, fiche avec la version du consentement ; connexion directe impossible : code envoyé, cookie effacé", async () => {
     expect(await inscrire(SAISIE, formulaire())).toEqual({
       etat: "courriel",
       email: "grace.k@exemple.test",
@@ -112,6 +115,7 @@ describe("une nouvelle personne, avec un courriel", () => {
     expect(admin.auth.admin.createUser).toHaveBeenCalledWith({
       email: "grace.k@exemple.test",
       email_confirm: true,
+      app_metadata: { adresse_a_confirmer: true },
     });
     expect(appels("church_id_by_slug")[0]?.[1]).toEqual({
       p_community: COMMUNAUTE.id,
@@ -140,6 +144,38 @@ describe("une nouvelle personne, avec un courriel", () => {
     );
   });
 
+  // Lot E2 · La connexion directe : SEULEMENT pour le compte qu'on vient de créer, sans aucun courriel envoyé
+  it("connexion directe : la session s'ouvre, aucun code n'est envoyé, l'entrée est consommée", async () => {
+    admin.auth.admin.generateLink.mockResolvedValue({
+      data: { properties: { hashed_token: "jeton-prepare" } },
+      error: null,
+    });
+    expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "connecte" });
+    expect(admin.auth.admin.generateLink).toHaveBeenCalledWith({
+      type: "magiclink",
+      email: "grace.k@exemple.test",
+    });
+    expect(session.auth.verifyOtp).toHaveBeenCalledWith({
+      token_hash: "jeton-prepare",
+      type: "email",
+    });
+    expect(session.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(jar.set).toHaveBeenCalledWith("kairo-entree", "utilisee", expect.anything());
+  });
+
+  it("connexion directe refusée par Supabase : on revient au code par courriel", async () => {
+    admin.auth.admin.generateLink.mockResolvedValue({
+      data: { properties: { hashed_token: "jeton-prepare" } },
+      error: null,
+    });
+    session.auth.verifyOtp.mockResolvedValue({ error: { code: "otp_expired" } });
+    expect(await inscrire(SAISIE, formulaire())).toEqual({
+      etat: "courriel",
+      email: "grace.k@exemple.test",
+    });
+    expect(session.auth.signInWithOtp).toHaveBeenCalled();
+  });
+
   it("« de passage » : visiteur", async () => {
     await inscrire(SAISIE, formulaire({ autreEglise: "passing" }));
     expect(appels("register_newcomer")[0]?.[1]).toMatchObject({ p_status: "visitor" });
@@ -154,6 +190,31 @@ describe("V03-03 : un courriel déjà connu ne révèle jamais son existence", (
     expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
     expect(appels("register_newcomer")).toHaveLength(0);
     expect(session.auth.signInWithOtp).toHaveBeenCalledOnce();
+  });
+
+  // Lot E2 · Sécurité : ouvrir la session d'une adresse déjà connue serait prendre le compte de quelqu'un d'autre
+  it("un compte existe : JAMAIS de connexion directe, même si le lien pouvait être préparé", async () => {
+    admin.auth.admin.generateLink.mockResolvedValue({
+      data: { properties: { hashed_token: "jeton-prepare" } },
+      error: null,
+    });
+    base({ auth_user_id_by_email: { data: "ab000000-0000-4000-8000-000000000001", error: null } });
+    expect(await inscrire(SAISIE, formulaire())).toEqual({
+      etat: "courriel",
+      email: "grace.k@exemple.test",
+    });
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
+    expect(session.auth.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("une fiche de cette communauté a ce courriel (sans compte) : JAMAIS de connexion directe", async () => {
+    admin.auth.admin.generateLink.mockResolvedValue({
+      data: { properties: { hashed_token: "jeton-prepare" } },
+      error: null,
+    });
+    base({ register_newcomer: { data: null, error: null } });
+    expect((await inscrire(SAISIE, formulaire())).etat).toBe("courriel");
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
   });
 
   it("une fiche de cette communauté a ce courriel (sans compte) : le compte créé est retiré, même réponse", async () => {

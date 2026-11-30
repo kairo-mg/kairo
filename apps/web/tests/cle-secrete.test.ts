@@ -7,6 +7,9 @@ import { describe, expect, it } from "vitest";
 const RACINE = join(import.meta.dirname, "..");
 // Chaque ajout doit être justifié dans le fichier concerné (règle 3)
 const AUTORISES = [
+  // Lot E2 : retirer la marque « adresse à confirmer » (app_metadata, que la personne ne peut pas écrire elle-même),
+  // une fois le code vérifié pour l'adresse du compte connecté
+  "app/(fidele)/confirmer-adresse-actions.ts",
   // V06-07 : la file des courriels d'un message (claim_message_emails, finish_message_emails : clé secrète seulement)
   "app/admin/(espace)/messages/actions.ts",
   "app/admin/invitation/actions.ts",

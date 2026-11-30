@@ -41,7 +41,7 @@ export {
   scrubText,
   scrubUrl,
 } from "./observability";
-export { sessionIdSchema, toSessionUser } from "./session";
+export { adresseAConfirmer, sessionIdSchema, toSessionUser } from "./session";
 export type { SessionUser } from "./session";
 export {
   APP_ROLES,
@@ -158,6 +158,7 @@ export {
 } from "./attendance";
 
 export {
+  adresseEntreeScannee,
   signRegistrationCookie,
   verifyRegistrationCookie,
   REGISTRATION_COOKIE_SECONDS,

@@ -29,3 +29,12 @@ export function toSessionUser(claims: unknown): SessionUser | null {
 
 // V02-16 · L'identifiant d'une session (un appareil), envoyé par le formulaire « Déconnecter » de « Mes appareils »
 export const sessionIdSchema = z.uuid();
+
+// Lot E2 · Après une inscription sur place avec connexion directe, l'adresse n'est pas encore confirmée : marque posée
+// par le serveur dans app_metadata (la personne ne peut pas l'écrire). Vrai seulement si la marque vaut exactement true.
+const marqueSchema = z.object({
+  app_metadata: z.object({ adresse_a_confirmer: z.literal(true) }),
+});
+export function adresseAConfirmer(claims: unknown): boolean {
+  return marqueSchema.safeParse(claims).success;
+}

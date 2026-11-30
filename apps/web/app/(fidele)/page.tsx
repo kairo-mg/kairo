@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getCurrentPerson, getSessionUser } from "../../lib/auth";
+import { getAdresseAConfirmer, getCurrentPerson, getSessionUser } from "../../lib/auth";
 import { getCurrentCommunity } from "../../lib/community";
 import { getServerSupabase } from "../../lib/supabase/server";
 import { ContenuAccueil, lireAccueil, type LectureAccueil } from "./contenu-accueil";
@@ -45,10 +45,18 @@ export default async function HomePage() {
     supabase ? supabase.rpc("my_session_is_active") : Promise.resolve({ data: null }),
   ]);
   if (person === null || session.data === false) redirect("/connexion");
+  // Lot E2 · Adresse pas encore confirmée (connexion directe après l'inscription) : le bandeau de confirmation.
+  // Lu dans le jeton déjà vérifié (getClaims, sans appel à la base).
+  const aConfirmer = await getAdresseAConfirmer();
 
   return (
     <Suspense fallback={<SqueletteAccueil libelle={t("chargement")} />}>
-      <ContenuAccueil community={community} lecture={lecture} prenomFiche={person.firstName} />
+      <ContenuAccueil
+        community={community}
+        lecture={lecture}
+        prenomFiche={person.firstName}
+        adresseAConfirmer={aConfirmer}
+      />
     </Suspense>
   );
 }

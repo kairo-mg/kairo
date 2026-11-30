@@ -7,12 +7,39 @@ import { seConnecterAdmin } from "./aides";
 const SECRET = "kairo-local-qr-secret-de-test-0123456789";
 const SCOPE = { community: "0a000000-0000-4000-8000-000000000001", slug: "saint-hyacinthe" };
 
-test("sans scan de culte : aucune confirmation accessible", async ({ page }) => {
+test("sans scan de culte : le scanner et « Ma carte », aucune confirmation accessible", async ({
+  page,
+}) => {
   await seConnecterAdmin(page, "media@test.local");
   await page.goto("http://vdh.localhost:3000/presence", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("status")).toContainText("Scannez le code affiché");
+  // Lot E1 · L'écran de la planche : deux onglets ; rien n'a expiré, puisque rien n'a été scanné
+  await expect(page.getByRole("tab", { name: "Scanner le code" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByText("Visez le code affiché à l’entrée")).toBeVisible();
+  await expect(page.getByText("Ce code a expiré", { exact: false })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Je suis présent", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  // La caméra refusée : un message utile, et la carte comme solution de repli
+  await page.evaluate(() =>
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      configurable: true,
+      value: async () => {
+        throw new DOMException("Refus fictif", "NotAllowedError");
+      },
+    }),
+  );
+  await page.getByRole("button", { name: "Ouvrir la caméra" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "La caméra n’est pas disponible",
+  );
+
+  // « Ma carte » : le QR personnel de la carte de l'application
+  await page.getByRole("tab", { name: "Ma carte" }).click();
+  await page.getByRole("button", { name: "Afficher ma carte" }).click();
+  await expect(page.getByRole("img", { name: "Code QR de votre carte de présence" })).toBeVisible();
 });
 
 test("confirmation, double scan et expiration pendant la saisie", async ({

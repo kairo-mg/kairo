@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  adresseEntreeScannee,
   ENTRY_COOKIE_SECONDS,
   QR_WINDOW_SECONDS,
   qrToken,
@@ -87,5 +88,42 @@ describe("cookie d'entrée", () => {
       await verifyEntryCookie("un-autre-secret-de-plus-de-32-caracteres!", cookie, MAINTENANT),
     ).toBeNull();
     expect(await verifyEntryCookie(SECRET, "n'importe quoi", MAINTENANT)).toBeNull();
+  });
+});
+
+// Lot E1 · Le scanner de l'écran « Présence » ne suit que l'entrée d'une église de CETTE application
+describe("adresseEntreeScannee", () => {
+  const ORIGINE = "https://vdh.exemple.test";
+  const CULTE = "ed000000-0000-4000-8000-000000000003";
+
+  it("accepte l'adresse de l'entrée affichée par l'église, et rend un chemin relatif", () => {
+    expect(adresseEntreeScannee(`${ORIGINE}/c/saint-hyacinthe?t=abc_DEF-123`, ORIGINE)).toBe(
+      "/c/saint-hyacinthe?t=abc_DEF-123",
+    );
+    expect(
+      adresseEntreeScannee(` ${ORIGINE}/c/saint-hyacinthe?t=abc&service=${CULTE} `, ORIGINE),
+    ).toBe(`/c/saint-hyacinthe?t=abc&service=${CULTE}`);
+  });
+
+  it("refuse un autre site, un autre chemin, des paramètres en trop ou mal formés", () => {
+    for (const texte of [
+      "https://autre.exemple.test/c/saint-hyacinthe?t=abc",
+      "http://vdh.exemple.test/c/saint-hyacinthe?t=abc",
+      `${ORIGINE}/admin?t=abc`,
+      `${ORIGINE}/c/saint-hyacinthe`,
+      `${ORIGINE}/c/saint-hyacinthe?t=`,
+      `${ORIGINE}/c/saint-hyacinthe?t=abc&redirect=https://autre.exemple.test`,
+      `${ORIGINE}/c/saint-hyacinthe?t=abc&t=def`,
+      `${ORIGINE}/c/saint-hyacinthe?t=abc&service=pas-un-uuid`,
+      `${ORIGINE}/c/saint-hyacinthe?t=a<b`,
+      `${ORIGINE}/c/../admin?t=abc`,
+      `https://user:pass@vdh.exemple.test/c/saint-hyacinthe?t=abc`,
+      `${ORIGINE}/c/saint-hyacinthe?t=abc#ailleurs`,
+      "javascript:alert(1)",
+      "texte quelconque",
+      "",
+    ]) {
+      expect(adresseEntreeScannee(texte, ORIGINE), texte).toBeNull();
+    }
   });
 });

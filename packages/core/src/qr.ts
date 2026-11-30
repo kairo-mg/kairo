@@ -166,3 +166,24 @@ export const verifyRegistrationCookie = (
   value: string | null | undefined,
   now: number,
 ) => verifyScopeCookie(secret, value, now, "inscription");
+
+// Lot E1 · Le scanner de l'écran « Présence » (dans l'application) lit le QR de l'entrée. On ne suit QUE l'adresse de
+// cette même application, vers une entrée d'église (/c/<église>?t=<jeton>[&service=<culte>]) : un faux QR collé sur
+// l'affiche ne peut ni emmener ailleurs, ni glisser d'autres paramètres. Le jeton est vérifié ensuite par le serveur.
+// Rend le chemin à ouvrir (relatif), ou null.
+export function adresseEntreeScannee(texte: string, origine: string): string | null {
+  // Un motif strict plutôt qu'un analyseur d'adresses : l'adresse lue doit être EXACTEMENT celle que l'application
+  // produit (admin/qr) : l'origine de l'église, /c/<église>?t=<jeton>, puis &service=<culte> en option. Tout le reste
+  // (autre site, autre schéma, identifiants, fragment, paramètres en plus ou répétés, « .. ») est refusé.
+  const lu = texte.trim();
+  const prefixe = `${origine}/c/`;
+  if (!lu.startsWith(prefixe)) return null;
+  const correspondance =
+    /^([a-z0-9-]{1,80})\?t=([A-Za-z0-9_-]{1,200})(?:&service=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))?$/i.exec(
+      lu.slice(prefixe.length),
+    );
+  if (correspondance === null) return null;
+  const [, eglise, jeton, service] = correspondance;
+  if (!/^[a-z0-9-]+$/.test(eglise!)) return null;
+  return `/c/${eglise}?t=${jeton}${service ? `&service=${service}` : ""}`;
+}

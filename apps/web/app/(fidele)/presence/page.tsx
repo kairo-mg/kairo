@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../lib/auth";
 import { getAttendanceScan } from "../../../lib/attendance-scan";
@@ -6,6 +7,10 @@ import { journaliserException } from "../../../lib/journal";
 import { AttendanceConfirmation } from "./confirmation";
 import { getPublicStorageUrl } from "@kairo/core";
 import { getCurrentCommunity } from "../../../lib/community";
+import { egliseDuFidele } from "../../../lib/fidele";
+import { COOKIE_ENTREE, ENTREE_UTILISEE } from "../../../lib/qr";
+import { getServerSupabase } from "../../../lib/supabase/server";
+import { OngletsPresence } from "./onglets-presence";
 
 export default async function PresencePage() {
   if (!(await getCurrentPerson())) redirect("/connexion?presence=oui");
@@ -19,6 +24,23 @@ export default async function PresencePage() {
   // La lecture dédiée ne renvoie que les noms : aucune date de naissance ne quitte le serveur.
   const childrenResult = scan ? await scan.admin.rpc("scanned_children", scan.params) : null;
   const children = childrenResult?.error ? null : (childrenResult?.data ?? []);
+  // Lot E1 · Sans scan valable : le scanner et « Ma carte » (planche « presence »). « Ce code a expiré » seulement si
+  // un code a vraiment été scanné (cookie d'entrée présent, pas encore utilisé) ; sinon, rien n'a expiré.
+  const entree = (await cookies()).get(COOKIE_ENTREE)?.value;
+  const codeExpire = !scan && entree !== undefined && entree !== ENTREE_UTILISEE;
+  // « Mes derniers cultes » : les 5 dernières semaines de la série (my_streak), sa propre église
+  const [supabase, format] = await Promise.all([getServerSupabase(), getFormatter()]);
+  const eglise = supabase && community ? await egliseDuFidele(supabase, community.id) : null;
+  const serie =
+    supabase && eglise ? (await supabase.rpc("my_streak", { p_church: eglise })).data?.[0] : null;
+  const semaines = (serie?.last_weeks ?? []).slice(-5);
+  const fins = (serie?.last_week_ends ?? []).slice(-5);
+  const jour = (date: string) =>
+    format.dateTime(new Date(`${date}T12:00:00Z`), {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    });
   return (
     <>
       <main className="mx-auto min-h-dvh w-full max-w-md px-5 pt-safe pb-tabbar">
@@ -64,9 +86,50 @@ export default async function PresencePage() {
               />
             </section>
           ) : (
-            <p role="status" className="text-item text-muted-foreground">
-              {t("expired")}
-            </p>
+            <>
+              {codeExpire && (
+                <p role="status" className="text-item text-muted-foreground">
+                  {t("expired")}
+                </p>
+              )}
+              <OngletsPresence />
+            </>
+          )}
+          {semaines.length > 0 && (
+            <section
+              aria-labelledby="derniers-cultes"
+              className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 id="derniers-cultes" className="text-item font-semibold text-foreground">
+                  {t("derniers")}
+                </h2>
+                <span className="text-small text-muted-foreground">
+                  {t("derniersCompte", {
+                    n: semaines.filter((s) => s === "present").length,
+                    total: semaines.length,
+                  })}
+                </span>
+              </div>
+              <ol className="flex justify-between">
+                {semaines.map((etat, i) => (
+                  <li key={fins[i] ?? i} className="flex flex-col items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className={`size-7 rounded-full ${etat === "present" ? "bg-primary" : "border-2 border-input"}`}
+                    />
+                    <span aria-hidden="true" className="text-meta text-muted-foreground">
+                      {fins[i] ? jour(fins[i]) : ""}
+                    </span>
+                    <span className="sr-only">
+                      {t(etat === "present" ? "semainePresente" : "semaineAbsente", {
+                        date: fins[i] ? jour(fins[i]) : "",
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
           )}
         </div>
       </main>

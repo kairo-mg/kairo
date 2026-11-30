@@ -46,7 +46,9 @@ export type EtatInscription =
   | { etat: "saisie"; erreur?: "formulaire" | "mineur" | "entree" | "technique" }
   | { etat: "courriel"; email: string; presence?: "possible" | "rescan" }
   | { etat: "sansCourriel"; presence?: "recorded" | "rescan" }
-  | { etat: "validation" };
+  | { etat: "validation" }
+  // Lot E2 · Une NOUVELLE adresse : la session est ouverte tout de suite, la personne arrive dans son espace
+  | { etat: "connecte" };
 
 // Un scan, une inscription : le cookie d'entrée devient la marque « utilisée » (lib/qr.ts), qui n'ouvre plus rien
 function consommerEntree(
@@ -245,7 +247,13 @@ export async function inscrire(
 
     if (typeof existant !== "string") {
       etape = "creation_compte";
-      const cree = await admin.auth.admin.createUser({ email: fiche.email, email_confirm: true });
+      // Lot E2 · « adresse à confirmer » : la session s'ouvre sans code (connexion directe) ; la personne confirme son
+      // adresse plus tard, par un code (bandeau de l'accueil). Dans app_metadata : la personne ne peut pas l'effacer.
+      const cree = await admin.auth.admin.createUser({
+        email: fiche.email,
+        email_confirm: true,
+        app_metadata: { adresse_a_confirmer: true },
+      });
       // email_exists : créé entre-temps (deux essais en même temps) ; on le traite comme un compte existant
       if (cree.error !== null && cree.error.code !== "email_exists") {
         journaliserErreur("inscription.compte_refuse", cree.error, etape);
@@ -265,6 +273,16 @@ export async function inscrire(
           }
         } else {
           journaliser("inscription.fiche_creee");
+          // Lot E2 · Connexion directe (décision à confirmer, docs/reference/DECISIONS.md) : SEULEMENT pour ce compte
+          // qu'on vient de créer, vide, sur place (cookie d'entrée du QR tournant). Une adresse déjà connue reçoit un code,
+          // plus bas : ouvrir sa session ici serait prendre le compte de quelqu'un d'autre. Si une étape échoue, on revient
+          // au code par courriel.
+          etape = "session_directe";
+          if (await ouvrirSessionDirecte(admin, fiche.email)) {
+            consommerEntree(jar, entetes);
+            journaliser("inscription.session_directe");
+            return { etat: "connecte" };
+          }
         }
       }
     }
@@ -311,4 +329,24 @@ export async function beginRegistration(): Promise<void> {
     secure: originFromHost(requestHeaders.get("host"))?.startsWith("https://") ?? true,
     maxAge: REGISTRATION_COOKIE_SECONDS,
   });
+}
+
+// Lot E2 · Ouvre la session de la personne qui vient de créer son compte, sans courriel : la clé secrète prépare un
+// lien de connexion (il n'est envoyé à personne), et le serveur le vérifie aussitôt, ce qui pose les cookies de
+// session de CE navigateur. Rien n'est journalisé du courriel ni du jeton.
+async function ouvrirSessionDirecte(
+  admin: ReturnType<typeof createAdminClient>,
+  email: string,
+): Promise<boolean> {
+  try {
+    const lien = await admin.auth.admin.generateLink({ type: "magiclink", email });
+    const jeton = lien.data?.properties?.hashed_token;
+    if (lien.error !== null || !jeton) return false;
+    const session = await getServerSupabase();
+    if (session === null) return false;
+    const { error } = await session.auth.verifyOtp({ token_hash: jeton, type: "email" });
+    return error === null;
+  } catch {
+    return false;
+  }
 }

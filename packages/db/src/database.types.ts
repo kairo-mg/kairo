@@ -535,14 +535,14 @@ isOneToOne: false
                   ]
                 },"member_cards": {
                   Row: {
-                    "church_id": string,"community_id": string,"created_at": string,"id": string,"membership_id": string,"revoked_at": string | null,"token_hash": string
+                    "church_id": string,"community_id": string,"created_at": string,"id": string,"kind": string,"membership_id": string,"revoked_at": string | null,"token_hash": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"membership_id": string,"revoked_at"?: string | null,"token_hash": string
+                    "church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"kind"?: string,"membership_id": string,"revoked_at"?: string | null,"token_hash": string
                   }
                   Update: {
-                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"membership_id"?: string,"revoked_at"?: string | null,"token_hash"?: string
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"membership_id"?: string,"revoked_at"?: string | null,"token_hash"?: string
                   }
                   Relationships: [
                     {
@@ -1695,6 +1695,9 @@ isOneToOne: false
 { Args: { "p_community": string }; Returns: {
               "has_children": boolean,"has_role": boolean
             }[]
+                           },
+"my_app_member_card":
+{ Args: { "p_church": string }; Returns: string
                            },
 "my_church_groups":
 { Args: { "p_community": string }; Returns: Json
