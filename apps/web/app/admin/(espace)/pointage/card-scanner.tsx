@@ -33,6 +33,12 @@ export function CardScanner({ serviceId }: { serviceId: string }) {
     };
   }, []);
 
+  // Lot F2 · L'aperçu est amené à l'écran dès que la caméra s'allume : la personne voit ce qu'elle vise, et Chromium
+  // cesse de produire les images d'une vidéo hors de l'écran (aucune carte n'était lue : pointage.spec.ts, CI de #139).
+  useEffect(() => {
+    if (active) video.current?.scrollIntoView?.({ block: "nearest" });
+  }, [active]);
+
   async function start() {
     const current = ++generation.current;
     stop.current?.();

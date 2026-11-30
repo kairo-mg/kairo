@@ -837,3 +837,28 @@ values (
 insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
   ('ad000018-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000018-0000-4000-8000-000000000001',
    'Sans', 'Église', 'sans-eglise@test.local');
+
+-- ---------------------------------------------------------------------------
+-- Lot F2 · Tirer pour actualiser : tirer-fidele@test.local (« Tirer Test », Montréal), un compte à part pour
+-- tirer.spec.ts (téléphone Android), sans gêner les autres parcours de l'espace fidèle qui tournent en même temps.
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000019-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'tirer-fidele@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000019-0000-4000-8000-0000000000a1', 'ab000019-0000-4000-8000-000000000001', 'ab000019-0000-4000-8000-000000000001',
+  '{"sub": "ab000019-0000-4000-8000-000000000001", "email": "tirer-fidele@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000019-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000019-0000-4000-8000-000000000001',
+   'Tirer', 'Test', 'tirer-fidele@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000019-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000019-0000-4000-8000-000000000001', 'member', true);

@@ -70,6 +70,13 @@ const PATHS = {
   ),
   trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
   check: <path d="m5 12.5 4.5 4.5L19 7" />,
+  // Absente de la planche : une flèche en cercle, pour « tirer pour actualiser » (lot F2)
+  refresh: (
+    <>
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+      <path d="M20 4v4.5h-4.5" />
+    </>
+  ),
   // Absente de la planche : une enveloppe, pour les invitations
   mail: (
     <>
