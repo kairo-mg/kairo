@@ -1,7 +1,8 @@
 import { expect, test } from "../fixtures";
-import { seConnecterAdmin } from "./aides";
+import { CLE_TOTP_TEST, seConnecterAdmin } from "./aides";
+import { codeTotp } from "../totp";
 
-// V02-16 · Mes appareils (déconnexion à distance) et déconnexion après inactivité.
+// V02-16 · Mes appareils (déconnexion à distance) et, après inactivité, le verrou de l'administration (lot E3).
 
 test("mes appareils : un second appareil apparaît, je le déconnecte, il est renvoyé à la connexion", async ({
   page,
@@ -46,11 +47,15 @@ test("mes appareils : un second appareil apparaît, je le déconnecte, il est re
   await expect(page).toHaveURL("http://vdh.localhost:3000/admin");
 });
 
-test("inactivité : avertissement à 25 minutes, « Rester connecté », puis déconnexion à 30 minutes", async ({
+// Lot E3 (décision 30) · 30 minutes sans activité VERROUILLENT l'administration : la session reste (l'espace fidèle
+// aussi), et le code de l'application d'authentification seul la rouvre, sans mot de passe
+test("inactivité : avertissement à 25 minutes, « Rester connecté », puis verrou à 30 minutes et le code seul le lève", async ({
   page,
 }) => {
+  test.slow();
   await page.clock.install();
   await seConnecterAdmin(page, "tresorier@test.local");
+  const codeDeConnexion = codeTotp(CLE_TOTP_TEST);
   // La surveillance démarre avec React : elle note alors une première activité. Avancer l'horloge avant ne prouverait rien.
   await expect
     .poll(() => page.evaluate(() => window.localStorage.getItem("kairo-admin-activite")))
@@ -63,12 +68,26 @@ test("inactivité : avertissement à 25 minutes, « Rester connecté », puis d�
   await avertissement.getByRole("button", { name: "Rester connecté" }).click();
   await expect(avertissement).toHaveCount(0);
 
-  // 30 minutes sans rien faire : déconnecté, avec un message clair
+  // 30 minutes sans rien faire : verrouillé, avec un message clair, et le CODE seulement (pas de mot de passe)
   await page.clock.fastForward("31:00");
-  await expect(page).toHaveURL("http://vdh.localhost:3000/admin/connexion?raison=inactivite");
+  await expect(page).toHaveURL("http://vdh.localhost:3000/admin/connexion?raison=verrou");
   await expect(page.getByRole("status")).toHaveText(
-    "Vous avez été déconnecté après 30 minutes sans activité. Reconnectez-vous pour continuer.",
+    "L'administration s'est verrouillée après 30 minutes sans activité. Entrez le code de votre application d'authentification pour continuer.",
   );
+  await expect(page.getByRole("heading", { name: "Code de vérification" })).toBeVisible();
+  await expect(page.getByLabel("Mot de passe")).toHaveCount(0);
+  // Le verrou tient : /admin renvoie à la connexion
   await page.goto("http://vdh.localhost:3000/admin");
   await expect(page).toHaveURL("http://vdh.localhost:3000/admin/connexion");
+  await expect(page.getByRole("heading", { name: "Code de vérification" })).toBeVisible();
+  // L'espace fidèle, lui, reste ouvert
+  await page.goto("http://vdh.localhost:3000/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Bonjour");
+
+  // Le code (un nouveau : celui de la connexion ne sert qu'une fois) rouvre l'administration
+  await expect.poll(() => codeTotp(CLE_TOTP_TEST), { timeout: 35_000 }).not.toBe(codeDeConnexion);
+  await page.goto("http://vdh.localhost:3000/admin/connexion");
+  await page.getByLabel("Code", { exact: true }).fill(codeTotp(CLE_TOTP_TEST));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await expect(page).toHaveURL("http://vdh.localhost:3000/admin");
 });

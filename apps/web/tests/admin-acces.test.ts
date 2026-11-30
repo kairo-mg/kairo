@@ -8,6 +8,9 @@ const auth = vi.hoisted(() => ({
   getAdminContext: vi.fn(),
 }));
 vi.mock("../lib/auth", () => auth);
+// Lot E3 · Le verrou d'inactivité et l'âge du code : simulés ici (testés dans verrou-administration.test.ts)
+const verrou = vi.hoisted(() => ({ administrationVerrouillee: vi.fn() }));
+vi.mock("../lib/admin/verrou", () => verrou);
 
 import { estRefusInattendu, verifierAccesAdmin } from "../lib/admin/acces";
 import type { AdminContext } from "../lib/auth";
@@ -40,7 +43,19 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "warn").mockImplementation(() => {});
   auth.getSessionUser.mockResolvedValue(UTILISATEUR);
+  verrou.administrationVerrouillee.mockResolvedValue(false);
   contexte({});
+});
+
+// Lot E3 · aal2 ne suffit plus : administration verrouillée (inactivité) ou code de plus de 12 heures → « code »
+it("aal2 mais administration verrouillée : refusé (« code » : le code seulement)", async () => {
+  verrou.administrationVerrouillee.mockResolvedValue(true);
+  expect(await verifierAccesAdmin()).toEqual({ ok: false, raison: "code" });
+});
+it("aal1 : « aal1 » d'abord, le verrou n'est pas lu", async () => {
+  auth.getSessionUser.mockResolvedValue({ ...UTILISATEUR, aal: "aal1" });
+  expect(await verifierAccesAdmin()).toEqual({ ok: false, raison: "aal1" });
+  expect(verrou.administrationVerrouillee).not.toHaveBeenCalled();
 });
 
 describe("verifierAccesAdmin", () => {

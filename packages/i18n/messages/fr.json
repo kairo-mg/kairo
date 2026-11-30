@@ -841,7 +841,8 @@
       "titreCodes": "Vos nouveaux codes de secours",
       "texteCodes": "Chacun de ces codes permet une connexion si vous perdez votre téléphone. Notez-les et gardez-les en lieu sûr : ils ne seront plus jamais affichés. Les anciens codes ne servent plus.",
       "boutonFin": "J'ai noté mes codes, entrer dans l'administration",
-      "inactivite": "Vous avez été déconnecté après 30 minutes sans activité. Reconnectez-vous pour continuer."
+      "inactivite": "Vous avez été déconnecté après 30 minutes sans activité. Reconnectez-vous pour continuer.",
+      "verrou": "L'administration s'est verrouillée après 30 minutes sans activité. Entrez le code de votre application d'authentification pour continuer."
     },
     "accueil": {
       "titreOnglet": "Administration · {eglise}",
@@ -1345,7 +1346,7 @@
     },
     "inactivite": {
       "titre": "Toujours là ?",
-      "texte": "Pour protéger les données de l'église, vous serez déconnecté dans 5 minutes sans activité.",
+      "texte": "Pour protéger les données de l'église, l'administration se verrouillera dans 5 minutes sans activité. Votre code la rouvrira.",
       "rester": "Rester connecté"
     },
     "activation": {

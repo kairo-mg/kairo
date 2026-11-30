@@ -38,3 +38,20 @@ const marqueSchema = z.object({
 export function adresseAConfirmer(claims: unknown): boolean {
   return marqueSchema.safeParse(claims).success;
 }
+
+// Lot E3 · Le code de l'application d'authentification a-t-il été vérifié il y a moins de `maxSecondes` ? Lu dans
+// `amr` (les méthodes d'authentification du jeton, chacune avec son heure en secondes) : une entrée « totp » assez
+// récente. Faux si rien n'est lisible : on redemande le code plutôt que d'ouvrir.
+const amrSchema = z.object({
+  amr: z.array(z.object({ method: z.string(), timestamp: z.number() })),
+});
+export function verificationTotpRecente(
+  claims: unknown,
+  maintenantMs: number,
+  maxSecondes: number,
+): boolean {
+  const lu = amrSchema.safeParse(claims);
+  if (!lu.success) return false;
+  const depuis = maintenantMs / 1000 - maxSecondes;
+  return lu.data.amr.some((m) => m.method === "totp" && m.timestamp >= depuis);
+}

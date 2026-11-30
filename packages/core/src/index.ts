@@ -41,7 +41,12 @@ export {
   scrubText,
   scrubUrl,
 } from "./observability";
-export { adresseAConfirmer, sessionIdSchema, toSessionUser } from "./session";
+export {
+  adresseAConfirmer,
+  sessionIdSchema,
+  toSessionUser,
+  verificationTotpRecente,
+} from "./session";
 export type { SessionUser } from "./session";
 export {
   APP_ROLES,

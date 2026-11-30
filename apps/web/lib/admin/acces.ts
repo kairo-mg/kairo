@@ -1,5 +1,6 @@
 import type { SessionUser } from "@kairo/core";
 import { cache } from "react";
+import { administrationVerrouillee } from "./verrou";
 import { getAdminContext, getSessionUser, type AdminChurch, type CurrentPerson } from "../auth";
 import { journaliser } from "../journal";
 
@@ -18,7 +19,14 @@ import { journaliser } from "../journal";
 // Lot P6 · P6-02 : tout vient d'UN appel (admin_context, lib/auth.ts), au lieu de trois étapes. Une erreur de cet appel
 // donne « session » (on se reconnecte), jamais « autorisé ».
 // Rappel (règle 2) : ceci protège l'ÉCRAN ; la base protège les données (has_role exige aal2).
-export type RaisonRefus = "session" | "aucune_eglise" | "aal1" | "eglise_active" | "fiche";
+export type RaisonRefus =
+  | "session"
+  | "aucune_eglise"
+  | "aal1"
+  // Lot E3 : aal2, mais administration verrouillée (inactivité) ou code de plus de 12 heures : le code seulement
+  | "code"
+  | "eglise_active"
+  | "fiche";
 
 export type AccesAdmin =
   | { ok: true; utilisateur: SessionUser; eglise: AdminChurch; personne: CurrentPerson }
@@ -29,6 +37,7 @@ export const verifierAccesAdmin = cache(async (): Promise<AccesAdmin> => {
   if (utilisateur === null || contexte === null) return { ok: false, raison: "session" };
   if (contexte.churches.length === 0) return { ok: false, raison: "aucune_eglise" };
   if (utilisateur.aal !== "aal2") return { ok: false, raison: "aal1" };
+  if (await administrationVerrouillee()) return { ok: false, raison: "code" };
   // V02-16 : un appareil déconnecté à distance garde un jeton valable, mais plus de session
   if (!contexte.sessionActive) return { ok: false, raison: "session" };
 

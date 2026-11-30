@@ -31,7 +31,10 @@ export async function generateMetadata(): Promise<Metadata> {
 type Props = { searchParams: Promise<{ raison?: string | string[] }> };
 
 export default async function ConnexionAdminPage({ searchParams }: Props) {
-  const inactivite = (await searchParams).raison === "inactivite";
+  const raison = (await searchParams).raison;
+  const inactivite = raison === "inactivite";
+  // Lot E3 : l'administration s'est verrouillée après 30 minutes sans activité ; le code seulement la rouvre
+  const verrou = raison === "verrou";
   const community = await getCurrentCommunity();
   if (community === null) notFound();
 
@@ -42,7 +45,9 @@ export default async function ConnexionAdminPage({ searchParams }: Props) {
   const acces = await verifierAccesAdmin();
   let etatInitial: EtatConnexionAdmin = { etape: "formulaire" };
   if (acces.ok) etatInitial = { etape: "connecte" };
-  else if (acces.raison === "aal1") {
+  // Lot E3 · Un appareil déjà connecté (aal1 : espace fidèle ; « code » : administration verrouillée ou code de plus de
+  // 12 heures) : le code de l'application d'authentification seulement, jamais le mot de passe
+  else if (acces.raison === "aal1" || acces.raison === "code") {
     const supabase = await getServerSupabase();
     const etape = supabase === null ? null : await etapeDeLaDoubleAuthentification(supabase);
     if (etape !== null) etatInitial = { etape };
@@ -59,6 +64,14 @@ export default async function ConnexionAdminPage({ searchParams }: Props) {
       <div className="flex flex-1 items-center justify-center bg-surface-muted/40 px-5 py-10">
         <div className="flex w-full max-w-105 flex-col gap-4.5 rounded-card bg-card p-7 shadow-sm">
           <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
+          {verrou && (
+            <p
+              role="status"
+              className="rounded-field bg-surface-muted/40 p-3 text-small text-foreground"
+            >
+              {t("verrou")}
+            </p>
+          )}
           {inactivite && (
             <p
               role="status"

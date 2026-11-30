@@ -13,10 +13,13 @@ import {
 // Lot E2 · Le bandeau discret de l'accueil après une connexion directe : « Confirmez votre adresse ». Un code est
 // envoyé à l'adresse du compte, la personne le saisit ici ; le bandeau disparaît ensuite. Ton bienveillant (règle 16) :
 // rien n'est bloqué, sauf l'envoi des annonces par courriel (Moi), tant que l'adresse n'est pas confirmée.
-export function ConfirmerAdresse() {
+export function ConfirmerAdresse({ aConfirmer }: { aConfirmer: boolean }) {
   const t = useTranslations("fidele.accueil.confirmerAdresse");
   const [etat, setEtat] = useState<EtatConfirmation>("pret");
   const [enCours, demarrer] = useTransition();
+
+  // Adresse déjà confirmée, et rien à dire : rien du tout
+  if (!aConfirmer && etat !== "confirme") return null;
 
   if (etat === "confirme")
     return (

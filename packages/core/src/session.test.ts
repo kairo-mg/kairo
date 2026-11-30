@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adresseAConfirmer, toSessionUser } from "./session";
+import { adresseAConfirmer, toSessionUser, verificationTotpRecente } from "./session";
 
 const CLAIMS = {
   sub: "ab000000-0000-4000-8000-000000000001",
@@ -50,6 +50,37 @@ describe("adresseAConfirmer", () => {
       undefined,
     ]) {
       expect(adresseAConfirmer(claims)).toBe(false);
+    }
+  });
+});
+
+// Lot E3 · Le code de l'administration est redemandé au plus tard toutes les 12 heures
+describe("verificationTotpRecente", () => {
+  const MAINTENANT = Date.UTC(2026, 10, 30, 12, 0, 0);
+  const il_y_a = (heures: number) => MAINTENANT / 1000 - heures * 3600;
+  const DOUZE_HEURES = 12 * 3600;
+  it("un code vérifié il y a 2 h : récent", () => {
+    const claims = {
+      amr: [
+        { method: "password", timestamp: il_y_a(30) },
+        { method: "totp", timestamp: il_y_a(2) },
+      ],
+    };
+    expect(verificationTotpRecente(claims, MAINTENANT, DOUZE_HEURES)).toBe(true);
+  });
+  it("un code de plus de 12 h, ou seulement un mot de passe ou un code par courriel : pas récent", () => {
+    for (const amr of [
+      [{ method: "totp", timestamp: il_y_a(13) }],
+      [{ method: "password", timestamp: il_y_a(1) }],
+      [{ method: "otp", timestamp: il_y_a(1) }],
+      [],
+    ]) {
+      expect(verificationTotpRecente({ amr }, MAINTENANT, DOUZE_HEURES)).toBe(false);
+    }
+  });
+  it("des revendications illisibles : pas récent (on redemande le code)", () => {
+    for (const claims of [null, undefined, {}, { amr: "totp" }, { amr: [{ method: "totp" }] }]) {
+      expect(verificationTotpRecente(claims, MAINTENANT, DOUZE_HEURES)).toBe(false);
     }
   });
 });
