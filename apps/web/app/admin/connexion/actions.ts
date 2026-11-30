@@ -23,6 +23,7 @@ import {
   consommerCodeDeSecours,
   supprimerLesTotp,
 } from "../../../lib/securite/double-authentification";
+import { leverVerrou, poserVerrou } from "../../../lib/admin/verrou";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { journaliser } from "../../../lib/journal";
 
@@ -66,7 +67,17 @@ export async function actionConnexionAdmin(
   const [supabase, community] = await Promise.all([getServerSupabase(), getCurrentCommunity()]);
   if (supabase === null || community === null) return { etape: "formulaire", erreur: "technique" };
   const contexte = { supabase, community };
+  const etat = await etapeSuivante(contexte, precedent, formulaire);
+  // Lot E3 · Code juste (ou nouveau TOTP configuré) : l'administration se rouvre, le verrou d'inactivité est levé
+  if (etat.etape === "connecte" || etat.etape === "codes") await leverVerrou();
+  return etat;
+}
 
+async function etapeSuivante(
+  contexte: Contexte,
+  precedent: EtatConnexionAdmin,
+  formulaire: FormData,
+): Promise<EtatConnexionAdmin> {
   switch (formulaire.get("intention")) {
     case "motDePasse":
       return seConnecter(contexte, formulaire);
@@ -315,4 +326,10 @@ async function prevenirLeSuperAdmin(
   } catch (erreur) {
     journaliser("admin.alerte_non_envoyee", erreur instanceof Error ? erreur.name : undefined);
   }
+}
+
+// Lot E3 · Après 30 minutes sans activité, l'administration se VERROUILLE (la session reste, l'espace fidèle aussi) :
+// le code de l'application d'authentification la rouvre. Aucune entrée : rien à valider.
+export async function verrouillerAdministration(): Promise<void> {
+  await poserVerrou();
 }

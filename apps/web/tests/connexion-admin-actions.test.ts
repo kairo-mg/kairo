@@ -25,6 +25,9 @@ const blocage = vi.hoisted(() => ({
   alertePermise: vi.fn(),
 }));
 vi.mock("../lib/securite/blocage", () => blocage);
+// Lot E3 · Le verrou d'inactivité : levé après un code juste, posé par « verrouillerAdministration »
+const verrou = vi.hoisted(() => ({ leverVerrou: vi.fn(), poserVerrou: vi.fn() }));
+vi.mock("../lib/admin/verrou", () => verrou);
 const secours = vi.hoisted(() => ({ consommerCodeDeSecours: vi.fn(), supprimerLesTotp: vi.fn() }));
 vi.mock("../lib/securite/double-authentification", () => secours);
 const { sendEmail } = vi.hoisted(() => ({ sendEmail: vi.fn() }));
@@ -34,7 +37,11 @@ vi.mock("next-intl/server", () => ({
     valeurs ? `${cle} ${JSON.stringify(valeurs)}` : cle,
 }));
 
-import { actionConnexionAdmin, type EtatConnexionAdmin } from "../app/admin/connexion/actions";
+import {
+  actionConnexionAdmin,
+  verrouillerAdministration,
+  type EtatConnexionAdmin,
+} from "../app/admin/connexion/actions";
 
 const COMMUNAUTE = {
   id: "0a000000-0000-4000-8000-000000000001",
@@ -179,9 +186,21 @@ describe("étape 2 : le code de l'application", () => {
       "tresorier@test.local",
       "totp",
     );
+    // Lot E3 · Le code juste lève le verrou d'inactivité de l'administration
+    expect(verrou.leverVerrou).toHaveBeenCalledOnce();
   });
 
-  it("code faux : refusé et compté (sorte « totp »)", async () => {
+  it("Lot E3 · verrouillerAdministration pose le verrou ; un code faux ne le lève pas", async () => {
+    await verrouillerAdministration();
+    expect(verrou.poserVerrou).toHaveBeenCalledOnce();
+    supabase.auth.mfa.challengeAndVerify.mockResolvedValue({
+      error: { code: "mfa_verification_failed" },
+    });
+    await actionConnexionAdmin({ etape: "totp" }, code("000000"));
+    expect(verrou.leverVerrou).not.toHaveBeenCalled();
+  });
+
+  it("code faux : refusé et compté (sorte « totp »), le verrou reste", async () => {
     supabase.auth.mfa.challengeAndVerify.mockResolvedValue({
       error: { code: "mfa_verification_failed" },
     });

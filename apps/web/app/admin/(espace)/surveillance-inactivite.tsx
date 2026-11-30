@@ -3,6 +3,7 @@
 import { lockOfflineCheckin } from "../../../lib/offline/checkin-store";
 import { Button } from "@kairo/ui/components/button";
 import { useTranslations } from "next-intl";
+import { verrouillerAdministration } from "../connexion/actions";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CLE_ACTIVITE, etatInactivite } from "../../../lib/admin/inactivite";
 
@@ -70,13 +71,13 @@ export function SurveillanceInactivite() {
       const etat = etatInactivite(Math.max(derniere.current, lireActivite()), Date.now());
       if (etat === "deconnecter") {
         window.clearInterval(minuterie);
-        const corps = new FormData();
-        corps.set("espace", "admin");
+        // Lot E3 · Verrouiller (et non plus tout déconnecter) : la liste du pointage hors ligne est verrouillée comme
+        // avant, l'administration attend le code ; l'espace fidèle reste ouvert
         void lockOfflineCheckin()
           .catch(() => undefined)
-          .then(() => fetch("/auth/deconnexion", { method: "POST", body: corps }))
+          .then(() => verrouillerAdministration())
           .catch(() => undefined)
-          .finally(() => window.location.replace("/admin/connexion?raison=inactivite"));
+          .finally(() => window.location.replace("/admin/connexion?raison=verrou"));
       } else {
         setAvertir(etat === "avertir");
       }

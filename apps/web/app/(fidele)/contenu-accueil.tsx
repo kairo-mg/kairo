@@ -159,7 +159,9 @@ export async function ContenuAccueil({
             )}
           </Link>
         </header>
-        {adresseAConfirmer && <ConfirmerAdresse />}
+        {/* Toujours monté : après le code juste, la page se recharge (cookies de session) ; le composant garde alors son
+            état « confirmé » et affiche le merci, puis disparaît à la visite suivante */}
+        <ConfirmerAdresse aConfirmer={adresseAConfirmer} />
 
         {seance !== null && (
           <Link
