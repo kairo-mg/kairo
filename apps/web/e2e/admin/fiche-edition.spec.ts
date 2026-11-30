@@ -2,8 +2,9 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { seConnecterAdmin } from "./aides";
 
-// Lot H1 · Corriger une fiche et gérer un foyer depuis l'administration. Les personnes sont créées par le test (noms
-// fictifs et uniques) : aucune fiche partagée avec les autres parcours n'est modifiée.
+// Lot H1 · Corriger une fiche et gérer un foyer depuis l'administration. À Montréal (comptes fiches-pasteur@ et
+// fiches-accueil@, seed.sql) ; les personnes sont créées par le test (noms fictifs et uniques) : aucune fiche partagée
+// n'est modifiée, et les écrans de Saint-Hyacinthe que d'autres parcours capturent ne changent pas.
 const BASE = "http://vdh.localhost:3000";
 
 // Crée une fiche par le formulaire de l'accueil et renvoie l'adresse de sa fiche
@@ -23,7 +24,7 @@ test("accueil : corrige le nom et les coordonnées, sans le sexe ni la date de n
 }, info) => {
   test.skip(info.project.name !== "desktop", "un parcours d'administration suffit");
   const suffixe = `${Date.now()}`;
-  await seConnecterAdmin(page, "accueil@test.local");
+  await seConnecterAdmin(page, "fiches-accueil@test.local");
   const fiche = await creerFiche(page, "Corrigée", `Fictive ${suffixe}`);
   await page.goto(`${BASE}${fiche}`, { waitUntil: "domcontentloaded" });
 
@@ -49,10 +50,10 @@ test("pasteur : date de naissance, foyer créé, enfant ajouté puis retiré, fo
   test.skip(info.project.name !== "desktop", "un parcours d'administration suffit");
   test.slow();
   const suffixe = `${Date.now()}`;
-  await seConnecterAdmin(page, "pasteur@test.local");
+  await seConnecterAdmin(page, "fiches-pasteur@test.local");
 
-  // Le courriel d'une personne qui a un compte ne se modifie pas ici
-  await page.goto(`${BASE}/admin/fideles/ae000000-0000-4000-8000-000000000009`, {
+  // Le courriel d'une personne qui a un compte ne se modifie pas ici (natif-fidele@, Montréal, seulement lue)
+  await page.goto(`${BASE}/admin/fideles/ae000017-0000-4000-8000-000000000001`, {
     waitUntil: "domcontentloaded",
   });
   await page.getByText("Modifier la fiche", { exact: true }).click();
