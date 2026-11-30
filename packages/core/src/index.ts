@@ -122,6 +122,14 @@ export {
 } from "./people";
 export type { PeopleFilter } from "./people";
 export {
+  ficheEditionSchema,
+  foyerEnfantSchema,
+  foyerResponsableSchema,
+  foyerRetraitSchema,
+  personneFoyerSchema,
+} from "./fiche-edition";
+export type { FicheEdition, PersonneFoyer } from "./fiche-edition";
+export {
   ENTRY_COOKIE_SECONDS,
   QR_WINDOW_SECONDS,
   isUsableQrSecret,

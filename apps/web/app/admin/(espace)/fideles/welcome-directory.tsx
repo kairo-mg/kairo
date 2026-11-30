@@ -7,6 +7,7 @@ import { Button } from "@kairo/ui/components/button";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../formulaire-admin";
 import { assignerTribu } from "./actions";
+import { ModifierFiche } from "./fiche-edition";
 import { MemberCard } from "./member-card";
 
 export async function WelcomeDirectory({
@@ -48,6 +49,14 @@ export async function WelcomeDirectory({
       <h1 className="text-display font-semibold text-foreground">
         {membershipId && people[0] ? `${people[0].first_name} ${people[0].last_name}` : t("titre")}
       </h1>
+      {/* Lot H1 · L'accueil corrige le nom et les coordonnées (pas le sexe ni la date de naissance : la base refuse) */}
+      {membershipId && people[0] && (
+        <ModifierFiche
+          eglise={church.id}
+          membershipId={membershipId}
+          nom={`${people[0].first_name} ${people[0].last_name}`}
+        />
+      )}
       {!membershipId && (
         <>
           <form className="flex flex-wrap items-end gap-3">

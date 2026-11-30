@@ -244,6 +244,18 @@ Règle de lecture (décision 21) : la planche fait foi pour la mise en page, la 
 - **Limite connue (iPhone)** : l'application installée sur l'écran d'accueil a une mémoire séparée de Safari ; il faut s'y connecter une fois. Une vraie application (Expo, 2027) n'aura pas cette étape.
 - **F2 · Tirer pour actualiser (en local)** : en haut d'un écran de l'espace fidèle, tirer vers le bas fait descendre la page avec une résistance élastique ; une roue aux couleurs de l'église apparaît, et relâcher recharge les données de l'écran depuis le serveur (`router.refresh`, sans recharger la page). La barre d'onglets ne bouge pas ; un geste de côté ou vers le haut n'est pas un « tirer » ; avec « réduire les animations », la page ne bouge pas mais l'actualisation marche. Composant `TirerPourActualiser` dans `packages/ui`, sans dépendance. Au passage : l'aperçu de la caméra du pointage est amené à l'écran dès qu'il s'allume (une vidéo hors de l'écran n'était pas lue : test du pointage, CI de #139).
 
+### Hors plan · Avant le gel du 13 décembre (décidé par Melki le 30 novembre 2026)
+
+Audit du 30 novembre : chaque écran de l'administration comparé à ses actions serveur et aux fonctions de la base. Ordre validé par Melki : tout est fait avant le gel, mode formation compris.
+
+- **H1 · Fiches et foyers modifiables par l'administration (en local, migration `admin_edit_person_household`)** : « Modifier la fiche » (prénom, nom, téléphone, courriel ; le sexe et la date de naissance pour le pasteur et le super admin seulement, la fiche de l'accueil se limitant au nom et au contact, décision du lot 9) ; le courriel d'une personne qui a un **compte** ne se change pas (il sert à sa connexion : elle seule le change) ; un courriel déjà pris dans la communauté est refusé. Foyer : le créer (un adulte responsable), y ajouter un enfant de l'église avec l'accord du parent constaté, en retirer un enfant, le dissoudre (archivé). L'accueil corrige aussi depuis sa propre fiche. Tout est journalisé (`audit_log`) ; la base décide (rôle, session active, aal2, église active, fiche archivée ou anonymisée refusée).
+- **H2 · Les autres modifications manquantes** : annonces (modifier, retirer), groupes (retirer un membre, restaurer), dons (« Corriger » avec `update_donation`, qui existe déjà), cultes (restaurer), visites pastorales (ajouter une précision).
+- **G1 · La cloche et les notifications** de l'administration (panneau, page `/admin/notifications`, non lus).
+- **G2 et E4 · « Mon compte »** dans l'administration (menu du rond aux initiales) et dans l'espace fidèle : profil, sécurité, mot de passe facultatif, appareils, préférences de notifications.
+- **E5 · L'église visitée** après un scan dans une autre église.
+- **Formation** : mode formation (V07-12), visite guidée des boutons.
+- **Documents** : `ROADMAP.md` et le compte des lots ci-dessus à jour, clôtures 0.2.0 à 0.7.0 (étiquettes posées par Melki).
+
 ## Décisions en attente (avant les lots concernés)
 
 - **Lot D · versets** (décidé par Melki le 27 novembre 2026) : les versets restent en **Montserrat**, comme le dit la charte (pas de police à empattements, contrairement à la planche).
