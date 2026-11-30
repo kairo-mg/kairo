@@ -56,9 +56,6 @@
     }
   },
   "fidele": {
-    "actualiser": {
-      "enCours": "Actualisation de l'écran…"
-    },
     "accueil": {
       "confirmerAdresse": {
         "titre": "Confirmez votre adresse courriel",

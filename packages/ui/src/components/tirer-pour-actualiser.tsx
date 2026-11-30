@@ -16,18 +16,16 @@ import { Icon } from "./icon";
 // - Le déplacement vient d'une variable CSS (--tirer) posée sur l'élément pendant le geste, pas de style= (règle 10).
 // - Au repos, aucun déplacement n'est posé : un élément déplacé changerait le repère des éléments fixes qu'il contient.
 // - « Réduire les animations » : la page ne bouge pas, la roue apparaît en haut et ne tourne pas ; l'actualisation marche.
-// - Lecteurs d'écran : l'état « actualisation » est annoncé (role="status") ; le geste n'est qu'un raccourci, chaque
-//   écran se recharge aussi en y revenant.
+// - Lecteurs d'écran : la zone est marquée « occupée » (aria-busy) pendant l'actualisation, sans message de statut de
+//   plus (l'écran a déjà les siens) ; le geste n'est qu'un raccourci, chaque écran se recharge aussi en y revenant.
 export function TirerPourActualiser({
   children,
   enCours,
   onActualiser,
-  libelleEnCours,
 }: {
   children: ReactNode;
   enCours: boolean;
   onActualiser: () => void;
-  libelleEnCours: string;
 }) {
   const zone = useRef<HTMLDivElement>(null);
   const [geste, setGeste] = useState(false);
@@ -131,6 +129,7 @@ export function TirerPourActualiser({
   return (
     <div
       ref={zone}
+      aria-busy={enCours || undefined}
       data-tirer={geste ? "geste" : enCours ? "actualisation" : retour ? "retour" : undefined}
       onTransitionEnd={(event) => {
         if (event.target === event.currentTarget) setRetour(false);
@@ -161,9 +160,6 @@ export function TirerPourActualiser({
           />
         </span>
       </div>
-      <p role="status" className="sr-only">
-        {enCours ? libelleEnCours : ""}
-      </p>
       {children}
     </div>
   );

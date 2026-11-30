@@ -42,7 +42,7 @@ test("tirer pour actualiser : un tirer franc recharge l'écran, un petit geste n
     await rechargement;
   }).toPass({ timeout: 20_000 });
   await expect(page.locator("[data-tirer]")).toHaveCount(0);
-  await expect(page.getByText("Actualisation de l'écran…")).toHaveCount(0);
+  await expect(ecran.locator(":scope > [aria-busy]")).toHaveCount(0);
 
   // Un petit geste (sous le seuil), écouteurs branchés : aucune requête au serveur, la page revient en place
   const requetes: string[] = [];
