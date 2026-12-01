@@ -13,12 +13,12 @@ import { RailPinButton } from "@kairo/ui/components/rail-pin-button";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { RAIL_COOKIE, RAIL_COOKIE_PATH, adminMenu, initials } from "../../../lib/admin/menu";
 import { aFaireDeLaSemaine } from "../../../lib/admin/a-faire";
 import { notificationsAdmin } from "../../../lib/admin/notifications";
 import { verifierAccesAdmin } from "../../../lib/admin/acces";
-import { getAdminContext } from "../../../lib/auth";
+import { getAdminContext, getVisiteAFaire } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { Cloche } from "./cloche";
@@ -27,6 +27,7 @@ import { MenuCompte } from "./menu-compte";
 import { BandeauFormation } from "./bandeau-formation";
 import { SelecteurEglise } from "./selecteur-eglise";
 import { SurveillanceInactivite } from "./surveillance-inactivite";
+import { Visite } from "../../visite";
 
 // V02-11 · Le garde de TOUTE l'administration (sauf /admin/connexion et /admin/invitation, hors de ce groupe) :
 //   - une session avec un rôle d'administration dans cette communauté ;
@@ -45,13 +46,15 @@ export default async function EspaceAdministrationLayout({ children }: { childre
 
   // Lot P6 : les églises, les rôles, le pasteur principal, les modules et l'accès aux notes confidentielles viennent du
   // MÊME appel que la vérification d'accès (admin_context, déjà lu : cache de la requête)
-  const [community, jar, contexte, t, tr, supabase] = await Promise.all([
+  const [community, jar, contexte, t, tr, supabase, visite] = await Promise.all([
     getCurrentCommunity(),
     cookies(),
     getAdminContext(),
     getTranslations("admin.gabarit"),
     getTranslations("admin.roles.nomsRoles"),
     getServerSupabase(),
+    // Visite guidée · Encore à montrer à ce compte ? Lu dans le jeton déjà vérifié.
+    getVisiteAFaire("admin"),
   ]);
   if (community === null || contexte === null) notFound();
   const roles = contexte.roles;
@@ -221,6 +224,10 @@ export default async function EspaceAdministrationLayout({ children }: { childre
         <BandeauFormation egliseReelle={contexte.churches.find((e) => !e.isTraining)?.id ?? null} />
       )}
       {children}
+      {/* Visite guidée · Dans la mise en page (elle reste montée quand ?visite=1 change), montrée sur /admin seulement */}
+      <Suspense fallback={null}>
+        <Visite espace="admin" aFaire={visite} />
+      </Suspense>
       {/* V02-16 : avertissement à 25 minutes sans activité, déconnexion à 30 */}
       <SurveillanceInactivite />
     </AdminShell>

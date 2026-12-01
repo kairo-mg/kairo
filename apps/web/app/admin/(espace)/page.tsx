@@ -5,9 +5,8 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { verifierAccesAdmin } from "../../../lib/admin/acces";
-import { getAdminContext, getVisiteAFaire } from "../../../lib/auth";
+import { getAdminContext } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
-import { Visite } from "../../visite";
 import { ContenuTableau } from "./contenu-tableau";
 
 // V02-08, V02-12 · Le tableau de bord de l'administration (planche « tableau »).
@@ -36,14 +35,12 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [acces, contexte, t, tf, parametres, visite] = await Promise.all([
+  const [acces, contexte, t, tf, parametres] = await Promise.all([
     verifierAccesAdmin(),
     getAdminContext(),
     getTranslations("admin.accueil"),
     getTranslations("admin.formation"),
     searchParams,
-    // Visite guidée · Encore à montrer à ce compte ? Lu dans le jeton déjà vérifié.
-    getVisiteAFaire("admin"),
   ]);
   if (!acces.ok || contexte === null) redirect("/admin/connexion");
   const { eglise, personne } = acces;
@@ -70,7 +67,6 @@ export default async function AdminPage({
             {t("texte", { prenom: personne.firstName })}
           </p>
         </section>
-        <Visite espace="admin" aFaire={visite} />
       </>
     );
   }
@@ -89,7 +85,6 @@ export default async function AdminPage({
       >
         <ContenuTableau eglise={eglise} filtres={filtres} />
       </Suspense>
-      <Visite espace="admin" aFaire={visite} />
     </>
   );
 }
