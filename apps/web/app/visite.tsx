@@ -85,7 +85,9 @@ export function Visite({ espace, aFaire }: { espace: EspaceVisite; aFaire: boole
     if (!demandee) return;
     const adresse = new URL(window.location.href);
     adresse.searchParams.delete("visite");
-    window.history.replaceState(window.history.state, "", adresse);
+    // null, et non window.history.state : avec la marque interne de Next (__NA), le routeur ignorerait ce changement et
+    // useSearchParams garderait visite=1 (« Revoir » ne relancerait plus rien)
+    window.history.replaceState(null, "", adresse);
   }, [demandee]);
   return (
     <VisiteGuidee
