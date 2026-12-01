@@ -889,6 +889,27 @@
       "titre": "Tableau de bord",
       "texte": "Bonjour, {prenom}. Le tableau de bord de l'administration arrive bientôt."
     },
+    "formation": {
+      "bandeau": "Mode formation : données fictives. Rien de ce que vous faites ici ne touche l’église réelle.",
+      "quitter": "Quitter le mode formation",
+      "option": "Mode formation (données fictives)",
+      "etiquetteReelle": "ÉGLISE RÉELLE",
+      "etiquetteFormation": "FORMATION",
+      "annonceFormation": "Mode formation : données fictives.",
+      "annonceReelle": "Retour à l’église réelle : {eglise}.",
+      "carteTitre": "Mode formation",
+      "carteTexte": "Une église aux données fictives pour apprendre et tester sans risque. Rien n’en part : ni courriel, ni notification, ni invitation. Vous y entrez d’abord, puis vous y ajoutez votre équipe.",
+      "ouvrir": "Ouvrir le mode formation",
+      "refus": "Le mode formation n’a pas pu s’ouvrir. Réessayez dans un instant.",
+      "equipeTitre": "Équipe de formation",
+      "equipeTexte": "Ajoutez une personne de l’église qui a un compte, même sans rôle. Ce rôle ne vaut que dans le mode formation : il ne donne aucun droit dans l’église réelle.",
+      "personne": "Personne",
+      "role": "Rôle dans la formation",
+      "ajouter": "Ajouter à la formation",
+      "succes": "Ajouté à l’équipe de formation.",
+      "aucun": "Personne d’autre n’a encore de compte dans l’église.",
+      "deja": "déjà : {roles}"
+    },
     "gabarit": {
       "menu": "Administration",
       "allerAuContenu": "Aller au contenu",

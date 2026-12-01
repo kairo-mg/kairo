@@ -24,6 +24,7 @@ import { getServerSupabase } from "../../../lib/supabase/server";
 import { Cloche } from "./cloche";
 import { MenuAdministration } from "./menu-administration";
 import { MenuCompte } from "./menu-compte";
+import { BandeauFormation } from "./bandeau-formation";
 import { SelecteurEglise } from "./selecteur-eglise";
 import { SurveillanceInactivite } from "./surveillance-inactivite";
 
@@ -215,6 +216,10 @@ export default async function EspaceAdministrationLayout({ children }: { childre
           modulesActifs.includes("presences")
         }
       />
+      {/* V07-12 · Le bandeau permanent du mode formation */}
+      {eglise.isTraining && (
+        <BandeauFormation egliseReelle={contexte.churches.find((e) => !e.isTraining)?.id ?? null} />
+      )}
       {children}
       {/* V02-16 : avertissement à 25 minutes sans activité, déconnexion à 30 */}
       <SurveillanceInactivite />

@@ -107,7 +107,14 @@ export async function findAdminChurchIds(
   }
 }
 
-export type AdminChurch = { id: string; name: string; timezone: string; isSuperAdmin: boolean };
+export type AdminChurch = {
+  id: string;
+  name: string;
+  timezone: string;
+  isSuperAdmin: boolean;
+  // V07-12 · Une église de formation (données fictives) : bandeau permanent, rien n'en part
+  isTraining?: boolean;
+};
 
 // Lot P6 · P6-01 · Le contexte de l'administration en UN appel (fonction SQL admin_context) : les églises administrées,
 // l'église active, la session active, la fiche, ses rôles, le pasteur principal, les modules et l'accès aux notes
@@ -156,6 +163,7 @@ export const getAdminContext = cache(async (): Promise<AdminContext | null> => {
       name: e.name,
       timezone: e.timezone,
       isSuperAdmin: e.is_super_admin,
+      isTraining: (c.training_church_ids ?? []).includes(e.id),
     }));
     // La même règle que le sélecteur (packages/core), revérifiée ici : la base et l'écran ne divergent jamais
     const activeChurch = chooseActiveChurch(churches, choix.success ? choix.data : null);

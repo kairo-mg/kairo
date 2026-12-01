@@ -1298,6 +1298,9 @@ isOneToOne: false
 "add_pastoral_visit_addendum":
 { Args: { "p_body": string,"p_visit": string }; Returns: string
                            },
+"add_training_member":
+{ Args: { "p_church": string,"p_person": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: string
+                           },
 "admin_add_household_child":
 { Args: { "p_child_membership": string,"p_church": string,"p_consent": boolean,"p_responsible_membership": string }; Returns: undefined
                            },
@@ -1719,6 +1722,9 @@ isOneToOne: false
 "is_sensitive_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"] }; Returns: boolean
                            },
+"is_training_church":
+{ Args: { "p_church": string }; Returns: boolean
+                           },
 "issue_member_card":
 { Args: { "p_membership": string }; Returns: string
                            },
@@ -1892,6 +1898,9 @@ isOneToOne: false
 { Args: { "p_church": string,"p_service": string }; Returns: {
               "first_name": string,"household_ids": (string)[],"last_name": string,"person_id": string,"present": boolean
             }[]
+                           },
+"open_training_church":
+{ Args: { "p_community": string }; Returns: string
                            },
 "pastoral_in_tribe":
 { Args: { "p_membership": string }; Returns: boolean
@@ -2110,6 +2119,11 @@ isOneToOne: false
                            },
 "sync_offline_attendance":
 { Args: { "p_church": string,"p_client": string,"p_person": string,"p_reason"?: string,"p_service": string }; Returns: string
+                           },
+"training_candidates":
+{ Args: { "p_church": string }; Returns: {
+              "first_name": string,"last_name": string,"person_id": string,"roles": (string)[]
+            }[]
                            },
 "transfer_principal_pastor":
 { Args: { "p_membership": string }; Returns: string

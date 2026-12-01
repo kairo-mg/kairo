@@ -39,7 +39,16 @@ export async function POST(request: NextRequest) {
     return redirection("/admin");
   }
 
-  const reponse = redirection("/admin");
+  // V07-12 · Le tableau de bord annonce le changement d'espace (planche : « Mode formation : données fictives. »,
+  // « Retour à l'église réelle »), seulement pour qui a une église de formation
+  const espace = eglise.isTraining
+    ? "?espace=formation"
+    : eglises.some((e) => e.isTraining)
+      ? "?espace=reelle"
+      : "";
+  if (espace !== "")
+    journaliser("admin.changement_espace", eglise.isTraining ? "formation" : "reelle");
+  const reponse = redirection(`/admin${espace}`);
   reponse.cookies.set(EGLISE_ACTIVE_COOKIE, eglise.id, {
     path: EGLISE_ACTIVE_COOKIE_PATH,
     httpOnly: true,
