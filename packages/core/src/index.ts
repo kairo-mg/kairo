@@ -346,3 +346,11 @@ export {
   type AdminNotifications,
 } from "./notifications-admin";
 export { egliseVisiteeSchema, type EgliseVisitee } from "./eglise-visitee";
+export {
+  VERSION_VISITE,
+  cleStockageVisite,
+  cleVisite,
+  espaceVisiteSchema,
+  visiteAFaire,
+} from "./visite";
+export type { EspaceVisite } from "./visite";

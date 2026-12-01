@@ -75,6 +75,8 @@ function LienPrechargeAIntention({
       onFocus={signaler}
       onTouchStart={signaler}
       aria-current={ariaCurrent}
+      // Visite guidée : chaque lien du menu peut être une étape
+      data-visite-lien={href}
       className={className}
     >
       {children}

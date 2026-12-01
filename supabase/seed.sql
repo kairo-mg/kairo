@@ -984,3 +984,28 @@ insert into public.persons (id, community_id, user_id, first_name, last_name, em
 insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
   ('ae000024-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
    'ad000024-0000-4000-8000-000000000001', 'member', true);
+
+-- ---------------------------------------------------------------------------
+-- Visite guidée (hors plan) : visite-fidele@test.local, à Montréal (0c…03), un compte à lui pour e2e/visite.spec.ts
+-- (la connexion par code ne supporte pas deux tests en même temps sur un même compte). Sans mot de passe.
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000025-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'visite-fidele@test.local', '', now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000025-0000-4000-8000-0000000000a1', 'ab000025-0000-4000-8000-000000000001', 'ab000025-0000-4000-8000-000000000001',
+  '{"sub": "ab000025-0000-4000-8000-000000000001", "email": "visite-fidele@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000025-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000025-0000-4000-8000-000000000001',
+   'Visite', 'Test', 'visite-fidele@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000025-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000025-0000-4000-8000-000000000001', 'member', true);

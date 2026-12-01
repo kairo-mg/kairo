@@ -148,6 +148,7 @@ export async function ContenuAccueil({
             prefetch={false}
             href="/notifications"
             aria-label={t("cloche", { count: nonLues })}
+            data-visite="fidele-cloche"
             className="relative flex size-button shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Icon name="bell" className="size-5.5" />

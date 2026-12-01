@@ -15,6 +15,88 @@
     "erreur": {
       "titre": "Une erreur est survenue",
       "texte": "Nous n'avons pas pu afficher cette page. Réessayez dans quelques instants ; l'équipe a été prévenue."
+    },
+    "visite": {
+      "visite": "Visite guidée",
+      "suivant": "Suivant",
+      "precedent": "Précédent",
+      "passer": "Passer",
+      "terminer": "Terminer",
+      "progression": "Étape {etape} sur {total}",
+      "revoir": "Revoir la visite guidée",
+      "revoirDetail": "Les boutons principaux, en quelques secondes",
+      "fidele": {
+        "bienvenue": {
+          "titre": "Bienvenue !",
+          "texte": "En quelques secondes, voici les boutons qui vous serviront le plus. Vous pourrez revoir cette visite dans vos réglages."
+        },
+        "presence": {
+          "titre": "Pointer ma présence",
+          "texte": "Le bouton rond, au centre : à l'église, touchez-le et scannez le code affiché à l'écran."
+        },
+        "eglise": {
+          "titre": "Mon église",
+          "texte": "Votre tribu, les départements et les personnes qui les animent."
+        },
+        "agenda": {
+          "titre": "Agenda",
+          "texte": "Les prochains cultes et rendez-vous de votre église et de vos groupes."
+        },
+        "moi": {
+          "titre": "Moi",
+          "texte": "Votre carte de membre, votre parcours et vos réglages."
+        },
+        "cloche": {
+          "titre": "Notifications",
+          "texte": "La cloche rassemble les nouvelles de votre église. Un point rouge signale ce qui est nouveau."
+        },
+        "fin": {
+          "titre": "C'est tout !",
+          "texte": "Bonne découverte. Pour revoir cette visite : Moi, puis Réglages."
+        }
+      },
+      "admin": {
+        "bienvenue": {
+          "titre": "Bienvenue dans l'administration",
+          "texte": "Voici les boutons principaux. Vous pourrez revoir cette visite depuis le menu de votre compte."
+        },
+        "menu": {
+          "titre": "Le menu",
+          "texte": "À gauche, les espaces auxquels vos rôles donnent accès. Survolez-le ou épinglez-le pour lire les noms."
+        },
+        "fideles": {
+          "titre": "Fidèles",
+          "texte": "Les fiches des personnes de l'église : chercher, ouvrir, compléter."
+        },
+        "pointage": {
+          "titre": "Pointage",
+          "texte": "Pour noter les présences pendant un culte, sur une tablette ou un téléphone."
+        },
+        "suivi": {
+          "titre": "Suivi",
+          "texte": "Les personnes à appeler ou à visiter, pour que personne ne soit oublié."
+        },
+        "messages": {
+          "titre": "Messages",
+          "texte": "Écrire une annonce à toute l'église ou à un groupe."
+        },
+        "eglise": {
+          "titre": "L'église active",
+          "texte": "Si vous servez dans plusieurs églises, choisissez ici celle sur laquelle vous travaillez."
+        },
+        "cloche": {
+          "titre": "Notifications",
+          "texte": "La cloche montre les demandes, les alertes et ce qui est à faire cette semaine."
+        },
+        "compte": {
+          "titre": "Mon compte",
+          "texte": "Vos initiales ouvrent votre compte : sécurité, appareils, votre espace fidèle et la déconnexion."
+        },
+        "fin": {
+          "titre": "C'est parti !",
+          "texte": "Pour revoir cette visite : vos initiales, puis « Revoir la visite guidée »."
+        }
+      }
     }
   },
   "auth": {

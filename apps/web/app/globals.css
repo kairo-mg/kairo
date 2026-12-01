@@ -292,3 +292,16 @@ body:has(
 @utility animate-changement-ecran {
   animation: changement-ecran 120ms ease-out both;
 }
+
+/* Visite guidée (packages/ui/src/components/visite-guidee.tsx) · Le bouton de l'étape en cours : un anneau à la couleur
+   de mise au point du thème, et le reste de l'écran assombri par une ombre très étendue (aucun calque à ajouter : les
+   boutons restent à leur place). Un élément non placé reçoit position: relative pour passer devant ses voisins. */
+[data-visite-actif] {
+  z-index: 30;
+  box-shadow:
+    0 0 0 3px var(--ring),
+    0 0 0 100vmax color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+[data-visite-actif="statique"] {
+  position: relative;
+}

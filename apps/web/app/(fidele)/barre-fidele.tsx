@@ -72,6 +72,7 @@ export function BarreFidele() {
         // 30 s au plus (staleTimes.static, next.config.ts) ; partout ailleurs, prefetch={false}.
         prefetch={true}
         aria-current={actif ? "page" : undefined}
+        data-visite={`fidele-${cle}`}
         className={cn(
           "flex min-h-button min-w-16 flex-col items-center rounded-button pt-1 text-meta font-semibold transition-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 motion-reduce:transition-none",
         )}
@@ -94,6 +95,7 @@ export function BarreFidele() {
           // La présence ouvre la caméra : rien à préparer d'avance
           prefetch={false}
           aria-label={t("presence")}
+          data-visite="fidele-presence"
           aria-current={presence ? "page" : undefined}
           className="flex h-13 w-16 items-start justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
