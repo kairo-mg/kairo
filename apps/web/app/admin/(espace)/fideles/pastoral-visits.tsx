@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations, useFormatter } from "next-intl";
 import type { PastoralVisit } from "@kairo/core";
 import { Button } from "@kairo/ui/components/button";
@@ -22,6 +22,13 @@ export function PastoralVisits({
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<"saved" | "addendumSaved" | "error" | null>(null);
   const generation = useRef(0);
+  // Vrai une fois React chargé : avant, « Consulter le journal » n'aurait aucun effet (un clic perdu, vu en e2e sur
+  // tablette quand la page est plus lente) ; le bouton reste donc désactivé jusque-là, comme la caméra du pointage
+  const pret = useSyncExternalStore(
+    sansAbonnement,
+    () => true,
+    () => false,
+  );
   useEffect(() => {
     const hide = () => {
       if (document.hidden) {
@@ -59,7 +66,12 @@ export function PastoralVisits({
       </h2>
       <p className="text-small text-muted-foreground">{t("privacy")}</p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" disabled={pending} onClick={() => void read()}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!pret || pending}
+          onClick={() => void read()}
+        >
           {t(pending ? "loading" : "read")}
         </Button>
         {visits !== null && (
@@ -219,4 +231,9 @@ export function PastoralVisits({
       )}
     </section>
   );
+}
+
+// Aucun abonnement : la valeur ne change qu'une fois, au passage du serveur au navigateur
+function sansAbonnement() {
+  return () => {};
 }
