@@ -247,23 +247,24 @@ Audit du 30 novembre : chaque écran de l'administration comparé à ses actions
 Migrations en attente pour la préproduction :
 
 - [ ] `20261206090000_admin_edit_person_household` (H1, #141)
-- [ ] `20261207090000_admin_corrections` (H2)
+- [ ] `20261207090000_admin_corrections` (H2, #142)
+- [ ] `20261208090000_admin_notifications` (G1)
 
 #### Avant le gel du 13 décembre : les fonctionnalités
 
 - [x] **H1 · Fiches et foyers modifiables par l'administration (#141, migration `admin_edit_person_household`)** : « Modifier la fiche » (prénom, nom, téléphone, courriel ; le sexe et la date de naissance pour le pasteur et le super admin seulement, la fiche de l'accueil se limitant au nom et au contact, décision du lot 9) ; le courriel d'une personne qui a un **compte** ne se change pas (il sert à sa connexion : elle seule le change) ; un courriel déjà pris dans la communauté est refusé. Foyer : le créer (un adulte responsable), y ajouter un enfant de l'église avec l'accord du parent constaté, en retirer un enfant, le dissoudre (archivé). L'accueil corrige aussi depuis sa propre fiche. Tout est journalisé (`audit_log`) ; la base décide (rôle, session active, aal2, église active, fiche archivée ou anonymisée refusée).
-- [x] **H2 · Les autres modifications manquantes (migration `admin_corrections`)** :
+- [x] **H2 · Les autres modifications manquantes (#142, migration `admin_corrections`)** :
   - [x] annonces : « Corriger » (titre, texte ; « Corrigée » affiché) et « Retirer » (confirmation) une annonce envoyée, par son auteur ; un courriel parti ne se rappelle pas ;
   - [x] groupes : page « Groupes archivés » (restaurer ; les anciens membres ne reviennent pas), « Retirer d'un département » sur la fiche ;
   - [x] dons : « Corriger » dans le registre (catégorie, mode, montant, date ; `correct_donation` passe par `update_donation`) ;
   - [x] cultes : page « Cultes archivés » (restaurer un culte avec sa série, ou un type) ;
   - [x] visites pastorales : « Ajouter une précision » (table `pastoral_visit_addenda`, sans droit direct, audit masqué ; la visite ne se réécrit pas).
-- [ ] **G1 · La cloche et les notifications de l'administration** (version complète) :
-  - [ ] la cloche ouvre un panneau sans quitter la page : onglets « À faire » (actions de la semaine) et « Activité » (alertes d'absence, demandes d'adhésion, inscriptions à valider par l'accueil, demandes d'accès) ;
-  - [ ] chaque ligne : icône, phrase courte, « il y a 2 h », point si non lue ; un clic mène à l'écran concerné ;
-  - [ ] « Tout marquer comme lu », « Tout voir » vers `/admin/notifications` (page complète, filtres) ;
-  - [ ] le point rouge compte les **non lus** ;
-  - [ ] chacun ne voit que ce que son rôle permet (la base le vérifie, RLS) ; jamais de contenu sensible dans l'aperçu (« Une nouvelle note confidentielle », sans le texte).
+- [x] **G1 · La cloche et les notifications de l'administration (migration `admin_notifications`)** :
+  - [x] la cloche ouvre un panneau sans quitter la page : onglets « Activité » (alertes d'absence, demandes d'adhésion à un département, inscriptions à valider, propositions de rôle) et « À faire » (comptes de la semaine) ;
+  - [x] chaque ligne : icône, phrase courte, « il y a 2 h », point si non lue ; un clic la marque lue et mène à l'écran où elle se décide ; Échap ou un clic ailleurs ferme le panneau ;
+  - [x] « Tout marquer comme lu », « Tout voir » vers `/admin/notifications` (filtres par sorte) ;
+  - [x] le point signale du non lu ou une action à faire ; la cloche s'affiche pour les rôles qui reçoivent des notifications (pasteur, super admin, accueil, responsables de tribu et de département) ;
+  - [x] chacun ne voit que ce que son rôle permet (chaque source garde ses règles, dans la base) ; jamais de courriel ni de contenu sensible.
 - [ ] **G2 et E4 · « Mon compte »** (version complète), dans l'administration et dans l'espace fidèle :
   - [ ] le rond aux initiales ouvre un menu : nom, courriel, rôle dans l'église active ; Mon compte ; Notifications ; Appareils connectés (déplacé du menu de gauche) ; Aller à mon espace fidèle ; Aide et raccourcis ; **Verrouiller l'administration** (le verrou d'E3, à la demande) ; Se déconnecter (déplacé du menu de gauche) ;
   - [ ] **Profil** : prénom, nom, téléphone, langue (français au pilote, structure prête pour l'anglais et l'espagnol) ;
