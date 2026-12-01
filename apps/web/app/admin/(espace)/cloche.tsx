@@ -18,7 +18,8 @@ import { marquerNotificationLue, toutMarquerLu } from "./notifications/actions";
 type LigneAFaire = { cle: "appeler" | "accueillir" | "invitations"; n: number; href: string };
 type Item = AdminNotifications["items"][number];
 
-const ROLES = ["pastor", "treasurer", "tribe_leader"] as const;
+// La clé de traduction de chaque rôle proposé (camelCase, convention des messages)
+const ROLES = { pastor: "pastor", treasurer: "treasurer", tribe_leader: "tribeLeader" } as const;
 
 const ICONE: Record<Item["kind"], IconName> = {
   absence: "heart",
@@ -83,7 +84,7 @@ export function Cloche({
       case "role":
         return t("role", {
           nom: item.person_name,
-          role: t(`roles.${ROLES.find((r) => r === item.detail) ?? "autre"}`),
+          role: t(`roles.${ROLES[item.detail as keyof typeof ROLES] ?? "autre"}`),
         });
     }
   }

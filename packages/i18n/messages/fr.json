@@ -2306,7 +2306,7 @@
       "roles": {
         "pastor": "pasteur",
         "treasurer": "trésorier",
-        "tribe_leader": "responsable de tribu",
+        "tribeLeader": "responsable de tribu",
         "autre": "un rôle"
       },
       "filtres": "Filtrer les notifications",

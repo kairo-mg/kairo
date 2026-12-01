@@ -11,7 +11,8 @@ import { ToutLu } from "./tout-lu";
 // Lot G1 · « Tout voir » de la cloche : les notifications de la personne dans l'église ACTIVE, filtrables par sorte
 // (?type=). La base décide de ce que chacun voit (admin_notifications) ; un clic mène à l'écran où l'élément se décide.
 const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
-const ROLES = ["pastor", "treasurer", "tribe_leader"] as const;
+// La clé de traduction de chaque rôle proposé (camelCase, convention des messages)
+const ROLES = { pastor: "pastor", treasurer: "treasurer", tribe_leader: "tribeLeader" } as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [community, t] = await Promise.all([
@@ -49,7 +50,7 @@ export default async function NotificationsPage({
       case "role":
         return t("role", {
           nom: item.person_name,
-          role: t(`roles.${ROLES.find((r) => r === item.detail) ?? "autre"}`),
+          role: t(`roles.${ROLES[item.detail as keyof typeof ROLES] ?? "autre"}`),
         });
     }
   };
