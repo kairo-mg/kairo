@@ -46,7 +46,7 @@ test("annonce corrigée puis retirée ; tribu et type de culte archivés puis re
   await expect(ligne).toBeVisible();
 
   await ligne.getByLabel(`Corriger « Annonce H2 ${suffixe} »`).click();
-  await ligne.getByLabel("Titre", { exact: true }).fill(`Annonce H2 corrigée ${suffixe}`);
+  await ligne.getByLabel("Titre corrigé", { exact: true }).fill(`Annonce H2 corrigée ${suffixe}`);
   await ligne.getByRole("button", { name: "Enregistrer la correction" }).click();
   const corrigee = envoyes
     .getByRole("listitem")

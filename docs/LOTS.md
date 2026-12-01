@@ -240,23 +240,24 @@ Règle de lecture (décision 21) : la planche fait foi pour la mise en page, la 
 
 ### Hors plan · Jusqu'au pilote : la liste de travail (décidée par Melki le 30 novembre 2026)
 
-Audit du 30 novembre : chaque écran de l'administration comparé à ses actions serveur et aux fonctions de la base. Ordre validé par Melki : **tout est fait avant le gel du 13 décembre, mode formation compris**, puis la stabilisation jusqu'au pilote. Chaque étape est cochée quand sa demande de fusion est fusionnée.
+Audit du 30 novembre : chaque écran de l'administration comparé à ses actions serveur et aux fonctions de la base. Ordre validé par Melki : **tout est fait avant le gel du 13 décembre, mode formation compris**, puis la stabilisation jusqu'au pilote. Chaque étape est cochée dès qu’elle est faite (tests verts, demande de fusion ouverte) ; le numéro de la demande est noté.
 
 **Préproduction** : décision de Melki (1er décembre 2026), les migrations ne sont lancées en préproduction qu'**une fois toute la liste « avant le gel » finie**. D'ici là, la préproduction reste au lot F2 (#140) ; les migrations en attente s'accumulent ci-dessous.
 
 Migrations en attente pour la préproduction :
 
 - [ ] `20261206090000_admin_edit_person_household` (H1, #141)
+- [ ] `20261207090000_admin_corrections` (H2)
 
 #### Avant le gel du 13 décembre : les fonctionnalités
 
 - [x] **H1 · Fiches et foyers modifiables par l'administration (#141, migration `admin_edit_person_household`)** : « Modifier la fiche » (prénom, nom, téléphone, courriel ; le sexe et la date de naissance pour le pasteur et le super admin seulement, la fiche de l'accueil se limitant au nom et au contact, décision du lot 9) ; le courriel d'une personne qui a un **compte** ne se change pas (il sert à sa connexion : elle seule le change) ; un courriel déjà pris dans la communauté est refusé. Foyer : le créer (un adulte responsable), y ajouter un enfant de l'église avec l'accord du parent constaté, en retirer un enfant, le dissoudre (archivé). L'accueil corrige aussi depuis sa propre fiche. Tout est journalisé (`audit_log`) ; la base décide (rôle, session active, aal2, église active, fiche archivée ou anonymisée refusée).
-- [ ] **H2 · Les autres modifications manquantes** :
-  - [ ] annonces : modifier une annonce envoyée (dans l'application ; un courriel parti ne se rappelle pas), la retirer ;
-  - [ ] groupes : retirer un membre d'une tribu ou d'un département, restaurer un groupe archivé ;
-  - [ ] dons : « Corriger » un don (`update_donation`, qui existe déjà, journalisé) ;
-  - [ ] cultes : restaurer un culte ou un type de culte archivé ;
-  - [ ] visites pastorales : ajouter une précision (journalisée ; on ne réécrit pas une visite).
+- [x] **H2 · Les autres modifications manquantes (migration `admin_corrections`)** :
+  - [x] annonces : « Corriger » (titre, texte ; « Corrigée » affiché) et « Retirer » (confirmation) une annonce envoyée, par son auteur ; un courriel parti ne se rappelle pas ;
+  - [x] groupes : page « Groupes archivés » (restaurer ; les anciens membres ne reviennent pas), « Retirer d'un département » sur la fiche ;
+  - [x] dons : « Corriger » dans le registre (catégorie, mode, montant, date ; `correct_donation` passe par `update_donation`) ;
+  - [x] cultes : page « Cultes archivés » (restaurer un culte avec sa série, ou un type) ;
+  - [x] visites pastorales : « Ajouter une précision » (table `pastoral_visit_addenda`, sans droit direct, audit masqué ; la visite ne se réécrit pas).
 - [ ] **G1 · La cloche et les notifications de l'administration** (version complète) :
   - [ ] la cloche ouvre un panneau sans quitter la page : onglets « À faire » (actions de la semaine) et « Activité » (alertes d'absence, demandes d'adhésion, inscriptions à valider par l'accueil, demandes d'accès) ;
   - [ ] chaque ligne : icône, phrase courte, « il y a 2 h », point si non lue ; un clic mène à l'écran concerné ;
