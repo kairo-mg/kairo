@@ -14,13 +14,7 @@ L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 d�
 
 ## Où on en est
 
-| | Tâches | Estimation |
-| --- | --- | --- |
-| Faites (0.0.0 à 0.5.0 en cours) | 85 | |
-| **Restantes jusqu'au pilote** | **81** (70 E, 11 S ou P) | **≈ 188 h** |
-| Lots restants | **25** (dont 2 lots facultatifs S) | |
-
-Avec 2 développeurs et le gel du **13 décembre** (fin de la 0.7.0), il faut terminer les lots 14 à 32 en un peu plus de trois semaines : **trancher le report des tâches S** (lots 27 et 32) rend le calendrier tenable.
+*Mis à jour le 1er décembre 2026.* Les lots 1 à 33 du plan sont faits (0.3.0 à 0.7.0, et la préparation de la bêta), ainsi que les lots hors plan F, M, P1 à P7, D, E1 à E3, F2 et H1. **La liste de travail jusqu'au pilote, avec ses cases à cocher, est dans la section « Jusqu'au pilote : la liste de travail »** plus bas : les fonctionnalités avant le gel du 13 décembre (H2, G1, G2 et E4, E5, formation, documents), puis la stabilisation (lots 34 à 38). Reportés après le pilote : le reste du lot 27, le lot 32 sauf le mode formation.
 
 ## Lots faits
 
@@ -244,17 +238,72 @@ Règle de lecture (décision 21) : la planche fait foi pour la mise en page, la 
 - **Limite connue (iPhone)** : l'application installée sur l'écran d'accueil a une mémoire séparée de Safari ; il faut s'y connecter une fois. Une vraie application (Expo, 2027) n'aura pas cette étape.
 - **F2 · Tirer pour actualiser (en local)** : en haut d'un écran de l'espace fidèle, tirer vers le bas fait descendre la page avec une résistance élastique ; une roue aux couleurs de l'église apparaît, et relâcher recharge les données de l'écran depuis le serveur (`router.refresh`, sans recharger la page). La barre d'onglets ne bouge pas ; un geste de côté ou vers le haut n'est pas un « tirer » ; avec « réduire les animations », la page ne bouge pas mais l'actualisation marche. Composant `TirerPourActualiser` dans `packages/ui`, sans dépendance. Au passage : l'aperçu de la caméra du pointage est amené à l'écran dès qu'il s'allume (une vidéo hors de l'écran n'était pas lue : test du pointage, CI de #139).
 
-### Hors plan · Avant le gel du 13 décembre (décidé par Melki le 30 novembre 2026)
+### Hors plan · Jusqu'au pilote : la liste de travail (décidée par Melki le 30 novembre 2026)
 
-Audit du 30 novembre : chaque écran de l'administration comparé à ses actions serveur et aux fonctions de la base. Ordre validé par Melki : tout est fait avant le gel, mode formation compris.
+Audit du 30 novembre : chaque écran de l'administration comparé à ses actions serveur et aux fonctions de la base. Ordre validé par Melki : **tout est fait avant le gel du 13 décembre, mode formation compris**, puis la stabilisation jusqu'au pilote. Chaque étape est cochée dès qu’elle est faite (tests verts, demande de fusion ouverte) ; le numéro de la demande est noté.
 
-- **H1 · Fiches et foyers modifiables par l'administration (en local, migration `admin_edit_person_household`)** : « Modifier la fiche » (prénom, nom, téléphone, courriel ; le sexe et la date de naissance pour le pasteur et le super admin seulement, la fiche de l'accueil se limitant au nom et au contact, décision du lot 9) ; le courriel d'une personne qui a un **compte** ne se change pas (il sert à sa connexion : elle seule le change) ; un courriel déjà pris dans la communauté est refusé. Foyer : le créer (un adulte responsable), y ajouter un enfant de l'église avec l'accord du parent constaté, en retirer un enfant, le dissoudre (archivé). L'accueil corrige aussi depuis sa propre fiche. Tout est journalisé (`audit_log`) ; la base décide (rôle, session active, aal2, église active, fiche archivée ou anonymisée refusée).
-- **H2 · Les autres modifications manquantes** : annonces (modifier, retirer), groupes (retirer un membre, restaurer), dons (« Corriger » avec `update_donation`, qui existe déjà), cultes (restaurer), visites pastorales (ajouter une précision).
-- **G1 · La cloche et les notifications** de l'administration (panneau, page `/admin/notifications`, non lus).
-- **G2 et E4 · « Mon compte »** dans l'administration (menu du rond aux initiales) et dans l'espace fidèle : profil, sécurité, mot de passe facultatif, appareils, préférences de notifications.
-- **E5 · L'église visitée** après un scan dans une autre église.
-- **Formation** : mode formation (V07-12), visite guidée des boutons.
-- **Documents** : `ROADMAP.md` et le compte des lots ci-dessus à jour, clôtures 0.2.0 à 0.7.0 (étiquettes posées par Melki).
+**Préproduction** : décision de Melki (1er décembre 2026), les migrations ne sont lancées en préproduction qu'**une fois toute la liste « avant le gel » finie**. D'ici là, la préproduction reste au lot F2 (#140) ; les migrations en attente s'accumulent ci-dessous.
+
+Migrations en attente pour la préproduction :
+
+- [ ] `20261206090000_admin_edit_person_household` (H1, #141)
+- [ ] `20261207090000_admin_corrections` (H2)
+
+#### Avant le gel du 13 décembre : les fonctionnalités
+
+- [x] **H1 · Fiches et foyers modifiables par l'administration (#141, migration `admin_edit_person_household`)** : « Modifier la fiche » (prénom, nom, téléphone, courriel ; le sexe et la date de naissance pour le pasteur et le super admin seulement, la fiche de l'accueil se limitant au nom et au contact, décision du lot 9) ; le courriel d'une personne qui a un **compte** ne se change pas (il sert à sa connexion : elle seule le change) ; un courriel déjà pris dans la communauté est refusé. Foyer : le créer (un adulte responsable), y ajouter un enfant de l'église avec l'accord du parent constaté, en retirer un enfant, le dissoudre (archivé). L'accueil corrige aussi depuis sa propre fiche. Tout est journalisé (`audit_log`) ; la base décide (rôle, session active, aal2, église active, fiche archivée ou anonymisée refusée).
+- [x] **H2 · Les autres modifications manquantes (migration `admin_corrections`)** :
+  - [x] annonces : « Corriger » (titre, texte ; « Corrigée » affiché) et « Retirer » (confirmation) une annonce envoyée, par son auteur ; un courriel parti ne se rappelle pas ;
+  - [x] groupes : page « Groupes archivés » (restaurer ; les anciens membres ne reviennent pas), « Retirer d'un département » sur la fiche ;
+  - [x] dons : « Corriger » dans le registre (catégorie, mode, montant, date ; `correct_donation` passe par `update_donation`) ;
+  - [x] cultes : page « Cultes archivés » (restaurer un culte avec sa série, ou un type) ;
+  - [x] visites pastorales : « Ajouter une précision » (table `pastoral_visit_addenda`, sans droit direct, audit masqué ; la visite ne se réécrit pas).
+- [ ] **G1 · La cloche et les notifications de l'administration** (version complète) :
+  - [ ] la cloche ouvre un panneau sans quitter la page : onglets « À faire » (actions de la semaine) et « Activité » (alertes d'absence, demandes d'adhésion, inscriptions à valider par l'accueil, demandes d'accès) ;
+  - [ ] chaque ligne : icône, phrase courte, « il y a 2 h », point si non lue ; un clic mène à l'écran concerné ;
+  - [ ] « Tout marquer comme lu », « Tout voir » vers `/admin/notifications` (page complète, filtres) ;
+  - [ ] le point rouge compte les **non lus** ;
+  - [ ] chacun ne voit que ce que son rôle permet (la base le vérifie, RLS) ; jamais de contenu sensible dans l'aperçu (« Une nouvelle note confidentielle », sans le texte).
+- [ ] **G2 et E4 · « Mon compte »** (version complète), dans l'administration et dans l'espace fidèle :
+  - [ ] le rond aux initiales ouvre un menu : nom, courriel, rôle dans l'église active ; Mon compte ; Notifications ; Appareils connectés (déplacé du menu de gauche) ; Aller à mon espace fidèle ; Aide et raccourcis ; **Verrouiller l'administration** (le verrou d'E3, à la demande) ; Se déconnecter (déplacé du menu de gauche) ;
+  - [ ] **Profil** : prénom, nom, téléphone, langue (français au pilote, structure prête pour l'anglais et l'espagnol) ;
+  - [ ] **Sécurité** : courriel de connexion (confirmation sur l'ancienne et la nouvelle adresse), mot de passe (facultatif côté fidèle), double authentification (régénérer les codes de secours, deuxième application), **connexions récentes** (date, appareil, ville approximative) ; chaque changement exige un code récent ;
+  - [ ] **Appareils** : la page existante (V02-16) ;
+  - [ ] **Notifications** : par sorte d'avis et par moyen (application, courriel, téléphone), résumé quotidien ou hebdomadaire, **heures calmes** ;
+  - [ ] **Préférences** : menu gardé ouvert, page d'ouverture, densité des tableaux ;
+  - [ ] **Mes accès et mes données** : mes rôles (lecture), le journal de mes consultations sensibles, télécharger mes données (Loi 25).
+- [ ] **E5 · L'église visitée** : après un scan dans une autre église de la communauté, son nom et ses informations s'affichent.
+- [ ] **Formation** :
+  - [ ] mode formation (V07-12) : une église fictive pour s'exercer, badge « Église de formation » ;
+  - [ ] visite guidée des boutons, à la première ouverture (comme les « nouveautés » des grandes applications) ;
+  - [ ] démarrage guidé (V07-11) : à trancher par Melki.
+- [ ] **Documents** :
+  - [ ] ce fichier (« Où on en est ») et l'« État du projet » de `ROADMAP.md` à jour ;
+  - [ ] clôtures formelles 0.2.0 à 0.7.0 : `CHANGELOG.md` préparé, **étiquettes posées par Melki**.
+
+#### Entre le gel et le pilote : la stabilisation, dans cet ordre
+
+- [ ] **Migrations en préproduction** (Melki), puis préproduction à jour et vérifiée, test sur iPhone et mesure des temps de réponse de l'administration (journaux Supabase, objectif < 500 ms à chaud).
+- [ ] **Lot 35 · Revues** : sécurité (V08-09), accessibilité et téléphone d'entrée de gamme (V08-10), politique de confidentialité (V08-11), procédure d'incident (V08-12).
+- [ ] **Tests instables restants**, corrigés à la cause : le focus de « Aller au contenu » (`admin/gabarit.spec.ts`), le focus sur « Votre foyer » à l'inscription (`inscription.spec.ts`).
+- [ ] **Lot 34 · Production** (Melki ; un agent prépare les scripts et la marche à suivre) : Supabase Pro et Vercel Pro, domaine, courriels (SPF, DKIM, DMARC), migrations par la CI avec approbation, sauvegardes et test de restauration, **protection de la branche `main`** (décision 23).
+- [ ] **Lot 36 · Mise en place de l'église** (Melki, en production) : configurer l'église, importer les membres, premier super admin.
+- [ ] **Lot 37 · Formation et répétition** : formation de l'équipe, écran du QR à l'accueil et affiches, répétition générale, plan du jour J.
+- [ ] **Lot 38 · Lancement** : lancement, surveillance, étiquette `v1.0.0`, bilan.
+
+#### À faire par Melki, sans code
+
+- [ ] Fixer la date de la démonstration avec le pasteur.
+- [ ] Brancher un service de surveillance sur `/api/sante` toutes les 5 minutes (voir le lot P5 plus haut).
+- [ ] Le test sur iPhone de la préproduction (suivi de la mesure des temps de réponse).
+- [ ] Voir avec l'église le lien « Rejoindre le groupe WhatsApp » des tribus.
+
+#### Après le pilote
+
+- Photo de profil (V06-23), flux iCalendar (V06-16), carte en image (V06-24) : le reste du lot 27.
+- Mode sombre (une version sombre des couleurs de chaque église).
+- Anglais et espagnol.
+- Recherche rapide ⌘K.
 
 ## Décisions en attente (avant les lots concernés)
 

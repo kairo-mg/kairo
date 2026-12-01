@@ -3,6 +3,7 @@ import { Icon } from "@kairo/ui/components/icon";
 import { Input } from "@kairo/ui/components/input";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getActiveChurchAuthority } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
@@ -32,9 +33,10 @@ export default async function StructuresPage() {
   const [autorite, supabase] = await Promise.all([getActiveChurchAuthority(), getServerSupabase()]);
   if (autorite === null || supabase === null) redirect("/admin/connexion");
   const { eglise } = autorite;
-  const [t, tf] = await Promise.all([
+  const [t, tf, ta] = await Promise.all([
     getTranslations("admin.structures"),
     getTranslations("admin.formulaires"),
+    getTranslations("admin.structures.archives"),
   ]);
   if (!autorite.isSuperAdmin && !autorite.isPrincipalPastor) {
     return (
@@ -224,6 +226,14 @@ export default async function StructuresPage() {
         {carte("department", t("departements"), t("nouveauDepartement"), enGroupes(departements))}
       </div>
       <p className="text-small text-muted-foreground">{t("responsables")}</p>
+      {/* Lot H2 · Les groupes archivés se restaurent sur leur propre page (archives/) */}
+      <Link
+        prefetch={false}
+        href="/admin/structures/archives"
+        className="inline-flex min-h-button items-center self-start text-small font-semibold text-primary underline"
+      >
+        {ta("lien")}
+      </Link>
     </>
   );
 }

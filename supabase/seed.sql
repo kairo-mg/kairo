@@ -864,7 +864,8 @@ insert into public.memberships (id, community_id, church_id, person_id, status, 
    'ad000019-0000-4000-8000-000000000001', 'member', true);
 
 -- ---------------------------------------------------------------------------
--- Lot H1 · Fiches et foyers modifiables : fiches-pasteur@test.local (pasteur) et fiches-accueil@test.local (accueil),
+-- Lot H1 · Fiches et foyers modifiables : fiches-pasteur@test.local (pasteur PRINCIPAL de Montréal, lot H2 : il restaure
+-- les groupes) et fiches-accueil@test.local (accueil),
 -- à Montréal (0c…03), pour fiche-edition.spec.ts. Le parcours crée ses propres fiches : à Montréal, elles ne changent
 -- pas les écrans de Saint-Hyacinthe que d'autres parcours capturent (liste des fidèles).
 -- ---------------------------------------------------------------------------
@@ -893,7 +894,7 @@ insert into public.memberships (id, community_id, church_id, person_id, status, 
    'ad000020-0000-4000-8000-000000000001', 'member', true);
 insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
   ('af000020-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
-   'ae000020-0000-4000-8000-000000000001', 'pastor', 'church', null, false);
+   'ae000020-0000-4000-8000-000000000001', 'pastor', 'church', null, true);
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,

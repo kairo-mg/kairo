@@ -2,12 +2,15 @@ import type { SessionClient } from "@kairo/db";
 import { Input } from "@kairo/ui/components/input";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { FormulaireAdmin } from "../formulaire-admin";
-import { retirerDon } from "./actions";
+import { corrigerDon, retirerDon } from "./actions";
 
 // V07-03, V07-04 · Les totaux par catégorie (sans aucun nom) et le registre d'une période : chacun voit ce que la base
 // lui permet (donation_register : le nom du donateur seulement à qui lit les dons nominatifs). Le trésorier retire un
 // don saisi par erreur (archivé, jamais effacé).
 const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const ETIQUETTE = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
+const CHAMP =
+  "h-button w-full min-w-0 rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export async function RegistreDons({
   supabase,
@@ -27,10 +30,28 @@ export async function RegistreDons({
     getTranslations("admin.formulaires"),
     getFormatter(),
   ]);
-  const [{ data: totaux }, { data: lignes }] = await Promise.all([
-    supabase.rpc("donation_totals", { p_church: eglise, p_from: du, p_to: au }),
-    supabase.rpc("donation_register", { p_church: eglise, p_from: du, p_to: au }),
-  ]);
+  const [{ data: totaux }, { data: lignes }, { data: categories }, { data: modes }] =
+    await Promise.all([
+      supabase.rpc("donation_totals", { p_church: eglise, p_from: du, p_to: au }),
+      supabase.rpc("donation_register", { p_church: eglise, p_from: du, p_to: au }),
+      // Lot H2 · Les catégories et modes actifs, pour « Corriger » (le trésorier seulement)
+      tresorier
+        ? supabase
+            .from("donation_categories")
+            .select("id,name")
+            .eq("church_id", eglise)
+            .is("archived_at", null)
+            .order("position")
+        : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+      tresorier
+        ? supabase
+            .from("payment_methods")
+            .select("id,name")
+            .eq("church_id", eglise)
+            .is("archived_at", null)
+            .order("position")
+        : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+    ]);
   // Des cents entiers, affichés dans la devise de l'église et la langue de l'application
   const montant = (cents: number, devise: string) =>
     format.number(cents / 100, {
@@ -201,6 +222,75 @@ export async function RegistreDons({
                 </td>
                 {tresorier && (
                   <td className="py-1 text-right">
+                    {/* Lot H2 · Corriger le don (catégorie, mode, montant, date) */}
+                    <details className="mb-1 text-left">
+                      <summary
+                        aria-label={t("corrigerNom", {
+                          montant: montant(l.amount_cents, l.currency),
+                          date: jour(l.donated_on),
+                        })}
+                        className="ml-auto flex h-button w-fit cursor-pointer list-none items-center rounded-button border border-border bg-background px-3 text-small font-medium text-foreground hover:bg-muted"
+                      >
+                        {t("corriger")}
+                      </summary>
+                      <div className="mt-2 min-w-64">
+                        <FormulaireAdmin
+                          action={corrigerDon}
+                          bouton={t("enregistrerCorrection")}
+                          reinitialiser={false}
+                          messages={{
+                            ...messages,
+                            succes: t("corrige"),
+                            formulaire: t("erreurCorrection"),
+                          }}
+                        >
+                          <input type="hidden" name="id" value={l.id} />
+                          <label className={ETIQUETTE}>
+                            {t("categorie")}
+                            <select
+                              name="categoryId"
+                              required
+                              defaultValue={l.category_id}
+                              className={CHAMP}
+                            >
+                              {(categories ?? []).map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className={ETIQUETTE}>
+                            {t("mode")}
+                            <select
+                              name="methodId"
+                              required
+                              defaultValue={l.method_id}
+                              className={CHAMP}
+                            >
+                              {(modes ?? []).map((m) => (
+                                <option key={m.id} value={m.id}>
+                                  {m.name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className={ETIQUETTE}>
+                            {t("montantCorrection")}
+                            <Input
+                              name="montant"
+                              required
+                              inputMode="decimal"
+                              defaultValue={(l.amount_cents / 100).toFixed(2).replace(".", ",")}
+                            />
+                          </label>
+                          <label className={ETIQUETTE}>
+                            {t("dateCorrection")}
+                            <Input name="date" type="date" required defaultValue={l.donated_on} />
+                          </label>
+                        </FormulaireAdmin>
+                      </div>
+                    </details>
                     <FormulaireAdmin
                       action={retirerDon}
                       bouton={t("retirer")}

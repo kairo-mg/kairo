@@ -1,6 +1,7 @@
 "use server";
 import {
   pastoralMembershipSchema,
+  pastoralVisitAddendumSchema,
   pastoralVisitSchema,
   pastoralVisitRowSchema,
   type PastoralVisit,
@@ -36,6 +37,24 @@ export async function createPastoralVisit(input: unknown): Promise<boolean> {
       p_happened_on: parsed.data.happenedOn,
       p_summary: parsed.data.summary,
       p_follow_up: parsed.data.followUp,
+    });
+    return !error && typeof data === "string";
+  } catch {
+    return false;
+  }
+}
+
+// Lot H2 · Ajouter une précision à une visite (add_pastoral_visit_addendum : qui lit les visites ; journalisée, masquée)
+export async function addPastoralVisitAddendum(input: unknown): Promise<boolean> {
+  const parsed = pastoralVisitAddendumSchema.safeParse(input);
+  if (!parsed.success) return false;
+  try {
+    const access = await verifierAccesAdmin(),
+      db = await getServerSupabase();
+    if (!access.ok || !db) return false;
+    const { data, error } = await db.rpc("add_pastoral_visit_addendum", {
+      p_visit: parsed.data.visitId,
+      p_body: parsed.data.body,
     });
     return !error && typeof data === "string";
   } catch {

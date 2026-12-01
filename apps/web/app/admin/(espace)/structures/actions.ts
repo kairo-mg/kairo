@@ -78,3 +78,27 @@ export async function archiverGroupe(
   }
   return { etat: "fait" };
 }
+
+// Lot H2 · Restaurer une tribu ou un département archivé (restore_group : super admin ou pasteur principal ; un groupe
+// actif du même nom bloque). Ses anciens membres ne reviennent pas : on les rajoute au besoin.
+export async function restaurerGroupe(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const saisie = groupArchiveSchema.safeParse({
+    type: formulaire.get("type"),
+    groupId: formulaire.get("groupId"),
+  });
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const supabase = await getServerSupabase();
+  if (supabase === null) return { etat: "erreur", erreur: "technique" };
+  const { error } = await supabase.rpc("restore_group", {
+    p_type: saisie.data.type,
+    p_group: saisie.data.groupId,
+  });
+  if (error !== null) {
+    journaliserErreur("groupes.restauration_refusee", error, "restore_group");
+    return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}
