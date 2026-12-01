@@ -986,6 +986,62 @@ insert into public.memberships (id, community_id, church_id, person_id, status, 
    'ad000024-0000-4000-8000-000000000001', 'member', true);
 
 -- ---------------------------------------------------------------------------
+-- V07-12 · Le mode formation, à Montréal (rien de ce que les autres parcours lisent ne change) :
+--   formation-admin@test.local : super admin à Montréal ; il ouvre le mode formation (formation.spec.ts) ;
+--   formation-equipe@test.local : membre de Montréal avec un compte, SANS rôle (choix b) ; il est ajouté à l'équipe.
+-- L'église de formation n'est PAS créée ici : le parcours l'ouvre comme le ferait le super admin.
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000025-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'formation-admin@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000025-0000-4000-8000-0000000000a1', 'ab000025-0000-4000-8000-000000000001', 'ab000025-0000-4000-8000-000000000001',
+  '{"sub": "ab000025-0000-4000-8000-000000000001", "email": "formation-admin@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values ('ab000025-0000-4000-8000-0000000000b1', 'ab000025-0000-4000-8000-000000000001',
+        'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR');
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000025-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000025-0000-4000-8000-000000000001',
+   'Formation', 'Admin', 'formation-admin@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000025-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000025-0000-4000-8000-000000000001', 'member', true);
+insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
+  ('af000025-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ae000025-0000-4000-8000-000000000001', 'super_admin', 'church', null, false);
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000026-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'formation-equipe@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000026-0000-4000-8000-0000000000a1', 'ab000026-0000-4000-8000-000000000001', 'ab000026-0000-4000-8000-000000000001',
+  '{"sub": "ab000026-0000-4000-8000-000000000001", "email": "formation-equipe@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values ('ab000026-0000-4000-8000-0000000000b1', 'ab000026-0000-4000-8000-000000000001',
+        'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR');
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000026-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000026-0000-4000-8000-000000000001',
+   'Formation', 'Equipe', 'formation-equipe@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000026-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000026-0000-4000-8000-000000000001', 'member', true);
+
+-- ---------------------------------------------------------------------------
 -- Visite guidée (hors plan) : visite-fidele@test.local, à Montréal (0c…03), un compte à lui pour e2e/visite.spec.ts
 -- (la connexion par code ne supporte pas deux tests en même temps sur un même compte). Sans mot de passe.
 -- ---------------------------------------------------------------------------
@@ -993,19 +1049,19 @@ insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
   created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change
 ) values (
-  '00000000-0000-0000-0000-000000000000', 'ab000025-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  '00000000-0000-0000-0000-000000000000', 'ab000027-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
   'visite-fidele@test.local', '', now(),
   '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
 );
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values (
-  'ab000025-0000-4000-8000-0000000000a1', 'ab000025-0000-4000-8000-000000000001', 'ab000025-0000-4000-8000-000000000001',
-  '{"sub": "ab000025-0000-4000-8000-000000000001", "email": "visite-fidele@test.local", "email_verified": true}',
+  'ab000027-0000-4000-8000-0000000000a1', 'ab000027-0000-4000-8000-000000000001', 'ab000027-0000-4000-8000-000000000001',
+  '{"sub": "ab000027-0000-4000-8000-000000000001", "email": "visite-fidele@test.local", "email_verified": true}',
   'email', now(), now(), now()
 );
 insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
-  ('ad000025-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000025-0000-4000-8000-000000000001',
+  ('ad000027-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000027-0000-4000-8000-000000000001',
    'Visite', 'Test', 'visite-fidele@test.local');
 insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
-  ('ae000025-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
-   'ad000025-0000-4000-8000-000000000001', 'member', true);
+  ('ae000027-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000027-0000-4000-8000-000000000001', 'member', true);

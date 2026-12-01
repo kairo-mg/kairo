@@ -36,19 +36,34 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [acces, contexte, t, visite] = await Promise.all([
+  const [acces, contexte, t, tf, parametres, visite] = await Promise.all([
     verifierAccesAdmin(),
     getAdminContext(),
     getTranslations("admin.accueil"),
+    getTranslations("admin.formation"),
+    searchParams,
     // Visite guidée · Encore à montrer à ce compte ? Lu dans le jeton déjà vérifié.
     getVisiteAFaire("admin"),
   ]);
   if (!acces.ok || contexte === null) redirect("/admin/connexion");
   const { eglise, personne } = acces;
+  // V07-12 · Après un changement d'espace (sélecteur, « Ouvrir » ou « Quitter le mode formation ») : l'annonce de la
+  // planche, selon l'église active RÉELLE (jamais selon l'adresse seule)
+  const annonce =
+    parametres.espace === "formation" && eglise.isTraining ? (
+      <p role="status" className="text-small font-semibold text-foreground">
+        {tf("annonceFormation")}
+      </p>
+    ) : parametres.espace === "reelle" && !eglise.isTraining ? (
+      <p role="status" className="text-small font-semibold text-foreground">
+        {tf("annonceReelle", { eglise: eglise.name })}
+      </p>
+    ) : null;
   const pasteurOuAdmin = eglise.isSuperAdmin || contexte.roles.includes("pastor");
   if (!pasteurOuAdmin || !hasModule(contexte.modules, "presences")) {
     return (
       <>
+        {annonce}
         <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
         <section className="rounded-card border border-border bg-card p-6">
           <p className="text-item leading-normal text-muted-foreground">
@@ -61,11 +76,12 @@ export default async function AdminPage({
   }
 
   const [filtres, tg] = await Promise.all([
-    searchParams.then(lireFiltresTableau),
+    Promise.resolve(lireFiltresTableau(parametres)),
     getTranslations("admin.gabarit"),
   ]);
   return (
     <>
+      {annonce}
       {/* La clé suit les filtres : changer de période ou de tribu montre le squelette, puis les nouveaux chiffres */}
       <Suspense
         key={JSON.stringify(filtres)}

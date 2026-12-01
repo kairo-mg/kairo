@@ -1,6 +1,6 @@
 "use server";
 
-import { churchSettingsSchema } from "@kairo/core";
+import { churchSettingsSchema, membreFormationSchema } from "@kairo/core";
 import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
 import { getActiveChurch } from "../../../../lib/auth";
 import { journaliserErreur } from "../../../../lib/journal";
@@ -29,6 +29,33 @@ export async function enregistrerReglages(
   });
   if (error !== null) {
     journaliserErreur("reglages.enregistrement_refuse", error, "update_church_settings");
+    return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}
+
+// V07-12 · Ajouter une personne de l'église réelle à l'équipe de formation (choix b : tout membre qui a un compte).
+// Seulement depuis l'église de formation ACTIVE ; la base décide de tout (add_training_member : super admin de la
+// formation, session active, aal2, personne d'une église réelle de la communauté avec un compte).
+export async function ajouterMembreFormation(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const saisie = membreFormationSchema.safeParse({
+    personne: formulaire.get("personne"),
+    role: formulaire.get("role"),
+  });
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const [supabase, eglise] = await Promise.all([getServerSupabase(), getActiveChurch()]);
+  if (supabase === null || eglise === null) return { etat: "erreur", erreur: "technique" };
+  if (!eglise.isTraining || !eglise.isSuperAdmin) return { etat: "erreur", erreur: "refus" };
+  const { error } = await supabase.rpc("add_training_member", {
+    p_church: eglise.id,
+    p_person: saisie.data.personne,
+    p_role: saisie.data.role,
+  });
+  if (error !== null) {
+    journaliserErreur("formation.ajout_refuse", error, "add_training_member");
     return erreurDeLaBase(error.code);
   }
   return { etat: "fait" };

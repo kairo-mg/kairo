@@ -29,6 +29,8 @@ export const contexteAdminSchema = z
     is_principal_pastor: z.boolean(),
     modules: z.array(z.string().min(1)),
     sensitive_notes: z.boolean(),
+    // V07-12 · Les églises de formation administrées (absente quand la session est déconnectée : aucune)
+    training_church_ids: z.array(z.uuid()).optional(),
   })
   // L'église active est TOUJOURS une église administrée (ou aucune) : sinon, la réponse est rejetée
   .refine(
