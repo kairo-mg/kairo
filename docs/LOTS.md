@@ -250,6 +250,7 @@ Migrations en attente pour la préproduction :
 - [ ] `20261207090000_admin_corrections` (H2, #142)
 - [ ] `20261208090000_admin_notifications` (G1, #143)
 - [ ] `20261209090000_my_account` (G2 et E4)
+- [ ] `20261210090000_visited_church` (E5)
 
 #### Avant le gel du 13 décembre : les fonctionnalités
 
@@ -274,7 +275,7 @@ Migrations en attente pour la préproduction :
   - [x] **Appareils** : la page existante (V02-16) pour l'administration ; dans « Moi » › Réglages pour le fidèle (déconnecter un autre appareil, `revoke_my_device`) ;
   - [x] **Mes accès et mes données** : mes rôles, le journal de mes consultations sensibles (90 jours, un nombre par jour, `my_sensitive_reads`), télécharger mes données ;
   - [ ] **À décider par Melki** (non faits, raisons dans la demande de fusion) : changer son courriel de connexion (il faut d'abord envoyer nous-mêmes le courriel de confirmation aux deux adresses) ; préférences de notifications de l'administration et résumé quotidien (aucune notification de l'administration ne part encore par courriel) ; ville approximative des connexions (un service de localisation par adresse IP, nouvelle dépendance) ; page d'ouverture et densité des tableaux.
-- [ ] **E5 · L'église visitée** : après un scan dans une autre église de la communauté, son nom et ses informations s'affichent.
+- [x] **E5 · L'église visitée (migration `visited_church`)** : après un passage comme visiteur dans une autre église de la communauté, l'écran Présence affiche « Bienvenue à {église} », sa ville et ses trois prochains programmes ouverts à toute l'église. La base exige une présence dans cette église depuis moins de 24 heures ; jamais un programme réservé à un groupe, ni ses membres.
 - [ ] **Formation** :
   - [ ] mode formation (V07-12) : une église fictive pour s'exercer, badge « Église de formation » ;
   - [ ] visite guidée des boutons, à la première ouverture (comme les « nouveautés » des grandes applications) ;

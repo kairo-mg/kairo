@@ -233,6 +233,13 @@ test("autre église : confirmation explicite de passage", async ({ page, browser
     await expect(page.getByRole("status")).toHaveText(
       "Votre présence est enregistrée. Bon culte !",
     );
+    // Lot E5 · L'accueil de l'église visitée : sa ville et ses prochains programmes
+    const accueil = page.getByRole("region", { name: "Bienvenue à Vases d'honneur Montréal" });
+    await expect(accueil).toBeVisible();
+    await expect(accueil.getByText(/Vous êtes de passage à Montréal/)).toBeVisible();
+    await expect(
+      accueil.getByRole("heading", { name: "Ses prochains programmes", exact: true }),
+    ).toBeVisible();
     const origin = await browser.newContext();
     try {
       const pastor = await origin.newPage();

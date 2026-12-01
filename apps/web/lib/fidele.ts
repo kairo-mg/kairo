@@ -1,9 +1,11 @@
 import {
   agendaFideleSchema,
   egliseFideleSchema,
+  egliseVisiteeSchema,
   moiFideleSchema,
   type AgendaFidele,
   type EgliseFidele,
+  type EgliseVisitee,
   type MoiFidele,
 } from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
@@ -148,6 +150,19 @@ export function egliseDuFideleEcran(
   return lireEcran(
     () => supabase.rpc("fidele_eglise", { p_community: communityId }),
     egliseFideleSchema,
+  );
+}
+
+// Lot E5 · L'église où la personne vient de passer comme visiteur (visited_church : la base exige ce passage récent).
+// null si la base refuse ou répond autre chose : l'écran n'affiche alors que la confirmation.
+export function egliseVisitee(
+  supabase: SessionClient,
+  communityId: string,
+  slug: string,
+): Promise<EgliseVisitee | null> {
+  return lireEcran(
+    () => supabase.rpc("visited_church", { p_community: communityId, p_slug: slug }),
+    egliseVisiteeSchema,
   );
 }
 

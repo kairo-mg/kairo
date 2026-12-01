@@ -271,6 +271,14 @@
       "alreadyRecorded": "Votre présence est déjà enregistrée. Bon culte !",
       "expired": "Ce code a expiré ou ce culte est indisponible. Scannez le code affiché à l’écran.",
       "unavailable": "L’enregistrement est momentanément indisponible. Veuillez réessayer.",
+      "visite": {
+        "titre": "Bienvenue à {church}",
+        "ville": "Vous êtes de passage à {city}. Toute l’église est heureuse de vous accueillir.",
+        "sansVille": "Toute l’église est heureuse de vous accueillir.",
+        "prochains": "Ses prochains programmes",
+        "aucun": "Aucun autre programme n’est annoncé pour le moment.",
+        "lieu": "Lieu : {location}"
+      },
       "children": "Pointer aussi mes enfants",
       "childAlreadyRecorded": "Présence déjà enregistrée",
       "modes": "Mode de pointage",
