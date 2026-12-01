@@ -17,8 +17,10 @@ test("super admin : la liste du démarrage, sa barre et ses étapes", async ({ p
   await expect(barre).toHaveAttribute("aria-valuemax", /^[78]$/);
   await expect(page.getByText("Nom, logo et couleurs : Fait")).toBeAttached();
   await expect(page.getByText("Posés par Kaïro pour la communauté")).toBeVisible();
+  // Dans le contenu seulement : « Tribus et départements » est aussi une entrée du menu
+  const contenu = page.getByRole("main");
   for (const etape of ["Cultes réguliers", "Tribus et départements", "Premier culte pointé"]) {
-    await expect(page.getByText(etape, { exact: true })).toBeVisible();
+    await expect(contenu.getByText(etape, { exact: true })).toBeVisible();
   }
 });
 

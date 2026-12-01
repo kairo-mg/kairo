@@ -19,7 +19,7 @@ export type Demarrage = z.infer<typeof demarrageSchema>;
 
 export type CleEtapeDemarrage =
   "identite" | "cultes" | "dons" | "groupes" | "responsables" | "qr" | "formation" | "premierCulte";
-export type ActionDemarrage = "ouvrir" | "relancer" | "qr" | "formation" | "pointer";
+export type ActionDemarrage = "ouvrir" | "inviter" | "relancer" | "qr" | "formation" | "pointer";
 export type EtapeDemarrage = {
   cle: CleEtapeDemarrage;
   fait: boolean;
@@ -58,7 +58,11 @@ export function etapesDemarrage(e: Demarrage): EtapeDemarrage[] {
       cle: "responsables",
       fait: e.invitations.total > 0 && e.invitations.activated === e.invitations.total,
       valeurs: { actives: e.invitations.activated, total: e.invitations.total },
-      action: { href: "/admin/invitations", cle: "relancer" },
+      // Personne d'invité encore : « Inviter un responsable » ; sinon « Relancer les invitations »
+      action: {
+        href: "/admin/invitations",
+        cle: e.invitations.total === 0 ? "inviter" : "relancer",
+      },
     },
     {
       cle: "qr",

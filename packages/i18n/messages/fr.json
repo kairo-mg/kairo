@@ -2547,6 +2547,7 @@
       "actionPour": "{action} : {etape}",
       "actions": {
         "ouvrir": "Ouvrir",
+        "inviter": "Inviter un responsable",
         "relancer": "Relancer les invitations",
         "qr": "Ouvrir le QR de l'entrée",
         "formation": "Ouvrir le mode formation",

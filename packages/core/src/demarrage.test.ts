@@ -71,6 +71,10 @@ describe("etapesDemarrage", () => {
     );
     expect(etape?.valeurs).toEqual({ actives: 4, total: 6 });
     expect(etape?.action).toEqual({ href: "/admin/invitations", cle: "relancer" });
+    // Personne d'invité encore : on invite, on ne relance pas
+    expect(etapesDemarrage(NEUVE).find((x) => x.cle === "responsables")?.action?.cle).toBe(
+      "inviter",
+    );
   });
 
   it("la formation : ouverte ET une équipe (au moins une personne de plus que le super admin)", () => {
