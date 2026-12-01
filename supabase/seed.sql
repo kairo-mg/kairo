@@ -922,3 +922,9 @@ insert into public.memberships (id, community_id, church_id, person_id, status, 
 insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
   ('af000021-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
    'ae000021-0000-4000-8000-000000000001', 'welcome', 'church', null, false);
+
+-- Lot G1 · Une proposition de rôle en attente à Montréal (fictive) : fiches-accueil@ proposée comme trésorière, à
+-- décider par fiches-pasteur@ (pasteur principal). Elle apparaît dans la cloche de l'administration (cloche.spec.ts).
+insert into public.role_proposals (id, community_id, church_id, membership_id, role, proposed_by_person_id) values
+  ('af000022-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ae000021-0000-4000-8000-000000000001', 'treasurer', 'ad000001-0000-4000-8000-000000000002');
