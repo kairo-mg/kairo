@@ -27,7 +27,12 @@ const ROLES: Record<string, string> = {
   tribe_leader: "tribeLeader",
   dept_leader: "deptLeader",
 };
-const SORTES = ["pastoral_notes", "pastoral_visits", "donations"] as const;
+// La clé de traduction de chaque sorte de lecture (camelCase, convention des messages)
+const SORTES = {
+  pastoral_notes: "pastoralNotes",
+  pastoral_visits: "pastoralVisits",
+  donations: "donations",
+} as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [community, t] = await Promise.all([
@@ -253,7 +258,7 @@ export default async function ComptePage() {
                         dateStyle: "long",
                         timeZone: "UTC",
                       }),
-                      sorte: t(`acces.sortes.${SORTES.find((s) => s === l.kind) ?? "autre"}`),
+                      sorte: t(`acces.sortes.${SORTES[l.kind as keyof typeof SORTES] ?? "autre"}`),
                     })}
                   </span>
                   <span className="tabular-nums">{t("acces.lectures", { count: l.reads })}</span>

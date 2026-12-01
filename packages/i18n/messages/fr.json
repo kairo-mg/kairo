@@ -2404,8 +2404,8 @@
         "journalVide": "Aucune consultation sensible ces 90 derniers jours.",
         "lectures": "{count, plural, one {# lecture} other {# lectures}}",
         "sortes": {
-          "pastoral_notes": "Notes confidentielles",
-          "pastoral_visits": "Visites pastorales",
+          "pastoralNotes": "Notes confidentielles",
+          "pastoralVisits": "Visites pastorales",
           "donations": "Dons nominatifs",
           "autre": "Autre donnée sensible"
         },
