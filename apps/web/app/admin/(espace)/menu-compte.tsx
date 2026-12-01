@@ -116,6 +116,7 @@ export function MenuCompte({
               {t("verrouiller")}
             </button>
             <form action="/auth/deconnexion" method="post">
+              <input type="hidden" name="espace" value="admin" />
               <button type="submit" className={`${LIEN} w-full text-destructive`}>
                 <Icon name="sign-out" className="size-4" />
                 {t("deconnexion")}
