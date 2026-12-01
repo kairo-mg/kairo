@@ -100,6 +100,8 @@ test.describe("décision 19 : la connexion ne dit rien de l'église au-delà de 
       "Courriel",
       "Recevoir mon code",
       "Pour protéger chacun, l'application n'indique jamais si un courriel est déjà inscrit.",
+      // Lot E4 · le mot de passe facultatif (rien sur l'église ; autorisé par Melki le 1er décembre 2026)
+      "Me connecter avec mon mot de passe",
     ]);
     // Une seule image : le logo
     await expect(page.getByRole("img")).toHaveCount(1);

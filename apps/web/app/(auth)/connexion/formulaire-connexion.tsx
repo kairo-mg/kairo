@@ -66,34 +66,106 @@ export function FormulaireConnexion({
               ? t("erreurFiche", { eglise })
               : null;
     return (
-      <form action={envoyer} className="flex flex-col gap-4" noValidate>
-        <input type="hidden" name="intention" value="courriel" />
-        <label
-          htmlFor="connexion-courriel"
-          className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
-        >
-          {t("champCourriel")}
-          <Input
-            id="connexion-courriel"
-            name="email"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            required
-            aria-invalid={etat.erreur === "courriel" || undefined}
-            aria-describedby={erreur ? "connexion-erreur" : undefined}
-          />
-        </label>
-        {erreur && (
-          <p id="connexion-erreur" role="alert" className="text-small text-destructive">
-            {erreur}
-          </p>
-        )}
-        <Button type="submit" className="w-full" disabled={enCours}>
-          {enCours ? t("envoiEnCours") : t("boutonCourriel")}
-        </Button>
-        <p className="text-meta text-muted-foreground">{t("discretion")}</p>
-      </form>
+      <div className="flex flex-col gap-2">
+        <form action={envoyer} className="flex flex-col gap-4" noValidate>
+          <input type="hidden" name="intention" value="courriel" />
+          <label
+            htmlFor="connexion-courriel"
+            className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
+          >
+            {t("champCourriel")}
+            <Input
+              id="connexion-courriel"
+              name="email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              required
+              aria-invalid={etat.erreur === "courriel" || undefined}
+              aria-describedby={erreur ? "connexion-erreur" : undefined}
+            />
+          </label>
+          {erreur && (
+            <p id="connexion-erreur" role="alert" className="text-small text-destructive">
+              {erreur}
+            </p>
+          )}
+          <Button type="submit" className="w-full" disabled={enCours}>
+            {enCours ? t("envoiEnCours") : t("boutonCourriel")}
+          </Button>
+          <p className="text-meta text-muted-foreground">{t("discretion")}</p>
+        </form>
+        {/* Lot E4 · Le mot de passe est FACULTATIF (créé dans « Moi » › Réglages) */}
+        <form action={envoyer}>
+          <input type="hidden" name="intention" value="modeMotDePasse" />
+          <Button type="submit" variant="ghost" className="w-full" disabled={enCours}>
+            {t("avecMotDePasse")}
+          </Button>
+        </form>
+      </div>
+    );
+  }
+
+  if (etat.etape === "motDePasse") {
+    const erreur =
+      etat.erreur === "identifiants"
+        ? t("erreurIdentifiants")
+        : etat.erreur === "fiche"
+          ? t("erreurFiche", { eglise })
+          : etat.erreur === "bloque"
+            ? t("erreurBloque")
+            : etat.erreur === "technique"
+              ? t("erreurTechnique")
+              : null;
+    return (
+      <div className="flex flex-col gap-4">
+        <form action={envoyer} className="flex flex-col gap-4" noValidate>
+          <input type="hidden" name="intention" value="motDePasse" />
+          <label
+            htmlFor="connexion-courriel-mdp"
+            className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
+          >
+            {t("champCourriel")}
+            <Input
+              id="connexion-courriel-mdp"
+              name="email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              required
+            />
+          </label>
+          <label
+            htmlFor="connexion-mot-de-passe"
+            className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
+          >
+            {t("champMotDePasse")}
+            <Input
+              id="connexion-mot-de-passe"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              aria-invalid={erreur !== null || undefined}
+              aria-describedby={erreur ? "connexion-erreur-mdp" : undefined}
+            />
+          </label>
+          {erreur && (
+            <p id="connexion-erreur-mdp" role="alert" className="text-small text-destructive">
+              {erreur}
+            </p>
+          )}
+          <Button type="submit" className="w-full" disabled={enCours}>
+            {enCours ? t("verificationEnCours") : t("boutonMotDePasse")}
+          </Button>
+        </form>
+        <form action={envoyer}>
+          <input type="hidden" name="intention" value="retour" />
+          <Button type="submit" variant="ghost" className="w-full" disabled={enCours}>
+            {t("plutotUnCode")}
+          </Button>
+        </form>
+      </div>
     );
   }
 

@@ -2,9 +2,10 @@ import { heureCourte } from "@kairo/core";
 import { Icon } from "@kairo/ui/components/icon";
 import { Switch } from "@kairo/ui/components/switch";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { decrireAppareil } from "../../../../lib/admin/appareils";
 import { getCurrentPerson } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { appartenanceDuFideleConnecte, egliseDuFidele } from "../../../../lib/fidele";
@@ -13,6 +14,8 @@ import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../../admin/(espace)/formulaire-admin";
 import { changerAnniversaire } from "../actions";
 import { enregistrerPreferences } from "./actions";
+import { MotDePasse } from "./mot-de-passe";
+import { deconnecterMonAppareil } from "./securite-actions";
 import { ActiverNotifications } from "./activer-notifications";
 
 // Lot 24 · Les réglages du fidèle (l'engrenage de « Moi », planche « reglages ») : pour l'instant les groupes
@@ -52,7 +55,18 @@ export default async function ReglagesPage() {
   ]);
   const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
   if (supabase === null || eglise === null) notFound();
-  const { data } = await supabase.rpc("my_notification_preferences", { p_church: eglise });
+  const [{ data }, { data: sessions }, ta, format] = await Promise.all([
+    supabase.rpc("my_notification_preferences", { p_church: eglise }),
+    // Lot E4 · Ses appareils connectés (« cet appareil » d'abord)
+    supabase.rpc("my_sessions"),
+    getTranslations("admin.appareils"),
+    getFormatter(),
+  ]);
+  const appareils = [...(sessions ?? [])].sort(
+    (a, b) =>
+      Number(b.is_current) - Number(a.is_current) ||
+      Date.parse(b.last_active_at) - Date.parse(a.last_active_at),
+  );
   const p = data?.[0];
   if (p === undefined) notFound();
   const valeurs: Record<(typeof CHOIX)[number]["nom"], boolean> = {
@@ -198,6 +212,72 @@ export default async function ReglagesPage() {
           </FormulaireAdmin>
           <p className="text-meta text-muted-foreground">{t("notes.avis")}</p>
           <p className="text-meta text-muted-foreground">{t("notes.iphone")}</p>
+        </section>
+
+        {/* Lot E4 · Connexion et sécurité : le mot de passe facultatif, les appareils connectés */}
+        <section aria-labelledby="reglages-securite" className="flex flex-col gap-2.5">
+          <h2
+            id="reglages-securite"
+            className="text-meta font-bold text-muted-foreground uppercase"
+          >
+            {t("securite.titre")}
+          </h2>
+          <div className="flex flex-col gap-2 rounded-card border border-border bg-card p-4">
+            <h3 className="text-item font-semibold text-foreground">{t("securite.motDePasse")}</h3>
+            <MotDePasse />
+          </div>
+          <div className="flex flex-col gap-2 rounded-card border border-border bg-card p-4">
+            <h3 className="text-item font-semibold text-foreground">{t("securite.appareils")}</h3>
+            <p className="text-meta text-muted-foreground">{t("securite.appareilsAide")}</p>
+            <ul className="flex flex-col divide-y divide-border">
+              {appareils.map((a) => {
+                const { navigateur, systeme } = decrireAppareil(a.user_agent);
+                const nom = ta("appareil", {
+                  navigateur: ta(`navigateurs.${navigateur}`),
+                  systeme: ta(`systemes.${systeme}`),
+                });
+                return (
+                  <li
+                    key={a.id}
+                    className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+                  >
+                    <span className="flex flex-col gap-0.5">
+                      <span className="text-item text-foreground">{nom}</span>
+                      <span className="text-meta text-muted-foreground">
+                        {a.is_current
+                          ? t("securite.cetAppareil")
+                          : ta("activite", {
+                              date: format.dateTime(new Date(a.last_active_at), {
+                                dateStyle: "long",
+                              }),
+                            })}
+                      </span>
+                    </span>
+                    {!a.is_current && (
+                      <FormulaireAdmin
+                        action={deconnecterMonAppareil}
+                        bouton={t("securite.deconnecter")}
+                        boutonNom={t("securite.deconnecterNom", { appareil: nom })}
+                        variant="outline"
+                        enLigne
+                        messages={{
+                          succes: t("securite.deconnecte"),
+                          formulaire: t("securite.erreurAppareil"),
+                          refus: t("securite.erreurAppareil"),
+                          deja: t("securite.erreurAppareil"),
+                          lie: t("securite.erreurAppareil"),
+                          technique: t("securite.erreurAppareil"),
+                          enCours: t("securite.enCoursAppareil"),
+                        }}
+                      >
+                        <input type="hidden" name="sessionId" value={a.id} />
+                      </FormulaireAdmin>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </section>
 
         <section aria-labelledby="reglages-donnees" className="flex flex-col gap-2.5">

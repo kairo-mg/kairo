@@ -41,7 +41,12 @@
       "erreurTechnique": "Nous n'avons pas pu vous connecter pour le moment. Réessayez dans quelques instants.",
       "continuer": "Connexion réussie. Continuer vers l'accueil",
       "erreurBloque": "Trop d'essais. Attendez 15 minutes, puis demandez un nouveau code.",
-      "compteSupprime": "Votre compte a été supprimé. Un courriel de confirmation vous a été envoyé. Merci d'avoir fait partie de {eglise}."
+      "compteSupprime": "Votre compte a été supprimé. Un courriel de confirmation vous a été envoyé. Merci d'avoir fait partie de {eglise}.",
+      "avecMotDePasse": "Me connecter avec mon mot de passe",
+      "champMotDePasse": "Mot de passe",
+      "boutonMotDePasse": "Me connecter",
+      "plutotUnCode": "Recevoir plutôt un code par courriel",
+      "erreurIdentifiants": "Ce courriel et ce mot de passe ne correspondent pas. Vous pouvez aussi recevoir un code par courriel."
     },
     "courrielConnexion": {
       "sujet": "Votre code de connexion · {eglise}",
@@ -648,7 +653,34 @@
         "aide": "L'anglais et l'espagnol arriveront en 2027."
       },
       "avis": "Donner mon avis",
-      "avisDetail": "Un problème, une idée ? Écrivez à l'équipe de l'église."
+      "avisDetail": "Un problème, une idée ? Écrivez à l'équipe de l'église.",
+      "securite": {
+        "titre": "Connexion et sécurité",
+        "motDePasse": "Mot de passe (facultatif)",
+        "aide": "Avec un mot de passe, vous vous connectez sans attendre de code. Pour le créer ou le changer, nous vous envoyons d'abord un code par courriel.",
+        "recevoirCode": "Recevoir un code",
+        "codeEnvoye": "Un code à 6 chiffres vient d'être envoyé à votre courriel. Saisissez-le, puis choisissez votre mot de passe.",
+        "code": "Code reçu par courriel",
+        "nouveau": "Mot de passe (12 caractères au moins)",
+        "confirmation": "Confirmer le mot de passe",
+        "enregistrer": "Enregistrer le mot de passe",
+        "enCours": "Un instant…",
+        "fait": "Mot de passe enregistré. Vous pouvez maintenant vous connecter avec lui, ou toujours avec un code.",
+        "erreurs": {
+          "formulaire": "Vérifiez le code (6 chiffres) et le mot de passe : 12 caractères au moins, identique dans les deux champs, sans votre courriel.",
+          "code": "Ce code n'est pas valide ou a expiré.",
+          "bloque": "Trop d'essais : réessayez dans 15 minutes.",
+          "technique": "Ce n'est pas passé. Réessayez dans quelques instants."
+        },
+        "appareils": "Appareils connectés",
+        "appareilsAide": "Les téléphones et ordinateurs où votre compte est ouvert. Déconnectez ceux que vous ne reconnaissez pas.",
+        "cetAppareil": "Cet appareil",
+        "deconnecter": "Déconnecter",
+        "deconnecterNom": "Déconnecter {appareil}",
+        "deconnecte": "Appareil déconnecté.",
+        "erreurAppareil": "Cet appareil n'a pas pu être déconnecté.",
+        "enCoursAppareil": "Un instant…"
+      }
     },
     "installer": {
       "titreOnglet": "Installer l'application · {eglise}",
@@ -2316,6 +2348,77 @@
         "department": "Demandes d'adhésion",
         "invitation": "Inscriptions à valider",
         "role": "Propositions de rôle"
+      }
+    },
+    "compte": {
+      "titre": "Mon compte",
+      "profil": {
+        "titre": "Profil",
+        "prenom": "Prénom",
+        "nom": "Nom",
+        "telephone": "Téléphone",
+        "enregistrer": "Enregistrer",
+        "fait": "Profil enregistré.",
+        "courriel": "Courriel de connexion",
+        "courrielAide": "Pour changer de courriel de connexion, adressez-vous au super admin de votre église.",
+        "langue": "Langue",
+        "francais": "Français"
+      },
+      "securite": {
+        "titre": "Sécurité",
+        "motDePasse": "Mot de passe",
+        "code": "Code de l'application d'authentification",
+        "nouveau": "Nouveau mot de passe (12 caractères au moins)",
+        "confirmation": "Confirmer le nouveau mot de passe",
+        "changer": "Changer le mot de passe",
+        "fait": "Mot de passe changé.",
+        "erreurFormulaire": "Vérifiez le code (6 chiffres) et le mot de passe : 12 caractères au moins, identique dans les deux champs, sans votre courriel.",
+        "codeIncorrect": "Ce code n'est pas le bon. Prenez le code affiché maintenant dans votre application.",
+        "bloque": "Trop d'essais : réessayez dans quelques minutes."
+      },
+      "codes": {
+        "titre": "Codes de secours",
+        "aide": "Ils servent si vous perdez votre téléphone. Une nouvelle série remplace l'ancienne, qui ne marche plus.",
+        "code": "Code de l'application d'authentification",
+        "bouton": "Créer de nouveaux codes",
+        "enCours": "Un instant…",
+        "faits": "Voici vos nouveaux codes de secours.",
+        "noter": "Notez-les ou imprimez-les maintenant : ils ne seront plus affichés. Chacun ne sert qu'une fois.",
+        "erreurs": {
+          "formulaire": "Entrez le code à 6 chiffres de votre application.",
+          "code": "Ce code n'est pas le bon. Prenez le code affiché maintenant dans votre application.",
+          "bloque": "Trop d'essais : réessayez dans quelques minutes.",
+          "technique": "Les codes n'ont pas pu être créés. Réessayez dans quelques instants."
+        }
+      },
+      "connexions": {
+        "titre": "Connexions récentes",
+        "gerer": "Gérer mes appareils"
+      },
+      "acces": {
+        "titre": "Mes accès et mes données",
+        "roles": "{eglise} : {roles}",
+        "aucun": "aucun rôle",
+        "journal": "Mes consultations sensibles",
+        "journalAide": "Le journal garde chaque lecture d'une donnée sensible. Voici les vôtres, sur 90 jours : un nombre par jour, sans le contenu.",
+        "journalVide": "Aucune consultation sensible ces 90 derniers jours.",
+        "lectures": "{count, plural, one {# lecture} other {# lectures}}",
+        "sortes": {
+          "pastoralNotes": "Notes confidentielles",
+          "pastoralVisits": "Visites pastorales",
+          "donations": "Dons nominatifs",
+          "autre": "Autre donnée sensible"
+        },
+        "telecharger": "Télécharger mes données",
+        "ligne": "{date} · {sorte}"
+      },
+      "menu": {
+        "ouvrir": "Mon compte : {nom}",
+        "compte": "Mon compte",
+        "appareils": "Appareils connectés",
+        "espaceFidele": "Aller à mon espace fidèle",
+        "verrouiller": "Verrouiller l'administration",
+        "deconnexion": "Se déconnecter"
       }
     }
   }

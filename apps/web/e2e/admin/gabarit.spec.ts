@@ -86,6 +86,10 @@ test("clavier : « Aller au contenu » d'abord ; le menu s'ouvre quand il a le f
   await seConnecterAdmin(page, "media@test.local");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Aller au contenu" })).toBeFocused();
+  // Lot G2 · puis le menu du compte (le rond aux initiales, en haut à droite), comme dans les grandes applications ;
+  // ordre autorisé par Melki le 1er décembre 2026
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: /^Mon compte/ })).toBeFocused();
   await page.keyboard.press("Tab");
   const tableau = page.getByRole("link", { name: "Tableau de bord" });
   await expect(tableau).toBeFocused();

@@ -1859,6 +1859,11 @@ isOneToOne: false
               "at": string,"detail": string,"id": string,"kind": string,"message_id": string,"saved_at": string,"service_id": string,"title": string,"verse_day": number
             }[]
                            },
+"my_sensitive_reads":
+{ Args: { "p_church": string }; Returns: {
+              "day": string,"kind": string,"reads": number
+            }[]
+                           },
 "my_sent_messages":
 { Args: { "p_church": string }; Returns: {
               "audience": Json,"body": string,"edited_at": string,"emails_failed": number,"emails_pending": number,"emails_sent": number,"id": string,"recipients": number,"sent_at": string,"show_on_home": boolean,"title": string
@@ -1996,6 +2001,9 @@ isOneToOne: false
                            },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
+                           },
+"revoke_my_device":
+{ Args: { "p_session": string }; Returns: undefined
                            },
 "revoke_my_session":
 { Args: { "p_session": string }; Returns: undefined
