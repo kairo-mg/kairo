@@ -1,6 +1,11 @@
 "use server";
 
-import { loginCodeSchema, loginEmailSchema, originFromHost } from "@kairo/core";
+import {
+  loginCodeSchema,
+  loginEmailSchema,
+  loginPasswordSchema,
+  originFromHost,
+} from "@kairo/core";
 import { headers } from "next/headers";
 import { findPersonInCommunity } from "../../../lib/auth";
 import { effacerEchecs, estBloque, noterEchec } from "../../../lib/securite/blocage";
@@ -22,6 +27,9 @@ import { journaliser } from "../../../lib/journal";
 export type EtatConnexion =
   | { etape: "courriel"; erreur?: "courriel" | "technique" }
   | { etape: "code"; email: string; erreur?: "code" | "fiche" | "bloque" | "technique" }
+  // Lot E4 · le mot de passe FACULTATIF (créé dans « Moi » › Réglages) : même réponse si le courriel est inconnu, s'il
+  // n'a pas de mot de passe ou si le mot de passe est faux (« identifiants »), jamais d'indice
+  | { etape: "motDePasse"; erreur?: "identifiants" | "fiche" | "bloque" | "technique" }
   | { etape: "connecte" };
 
 // L'unique point d'entrée du formulaire : l'intention dit quelle étape est envoyée. Une intention inconnue ramène à la
@@ -35,6 +43,10 @@ export async function actionConnexion(
       return demanderCode(formulaire);
     case "code":
       return verifierCode(formulaire);
+    case "modeMotDePasse":
+      return { etape: "motDePasse" };
+    case "motDePasse":
+      return connecterAvecMotDePasse(formulaire);
     default:
       return precedent.etape === "courriel" ? precedent : { etape: "courriel" };
   }
@@ -107,5 +119,43 @@ async function verifierCode(formulaire: FormData): Promise<EtatConnexion> {
   // PAS de redirect() ici : après une Server Action, Next.js prépare la page suivante par une requête INTERNE, sans
   // l'adresse de la communauté (le proxy y voit « Adresse inconnue »). C'est le navigateur qui charge l'accueil, avec
   // la bonne adresse et la nouvelle session (formulaire-connexion.tsx).
+  return { etape: "connecte" };
+}
+
+// Lot E4 · Se connecter avec son mot de passe (facultatif). 5 essais faux bloquent ce courriel 15 minutes (V02-17, sorte
+// « password », comme l'administration) ; la fiche dans CETTE communauté est exigée, comme avec le code.
+async function connecterAvecMotDePasse(formulaire: FormData): Promise<EtatConnexion> {
+  const email = loginEmailSchema.safeParse(formulaire.get("email"));
+  const motDePasse = loginPasswordSchema.safeParse(formulaire.get("password"));
+  if (!email.success || !motDePasse.success) return { etape: "motDePasse", erreur: "identifiants" };
+  const [supabase, community] = await Promise.all([getServerSupabase(), getCurrentCommunity()]);
+  if (supabase === null || community === null) return { etape: "motDePasse", erreur: "technique" };
+
+  let userId: string | undefined;
+  try {
+    if (await estBloque(community.cell, email.data, "password")) {
+      return { etape: "motDePasse", erreur: "bloque" };
+    }
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.data,
+      password: motDePasse.data,
+    });
+    if (error !== null) {
+      journaliser("connexion.mot_de_passe_refuse", error);
+      const vientDeBloquer = await noterEchec(community.cell, email.data, "password");
+      return { etape: "motDePasse", erreur: vientDeBloquer ? "bloque" : "identifiants" };
+    }
+    await effacerEchecs(community.cell, email.data, "password");
+    userId = data.user?.id;
+  } catch {
+    journaliser("connexion.mot_de_passe_refuse", "exception");
+    return { etape: "motDePasse", erreur: "technique" };
+  }
+
+  const fiche = userId ? await findPersonInCommunity(supabase, community.id, userId) : null;
+  if (fiche === null) {
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    return { etape: "motDePasse", erreur: "fiche" };
+  }
   return { etape: "connecte" };
 }

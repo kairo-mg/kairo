@@ -2002,6 +2002,9 @@ isOneToOne: false
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
                            },
+"revoke_my_device":
+{ Args: { "p_session": string }; Returns: undefined
+                           },
 "revoke_my_session":
 { Args: { "p_session": string }; Returns: undefined
                            },

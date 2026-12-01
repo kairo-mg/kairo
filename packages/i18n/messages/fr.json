@@ -41,7 +41,12 @@
       "erreurTechnique": "Nous n'avons pas pu vous connecter pour le moment. Réessayez dans quelques instants.",
       "continuer": "Connexion réussie. Continuer vers l'accueil",
       "erreurBloque": "Trop d'essais. Attendez 15 minutes, puis demandez un nouveau code.",
-      "compteSupprime": "Votre compte a été supprimé. Un courriel de confirmation vous a été envoyé. Merci d'avoir fait partie de {eglise}."
+      "compteSupprime": "Votre compte a été supprimé. Un courriel de confirmation vous a été envoyé. Merci d'avoir fait partie de {eglise}.",
+      "avecMotDePasse": "Me connecter avec mon mot de passe",
+      "champMotDePasse": "Mot de passe",
+      "boutonMotDePasse": "Me connecter",
+      "plutotUnCode": "Recevoir plutôt un code par courriel",
+      "erreurIdentifiants": "Ce courriel et ce mot de passe ne correspondent pas. Vous pouvez aussi recevoir un code par courriel."
     },
     "courrielConnexion": {
       "sujet": "Votre code de connexion · {eglise}",
@@ -648,7 +653,34 @@
         "aide": "L'anglais et l'espagnol arriveront en 2027."
       },
       "avis": "Donner mon avis",
-      "avisDetail": "Un problème, une idée ? Écrivez à l'équipe de l'église."
+      "avisDetail": "Un problème, une idée ? Écrivez à l'équipe de l'église.",
+      "securite": {
+        "titre": "Connexion et sécurité",
+        "motDePasse": "Mot de passe (facultatif)",
+        "aide": "Avec un mot de passe, vous vous connectez sans attendre de code. Pour le créer ou le changer, nous vous envoyons d'abord un code par courriel.",
+        "recevoirCode": "Recevoir un code",
+        "codeEnvoye": "Un code à 6 chiffres vient d'être envoyé à votre courriel. Saisissez-le, puis choisissez votre mot de passe.",
+        "code": "Code reçu par courriel",
+        "nouveau": "Mot de passe (12 caractères au moins)",
+        "confirmation": "Confirmer le mot de passe",
+        "enregistrer": "Enregistrer le mot de passe",
+        "enCours": "Un instant…",
+        "fait": "Mot de passe enregistré. Vous pouvez maintenant vous connecter avec lui, ou toujours avec un code.",
+        "erreurs": {
+          "formulaire": "Vérifiez le code (6 chiffres) et le mot de passe : 12 caractères au moins, identique dans les deux champs, sans votre courriel.",
+          "code": "Ce code n'est pas valide ou a expiré.",
+          "bloque": "Trop d'essais : réessayez dans 15 minutes.",
+          "technique": "Ce n'est pas passé. Réessayez dans quelques instants."
+        },
+        "appareils": "Appareils connectés",
+        "appareilsAide": "Les téléphones et ordinateurs où votre compte est ouvert. Déconnectez ceux que vous ne reconnaissez pas.",
+        "cetAppareil": "Cet appareil",
+        "deconnecter": "Déconnecter",
+        "deconnecterNom": "Déconnecter {appareil}",
+        "deconnecte": "Appareil déconnecté.",
+        "erreurAppareil": "Cet appareil n'a pas pu être déconnecté.",
+        "enCoursAppareil": "Un instant…"
+      }
     },
     "installer": {
       "titreOnglet": "Installer l'application · {eglise}",
