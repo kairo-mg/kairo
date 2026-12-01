@@ -14,9 +14,7 @@ describe("egliseVisiteeSchema", () => {
   });
 
   it("accepte une église sans ville ni programme à venir", () => {
-    expect(egliseVisiteeSchema.safeParse({ ...BASE, city: null, services: [] }).success).toBe(
-      true,
-    );
+    expect(egliseVisiteeSchema.safeParse({ ...BASE, city: null, services: [] }).success).toBe(true);
   });
 
   it("refuse plus de trois programmes ou une forme inattendue", () => {
