@@ -251,8 +251,8 @@ Migrations en attente pour la préproduction :
 - [ ] `20261206090000_admin_edit_person_household` (H1, #141)
 - [ ] `20261207090000_admin_corrections` (H2, #142)
 - [ ] `20261208090000_admin_notifications` (G1, #143)
-- [ ] `20261209090000_my_account` (G2 et E4)
-- [ ] `20261210090000_visited_church` (E5)
+- [ ] `20261209090000_my_account` (G2 et E4, #144)
+- [ ] `20261210090000_visited_church` (E5, #145)
 
 #### Avant le gel du 13 décembre : les fonctionnalités
 
@@ -269,7 +269,7 @@ Migrations en attente pour la préproduction :
   - [x] « Tout marquer comme lu », « Tout voir » vers `/admin/notifications` (filtres par sorte) ;
   - [x] le point signale du non lu ou une action à faire ; la cloche s'affiche pour les rôles qui reçoivent des notifications (pasteur, super admin, accueil, responsables de tribu et de département) ;
   - [x] chacun ne voit que ce que son rôle permet (chaque source garde ses règles, dans la base) ; jamais de courriel ni de contenu sensible.
-- [x] **G2 et E4 · « Mon compte » (migration `my_account`)**, dans l'administration et dans l'espace fidèle :
+- [x] **G2 et E4 · « Mon compte » (#144, migration `my_account`)**, dans l'administration et dans l'espace fidèle :
   - [x] le rond aux initiales ouvre un menu : nom, courriel, rôles dans l'église active ; Mon compte ; Appareils connectés ; Aller à mon espace fidèle ; **Verrouiller l'administration** (le verrou d'E3, à la demande) ; Se déconnecter (les entrées du menu de gauche restent aussi) ;
   - [x] **Profil** : prénom, nom, téléphone (le sexe et la date de naissance restent ceux de la fiche) ; langue : français au pilote ;
   - [x] **Sécurité (administration)** : changer le mot de passe et créer de nouveaux codes de secours, chacun après le code de l'application (5 essais au plus) ; connexions récentes ;
@@ -277,7 +277,7 @@ Migrations en attente pour la préproduction :
   - [x] **Appareils** : la page existante (V02-16) pour l'administration ; dans « Moi » › Réglages pour le fidèle (déconnecter un autre appareil, `revoke_my_device`) ;
   - [x] **Mes accès et mes données** : mes rôles, le journal de mes consultations sensibles (90 jours, un nombre par jour, `my_sensitive_reads`), télécharger mes données ;
   - [ ] **À décider par Melki** (non faits, raisons dans la demande de fusion) : changer son courriel de connexion (il faut d'abord envoyer nous-mêmes le courriel de confirmation aux deux adresses) ; préférences de notifications de l'administration et résumé quotidien (aucune notification de l'administration ne part encore par courriel) ; ville approximative des connexions (un service de localisation par adresse IP, nouvelle dépendance) ; page d'ouverture et densité des tableaux.
-- [x] **E5 · L'église visitée (migration `visited_church`)** : après un passage comme visiteur dans une autre église de la communauté, l'écran Présence affiche « Bienvenue à {église} », sa ville et ses trois prochains programmes ouverts à toute l'église. La base exige une présence dans cette église depuis moins de 24 heures ; jamais un programme réservé à un groupe, ni ses membres.
+- [x] **E5 · L'église visitée (#145, migration `visited_church`)** : après un passage comme visiteur dans une autre église de la communauté, l'écran Présence affiche « Bienvenue à {église} », sa ville et ses trois prochains programmes ouverts à toute l'église. La base exige une présence dans cette église depuis moins de 24 heures ; jamais un programme réservé à un groupe, ni ses membres.
 - [ ] **Formation** : trois lots **l'un après l'autre**, chacun avec sa demande de fusion (décision de Melki, 1er décembre 2026) :
   - [ ] **mode formation (V07-12)** : une église `is_training` aux données fictives, bandeau permanent « Mode formation ». **Accès, option A** : le super admin de l'église réelle y entre, puis donne lui-même les rôles de formation à son équipe. Ces rôles sont des lignes propres à l'église de formation (`church_id`) : ils ne donnent aucun droit dans l'église réelle, et inversement. Aucun courriel ni notification ne part de cette église (la base le bloque) ; elle n'apparaît jamais aux fidèles ;
   - [ ] **visite guidée des boutons**, à la première ouverture (comme les « nouveautés » des grandes applications) : sert au pilote, avant le gel ;
