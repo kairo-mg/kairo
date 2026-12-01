@@ -22,6 +22,7 @@ import { getCurrentCommunity } from "../../../../../lib/community";
 import { journaliserErreur } from "../../../../../lib/journal";
 import { getServerSupabase } from "../../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../formulaire-admin";
+import { GererFoyer, ModifierFiche } from "../fiche-edition";
 import { MemberCard } from "../member-card";
 import {
   archiverFiche,
@@ -36,7 +37,7 @@ import {
 // coordonnées, appartenance, consentement, tribu et départements, foyer (V03-05) ; l'accueil, le pasteur et le super admin assignent la
 // tribu (la base décide : assign_tribe). La RLS décide de ce qui se lit : une fiche hors de son périmètre est introuvable.
 // Cartes de la planche qui arrivent avec leurs données : « Présences » (0.4.0), « Suivi pastoral » (0.5.0) ; boutons
-// « Modifier », « Officialiser », « Archiver » (0.5.0).
+// « Officialiser », « Archiver » (0.5.0) ; « Modifier la fiche » et la gestion du foyer (lot H1, fiche-edition.tsx).
 // Lot P6b · P6-04 · Toute la fiche en UN appel (admin_member_file, lu par un schéma Zod), une fois par requête : le titre
 // de l'onglet (generateMetadata) et la page se partagent la même lecture. Avant : onze étapes et 18 appels.
 // null : hors de son périmètre, inexistante, ou réponse d'une forme inattendue (la page répond 404, sans rien révéler).
@@ -191,6 +192,11 @@ export default async function FichePage({ params }: Props) {
             </a>
           )}
       </div>
+
+      {/* Lot H1 · Corriger l'identité et les coordonnées (accueil, pasteur, super admin ; la base décide) */}
+      {peutAssigner && (
+        <ModifierFiche eglise={eglise.id} membershipId={appartenance.id} nom={nom} />
+      )}
 
       {archivee ? (
         <section
@@ -489,6 +495,15 @@ export default async function FichePage({ params }: Props) {
                 );
               })}
             </ul>
+          )}
+          {/* Lot H1 · Créer le foyer, y ajouter ou en retirer un enfant, le dissoudre */}
+          {peutAssigner && (
+            <GererFoyer
+              eglise={eglise.id}
+              membershipId={appartenance.id}
+              personId={appartenance.person_id}
+              nom={nom}
+            />
           )}
         </section>
         {noteAccess?.can_read && (

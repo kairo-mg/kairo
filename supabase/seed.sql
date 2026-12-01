@@ -862,3 +862,62 @@ insert into public.persons (id, community_id, user_id, first_name, last_name, em
 insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
   ('ae000019-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
    'ad000019-0000-4000-8000-000000000001', 'member', true);
+
+-- ---------------------------------------------------------------------------
+-- Lot H1 · Fiches et foyers modifiables : fiches-pasteur@test.local (pasteur) et fiches-accueil@test.local (accueil),
+-- à Montréal (0c…03), pour fiche-edition.spec.ts. Le parcours crée ses propres fiches : à Montréal, elles ne changent
+-- pas les écrans de Saint-Hyacinthe que d'autres parcours capturent (liste des fidèles).
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000020-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'fiches-pasteur@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000020-0000-4000-8000-0000000000a1', 'ab000020-0000-4000-8000-000000000001', 'ab000020-0000-4000-8000-000000000001',
+  '{"sub": "ab000020-0000-4000-8000-000000000001", "email": "fiches-pasteur@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values ('ab000020-0000-4000-8000-0000000000b1', 'ab000020-0000-4000-8000-000000000001',
+        'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR');
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000020-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000020-0000-4000-8000-000000000001',
+   'Fiches', 'Test', 'fiches-pasteur@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000020-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000020-0000-4000-8000-000000000001', 'member', true);
+insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
+  ('af000020-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ae000020-0000-4000-8000-000000000001', 'pastor', 'church', null, false);
+
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000021-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'fiches-accueil@test.local', extensions.crypt('mot-de-passe-de-test-local', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000021-0000-4000-8000-0000000000a1', 'ab000021-0000-4000-8000-000000000001', 'ab000021-0000-4000-8000-000000000001',
+  '{"sub": "ab000021-0000-4000-8000-000000000001", "email": "fiches-accueil@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values ('ab000021-0000-4000-8000-0000000000b1', 'ab000021-0000-4000-8000-000000000001',
+        'Kaïro (test)', 'totp', 'verified', now(), now(), 'KAIROTESTLOCALKAIROTESTLOCALKAIR');
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000021-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000021-0000-4000-8000-000000000001',
+   'Accueil', 'Test', 'fiches-accueil@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000021-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000021-0000-4000-8000-000000000001', 'member', true);
+insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
+  ('af000021-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ae000021-0000-4000-8000-000000000001', 'welcome', 'church', null, false);

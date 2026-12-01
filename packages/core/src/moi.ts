@@ -28,7 +28,7 @@ export function prochaineEtape(parcours: {
   return null;
 }
 
-const telephone = z
+export const telephone = z
   .string()
   .trim()
   .regex(/^\+?[0-9 ().-]{7,20}$/);

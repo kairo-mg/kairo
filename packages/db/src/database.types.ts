@@ -1249,6 +1249,12 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"admin_add_household_child":
+{ Args: { "p_child_membership": string,"p_church": string,"p_consent": boolean,"p_responsible_membership": string }; Returns: undefined
+                           },
+"admin_archive_household":
+{ Args: { "p_church": string,"p_responsible_membership": string }; Returns: undefined
+                           },
 "admin_church_ids":
 { Args: { "p_community": string }; Returns: string[]
                            },
@@ -1260,9 +1266,34 @@ isOneToOne: false
 "admin_context":
 { Args: { "p_active_church"?: string,"p_community": string }; Returns: Json
                            },
+"admin_create_household":
+{ Args: { "p_church": string,"p_membership": string }; Returns: string
+                           },
 "admin_dashboard":
 { Args: { "p_as_of"?: string,"p_church": string,"p_period"?: string,"p_service_type"?: string,"p_tribe"?: string }; Returns: Json
                            },
+"admin_household_person":
+{ Args: { "p_church": string,"p_membership": string }; Returns: {
+              "anonymized_at": string | null,
+"birth_date": string | null,
+"birthday_visibility": string,
+"community_id": string,
+"created_at": string,
+"email": string | null,
+"first_name": string,
+"id": string,
+"last_name": string,
+"locale": string,
+"phone": string | null,
+"sex": string | null,
+"user_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "persons"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "admin_member_file":
 { Args: { "p_church": string,"p_membership": string }; Returns: Json
                            },
@@ -1270,6 +1301,15 @@ isOneToOne: false
 { Args: { "p_church": string }; Returns: {
               "follow_up": string,"last_seen_at": string,"membership_id": string
             }[]
+                           },
+"admin_person_household":
+{ Args: { "p_church": string,"p_membership": string }; Returns: Json
+                           },
+"admin_remove_household_member":
+{ Args: { "p_church": string,"p_member": string }; Returns: undefined
+                           },
+"admin_update_person":
+{ Args: { "p_birth_date"?: string,"p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_membership": string,"p_phone": string,"p_private"?: boolean,"p_sex"?: string }; Returns: undefined
                            },
 "archive_donation":
 { Args: { "p_id": string }; Returns: undefined
