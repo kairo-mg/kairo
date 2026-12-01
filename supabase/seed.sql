@@ -959,3 +959,28 @@ insert into public.memberships (id, community_id, church_id, person_id, status, 
 insert into public.member_roles (id, community_id, church_id, membership_id, role, scope_type, scope_id, is_lead) values
   ('af000023-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
    'ae000023-0000-4000-8000-000000000001', 'welcome', 'church', null, false);
+
+-- ---------------------------------------------------------------------------
+-- Lot E4 · Le mot de passe facultatif du fidèle : motdepasse-fidele@test.local (« Motdepasse Test », Montréal), un
+-- compte à part pour mot-de-passe.spec.ts (il se crée un mot de passe), sans compte administrateur.
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', 'ab000024-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'motdepasse-fidele@test.local', '', now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  'ab000024-0000-4000-8000-0000000000a1', 'ab000024-0000-4000-8000-000000000001', 'ab000024-0000-4000-8000-000000000001',
+  '{"sub": "ab000024-0000-4000-8000-000000000001", "email": "motdepasse-fidele@test.local", "email_verified": true}',
+  'email', now(), now(), now()
+);
+insert into public.persons (id, community_id, user_id, first_name, last_name, email) values
+  ('ad000024-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', 'ab000024-0000-4000-8000-000000000001',
+   'Motdepasse', 'Test', 'motdepasse-fidele@test.local');
+insert into public.memberships (id, community_id, church_id, person_id, status, is_home_church) values
+  ('ae000024-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000001', '0c000000-0000-4000-8000-000000000003',
+   'ad000024-0000-4000-8000-000000000001', 'member', true);
