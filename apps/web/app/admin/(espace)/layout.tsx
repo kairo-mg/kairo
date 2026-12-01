@@ -63,6 +63,12 @@ export default async function EspaceAdministrationLayout({ children }: { childre
     notificationsAdmin(eglise.id),
   ]);
   const aFaireTotal = aFaire?.total ?? 0;
+  // Lot G1 · La cloche pour les rôles qui peuvent recevoir des notifications (alertes, demandes, inscriptions,
+  // propositions) : pour le média ou le trésorier, elle serait toujours vide (et s'intercalerait dans l'ordre du clavier)
+  const recoitDesNotifications =
+    eglise.isSuperAdmin ||
+    roles.some((r) => ["pastor", "welcome", "tribe_leader", "dept_leader"].includes(r)) ||
+    (notifications?.items.length ?? 0) > 0;
   // Lot G1 · Les lignes de « À faire » qui ont quelque chose à faire
   const lignesAFaire =
     aFaire === null
@@ -105,9 +111,11 @@ export default async function EspaceAdministrationLayout({ children }: { childre
           context={<SelecteurEglise eglises={contexte.churches} active={eglise} />}
           actions={
             <>
-              {/* Lot G1 · La cloche ouvre le panneau des notifications (Activité, À faire) ; tout rôle qui a des
-                  notifications la voit. Lot D3 : le point signale ce qui attend. */}
-              <Cloche notifications={notifications} aFaire={lignesAFaire} />
+              {/* Lot G1 · La cloche ouvre le panneau des notifications (Activité, À faire), pour les rôles qui peuvent
+                  en recevoir. Lot D3 : le point signale ce qui attend. */}
+              {recoitDesNotifications && (
+                <Cloche notifications={notifications} aFaire={lignesAFaire} />
+              )}
               <AdminAvatar initials={initials(personne.firstName, personne.lastName)} />
             </>
           }
