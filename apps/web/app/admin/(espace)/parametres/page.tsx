@@ -1,3 +1,4 @@
+import { Button } from "@kairo/ui/components/button";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -6,7 +7,8 @@ import { getCurrentCommunity } from "../../../../lib/community";
 import { journaliserErreur } from "../../../../lib/journal";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../formulaire-admin";
-import { enregistrerReglages } from "./actions";
+import { ajouterMembreFormation, enregistrerReglages } from "./actions";
+import { candidatsFormationSchema, ROLES_FORMATION } from "@kairo/core";
 
 // V03-14 · Paramètres de l'église ACTIVE (planche v1.6, écran « parametres ») : le seul endroit où l'église règle ses
 // seuils (décision 21 ; jamais la console, décision 20). Seuil d'absence, adhésion aux départements, et durée de
@@ -33,14 +35,36 @@ const CLE_POLITIQUE = {
   members: "members",
 } as const;
 
-export default async function ParametresPage() {
+const CLE_ROLE = {
+  pastor: "pastor",
+  treasurer: "treasurer",
+  welcome: "welcome",
+  media: "media",
+  super_admin: "superAdmin",
+} as const;
+
+export default async function ParametresPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const [autorite, supabase] = await Promise.all([getActiveChurchAuthority(), getServerSupabase()]);
   if (autorite === null || supabase === null) redirect("/admin/connexion");
   const { eglise } = autorite;
-  const [t, tf] = await Promise.all([
+  const [t, tf, tm, tr, parametres] = await Promise.all([
     getTranslations("admin.parametres"),
     getTranslations("admin.formulaires"),
+    getTranslations("admin.formation"),
+    getTranslations("admin.roles.nomsRoles"),
+    searchParams,
   ]);
+  // V07-12 · L'équipe de formation : les personnes de l'église réelle qui ont un compte (lues dans la base)
+  const candidats =
+    eglise.isTraining && autorite.isSuperAdmin
+      ? candidatsFormationSchema.safeParse(
+          (await supabase.rpc("training_candidates", { p_church: eglise.id })).data,
+        )
+      : null;
 
   const { data: reglages, error } = await supabase
     .from("church_settings")
@@ -176,6 +200,80 @@ export default async function ParametresPage() {
           </p>
         </section>
       </FormulaireAdmin>
+
+      {/* V07-12 · Le mode formation : l'ouvrir (église réelle) ou y ajouter son équipe (église de formation) */}
+      {autorite.isSuperAdmin && !eglise.isTraining && (
+        <section aria-labelledby="parametres-formation" className={CARTE}>
+          <h2 id="parametres-formation" className="text-title font-bold text-foreground">
+            {tm("carteTitre")}
+          </h2>
+          <p className="text-item leading-normal text-muted-foreground">{tm("carteTexte")}</p>
+          {parametres.formation === "refus" && (
+            <p role="alert" className="text-small text-destructive">
+              {tm("refus")}
+            </p>
+          )}
+          <form action="/admin/mode-formation" method="post">
+            <Button type="submit" variant="outline">
+              {tm("ouvrir")}
+            </Button>
+          </form>
+        </section>
+      )}
+      {candidats !== null && (
+        <section aria-labelledby="parametres-equipe-formation" className={CARTE}>
+          <h2 id="parametres-equipe-formation" className="text-title font-bold text-foreground">
+            {tm("equipeTitre")}
+          </h2>
+          <p className="text-item leading-normal text-muted-foreground">{tm("equipeTexte")}</p>
+          {!candidats.success || candidats.data.length === 0 ? (
+            <p className="text-small text-muted-foreground">{tm("aucun")}</p>
+          ) : (
+            <FormulaireAdmin
+              action={ajouterMembreFormation}
+              bouton={tm("ajouter")}
+              messages={{
+                succes: tm("succes"),
+                formulaire: tf("erreurFormulaire"),
+                refus: tf("erreurRefus"),
+                deja: tf("erreurTechnique"),
+                lie: tf("erreurTechnique"),
+                technique: tf("erreurTechnique"),
+                enCours: tf("enCours"),
+              }}
+            >
+              <label htmlFor="formation-personne" className={CHAMP}>
+                {tm("personne")}
+                <select id="formation-personne" name="personne" required className={LISTE}>
+                  {candidats.data.map((c) => (
+                    <option key={c.person_id} value={c.person_id}>
+                      {c.roles.length > 0
+                        ? `${c.first_name} ${c.last_name} (${tm("deja", {
+                            roles: c.roles
+                              .map((r) =>
+                                r in CLE_ROLE ? tr(CLE_ROLE[r as keyof typeof CLE_ROLE]) : r,
+                              )
+                              .join(", "),
+                          })})`
+                        : `${c.first_name} ${c.last_name}`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label htmlFor="formation-role" className={CHAMP}>
+                {tm("role")}
+                <select id="formation-role" name="role" defaultValue="welcome" className={LISTE}>
+                  {ROLES_FORMATION.map((r) => (
+                    <option key={r} value={r}>
+                      {tr(CLE_ROLE[r])}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </FormulaireAdmin>
+          )}
+        </section>
+      )}
     </>
   );
 }

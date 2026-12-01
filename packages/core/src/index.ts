@@ -346,3 +346,10 @@ export {
   type AdminNotifications,
 } from "./notifications-admin";
 export { egliseVisiteeSchema, type EgliseVisitee } from "./eglise-visitee";
+export {
+  candidatsFormationSchema,
+  membreFormationSchema,
+  ROLES_FORMATION,
+  type CandidatFormation,
+  type RoleFormation,
+} from "./formation";
