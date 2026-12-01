@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "./button";
 import { cn } from "../lib/utils";
 
@@ -11,13 +12,17 @@ import { cn } from "../lib/utils";
 //  - Une étape dont le bouton n'existe pas ou n'est pas visible (rôle, module, petit écran) est sautée.
 //  - Échap ou « Passer » ferme ; le focus va à la carte, puis revient où il était.
 //  - Une fois terminée ou passée : la clé `cleStockage` est posée sur l'appareil et `onFin` prévient l'application
-//    (qui s'en souvient pour le compte). `?visite=1` dans l'adresse la rouvre, même déjà vue.
+//    (qui s'en souvient pour le compte). `forcee` l'ouvre même déjà vue (l'application la relance en changeant `key`).
+//  - La carte est rendue dans <body> (portail) : un parent animé (passage d'un écran à l'autre) crée un contexte
+//    d'empilement qui la glisserait sous la barre d'onglets fixe.
 export type EtapeVisite = { cible: string | null; titre: string; texte: string };
 
 type Props = {
   etapes: EtapeVisite[];
   /** Le serveur dit si le compte ne l'a pas encore vue */
   aFaire: boolean;
+  /** Ouvrir même déjà vue (« Revoir la visite guidée ») */
+  forcee?: boolean;
   cleStockage: string;
   libelles: {
     visite: string;
@@ -67,7 +72,14 @@ export function etapeMontrable(
   return null;
 }
 
-export function VisiteGuidee({ etapes, aFaire, cleStockage, libelles, onFin }: Props) {
+export function VisiteGuidee({
+  etapes,
+  aFaire,
+  forcee = false,
+  cleStockage,
+  libelles,
+  onFin,
+}: Props) {
   const [rang, setRang] = useState<number | null>(null);
   const [enHaut, setEnHaut] = useState(false);
   const carte = useRef<HTMLDivElement>(null);
@@ -76,14 +88,8 @@ export function VisiteGuidee({ etapes, aFaire, cleStockage, libelles, onFin }: P
   const texteId = useId();
   const visible = useCallback((s: string) => cibleVisible(s) !== null, []);
 
-  // À l'ouverture de l'écran : forcée par ?visite=1, sinon seulement si le compte ET l'appareil ne l'ont pas vue
+  // À l'ouverture de l'écran : forcée, sinon seulement si le compte ET l'appareil ne l'ont pas vue
   useEffect(() => {
-    const adresse = new URL(window.location.href);
-    const forcee = adresse.searchParams.get("visite") === "1";
-    if (forcee) {
-      adresse.searchParams.delete("visite");
-      window.history.replaceState(window.history.state, "", adresse);
-    }
     if (!forcee && (!aFaire || lireStockage(cleStockage))) return;
     const premier = etapeMontrable(etapes, 0, 1, visible);
     if (premier === null) return;
@@ -139,7 +145,7 @@ export function VisiteGuidee({ etapes, aFaire, cleStockage, libelles, onFin }: P
   const montrables = etapes.filter((e) => e.cible === null || visible(e.cible));
   const position = montrables.indexOf(etape) + 1;
 
-  return (
+  return createPortal(
     <div
       className={cn(
         "pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4",
@@ -195,6 +201,7 @@ export function VisiteGuidee({ etapes, aFaire, cleStockage, libelles, onFin }: P
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

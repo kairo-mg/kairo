@@ -4,7 +4,8 @@ import { cleStockageVisite, type EspaceVisite } from "@kairo/core";
 import type { Messages } from "@kairo/i18n";
 import { VisiteGuidee, type EtapeVisite } from "@kairo/ui/components/visite-guidee";
 import { useTranslations } from "next-intl";
-import { useCallback, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { terminerVisite } from "./visite-actions";
 
 // Visite guidée des boutons, posée sur l'accueil de chaque espace (fidèle : /, administration : /admin). Les étapes
@@ -69,8 +70,27 @@ export function Visite({ espace, aFaire }: { espace: EspaceVisite; aFaire: boole
   const fin = useCallback(() => {
     void terminerVisite(espace);
   }, [espace]);
+  // « Revoir la visite guidée » : ?visite=1 dans l'adresse. La page peut déjà être ouverte (le lien du menu du compte
+  // mène à /admin depuis /admin) : on suit donc l'adresse, pas seulement l'ouverture. Chaque demande relance la visite
+  // (nouvelle `key`), puis ?visite=1 est retiré de l'adresse (un rechargement ne la rouvre pas).
+  const demandee = useSearchParams().get("visite") === "1";
+  const [relances, setRelances] = useState(0);
+  const [dejaDemandee, setDejaDemandee] = useState(false);
+  // Ajustement pendant le rendu (et non dans un effet) : chaque nouvelle demande relance la visite une fois
+  if (demandee !== dejaDemandee) {
+    setDejaDemandee(demandee);
+    if (demandee) setRelances((n) => n + 1);
+  }
+  useEffect(() => {
+    if (!demandee) return;
+    const adresse = new URL(window.location.href);
+    adresse.searchParams.delete("visite");
+    window.history.replaceState(window.history.state, "", adresse);
+  }, [demandee]);
   return (
     <VisiteGuidee
+      key={relances}
+      forcee={relances > 0}
       etapes={etapes}
       aFaire={aFaire}
       cleStockage={cleStockageVisite(espace)}
