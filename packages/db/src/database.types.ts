@@ -57,6 +57,26 @@ isOneToOne: false
       referencedColumns: ["community_id","id"]
     }
                   ]
+                },"admin_notification_reads": {
+                  Row: {
+                    "church_id": string,"community_id": string,"id": string,"item_id": string,"kind": string,"person_id": string,"read_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"id"?: string,"item_id": string,"kind": string,"person_id": string,"read_at"?: string
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"id"?: string,"item_id"?: string,"kind"?: string,"person_id"?: string,"read_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_notification_reads_community_id_person_id_fkey"
+      columns: ["community_id","person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    }
+                  ]
                 },"attendance_sync_receipts": {
                   Row: {
                     "attendance_id": string,"church_id": string,"community_id": string,"created_at": string,"id": string,"person_id": string,"recorded_by": string,"service_id": string
@@ -1326,6 +1346,9 @@ isOneToOne: false
 "admin_member_file":
 { Args: { "p_church": string,"p_membership": string }; Returns: Json
                            },
+"admin_notifications":
+{ Args: { "p_church": string }; Returns: Json
+                           },
 "admin_people_activity":
 { Args: { "p_church": string }; Returns: {
               "follow_up": string,"last_seen_at": string,"membership_id": string
@@ -1720,6 +1743,12 @@ isOneToOne: false
                            },
 "mark_absence_notification_read":
 { Args: { "p_notification": string }; Returns: boolean
+                           },
+"mark_admin_notification_read":
+{ Args: { "p_church": string,"p_id": string,"p_kind": string }; Returns: undefined
+                           },
+"mark_all_admin_notifications_read":
+{ Args: { "p_church": string }; Returns: number
                            },
 "mark_all_notifications_read":
 { Args: { "p_community": string }; Returns: number
