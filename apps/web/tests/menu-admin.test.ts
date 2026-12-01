@@ -18,6 +18,8 @@ describe("adminMenu", () => {
     expect(menu[1]).toEqual({
       title: "sectionAdministration",
       items: [
+        // V07-11
+        { href: "/admin/demarrage", label: "demarrage", icon: "award" },
         { href: "/admin/invitations", label: "invitations", icon: "mail" },
         // V08-13
         { href: "/admin/import", label: "import", icon: "upload" },
@@ -268,6 +270,6 @@ it("chaque entrée du menu a sa propre icône, quel que soit le rôle", () => {
   const icones = menu.flatMap((groupe) => groupe.items.map((item) => item.icon));
   // Le pied du menu (layout.tsx) : « Votre avis » et « Mes appareils »
   const toutes = [...icones, "chat", "device"];
-  expect(icones).toHaveLength(21);
+  expect(icones).toHaveLength(22);
   expect(new Set(toutes).size).toBe(toutes.length);
 });

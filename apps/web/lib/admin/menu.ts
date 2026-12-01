@@ -33,7 +33,8 @@ export type AdminMenuLabel =
   | "sensitiveNotes"
   | "dons"
   | "exports"
-  | "import";
+  | "import"
+  | "demarrage";
 // count : le compteur à côté de l'élément (V07-10 : « À faire cette semaine » sur le tableau de bord), absent si 0
 export type AdminMenuItem = { href: string; label: AdminMenuLabel; icon: IconName; count?: number };
 export type AdminMenuGroup = { title?: "sectionAdministration"; items: AdminMenuItem[] };
@@ -134,6 +135,8 @@ export function adminMenu(church: {
       icon: "eye",
     });
   if (church.isSuperAdmin) {
+    // V07-11 : la liste du démarrage de l'église (du logo au premier culte pointé)
+    administration.push({ href: "/admin/demarrage", label: "demarrage", icon: "award" });
     administration.push({ href: "/admin/invitations", label: "invitations", icon: "mail" });
     // V08-13 : la simulation de l'import des membres
     administration.push({ href: "/admin/import", label: "import", icon: "upload" });
