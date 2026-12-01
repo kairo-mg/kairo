@@ -2317,6 +2317,77 @@
         "invitation": "Inscriptions à valider",
         "role": "Propositions de rôle"
       }
+    },
+    "compte": {
+      "titre": "Mon compte",
+      "profil": {
+        "titre": "Profil",
+        "prenom": "Prénom",
+        "nom": "Nom",
+        "telephone": "Téléphone",
+        "enregistrer": "Enregistrer",
+        "fait": "Profil enregistré.",
+        "courriel": "Courriel de connexion",
+        "courrielAide": "Pour changer de courriel de connexion, adressez-vous au super admin de votre église.",
+        "langue": "Langue",
+        "francais": "Français"
+      },
+      "securite": {
+        "titre": "Sécurité",
+        "motDePasse": "Mot de passe",
+        "code": "Code de l'application d'authentification",
+        "nouveau": "Nouveau mot de passe (12 caractères au moins)",
+        "confirmation": "Confirmer le nouveau mot de passe",
+        "changer": "Changer le mot de passe",
+        "fait": "Mot de passe changé.",
+        "erreurFormulaire": "Vérifiez le code (6 chiffres) et le mot de passe : 12 caractères au moins, identique dans les deux champs, sans votre courriel.",
+        "codeIncorrect": "Ce code n'est pas le bon. Prenez le code affiché maintenant dans votre application.",
+        "bloque": "Trop d'essais : réessayez dans quelques minutes."
+      },
+      "codes": {
+        "titre": "Codes de secours",
+        "aide": "Ils servent si vous perdez votre téléphone. Une nouvelle série remplace l'ancienne, qui ne marche plus.",
+        "code": "Code de l'application d'authentification",
+        "bouton": "Créer de nouveaux codes",
+        "enCours": "Un instant…",
+        "faits": "Voici vos nouveaux codes de secours.",
+        "noter": "Notez-les ou imprimez-les maintenant : ils ne seront plus affichés. Chacun ne sert qu'une fois.",
+        "erreurs": {
+          "formulaire": "Entrez le code à 6 chiffres de votre application.",
+          "code": "Ce code n'est pas le bon. Prenez le code affiché maintenant dans votre application.",
+          "bloque": "Trop d'essais : réessayez dans quelques minutes.",
+          "technique": "Les codes n'ont pas pu être créés. Réessayez dans quelques instants."
+        }
+      },
+      "connexions": {
+        "titre": "Connexions récentes",
+        "gerer": "Gérer mes appareils"
+      },
+      "acces": {
+        "titre": "Mes accès et mes données",
+        "roles": "{eglise} : {roles}",
+        "aucun": "aucun rôle",
+        "journal": "Mes consultations sensibles",
+        "journalAide": "Le journal garde chaque lecture d'une donnée sensible. Voici les vôtres, sur 90 jours : un nombre par jour, sans le contenu.",
+        "journalVide": "Aucune consultation sensible ces 90 derniers jours.",
+        "lectures": "{count, plural, one {# lecture} other {# lectures}}",
+        "sortes": {
+          "pastoral_notes": "Notes confidentielles",
+          "pastoral_visits": "Visites pastorales",
+          "donations": "Dons nominatifs",
+          "autre": "Autre donnée sensible"
+        },
+        "telecharger": "Télécharger mes données",
+        "ligne": "{date} · {sorte}"
+      },
+      "menu": {
+        "ouvrir": "Mon compte : {nom}",
+        "compte": "Mon compte",
+        "appareils": "Appareils connectés",
+        "espaceFidele": "Aller à mon espace fidèle",
+        "verrouiller": "Verrouiller l'administration",
+        "deconnexion": "Se déconnecter"
+      }
     }
   }
 }

@@ -1,7 +1,6 @@
 import { OfflinePrivacy } from "./offline-privacy";
 import { getPublicStorageUrl, offlineScopeKey } from "@kairo/core";
 import {
-  AdminAvatar,
   AdminShell,
   AdminTopBar,
   RailFooter,
@@ -21,8 +20,10 @@ import { notificationsAdmin } from "../../../lib/admin/notifications";
 import { verifierAccesAdmin } from "../../../lib/admin/acces";
 import { getAdminContext } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
+import { getServerSupabase } from "../../../lib/supabase/server";
 import { Cloche } from "./cloche";
 import { MenuAdministration } from "./menu-administration";
+import { MenuCompte } from "./menu-compte";
 import { SelecteurEglise } from "./selecteur-eglise";
 import { SurveillanceInactivite } from "./surveillance-inactivite";
 
@@ -43,11 +44,13 @@ export default async function EspaceAdministrationLayout({ children }: { childre
 
   // Lot P6 : les églises, les rôles, le pasteur principal, les modules et l'accès aux notes confidentielles viennent du
   // MÊME appel que la vérification d'accès (admin_context, déjà lu : cache de la requête)
-  const [community, jar, contexte, t] = await Promise.all([
+  const [community, jar, contexte, t, tr, supabase] = await Promise.all([
     getCurrentCommunity(),
     cookies(),
     getAdminContext(),
     getTranslations("admin.gabarit"),
+    getTranslations("admin.roles.nomsRoles"),
+    getServerSupabase(),
   ]);
   if (community === null || contexte === null) notFound();
   const roles = contexte.roles;
@@ -86,6 +89,25 @@ export default async function EspaceAdministrationLayout({ children }: { childre
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
   const ouvert = jar.get(RAIL_COOKIE)?.value === "1";
   const nom = `${personne.firstName} ${personne.lastName}`.trim();
+  // Lot G2 · Le menu du compte : le courriel (jeton vérifié, lu sur place) et les rôles dans l'église active
+  const jeton = supabase === null ? null : await supabase.auth.getClaims();
+  const courriel = typeof jeton?.data?.claims.email === "string" ? jeton.data.claims.email : "";
+  const NOMS_ROLES = {
+    pastor: "pastor",
+    treasurer: "treasurer",
+    media: "media",
+    welcome: "welcome",
+    tribe_leader: "tribeLeader",
+    dept_leader: "deptLeader",
+  } as const;
+  const rolesAffiches = [
+    ...(eglise.isSuperAdmin ? [tr("superAdmin")] : []),
+    ...roles.flatMap((r) =>
+      r in NOMS_ROLES ? [tr(NOMS_ROLES[r as keyof typeof NOMS_ROLES])] : [],
+    ),
+  ]
+    .filter((r, i, liste) => liste.indexOf(r) === i)
+    .join(", ");
 
   return (
     <AdminShell
@@ -116,7 +138,13 @@ export default async function EspaceAdministrationLayout({ children }: { childre
               {recoitDesNotifications && (
                 <Cloche notifications={notifications} aFaire={lignesAFaire} />
               )}
-              <AdminAvatar initials={initials(personne.firstName, personne.lastName)} />
+              {/* Lot G2 · Le rond aux initiales ouvre le menu du compte */}
+              <MenuCompte
+                initiales={initials(personne.firstName, personne.lastName)}
+                nom={nom}
+                courriel={courriel}
+                roles={rolesAffiches}
+              />
             </>
           }
         />
