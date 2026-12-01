@@ -2288,6 +2288,35 @@
       "traite": "Traité",
       "enregistrer": "Enregistrer",
       "enregistrerPour": "Enregistrer le tri du retour de {auteur}"
+    },
+    "cloche": {
+      "bouton": "Notifications : {count, plural, =0 {rien de nouveau} one {# élément} other {# éléments}}",
+      "titre": "Notifications",
+      "activite": "Activité{count, plural, =0 {} other { (#)}}",
+      "aFaire": "À faire{count, plural, =0 {} other { (#)}}",
+      "vide": "Rien de nouveau pour le moment.",
+      "aFaireVide": "Rien à faire cette semaine.",
+      "toutLu": "Tout marquer comme lu",
+      "toutVoir": "Tout voir",
+      "nonLue": "Non lue",
+      "absence": "{nom} : aucune présence ces {semaines} derniers dimanches",
+      "department": "{nom} demande à rejoindre {groupe}",
+      "invitation": "{nom} attend la validation de son inscription",
+      "role": "Proposition : {nom}, {role}",
+      "roles": {
+        "pastor": "pasteur",
+        "treasurer": "trésorier",
+        "tribeLeader": "responsable de tribu",
+        "autre": "un rôle"
+      },
+      "filtres": "Filtrer les notifications",
+      "filtre": {
+        "tous": "Toutes",
+        "absence": "Absences",
+        "department": "Demandes d'adhésion",
+        "invitation": "Inscriptions à valider",
+        "role": "Propositions de rôle"
+      }
     }
   }
 }

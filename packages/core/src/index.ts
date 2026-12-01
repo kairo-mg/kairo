@@ -337,3 +337,11 @@ export * from "./avis";
 export * from "./accueil-fidele";
 export * from "./ecrans-fidele";
 export * from "./ecrans-admin";
+export {
+  ADMIN_NOTIFICATION_KINDS,
+  adminNotificationReadSchema,
+  adminNotificationsSchema,
+  adresseNotificationAdmin,
+  type AdminNotificationKind,
+  type AdminNotifications,
+} from "./notifications-admin";
