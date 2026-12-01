@@ -248,7 +248,8 @@ Migrations en attente pour la préproduction :
 
 - [ ] `20261206090000_admin_edit_person_household` (H1, #141)
 - [ ] `20261207090000_admin_corrections` (H2, #142)
-- [ ] `20261208090000_admin_notifications` (G1)
+- [ ] `20261208090000_admin_notifications` (G1, #143)
+- [ ] `20261209090000_my_account` (G2 et E4)
 
 #### Avant le gel du 13 décembre : les fonctionnalités
 
@@ -259,20 +260,20 @@ Migrations en attente pour la préproduction :
   - [x] dons : « Corriger » dans le registre (catégorie, mode, montant, date ; `correct_donation` passe par `update_donation`) ;
   - [x] cultes : page « Cultes archivés » (restaurer un culte avec sa série, ou un type) ;
   - [x] visites pastorales : « Ajouter une précision » (table `pastoral_visit_addenda`, sans droit direct, audit masqué ; la visite ne se réécrit pas).
-- [x] **G1 · La cloche et les notifications de l'administration (migration `admin_notifications`)** :
+- [x] **G1 · La cloche et les notifications de l'administration (#143, migration `admin_notifications`)** :
   - [x] la cloche ouvre un panneau sans quitter la page : onglets « Activité » (alertes d'absence, demandes d'adhésion à un département, inscriptions à valider, propositions de rôle) et « À faire » (comptes de la semaine) ;
   - [x] chaque ligne : icône, phrase courte, « il y a 2 h », point si non lue ; un clic la marque lue et mène à l'écran où elle se décide ; Échap ou un clic ailleurs ferme le panneau ;
   - [x] « Tout marquer comme lu », « Tout voir » vers `/admin/notifications` (filtres par sorte) ;
   - [x] le point signale du non lu ou une action à faire ; la cloche s'affiche pour les rôles qui reçoivent des notifications (pasteur, super admin, accueil, responsables de tribu et de département) ;
   - [x] chacun ne voit que ce que son rôle permet (chaque source garde ses règles, dans la base) ; jamais de courriel ni de contenu sensible.
-- [ ] **G2 et E4 · « Mon compte »** (version complète), dans l'administration et dans l'espace fidèle :
-  - [ ] le rond aux initiales ouvre un menu : nom, courriel, rôle dans l'église active ; Mon compte ; Notifications ; Appareils connectés (déplacé du menu de gauche) ; Aller à mon espace fidèle ; Aide et raccourcis ; **Verrouiller l'administration** (le verrou d'E3, à la demande) ; Se déconnecter (déplacé du menu de gauche) ;
-  - [ ] **Profil** : prénom, nom, téléphone, langue (français au pilote, structure prête pour l'anglais et l'espagnol) ;
-  - [ ] **Sécurité** : courriel de connexion (confirmation sur l'ancienne et la nouvelle adresse), mot de passe (facultatif côté fidèle), double authentification (régénérer les codes de secours, deuxième application), **connexions récentes** (date, appareil, ville approximative) ; chaque changement exige un code récent ;
-  - [ ] **Appareils** : la page existante (V02-16) ;
-  - [ ] **Notifications** : par sorte d'avis et par moyen (application, courriel, téléphone), résumé quotidien ou hebdomadaire, **heures calmes** ;
-  - [ ] **Préférences** : menu gardé ouvert, page d'ouverture, densité des tableaux ;
-  - [ ] **Mes accès et mes données** : mes rôles (lecture), le journal de mes consultations sensibles, télécharger mes données (Loi 25).
+- [x] **G2 et E4 · « Mon compte » (migration `my_account`)**, dans l'administration et dans l'espace fidèle :
+  - [x] le rond aux initiales ouvre un menu : nom, courriel, rôles dans l'église active ; Mon compte ; Appareils connectés ; Aller à mon espace fidèle ; **Verrouiller l'administration** (le verrou d'E3, à la demande) ; Se déconnecter (les entrées du menu de gauche restent aussi) ;
+  - [x] **Profil** : prénom, nom, téléphone (le sexe et la date de naissance restent ceux de la fiche) ; langue : français au pilote ;
+  - [x] **Sécurité (administration)** : changer le mot de passe et créer de nouveaux codes de secours, chacun après le code de l'application (5 essais au plus) ; connexions récentes ;
+  - [x] **Sécurité (fidèle)** : mot de passe **facultatif**, créé ou changé après un code reçu par courriel ; connexion par mot de passe à côté du code (même réponse pour un courriel inconnu ou un mot de passe faux, 5 essais au plus) ;
+  - [x] **Appareils** : la page existante (V02-16) pour l'administration ; dans « Moi » › Réglages pour le fidèle (déconnecter un autre appareil, `revoke_my_device`) ;
+  - [x] **Mes accès et mes données** : mes rôles, le journal de mes consultations sensibles (90 jours, un nombre par jour, `my_sensitive_reads`), télécharger mes données ;
+  - [ ] **À décider par Melki** (non faits, raisons dans la demande de fusion) : changer son courriel de connexion (il faut d'abord envoyer nous-mêmes le courriel de confirmation aux deux adresses) ; préférences de notifications de l'administration et résumé quotidien (aucune notification de l'administration ne part encore par courriel) ; ville approximative des connexions (un service de localisation par adresse IP, nouvelle dépendance) ; page d'ouverture et densité des tableaux.
 - [ ] **E5 · L'église visitée** : après un scan dans une autre église de la communauté, son nom et ses informations s'affichent.
 - [ ] **Formation** :
   - [ ] mode formation (V07-12) : une église fictive pour s'exercer, badge « Église de formation » ;
