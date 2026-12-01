@@ -244,6 +244,8 @@ Audit du 30 novembre : chaque écran de l'administration comparé à ses actions
 
 **Préproduction** : décision de Melki (1er décembre 2026), les migrations ne sont lancées en préproduction qu'**une fois toute la liste « avant le gel » finie**. D'ici là, la préproduction reste au lot F2 (#140) ; les migrations en attente s'accumulent ci-dessous.
 
+Le circuit, pour chaque lot (1er décembre 2026) : une demande de fusion, la CI verte, **fusion par Melki** sur `main`. La branche `preprod` n'est mise à jour qu'**après** les migrations (d'abord la base, ensuite le code : le code de `main` appelle des fonctions que la préproduction n'a pas encore). Recommandation : migrer dès que le mode formation et la visite guidée sont fusionnés, sans attendre le démarrage guidé, pour garder quelques jours avant le gel (test sur iPhone, temps de réponse).
+
 Migrations en attente pour la préproduction :
 
 - [ ] `20261206090000_admin_edit_person_household` (H1, #141)
@@ -276,10 +278,11 @@ Migrations en attente pour la préproduction :
   - [x] **Mes accès et mes données** : mes rôles, le journal de mes consultations sensibles (90 jours, un nombre par jour, `my_sensitive_reads`), télécharger mes données ;
   - [ ] **À décider par Melki** (non faits, raisons dans la demande de fusion) : changer son courriel de connexion (il faut d'abord envoyer nous-mêmes le courriel de confirmation aux deux adresses) ; préférences de notifications de l'administration et résumé quotidien (aucune notification de l'administration ne part encore par courriel) ; ville approximative des connexions (un service de localisation par adresse IP, nouvelle dépendance) ; page d'ouverture et densité des tableaux.
 - [x] **E5 · L'église visitée (migration `visited_church`)** : après un passage comme visiteur dans une autre église de la communauté, l'écran Présence affiche « Bienvenue à {église} », sa ville et ses trois prochains programmes ouverts à toute l'église. La base exige une présence dans cette église depuis moins de 24 heures ; jamais un programme réservé à un groupe, ni ses membres.
-- [ ] **Formation** :
-  - [ ] mode formation (V07-12) : une église fictive pour s'exercer, badge « Église de formation » ;
-  - [ ] visite guidée des boutons, à la première ouverture (comme les « nouveautés » des grandes applications) ;
-  - [ ] démarrage guidé (V07-11) : à trancher par Melki.
+- [ ] **Formation** : trois lots **l'un après l'autre**, chacun avec sa demande de fusion (décision de Melki, 1er décembre 2026) :
+  - [ ] **mode formation (V07-12)** : une église `is_training` aux données fictives, bandeau permanent « Mode formation ». **Accès, option A** : le super admin de l'église réelle y entre, puis donne lui-même les rôles de formation à son équipe. Ces rôles sont des lignes propres à l'église de formation (`church_id`) : ils ne donnent aucun droit dans l'église réelle, et inversement. Aucun courriel ni notification ne part de cette église (la base le bloque) ; elle n'apparaît jamais aux fidèles ;
+  - [ ] **visite guidée des boutons**, à la première ouverture (comme les « nouveautés » des grandes applications) : sert au pilote, avant le gel ;
+  - [ ] **démarrage guidé (V07-11)** : la liste des étapes de configuration d'une église neuve. Sert surtout à la deuxième église : **s'il n'est pas commencé le 10 décembre, il passe en janvier**.
+- [ ] **Les 4 points reportés de « Mon compte »** (ci-dessus) : recommandation, tous après le pilote ; à confirmer par Melki.
 - [ ] **Documents** :
   - [ ] ce fichier (« Où on en est ») et l'« État du projet » de `ROADMAP.md` à jour ;
   - [ ] clôtures formelles 0.2.0 à 0.7.0 : `CHANGELOG.md` préparé, **étiquettes posées par Melki**.
@@ -288,7 +291,9 @@ Migrations en attente pour la préproduction :
 
 - [ ] **Migrations en préproduction** (Melki), puis préproduction à jour et vérifiée, test sur iPhone et mesure des temps de réponse de l'administration (journaux Supabase, objectif < 500 ms à chaud).
 - [ ] **Lot 35 · Revues** : sécurité (V08-09), accessibilité et téléphone d'entrée de gamme (V08-10), politique de confidentialité (V08-11), procédure d'incident (V08-12).
-- [ ] **Tests instables restants**, corrigés à la cause : le focus de « Aller au contenu » (`admin/gabarit.spec.ts`), le focus sur « Votre foyer » à l'inscription (`inscription.spec.ts`).
+- [ ] **Revue du gel (V07-14)**, à deux, le 13 décembre au soir : chaque tâche non terminée est finie ou reportée ; en cas de report, écrire au pasteur.
+- [ ] **Tests instables restants**, corrigés à la cause (jamais désactivés) : le focus de « Aller au contenu » (`admin/gabarit.spec.ts`), le focus sur « Votre foyer » à l'inscription (`inscription.spec.ts`), le deuxième scan caméra du pointage (`admin/pointage`).
+- [ ] **Lot — · Corrections (V08-03)** : les retours de la bêta, au fil de l'eau, en petits lots.
 - [ ] **Lot 34 · Production** (Melki ; un agent prépare les scripts et la marche à suivre) : Supabase Pro et Vercel Pro, domaine, courriels (SPF, DKIM, DMARC), migrations par la CI avec approbation, sauvegardes et test de restauration, **protection de la branche `main`** (décision 23).
 - [ ] **Lot 36 · Mise en place de l'église** (Melki, en production) : configurer l'église, importer les membres, premier super admin.
 - [ ] **Lot 37 · Formation et répétition** : formation de l'équipe, écran du QR à l'accueil et affiches, répétition générale, plan du jour J.
