@@ -104,6 +104,7 @@ export {
   departmentDecisionSchema,
   departmentIdSchema,
   groupArchiveSchema,
+  departmentRemoveSchema,
   groupCreateSchema,
   groupNameSchema,
   groupRenameSchema,
@@ -202,7 +203,12 @@ export {
   pastoralNoteRowSchema,
   type PastoralNote,
 } from "./pastoral-notes";
-export { pastoralVisitSchema, pastoralVisitRowSchema, type PastoralVisit } from "./pastoral-visits";
+export {
+  pastoralVisitAddendumSchema,
+  pastoralVisitSchema,
+  pastoralVisitRowSchema,
+  type PastoralVisit,
+} from "./pastoral-visits";
 export {
   sensitiveNotesFilterSchema,
   sensitiveScopeSchema,
@@ -230,6 +236,8 @@ export {
   messageAudienceFormSchema,
   messageAudienceSchema,
   messageIdSchema,
+  messageEditSchema,
+  messageWithdrawSchema,
   messageParagraphs,
   messageSendSchema,
   notificationIdSchema,
@@ -295,6 +303,7 @@ export {
   donationOptionArchiveSchema,
   donationOptionSchema,
   donIdSchema,
+  donCorrectionSchema,
   donNominatifSchema,
   formaterMontant,
   periodeSchema,

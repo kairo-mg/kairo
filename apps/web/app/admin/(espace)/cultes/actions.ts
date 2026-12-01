@@ -1,6 +1,11 @@
 "use server";
 
-import { serviceArchiveSchema, serviceSchema, serviceTypeSchema } from "@kairo/core";
+import {
+  serviceArchiveSchema,
+  serviceIdSchema,
+  serviceSchema,
+  serviceTypeSchema,
+} from "@kairo/core";
 import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
 import { getActiveChurch } from "../../../../lib/auth";
 import { journaliserErreur } from "../../../../lib/journal";
@@ -77,5 +82,30 @@ export async function archiveServiceType(
   if (!db) return { etat: "erreur", erreur: "technique" };
   const { error } = await db.rpc("archive_service_type", { p_id: input.data.id });
   if (error) journaliserErreur("cultes.ecriture_refusee", error, "cultes");
+  return error ? erreurDeLaBase(error.code) : { etat: "fait" };
+}
+
+// Lot H2 · Restaurer un culte archivé (avec les dates de sa série archivées en même temps) ou un type de culte
+// (restore_service, restore_service_type : pasteur, super admin ; la base décide)
+export async function restaurerCulte(_previous: EtatAction, form: FormData): Promise<EtatAction> {
+  const input = serviceIdSchema.safeParse(form.get("id"));
+  if (!input.success) return { etat: "erreur", erreur: "formulaire" };
+  const db = await getServerSupabase();
+  if (!db) return { etat: "erreur", erreur: "technique" };
+  const { error } = await db.rpc("restore_service", { p_id: input.data });
+  if (error) journaliserErreur("cultes.restauration_refusee", error, "restore_service");
+  return error ? erreurDeLaBase(error.code) : { etat: "fait" };
+}
+
+export async function restaurerTypeCulte(
+  _previous: EtatAction,
+  form: FormData,
+): Promise<EtatAction> {
+  const input = serviceIdSchema.safeParse(form.get("id"));
+  if (!input.success) return { etat: "erreur", erreur: "formulaire" };
+  const db = await getServerSupabase();
+  if (!db) return { etat: "erreur", erreur: "technique" };
+  const { error } = await db.rpc("restore_service_type", { p_id: input.data });
+  if (error) journaliserErreur("cultes.restauration_refusee", error, "restore_service_type");
   return error ? erreurDeLaBase(error.code) : { etat: "fait" };
 }

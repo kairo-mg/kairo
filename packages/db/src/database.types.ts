@@ -1497,6 +1497,9 @@ isOneToOne: false
 "correct_attendance":
 { Args: { "p_church": string,"p_person": string,"p_present": boolean,"p_reason": string,"p_service": string }; Returns: string
                            },
+"correct_donation":
+{ Args: { "p_amount_cents": number,"p_category": string,"p_donated_on": string,"p_id": string,"p_method": string }; Returns: undefined
+                           },
 "create_absence_notice":
 { Args: { "p_ends_on": string,"p_kind": string,"p_membership": string,"p_starts_on": string }; Returns: string
                            },
@@ -1571,7 +1574,7 @@ isOneToOne: false
                            },
 "donation_register":
 { Args: { "p_church": string,"p_from": string,"p_to": string }; Returns: {
-              "amount_cents": number,"category_name": string,"currency": string,"donated_on": string,"donor_name": string,"id": string,"is_named": boolean,"method_name": string,"recorded_at": string,"service_title": string
+              "amount_cents": number,"category_id": string,"category_name": string,"currency": string,"donated_on": string,"donor_name": string,"id": string,"is_named": boolean,"method_id": string,"method_name": string,"recorded_at": string,"service_title": string
             }[]
                            },
 "donation_totals":

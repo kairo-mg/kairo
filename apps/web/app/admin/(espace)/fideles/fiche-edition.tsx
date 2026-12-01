@@ -10,6 +10,7 @@ import {
   creerFoyer,
   dissoudreFoyer,
   modifierFicheAdmin,
+  retirerDuDepartement,
   retirerDuFoyer,
 } from "./fiche-edition-actions";
 
@@ -364,6 +365,65 @@ export async function GererFoyer({
             </FormulaireAdmin>
           </div>
         </details>
+      </div>
+    </details>
+  );
+}
+
+// Lot H2 · Retirer la personne d'un de ses départements (replié ; rien si elle n'en a aucun)
+export async function RetirerDuDepartement({
+  membershipId,
+  departements,
+}: {
+  membershipId: string;
+  departements: { id: string; name: string }[];
+}) {
+  if (departements.length === 0) return null;
+  const [t, communs] = await Promise.all([
+    getTranslations("admin.fideles.departementRetrait"),
+    messagesCommuns(),
+  ]);
+  return (
+    <details className="border-t border-border pt-1">
+      <summary className="flex min-h-button cursor-pointer items-center gap-2 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+        <Icon name="users" className="size-4" />
+        {t("ouvrir")}
+      </summary>
+      <div className="flex min-w-0 flex-col gap-2 pt-3">
+        <p className="text-small text-muted-foreground">{t("aide")}</p>
+        <FormulaireAdmin
+          action={retirerDuDepartement}
+          bouton={t("bouton")}
+          variant="outline"
+          messages={{
+            ...communs,
+            succes: t("fait"),
+            formulaire: communs.technique,
+            deja: communs.technique,
+            lie: communs.technique,
+          }}
+        >
+          <input type="hidden" name="membershipId" value={membershipId} />
+          <label className={ETIQUETTE}>
+            {t("departement")}
+            <select
+              id="departement-retrait"
+              name="departement"
+              required
+              defaultValue=""
+              className={CHAMP}
+            >
+              <option value="" disabled>
+                {t("choisir")}
+              </option>
+              {departements.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </FormulaireAdmin>
       </div>
     </details>
   );

@@ -7,6 +7,7 @@ import { getActiveChurchAuthority } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { reprendreEnvois } from "./actions";
+import { CorrectionAnnonce } from "./correction-annonce";
 import { FormulaireMessage, type Groupe } from "./formulaire-message";
 
 // V06-06 · « Messages et annonces » (planche « annonces ») : écrire à toute l'église ou à un groupe filtré par statut,
@@ -55,7 +56,7 @@ export default async function MessagesPage() {
     .eq("person_id", acces.personne.id)
     .is("archived_at", null)
     .maybeSingle();
-  const [{ data: tribus }, { data: departements }, { data: perimetres }, envoyes, t, format] =
+  const [{ data: tribus }, { data: departements }, { data: perimetres }, envoyes, t, format, tc] =
     await Promise.all([
       supabase
         .from("tribes")
@@ -80,6 +81,7 @@ export default async function MessagesPage() {
       supabase.rpc("my_sent_messages", { p_church: eglise }),
       getTranslations("admin.messages"),
       getFormatter(),
+      getTranslations("admin.messages.correction"),
     ]);
   const miens = new Set((perimetres ?? []).map((p) => p.scope_id));
   const permis = (id: string) => toutLeMonde || miens.has(id);
@@ -139,6 +141,11 @@ export default async function MessagesPage() {
                   <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
                     <span className="min-w-0 text-item font-semibold break-words text-foreground">
                       {m.title}
+                      {m.edited_at !== null && (
+                        <span className="ml-2 text-meta font-normal text-muted-foreground">
+                          {tc("corrigee")}
+                        </span>
+                      )}
                     </span>
                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-small text-foreground">
                       {nomDuPublic(m.audience)}
@@ -174,6 +181,8 @@ export default async function MessagesPage() {
                       {t("echecs", { count: m.emails_failed })}
                     </p>
                   )}
+                  {/* Lot H2 · Corriger ou retirer l'annonce (son auteur ; la base décide) */}
+                  <CorrectionAnnonce messageId={m.id} titre={m.title} texte={m.body} />
                 </li>
               ))}
             </ul>

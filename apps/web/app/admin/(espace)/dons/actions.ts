@@ -6,6 +6,7 @@ import {
   donIdSchema,
   donNominatifSchema,
   quetesSchema,
+  donCorrectionSchema,
 } from "@kairo/core";
 import { verifierAccesAdmin } from "../../../../lib/admin/acces";
 import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
@@ -146,6 +147,36 @@ export async function retirerDon(
   const { error } = await ctx.supabase.rpc("archive_donation", { p_id: id.data });
   if (error !== null) {
     journaliserErreur("dons.retrait_don_refuse", error, "archive_donation");
+    return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}
+
+// Lot H2 · Corriger un don (correct_donation : le trésorier, par update_donation qui revérifie tout ; journalisé). Le
+// culte et le donateur du don restent les mêmes.
+export async function corrigerDon(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const saisie = donCorrectionSchema.safeParse({
+    id: formulaire.get("id"),
+    categoryId: formulaire.get("categoryId"),
+    methodId: formulaire.get("methodId"),
+    montant: formulaire.get("montant"),
+    date: formulaire.get("date"),
+  });
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const ctx = await contexte();
+  if (ctx === null) return { etat: "erreur", erreur: "refus" };
+  const { error } = await ctx.supabase.rpc("correct_donation", {
+    p_id: saisie.data.id,
+    p_category: saisie.data.categoryId,
+    p_method: saisie.data.methodId,
+    p_amount_cents: saisie.data.montant,
+    p_donated_on: saisie.data.date,
+  });
+  if (error !== null) {
+    journaliserErreur("dons.correction_refusee", error, "correct_donation");
     return erreurDeLaBase(error.code);
   }
   return { etat: "fait" };

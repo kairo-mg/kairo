@@ -12,7 +12,8 @@
 --    été) ou un type de culte (can_manage_services, comme l'archivage).
 -- 4. Visites pastorales : ajouter une précision à une visite, sans réécrire le compte rendu (un journal). Table à
 --    part, sans aucun droit direct : on la lit par read_pastoral_visits, qui journalise la lecture.
--- Les dons se corrigent déjà par update_donation (lot 29) : seul l'écran manquait.
+-- 5. Dons : « Corriger » un don (correct_donation, qui passe par update_donation du lot 29) ; le registre rend les
+--    identifiants de catégorie et de mode pour préremplir la correction.
 
 -- ---------------------------------------------------------------------------
 -- 1. Annonces
@@ -251,7 +252,48 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- 5. Droits
+-- 5. Dons : corriger un don (le trésorier, par update_donation qui revérifie tout) sans changer son culte ni son
+--    donateur ; le registre rend la catégorie et le mode de chaque ligne, pour préremplir la correction
+-- ---------------------------------------------------------------------------
+create function public.correct_donation(p_id uuid, p_category uuid, p_method uuid, p_amount_cents integer,
+  p_donated_on date)
+returns void language plpgsql security definer set search_path = '' as $$
+declare d public.donations;
+begin
+  select * into d from public.donations where id = p_id and archived_at is null;
+  if d.id is null or not public.my_session_is_active() then
+    raise exception 'Seul le trésorier corrige les dons' using errcode = '42501';
+  end if;
+  perform public.update_donation(p_id, p_category, p_method, p_amount_cents, p_donated_on, d.service_id, d.person_id);
+end;
+$$;
+
+drop function public.donation_register(uuid, date, date);
+create function public.donation_register(p_church uuid, p_from date, p_to date)
+returns table (id uuid, donated_on date, service_title text, category_name text, method_name text, amount_cents integer,
+  currency text, is_named boolean, donor_name text, recorded_at timestamptz, category_id uuid, method_id uuid)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select d.id, d.donated_on, s.title, c.name, pm.name, d.amount_cents, d.currency, d.person_id is not null,
+         case when d.person_id is not null then p.first_name || ' ' || p.last_name end, d.created_at,
+         d.category_id, d.payment_method_id
+  from public.donations d
+  join public.donation_categories c on c.id = d.category_id
+  join public.payment_methods pm on pm.id = d.payment_method_id
+  left join public.services s on s.id = d.service_id
+  left join public.persons p on p.id = d.person_id
+  where d.church_id = p_church and d.archived_at is null and d.donated_on between p_from and p_to
+    and p_to - p_from between 0 and 366
+    and (case when d.person_id is null then public.can_read_donations(p_church)
+              else public.has_sensitive_access(p_church, 'named_donations') end)
+  order by d.donated_on desc, d.created_at desc;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- 6. Droits
 -- ---------------------------------------------------------------------------
 revoke all on function
   public.edit_sent_message(uuid, text, text),
@@ -263,7 +305,9 @@ revoke all on function
   public.restore_service_type(uuid),
   public.archived_services(uuid),
   public.add_pastoral_visit_addendum(uuid, text),
-  public.read_pastoral_visits(uuid)
+  public.read_pastoral_visits(uuid),
+  public.correct_donation(uuid, uuid, uuid, integer, date),
+  public.donation_register(uuid, date, date)
 from public, anon, authenticated, service_role;
 grant execute on function
   public.edit_sent_message(uuid, text, text),
@@ -275,5 +319,7 @@ grant execute on function
   public.restore_service_type(uuid),
   public.archived_services(uuid),
   public.add_pastoral_visit_addendum(uuid, text),
-  public.read_pastoral_visits(uuid)
+  public.read_pastoral_visits(uuid),
+  public.correct_donation(uuid, uuid, uuid, integer, date),
+  public.donation_register(uuid, date, date)
 to authenticated;

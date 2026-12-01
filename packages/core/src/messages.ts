@@ -80,6 +80,17 @@ export const messageSendSchema = z.object({
 });
 export const messageIdSchema = z.uuid();
 
+// Lot H2 · Corriger une annonce envoyée (titre et texte, mêmes limites que l'envoi), ou la retirer (confirmation)
+export const messageEditSchema = z.object({
+  messageId: z.uuid(),
+  titre: z.string().trim().min(1).max(120),
+  texte: z.string().trim().min(1).max(5000),
+});
+export const messageWithdrawSchema = z.object({
+  messageId: z.uuid(),
+  confirmation: z.literal("oui"),
+});
+
 // V06-07, V06-09 · Les paragraphes d'un message (courriel et page du message) : une ligne vide sépare deux paragraphes ;
 // le navigateur envoie « \r\n ».
 export function messageParagraphs(texte: string): string[] {

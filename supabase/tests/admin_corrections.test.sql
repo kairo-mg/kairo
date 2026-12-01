@@ -3,7 +3,7 @@
 -- admin), cultes (pasteur, super admin), précisions des visites (qui lit les visites ; table illisible directement).
 -- Tout est annulé. Lancer : pnpm db:reset puis pnpm test:db.
 begin;
-select plan(37);
+select plan(42);
 
 create temporary table co_sessions as select email, id as user_id, gen_random_uuid() as session_id from auth.users;
 grant select on co_sessions to authenticated;
@@ -157,6 +157,32 @@ select throws_ok($$ select * from public.pastoral_visit_addenda $$, '42501', nul
 reset role;
 select ok(exists(select 1 from public.audit_log where table_name = 'pastoral_visit_addenda' and masked),
   'la précision est journalisée, masquée');
+
+-- ---------------------------------------------------------------------------
+-- 5. Dons : corriger (le trésorier), sans changer le donateur
+-- ---------------------------------------------------------------------------
+select tests.co_login('tresorier@test.local');
+insert into co_ids select 'don', public.record_donation('0c000000-0000-4000-8000-000000000001',
+  'd0c00000-0000-4000-8000-000000000001', 'd0d00000-0000-4000-8000-000000000001', 2500, current_date - 1, null,
+  'ad000000-0000-4000-8000-000000000009');
+select lives_ok($$ select public.correct_donation((select id from co_ids where nom = 'don'),
+  'd0c00000-0000-4000-8000-000000000002', 'd0d00000-0000-4000-8000-000000000002', 3000, current_date - 2) $$,
+  'le trésorier corrige le don');
+reset role;
+select is((select amount_cents || '|' || (category_id = 'd0c00000-0000-4000-8000-000000000002')::text || '|' ||
+  (person_id = 'ad000000-0000-4000-8000-000000000009')::text from public.donations
+  where id = (select id from co_ids where nom = 'don')), '3000|true|true', '... montant et catégorie changés, donateur gardé');
+select tests.co_login('tresorier@test.local');
+select is((select category_id from public.donation_register('0c000000-0000-4000-8000-000000000001', current_date - 30,
+  current_date) where id = (select id from co_ids where nom = 'don')), 'd0c00000-0000-4000-8000-000000000002'::uuid,
+  'le registre rend la catégorie de la ligne');
+select throws_ok($$ select public.correct_donation((select id from co_ids where nom = 'don'),
+  'd0c00000-0000-4000-8000-000000000002', 'd0d00000-0000-4000-8000-000000000002', 0, current_date) $$, null, null,
+  'un montant nul : refusé');
+select tests.co_login('pasteur@test.local');
+select throws_ok($$ select public.correct_donation((select id from co_ids where nom = 'don'),
+  'd0c00000-0000-4000-8000-000000000001', 'd0d00000-0000-4000-8000-000000000001', 100, current_date) $$, '42501', null,
+  'le pasteur ne corrige pas un don');
 
 select * from finish();
 rollback;

@@ -306,6 +306,14 @@ export default async function CultesPage() {
           ))}
         </ul>
       </section>
+      {/* Lot H2 · Les cultes et types archivés se restaurent sur leur propre page (archives/) */}
+      <Link
+        prefetch={false}
+        href="/admin/cultes/archives"
+        className="inline-flex min-h-button items-center self-start text-small font-semibold text-primary underline"
+      >
+        {t("archives.lien")}
+      </Link>
     </>
   );
 }

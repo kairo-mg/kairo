@@ -22,7 +22,7 @@ import { getCurrentCommunity } from "../../../../../lib/community";
 import { journaliserErreur } from "../../../../../lib/journal";
 import { getServerSupabase } from "../../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../formulaire-admin";
-import { GererFoyer, ModifierFiche } from "../fiche-edition";
+import { GererFoyer, ModifierFiche, RetirerDuDepartement } from "../fiche-edition";
 import { MemberCard } from "../member-card";
 import {
   archiverFiche,
@@ -452,6 +452,19 @@ export default async function FichePage({ params }: Props) {
               </label>
               <p className="text-small text-muted-foreground">{t("assignerAide")}</p>
             </FormulaireAdmin>
+          )}
+          {/* Lot H2 · Retirer d'un département (pasteur, super admin ; la base accepte aussi son responsable) */}
+          {!archivee && (autorite.isSuperAdmin || autorite.roles.includes("pastor")) && (
+            <RetirerDuDepartement
+              membershipId={appartenance.id}
+              departements={adhesions
+                .filter((g) => g.group_type === "department")
+                .map((g) => ({
+                  id: g.group_id,
+                  name: departements.find((d) => d.id === g.group_id)?.name ?? "",
+                }))
+                .filter((d) => d.name !== "")}
+            />
           )}
         </section>
 

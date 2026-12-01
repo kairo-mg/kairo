@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  departmentRemoveSchema,
   ficheEditionSchema,
   foyerEnfantSchema,
   foyerResponsableSchema,
@@ -136,6 +137,30 @@ export async function dissoudreFoyer(
   });
   if (error !== null) {
     journaliserErreur("fideles.foyer_dissolution_refusee", error, "admin_archive_household");
+    return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}
+
+// Lot H2 · Retirer la personne d'un département (remove_department_member : le responsable de ce département, le pasteur,
+// le super admin ; la ligne passe à « parti », l'historique reste)
+export async function retirerDuDepartement(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const saisie = departmentRemoveSchema.safeParse({
+    membershipId: formulaire.get("membershipId"),
+    departement: formulaire.get("departement"),
+  });
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const supabase = await getServerSupabase();
+  if (supabase === null) return { etat: "erreur", erreur: "technique" };
+  const { error } = await supabase.rpc("remove_department_member", {
+    p_membership: saisie.data.membershipId,
+    p_department: saisie.data.departement,
+  });
+  if (error !== null) {
+    journaliserErreur("fideles.departement_retrait_refuse", error, "remove_department_member");
     return erreurDeLaBase(error.code);
   }
   return { etat: "fait" };

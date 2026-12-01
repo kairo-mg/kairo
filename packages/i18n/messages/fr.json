@@ -1018,7 +1018,20 @@
       "nouveauDepartement": "Nouveau département",
       "ajouter": "Ajouter",
       "succes": "C'est fait.",
-      "responsables": "Les responsables se nomment dans « Rôles » : celui d'une tribu, par le pasteur principal seulement."
+      "responsables": "Les responsables se nomment dans « Rôles » : celui d'une tribu, par le pasteur principal seulement.",
+      "archives": {
+        "titre": "Groupes archivés",
+        "texte": "Restaurer un groupe le rend de nouveau actif. Ses anciens membres n'y reviennent pas : ajoutez-les au besoin.",
+        "tribu": "Tribu",
+        "departement": "Département",
+        "restaurer": "Restaurer",
+        "restaurerNom": "Restaurer {nom}",
+        "restaure": "Groupe restauré.",
+        "deja": "Un groupe actif porte déjà ce nom : renommez-le d'abord.",
+        "lien": "Voir les groupes archivés",
+        "retour": "Retour aux tribus et départements",
+        "aucun": "Aucun groupe archivé."
+      }
     },
     "parametres": {
       "titreOnglet": "Paramètres · {eglise}",
@@ -1340,6 +1353,14 @@
         "dissous": "Foyer dissous.",
         "retirerTitre": "Retirer un enfant du foyer",
         "choisirEnfant": "Choisir un enfant"
+      },
+      "departementRetrait": {
+        "ouvrir": "Retirer d'un département",
+        "departement": "Département",
+        "choisir": "Choisir un département",
+        "bouton": "Retirer du département",
+        "fait": "Retiré du département.",
+        "aide": "La personne quitte ce département ; l'historique reste."
       }
     },
     "qr": {
@@ -1519,7 +1540,20 @@
       "qr": "Afficher le QR de ce culte",
       "separator": "·",
       "typeInUse": "Ce type est encore utilisé. Arrêtez ses séries avant de l’archiver.",
-      "shortQr": "QR du culte"
+      "shortQr": "QR du culte",
+      "archives": {
+        "lien": "Voir les cultes archivés",
+        "retour": "Retour aux cultes",
+        "titre": "Cultes archivés",
+        "texte": "Les types de cultes et les cultes à venir archivés. Restaurer un culte d'une série archivée la restaure en entier.",
+        "aucun": "Aucun culte archivé à venir.",
+        "type": "Type de culte",
+        "culte": "Culte du {date}",
+        "restaurer": "Restaurer",
+        "restaurerNom": "Restaurer {nom}",
+        "restaure": "Restauré.",
+        "deja": "Un type de culte actif porte déjà ce nom."
+      }
     },
     "checkin": {
       "title": "Pointage accueil",
@@ -1652,7 +1686,12 @@
       "saved": "Le compte rendu a été enregistré.",
       "error": "Cette opération est indisponible ou votre accès a changé.",
       "datedKind": "{kind} · {date}",
-      "followUpText": "Suite à donner : {text}"
+      "followUpText": "Suite à donner : {text}",
+      "addendum": "Ajouter une précision",
+      "addendumLabel": "Précision",
+      "addendumSave": "Enregistrer la précision",
+      "addendumSaved": "Précision enregistrée.",
+      "addendumText": "Précision du {date} : {text}"
     },
     "sensitiveNotes": {
       "title": "Notes confidentielles",
@@ -1883,6 +1922,24 @@
         "signature": "{eglise}",
         "pourquoi": "Vous recevez ce courriel parce que vous avez accepté les annonces de {eglise} par courriel.",
         "desabonner": "Se désabonner"
+      },
+      "correction": {
+        "corrigee": "Corrigée",
+        "corriger": "Corriger",
+        "corrigerNom": "Corriger « {titre} »",
+        "titre": "Titre",
+        "texte": "Texte",
+        "enregistrer": "Enregistrer la correction",
+        "aideCorriger": "Les fidèles voient la correction dans l'application. Un courriel déjà envoyé ne change pas.",
+        "corrigeeFait": "Annonce corrigée.",
+        "retirer": "Retirer",
+        "retirerNom": "Retirer « {titre} »",
+        "aideRetirer": "L'annonce disparaît de l'application des fidèles. Un courriel déjà envoyé ne se rappelle pas. Elle reste dans le journal.",
+        "confirmer": "Je confirme : retirer cette annonce.",
+        "retirerBouton": "Retirer l'annonce",
+        "retiree": "Annonce retirée.",
+        "erreurFormulaire": "Le titre (120 caractères au plus) et le texte (5 000 au plus) sont requis.",
+        "erreurRefus": "Seule la personne qui a envoyé l'annonce peut la corriger ou la retirer."
       }
     },
     "direct": {
@@ -1991,7 +2048,14 @@
         "retirer": "Retirer",
         "retirerNom": "Retirer le don de {montant} du {date}",
         "retire": "Don retiré.",
-        "sansNoms": "Les dons nominatifs n'apparaissent pas ici : seuls leurs totaux, sans aucun nom."
+        "sansNoms": "Les dons nominatifs n'apparaissent pas ici : seuls leurs totaux, sans aucun nom.",
+        "corriger": "Corriger",
+        "corrigerNom": "Corriger le don de {montant} du {date}",
+        "corrige": "Don corrigé.",
+        "montantCorrection": "Montant",
+        "dateCorrection": "Date",
+        "enregistrerCorrection": "Enregistrer la correction",
+        "erreurCorrection": "Vérifiez le montant (plus de 0 $) et la date."
       }
     },
     "exports": {

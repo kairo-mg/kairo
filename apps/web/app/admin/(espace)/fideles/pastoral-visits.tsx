@@ -4,7 +4,11 @@ import { useTranslations, useFormatter } from "next-intl";
 import type { PastoralVisit } from "@kairo/core";
 import { Button } from "@kairo/ui/components/button";
 import { Input } from "@kairo/ui/components/input";
-import { createPastoralVisit, readPastoralVisits } from "./pastoral-visit-actions";
+import {
+  addPastoralVisitAddendum,
+  createPastoralVisit,
+  readPastoralVisits,
+} from "./pastoral-visit-actions";
 export function PastoralVisits({
   membershipId,
   canWrite,
@@ -16,7 +20,7 @@ export function PastoralVisits({
     format = useFormatter();
   const [visits, setVisits] = useState<PastoralVisit[] | null>(null);
   const [pending, setPending] = useState(false);
-  const [status, setStatus] = useState<"saved" | "error" | null>(null);
+  const [status, setStatus] = useState<"saved" | "addendumSaved" | "error" | null>(null);
   const generation = useRef(0);
   useEffect(() => {
     const hide = () => {
@@ -88,6 +92,58 @@ export function PastoralVisits({
                   <p className="whitespace-pre-wrap break-words text-item">
                     {t("followUpText", { text: visit.follow_up })}
                   </p>
+                )}
+                {/* Lot H2 · Les précisions, dans l'ordre ; la visite elle-même ne se réécrit pas */}
+                {visit.addenda.map((a) => (
+                  <p
+                    key={a.id}
+                    className="border-l-2 border-border pl-3 whitespace-pre-wrap break-words text-item"
+                  >
+                    {t("addendumText", {
+                      date: format.dateTime(new Date(a.created_at), { dateStyle: "long" }),
+                      text: a.body,
+                    })}
+                  </p>
+                ))}
+                {canWrite && (
+                  <details>
+                    <summary className="flex min-h-button cursor-pointer items-center text-small font-semibold text-primary">
+                      {t("addendum")}
+                    </summary>
+                    <form
+                      className="flex flex-col gap-2 pt-2"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const data = new FormData(event.currentTarget);
+                        setPending(true);
+                        setStatus(null);
+                        void addPastoralVisitAddendum({
+                          visitId: visit.id,
+                          body: data.get("body"),
+                        })
+                          .then(async (ok) => {
+                            setStatus(ok ? "addendumSaved" : "error");
+                            if (ok) await read();
+                          })
+                          .catch(() => setStatus("error"))
+                          .finally(() => setPending(false));
+                      }}
+                    >
+                      <label className="flex flex-col gap-2 text-small font-semibold">
+                        {t("addendumLabel")}
+                        <textarea
+                          name="body"
+                          required
+                          maxLength={2000}
+                          rows={3}
+                          className="w-full rounded-field border border-input bg-background p-3 text-item outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                      </label>
+                      <Button type="submit" variant="outline" disabled={pending}>
+                        {t("addendumSave")}
+                      </Button>
+                    </form>
+                  </details>
                 )}
               </li>
             ))}

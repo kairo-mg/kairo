@@ -21,6 +21,9 @@ export const groupArchiveSchema = z.object({
   groupId: z.uuid(),
 });
 
+// Lot H2 · Retirer une personne d'un département (son responsable, le pasteur, le super admin ; la base décide)
+export const departmentRemoveSchema = z.object({ membershipId: z.uuid(), departement: z.uuid() });
+
 // Qui peut demander à entrer dans un département (cahier 4.3, V03-11)
 export const DEPT_JOIN_POLICIES = ["all", "assembly_and_members", "members"] as const;
 

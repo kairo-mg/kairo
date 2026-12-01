@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { pastoralVisitSchema, pastoralVisitRowSchema } from "./pastoral-visits";
+import {
+  pastoralVisitAddendumSchema,
+  pastoralVisitSchema,
+  pastoralVisitRowSchema,
+} from "./pastoral-visits";
 const valid = {
   membershipId: "ae000000-0000-4000-8000-000000000009",
   kind: "call",
@@ -43,6 +47,19 @@ describe("journal pastoral", () => {
     };
     expect(pastoralVisitRowSchema.safeParse(row).success).toBe(true);
     expect(pastoralVisitRowSchema.safeParse({ ...row, birth_date: "2000-01-01" }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("pastoralVisitAddendumSchema (lot H2)", () => {
+  it("une précision : du texte, 2 000 caractères au plus", () => {
+    const visitId = "11111111-1111-4111-8111-111111111111";
+    expect(pastoralVisitAddendumSchema.safeParse({ visitId, body: " Précision. " }).success).toBe(
+      true,
+    );
+    expect(pastoralVisitAddendumSchema.safeParse({ visitId, body: "   " }).success).toBe(false);
+    expect(pastoralVisitAddendumSchema.safeParse({ visitId, body: "x".repeat(2001) }).success).toBe(
       false,
     );
   });

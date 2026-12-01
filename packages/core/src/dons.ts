@@ -72,6 +72,15 @@ export const donNominatifSchema = z.object({
 });
 export const donIdSchema = z.uuid();
 
+// Lot H2 · Corriger un don : catégorie, mode, montant, date (le culte et le donateur ne changent pas)
+export const donCorrectionSchema = z.object({
+  id: z.uuid(),
+  categoryId: z.uuid(),
+  methodId: z.uuid(),
+  montant: montantSchema,
+  date: z.iso.date(),
+});
+
 // V07-09 · La période d'un export ou du registre : deux dates, dans l'ordre, un an (366 jours) au plus
 export const periodeSchema = z
   .object({ du: z.iso.date(), au: z.iso.date() })
