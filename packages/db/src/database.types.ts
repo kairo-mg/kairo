@@ -2137,6 +2137,9 @@ isOneToOne: false
               "day_of_year": number,"reference": string,"text": string,"timezone": string
             }[]
                            },
+"visited_church":
+{ Args: { "p_community": string,"p_slug": string }; Returns: Json
+                           },
 "welcome_directory":
 { Args: { "p_church": string,"p_membership"?: string,"p_query"?: string }; Returns: {
               "email": string,"first_name": string,"last_name": string,"membership_id": string,"person_id": string,"phone": string

@@ -7,7 +7,8 @@ import { journaliserException } from "../../../lib/journal";
 import { AttendanceConfirmation } from "./confirmation";
 import { getPublicStorageUrl } from "@kairo/core";
 import { getCurrentCommunity } from "../../../lib/community";
-import { egliseDuFidele } from "../../../lib/fidele";
+import { egliseDuFidele, egliseVisitee } from "../../../lib/fidele";
+import { AccueilEgliseVisitee } from "./eglise-visitee";
 import { COOKIE_ENTREE, ENTREE_UTILISEE } from "../../../lib/qr";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { OngletsPresence } from "./onglets-presence";
@@ -33,6 +34,11 @@ export default async function PresencePage() {
   const eglise = supabase && community ? await egliseDuFidele(supabase, community.id) : null;
   const serie =
     supabase && eglise ? (await supabase.rpc("my_streak", { p_church: eglise })).data?.[0] : null;
+  // Lot E5 · Visiteur dont le passage est enregistré : l'accueil de l'église visitée (la base vérifie le passage)
+  const visitee =
+    supabase && community && scan?.service.is_visitor && scan.service.already_recorded
+      ? await egliseVisitee(supabase, community.id, scan.params.p_slug)
+      : null;
   const semaines = (serie?.last_weeks ?? []).slice(-5);
   const fins = (serie?.last_week_ends ?? []).slice(-5);
   const jour = (date: string) =>
@@ -95,6 +101,7 @@ export default async function PresencePage() {
               <OngletsPresence />
             </>
           )}
+          {visitee && <AccueilEgliseVisitee eglise={visitee} />}
           {semaines.length > 0 && (
             <section
               aria-labelledby="derniers-cultes"

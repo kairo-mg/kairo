@@ -345,3 +345,4 @@ export {
   type AdminNotificationKind,
   type AdminNotifications,
 } from "./notifications-admin";
+export { egliseVisiteeSchema, type EgliseVisitee } from "./eglise-visitee";

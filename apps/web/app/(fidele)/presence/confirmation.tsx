@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@kairo/ui/components/button";
 import Link from "next/link";
@@ -29,6 +30,12 @@ export function AttendanceConfirmation({
       ? "alreadyRecorded"
       : ("ready" as AttendanceState),
   );
+  // Lot E5 · Le passage du visiteur est enregistré : la page relit l'église visitée (son accueil s'affiche dessous)
+  const router = useRouter();
+  const passageEnregistre = visitor && state === "recorded";
+  useEffect(() => {
+    if (passageEnregistre) router.refresh();
+  }, [passageEnregistre, router]);
   if (state !== "ready" && state !== "unavailable")
     return (
       <p role="status" className="rounded-card bg-card p-5 text-item text-foreground">
