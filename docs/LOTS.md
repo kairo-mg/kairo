@@ -254,6 +254,7 @@ Migrations en attente pour la préproduction :
 - [ ] `20261209090000_my_account` (G2 et E4, #144)
 - [ ] `20261210090000_visited_church` (E5, #145)
 - [ ] `20261211090000_training_church` (mode formation, #146)
+- [ ] `20261212090000_church_onboarding` (démarrage guidé V07-11, #148, une fois fusionnée)
 
 #### Avant le gel du 13 décembre : les fonctionnalités
 
@@ -281,8 +282,8 @@ Migrations en attente pour la préproduction :
 - [x] **E5 · L'église visitée (#145, migration `visited_church`)** : après un passage comme visiteur dans une autre église de la communauté, l'écran Présence affiche « Bienvenue à {église} », sa ville et ses trois prochains programmes ouverts à toute l'église. La base exige une présence dans cette église depuis moins de 24 heures ; jamais un programme réservé à un groupe, ni ses membres.
 - [ ] **Formation** : trois lots **l'un après l'autre**, chacun avec sa demande de fusion (décision de Melki, 1er décembre 2026) :
   - [x] **mode formation (V07-12, #146, migration `training_church`)** : une église `is_training` aux données fictives (vingt fiches inventées sans courriel ni téléphone, deux tribus, un département, le culte du dimanche sur huit semaines avec présences, des dons). Planche v1.6 : bandeau doré permanent « Mode formation : données fictives. Rien de ce que vous faites ici ne touche l'église réelle. » avec « Quitter le mode formation », option « Mode formation (données fictives) » du sélecteur, étiquette « ÉGLISE RÉELLE » ou « FORMATION », annonce au changement d'espace. **Écarts voulus** : le sélecteur garde son bouton « Changer » (WCAG 3.2.2) ; pas de choix de l'espace à la connexion (refusé, cahier 4.15). **Accès, option A** : le super admin d'une église réelle l'ouvre dans Paramètres (une seule par communauté, `open_training_church`), puis ajoute son équipe dans « Équipe de formation » : **choix b**, tout membre d'une église réelle qui a un compte, même sans rôle (`add_training_member`, rôles de toute l'église ; ceux de tribu ou de département par l'écran des rôles). Ces rôles ne valent que dans la formation. **La base bloque** : invitations, QR d'entrée, courriels d'annonce, notifications poussées, avis de changement de rôle et d'accès sensible ; jamais l'église d'un fidèle (`my_home_church`) ni l'église active d'office (`admin_context`). Un compte, une invitation : l'administrateur ne connaît jamais un mot de passe (décision du 1er décembre).
-  - [ ] **visite guidée des boutons**, à la première ouverture (comme les « nouveautés » des grandes applications) : sert au pilote, avant le gel ;
-  - [ ] **démarrage guidé (V07-11)** : la liste des étapes de configuration d'une église neuve. Sert surtout à la deuxième église : **s'il n'est pas commencé le 10 décembre, il passe en janvier**.
+  - [x] **visite guidée des boutons (#147, sans migration)**, à la première ouverture : espace fidèle (présence, Mon église, Agenda, Moi, cloche) et administration (menu, Fidèles, Pointage, Suivi, Messages, église active, cloche, compte) ; une étape dont le bouton n'est pas affiché est sautée. Mémoire par compte (`user_metadata`) et sur l'appareil ; « Revoir la visite guidée » dans Moi › Réglages et dans le menu du compte ;
+  - [ ] **démarrage guidé (V07-11, #148 en relecture, migration `church_onboarding`)** : `/admin/demarrage` pour le super admin, huit étapes qui se cochent seules à partir des données (planche v1.6). Écart voulu : « QR de l'entrée essayé » au lieu de « Affiche QR imprimée » (le QR change toutes les 30 s).
 - [ ] **Les 4 points reportés de « Mon compte »** (ci-dessus) : recommandation, tous après le pilote ; à confirmer par Melki.
 - [ ] **Documents** :
   - [ ] ce fichier (« Où on en est ») et l'« État du projet » de `ROADMAP.md` à jour ;
