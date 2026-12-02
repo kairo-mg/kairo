@@ -107,6 +107,7 @@ export function Cloche({
         aria-expanded={ouvert}
         aria-controls={panneauId}
         aria-label={t("bouton", { count: nonLues + aFaireTotal })}
+        data-visite="admin-cloche"
         onClick={() => setOuvert((v) => !v)}
         className="relative flex size-button items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >

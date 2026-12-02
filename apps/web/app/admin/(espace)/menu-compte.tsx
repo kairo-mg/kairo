@@ -21,6 +21,7 @@ export function MenuCompte({
   roles: string;
 }) {
   const t = useTranslations("admin.compte.menu");
+  const tv = useTranslations("neutre.visite");
   const menuId = useId();
   const [ouvert, setOuvert] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
@@ -56,6 +57,7 @@ export function MenuCompte({
         aria-expanded={ouvert}
         aria-controls={menuId}
         aria-label={t("ouvrir", { nom })}
+        data-visite="admin-compte"
         onClick={() => setOuvert((v) => !v)}
         className="flex size-button items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
@@ -100,6 +102,16 @@ export function MenuCompte({
             <Link prefetch={false} href="/" className={LIEN}>
               <Icon name="home" className="size-4" />
               {t("espaceFidele")}
+            </Link>
+            {/* Visite guidée · La revoir quand on veut (le tableau de bord la rouvre avec ?visite=1) */}
+            <Link
+              prefetch={false}
+              href="/admin?visite=1"
+              onClick={() => setOuvert(false)}
+              className={LIEN}
+            >
+              <Icon name="eye" className="size-4" />
+              {tv("revoir")}
             </Link>
           </nav>
           <div className="flex flex-col border-t border-border py-1">

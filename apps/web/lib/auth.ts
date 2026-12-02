@@ -4,6 +4,8 @@ import {
   contexteAdminSchema,
   adresseAConfirmer,
   toSessionUser,
+  visiteAFaire,
+  type EspaceVisite,
   type AppRole,
   type SessionUser,
 } from "@kairo/core";
@@ -45,6 +47,19 @@ export const getAdresseAConfirmer = cache(async (): Promise<boolean> => {
   try {
     const { data } = await supabase.auth.getClaims();
     return adresseAConfirmer(data?.claims);
+  } catch {
+    return false;
+  }
+});
+
+// Visite guidée · La visite d'un espace est-elle encore à montrer à ce compte ? Lu dans le jeton déjà vérifié (getClaims,
+// sans appel à la base). Une erreur de lecture donne « non » : on ne gêne jamais l'écran pour une visite.
+export const getVisiteAFaire = cache(async (espace: EspaceVisite): Promise<boolean> => {
+  const supabase = await getServerSupabase();
+  if (supabase === null) return false;
+  try {
+    const { data } = await supabase.auth.getClaims();
+    return visiteAFaire(data?.claims, espace);
   } catch {
     return false;
   }

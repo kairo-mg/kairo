@@ -44,6 +44,7 @@ export async function SelecteurEglise({ eglises, active }: Props) {
       </label>
       <select
         id="eglise-active"
+        data-visite="admin-eglise"
         name="eglise"
         defaultValue={active.id}
         className="h-11 max-w-64 min-w-0 truncate rounded-field border border-input bg-background px-2 text-small font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"

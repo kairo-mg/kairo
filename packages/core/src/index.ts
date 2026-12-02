@@ -353,3 +353,11 @@ export {
   type CandidatFormation,
   type RoleFormation,
 } from "./formation";
+export {
+  VERSION_VISITE,
+  cleStockageVisite,
+  cleVisite,
+  espaceVisiteSchema,
+  visiteAFaire,
+} from "./visite";
+export type { EspaceVisite } from "./visite";
