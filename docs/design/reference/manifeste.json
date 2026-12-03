@@ -349,8 +349,8 @@
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 872,
-      "octets": 88658,
-      "sha256": "96cadf79bf3b4402ce5c732cfd74c560eaed5babaec2546ffbd649ead39e24c2"
+      "octets": 88520,
+      "sha256": "3f48405bd29bbf54064bdde9a73179b5dd803ea59d63f49077213297cd61cd70"
     },
     {
       "id": "facturation-admin",

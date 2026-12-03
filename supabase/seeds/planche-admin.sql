@@ -40,20 +40,9 @@ insert into public.member_roles (community_id, church_id, membership_id, role, s
    'pastor', 'church', null, true);
 
 -- ---------------------------------------------------------------------------
--- Les dimanches : douze, du 9 août au 25 octobre de la planche (k = semaines avant « aujourd'hui »). Les cinq derniers
--- viennent de planche-fidele.sql (k = 0 : a72f1a00…01 ; k = 1 à 4 : …5e, …5d, …5c, …5b) ; les sept plus anciens ici.
+-- Les dimanches : douze, du 9 août au 25 octobre de la planche (k = semaines avant « aujourd'hui »), tous créés par
+-- planche-fidele.sql (k = 0 : a72f1a00…01 ; k = 1 à 4 : …5e, …5d, …5c, …5b ; k = 5 à 11 : …57 à …51).
 -- ---------------------------------------------------------------------------
-insert into public.services (id, community_id, church_id, schedule_id, service_type_id, title, starts_at, ends_at,
-                             occurrence_at, audience, audience_id, location)
-select ('a72f2a00-0000-4000-8000-0000000000' || lpad(to_hex(k), 2, '0'))::uuid, '0a0f1a00-0000-4000-8000-000000000001',
-       '0c0f1a00-0000-4000-8000-000000000001', 'a71f1a00-0000-4000-8000-000000000001',
-       'a70f1a00-0000-4000-8000-000000000001', 'Culte de célébration',
-       (((now() at time zone 'America/Toronto')::date - 7 * k) + time '10:00') at time zone 'America/Toronto',
-       (((now() at time zone 'America/Toronto')::date - 7 * k) + time '12:00') at time zone 'America/Toronto',
-       (((now() at time zone 'America/Toronto')::date - 7 * k) + time '10:00') at time zone 'America/Toronto',
-       'church', null, 'Salle principale'
-from generate_series(5, 11) as k;
-
 -- Le culte du dimanche k
 create temporary table planche_dimanches (k int primary key, service uuid) on commit drop;
 insert into planche_dimanches values
@@ -61,12 +50,12 @@ insert into planche_dimanches values
   (2, 'a72f1a00-0000-4000-8000-00000000005d'), (3, 'a72f1a00-0000-4000-8000-00000000005c'),
   (4, 'a72f1a00-0000-4000-8000-00000000005b');
 insert into planche_dimanches
-select k, ('a72f2a00-0000-4000-8000-0000000000' || lpad(to_hex(k), 2, '0'))::uuid from generate_series(5, 11) as k;
+select k, ('a72f1a00-0000-4000-8000-0000000000' || to_hex(92 - k))::uuid from generate_series(5, 11) as k;
 
 -- ---------------------------------------------------------------------------
 -- Les présences (MEMBERS0 : present, last). Règle, la MÊME que la planche (fonction attendsK) : chacun vient chaque
--- dimanche depuis son arrivée (premier) jusqu'à sa dernière présence (dernier) ; Grâce manque le 11 octobre (k = 2,
--- planche-fidele.sql l'a déjà semée). Joël n'est venu que le 25 octobre, Mireille que le 6 septembre (k = 7).
+-- dimanche depuis son arrivée (premier) jusqu'à sa dernière présence (dernier). Grâce : planche-fidele.sql (tous les
+-- dimanches sauf le 25 et le 11 octobre). Joël n'est venu que le 25 octobre, Mireille que le 6 septembre (k = 7).
 -- ---------------------------------------------------------------------------
 create temporary table planche_presences (n int, premier int, dernier int) on commit drop;
 insert into planche_presences values
@@ -84,12 +73,6 @@ select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-00000000
 from planche_presences p
 join planche_dimanches d on d.k between p.dernier and p.premier
 join public.services s on s.id = d.service;
--- Grâce : aussi les dimanches plus anciens que ceux de planche-fidele.sql (elle est là depuis août)
-insert into public.attendances (community_id, church_id, service_id, person_id, method, is_visitor, recorded_at)
-select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', d.service,
-       'ad0f1a00-0000-4000-8000-000000000001', 'manual', false, s.starts_at + interval '4 minutes'
-from planche_dimanches d join public.services s on s.id = d.service where d.k between 5 and 10;
-
 -- Les nouveaux venus sont arrivés le jour de leur première présence (Aïcha le 25 oct., Daniel le 18, Fatou le 11)
 update public.memberships m set joined_at = s.starts_at
 from planche_presences p, planche_dimanches d, public.services s
