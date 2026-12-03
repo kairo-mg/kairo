@@ -507,7 +507,7 @@ export function Parcours({
 const BOUTON_ICONE =
   "inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 const CHAMP_LISTE =
-  "h-button w-full min-w-0 rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive";
+  "h-button w-full min-w-0 rounded-field border border-input bg-card px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive";
 
 function Erreur({ id, children }: { id: string; children: ReactNode }) {
   return (

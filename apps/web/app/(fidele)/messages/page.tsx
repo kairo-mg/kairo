@@ -41,8 +41,8 @@ export default async function MessagesPage() {
   if (person === null) redirect("/connexion");
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-      <h1 className="pt-4 text-display font-extrabold text-foreground">{t("titre")}</h1>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
+      <h1 className="pt-3 text-display font-extrabold text-foreground">{t("titre")}</h1>
       <Suspense fallback={<SqueletteListe libelle={tn("chargement")} />}>
         <ContenuMessages lecture={lecture} />
       </Suspense>

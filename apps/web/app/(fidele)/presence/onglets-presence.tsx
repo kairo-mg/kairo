@@ -21,7 +21,7 @@ export function OngletsPresence() {
       <div
         role="tablist"
         aria-label={t("modes")}
-        className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1"
+        className="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1"
       >
         {onglets.map((o) => (
           <button
@@ -32,8 +32,10 @@ export function OngletsPresence() {
             aria-selected={onglet === o}
             aria-controls={`panneau-${o}`}
             onClick={() => setOnglet(o)}
-            className={`flex min-h-button items-center justify-center rounded-lg text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
-              onglet === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+            className={`flex min-h-button items-center justify-center rounded-lg text-copy focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+              onglet === o
+                ? "bg-card font-semibold text-foreground"
+                : "font-medium text-muted-foreground"
             }`}
           >
             {t(o)}
@@ -117,8 +119,8 @@ function ScannerPresence() {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Lot V1 · Coins de visée en doré sur le vert foncé (planche ; charte : le doré va avec le vert) */}
-      <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl bg-brand-dark text-brand-foreground">
+      {/* Lot V1b · Le viseur de la planche : 300 px de haut, fond presque noir (text-strong), coins dorés */}
+      <div className="relative flex h-75 w-full items-center justify-center overflow-hidden rounded-3xl bg-strong text-on-dark">
         <video
           ref={video}
           muted
@@ -131,33 +133,28 @@ function ScannerPresence() {
         {/* Le viseur de la planche : quatre coins, et la consigne */}
         <span
           aria-hidden="true"
-          className="absolute top-10 left-10 size-12 rounded-tl-xl border-t-4 border-l-4 border-brand-secondary"
+          className="absolute top-10 left-17.5 size-11 rounded-tl-xl border-t-4 border-l-4 border-brand-secondary"
         />
         <span
           aria-hidden="true"
-          className="absolute top-10 right-10 size-12 rounded-tr-xl border-t-4 border-r-4 border-brand-secondary"
+          className="absolute top-10 right-17.5 size-11 rounded-tr-xl border-t-4 border-r-4 border-brand-secondary"
         />
         <span
           aria-hidden="true"
-          className="absolute bottom-24 left-10 size-12 rounded-bl-xl border-b-4 border-l-4 border-brand-secondary"
+          className="absolute bottom-22.5 left-17.5 size-11 rounded-bl-xl border-b-4 border-l-4 border-brand-secondary"
         />
         <span
           aria-hidden="true"
-          className="absolute right-10 bottom-24 size-12 rounded-br-xl border-r-4 border-b-4 border-brand-secondary"
+          className="absolute right-17.5 bottom-22.5 size-11 rounded-br-xl border-r-4 border-b-4 border-brand-secondary"
         />
-        <p className="relative px-6 text-center text-small font-semibold">{t("viser")}</p>
-        <div className="absolute inset-x-0 bottom-5 flex justify-center">
+        <p className="relative -mt-10 px-6 text-center text-copy">{t("viser")}</p>
+        <div className="absolute inset-x-0 bottom-5.5 flex justify-center">
           {active ? (
             <Button type="button" variant="outline" onClick={couper} className="bg-card">
               {t("fermerCamera")}
             </Button>
           ) : (
-            <Button
-              type="button"
-              onClick={() => void demarrer()}
-              disabled={!pret}
-              className="bg-brand-foreground text-brand-dark hover:bg-brand-foreground/90"
-            >
+            <Button type="button" onClick={() => void demarrer()} disabled={!pret}>
               {t("ouvrirCamera")}
             </Button>
           )}

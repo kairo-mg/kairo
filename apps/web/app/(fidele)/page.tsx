@@ -66,9 +66,9 @@ function SqueletteAccueil({ libelle }: { libelle: string }) {
   return (
     <ZoneEnChargement
       libelle={libelle}
-      className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar"
+      className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar"
     >
-      <div className="flex items-center gap-2.5 pt-4">
+      <div className="flex items-center gap-2.5 pt-3">
         <Squelette className="size-11 shrink-0 rounded-xl" />
         <div className="flex flex-1 flex-col gap-2">
           <Squelette className="h-3.5 w-32 rounded-chip" />

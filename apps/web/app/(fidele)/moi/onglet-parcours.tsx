@@ -9,8 +9,8 @@ import { getServerSupabase } from "../../../lib/supabase/server";
 // 4.18). Tout est calculé par la base pour la personne connectée (my_journey, my_streak). Privé.
 const CASE: Record<EtatSemaine, string> = {
   present: "bg-primary",
-  pending: "border-2 border-warning bg-card",
-  excused: "bg-warning/30",
+  pending: "border-2 border-brand-secondary bg-card",
+  excused: "bg-brand-secondary-light",
   none: "bg-muted",
   absent: "bg-muted",
 };
@@ -62,7 +62,7 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
     <>
       <section
         aria-labelledby="parcours-mois"
-        className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
+        className="flex flex-col gap-3.5 rounded-card border border-card-line bg-card p-4.5"
       >
         <div className="flex items-baseline justify-between gap-2">
           <h2
@@ -81,7 +81,7 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
             <dd className="order-1 text-display font-extrabold text-foreground tabular-nums">
               {/* Lot V1 · « 2/4 » : le total en plus petit et plus discret (planche) */}
               {p.month_presences}
-              <span className="text-copy font-semibold text-muted-foreground">
+              <span className="text-item font-semibold text-muted-foreground">
                 {t("surTotal", { total: p.month_sundays })}
               </span>
             </dd>
@@ -105,34 +105,47 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
             </dd>
           </div>
         </dl>
-        <ol aria-label={t("dernieres")} className="grid grid-cols-12 gap-1">
-          {semaines.map((s, i) => (
-            <li key={fins[i] ?? i}>
-              <span aria-hidden="true" className={`block h-6 rounded-md ${CASE[s]}`} />
-              <span className="sr-only">
-                {t("semaine", { date: jour(fins[i] ?? ""), etat: t(`etat.${s}`) })}
+        <div className="flex flex-col gap-1.5">
+          <ol aria-label={t("dernieres")} className="grid grid-cols-12 gap-1.25">
+            {semaines.map((s, i) => (
+              <li key={fins[i] ?? i}>
+                <span aria-hidden="true" className={`block h-5.5 rounded-md ${CASE[s]}`} />
+                <span className="sr-only">
+                  {t("semaine", { date: jour(fins[i] ?? ""), etat: t(`etat.${s}`) })}
+                </span>
+              </li>
+            ))}
+          </ol>
+          {/* Lot V1b · Les repères de la planche sous les cases : la 1re, la 5e, la 9e et la dernière semaine */}
+          <div
+            aria-hidden="true"
+            className="grid grid-cols-12 text-meta whitespace-nowrap text-muted-foreground"
+          >
+            {semaines.map((_, i) => (
+              <span key={fins[i] ?? i} className={i === semaines.length - 1 ? "text-right" : ""}>
+                {[0, 4, 8, semaines.length - 1].includes(i) && fins[i] ? jour(fins[i]) : ""}
               </span>
-            </li>
-          ))}
-        </ol>
+            ))}
+          </div>
+        </div>
         <p className="text-meta text-muted-foreground">{t("protegee")}</p>
       </section>
 
       {etape !== null && (
         <section
           aria-labelledby="parcours-etape"
-          className="flex items-center gap-3 rounded-card border border-card-line bg-card p-4"
+          className="flex items-start gap-3 rounded-card border border-card-line bg-card p-4"
         >
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
+            className="flex size-10.5 shrink-0 items-center justify-center rounded-xl bg-brand-secondary-light text-brand-secondary-dark"
           >
             <Icon
-              name={etape === "department" || etape === "tribe" ? "users" : "check"}
+              name={etape === "department" || etape === "tribe" ? "users" : "heart"}
               className="size-5"
             />
           </span>
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="text-meta text-muted-foreground">{t("prochaine")}</span>
             <h2 id="parcours-etape" className="text-item font-semibold text-foreground">
               {t(`etape.${etape}.titre`)}
@@ -151,7 +164,7 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
         </section>
       )}
 
-      <p className="flex items-start gap-1.5 text-meta text-muted-foreground">
+      <p className="flex items-start justify-center gap-1.5 text-meta text-muted-foreground">
         <Icon name="lock" className="mt-0.5 size-3.5" />
         {t("prive")}
       </p>

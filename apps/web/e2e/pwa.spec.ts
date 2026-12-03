@@ -84,11 +84,13 @@ test("installable, réglages des notifications, consultation hors ligne, guide d
   // (rejouable : le compte garde ses choix d'un passage à l'autre)
   const direct = page.getByRole("switch", { name: /Début du direct/ });
   await direct.uncheck();
+  await page.getByText("Heures calmes", { exact: true }).click();
   await page.getByLabel("De", { exact: true }).fill("21:30");
   await page.getByRole("button", { name: "Enregistrer mes choix" }).click();
   await expect(page.getByText("Vos choix sont enregistrés.")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("switch", { name: /Début du direct/ })).not.toBeChecked();
+  await page.getByText("Heures calmes", { exact: true }).click();
   await expect(page.getByLabel("De", { exact: true })).toHaveValue("21:30");
   await expect(page.getByText("Les notifications arrivent sur ce téléphone.")).toBeVisible();
 

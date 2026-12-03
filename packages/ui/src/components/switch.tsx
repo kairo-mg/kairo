@@ -17,7 +17,7 @@ function Switch({ className, ...props }: Omit<ComponentProps<"input">, "type" | 
       className={cn(
         "relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-input p-0.75 outline-none",
         "transition-colors duration-150 motion-reduce:transition-none checked:bg-primary",
-        "before:block before:size-5.5 before:rounded-full before:bg-background before:shadow-sm",
+        "before:block before:size-5.5 before:rounded-full before:bg-card before:shadow-sm",
         "before:transition-transform before:duration-150 motion-reduce:before:transition-none checked:before:translate-x-5",
         "focus-visible:ring-3 focus-visible:ring-ring/50",
         "disabled:cursor-not-allowed disabled:opacity-50",

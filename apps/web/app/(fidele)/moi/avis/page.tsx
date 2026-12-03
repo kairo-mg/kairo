@@ -39,16 +39,16 @@ export default async function AvisPage({ searchParams }: Props) {
     enCours: t("enCours"),
   };
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-      <header className="flex items-center gap-2.5 pt-4">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
+      <header className="flex items-center gap-2 pt-3.5">
         <Link
           href="/moi/reglages"
           aria-label={t("retour")}
-          className="flex size-button shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex size-button shrink-0 items-center justify-center rounded-full bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <Icon name="chevron-left" className="size-5" />
+          <Icon name="chevron-left" className="size-5.5" />
         </Link>
-        <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
+        <h1 className="text-page font-extrabold text-foreground">{t("titre")}</h1>
       </header>
       <p className="text-copy text-muted-foreground">{t("intro")}</p>
       <FormulaireAdmin action={envoyerAvisFidele} bouton={t("envoyer")} messages={messages}>

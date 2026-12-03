@@ -288,10 +288,10 @@ Migrations en attente pour la préproduction :
 - [x] **V07-13 · écran « Abonnement et facturation »** : reporté en 1.4.0, où il devient V14-11, branché sur la facturation de la console et Stripe (les montants n'existent pas encore en base ; décision de Melki, 3 décembre 2026).
 - [ ] **Lot V · fidélité à la planche à 100 %** (décision 31 de Melki, 3 décembre 2026 : couleurs de la planche, la charte attend ; mesure au pixel). Les écrans **construits** au pilote ; les autres (badges, Vertumètre, console…) restent pour 2027 :
   - [x] **V1 · espace fidèle, première passe (#150, sans migration)** : accueil, présence, Mon église, agenda, Moi, à l'œil ;
-  - [ ] **V0 · socle commun (migration `planche_socle`)** : couleurs et polices de la planche dans le thème (rôles `surface-page`, `line`, `card-line` ; Source Serif 4), cartes sans bordure (`border-card-line`), communauté de démonstration avec les données de la planche (`planche.localhost`, `supabase/seeds/planche-fidele.sql`), outil `pnpm compare:planche`, planche corrigée (filtres 44 px, boutons de démonstration, « J'aime », « Synchroniser », partage de la carte, Vertumètre ; nombres de membres comptés), icône des départements et lien WhatsApp de la tribu (`tribe_links`) ;
-  - [ ] **V1b · espace fidèle et accès, au pixel (Claude, cette session)** : accueil, présence, Mon église, agenda, Moi, réglages, série, direct, inscription QR, invitation, activation, connexion de l'administration ;
+  - [x] **V0 · socle commun (#151, migration `planche_socle`)** : couleurs et polices de la planche dans le thème (rôles `surface-page`, `line`, `card-line` ; Source Serif 4), cartes sans bordure (`border-card-line`), communauté de démonstration avec les données de la planche (`planche.localhost`, `supabase/seeds/planche-fidele.sql`), outil `pnpm compare:planche`, planche corrigée (filtres 44 px, boutons de démonstration, « J'aime », « Synchroniser », partage de la carte, Vertumètre ; nombres de membres comptés), icône des départements et lien WhatsApp de la tribu (`tribe_links`) ;
+  - [ ] **V1b · espace fidèle et accès, au pixel (Claude, demande de fusion ouverte, sans migration)** : accueil, présence, Mon église, agenda, Moi, réglages, série, direct, entrée par QR, connexion de l'administration, mesurés par `pnpm compare:planche` (de 69 % à 95 % ; le reste : contenu daté de la planche, verset du jour, éléments prévus après le pilote). Heures et dates selon la région du téléphone (décision 32). Non mesurés : « Accès sur invitation » (la planche montre un **code** d'invitation, l'application un **lien** : à décider) et « Activer mon compte » (il faut un jeton d'invitation) ;
   - [ ] **V2 · administration et équipes, au pixel (un autre agent, après le socle)** : tableau de bord, fidèles, fiche d'un fidèle, présences, suivi pastoral, tribus et départements, agenda (cultes), dons, messages et annonces, rapports et exports, paramètres, statuts, accès et modules, démarrage, pointage (tablette), lancer le direct ; avec `supabase/seeds/planche-admin.sql` (comptes et données de l'administration) et les 27 textes de l'administration sous 4,5 : 1 dans la planche.
-  - À décider par Melki : les heures en « 19 h 00 » (passer de `fr` à `fr-CA`, change aussi les dates en chiffres) ; et, avec le pasteur, les couleurs de l'église réelle (planche ou charte).
+  - Décidé par Melki le 3 décembre 2026 : les heures et les dates suivent le téléphone de chaque personne (décision 32) ; les couleurs de la planche ; la police des versets de la planche (Source Serif 4). À voir avec le pasteur : les couleurs de l'église réelle (planche ou charte).
 - [ ] **Documents** :
   - [x] ce fichier (« Où on en est ») et l'« État du projet » de `ROADMAP.md` à jour (3 décembre 2026 ; à refaire à la revue du gel) ;
   - [ ] clôtures formelles 0.2.0 à 0.7.0 : `CHANGELOG.md` préparé, **étiquettes posées par Melki**.
@@ -313,7 +313,7 @@ Migrations en attente pour la préproduction :
 - [ ] Fixer la date de la démonstration avec le pasteur.
 - [ ] Brancher un service de surveillance sur `/api/sante` toutes les 5 minutes (voir le lot P5 plus haut).
 - [ ] Le test sur iPhone de la préproduction (suivi de la mesure des temps de réponse).
-- [ ] Voir avec l'église le lien « Rejoindre le groupe WhatsApp » des tribus.
+- [ ] Liens « Rejoindre le groupe WhatsApp » des tribus : saisis par l'église dans l'administration le dimanche 6 décembre 2026, au premier test et à la création de la première vraie église.
 
 #### Après le pilote
 
@@ -324,7 +324,7 @@ Migrations en attente pour la préproduction :
 
 ## Décisions en attente (avant les lots concernés)
 
-- **Lot D · versets** (décidé par Melki le 27 novembre 2026) : les versets restent en **Montserrat**, comme le dit la charte (pas de police à empattements, contrairement à la planche).
+- ~~**Lot D · versets** (27 novembre 2026) : les versets en Montserrat~~ : **remplacé** le 3 décembre 2026 par la décision 31, les versets en Source Serif 4 comme sur la planche.
 - **Lot D · à reprendre avec l'église** : « Rejoindre le groupe WhatsApp » de la carte « Ma tribu » (hors cahier : un lien par tribu, saisi par le responsable, et son écran d'administration) ; « Compte et sécurité » dans les réglages du fidèle (courriel de connexion, mot de passe, double authentification, appareils connectés : aucune tâche de la 0.6.0 ne le couvre, sujet de sécurité) ; lignes « Rappels » et « Verset du jour » des notifications (nouveaux types de notification dans la base).
 - **Lot D · décisions de l'audit** : noms au tableau de bord (planche contre V07-08) ; pointage en écran plein sur tablette ; espace fidèle sur ordinateur avant le pilote ou en 1.2.0 ; connexion par lien à l'administration ; administration au téléphone.
 - **Modules** par communauté ou par église (V03-13, avant le lot 14).

@@ -153,8 +153,8 @@ insert into public.tribe_links (community_id, church_id, tribe_id, whatsapp_url)
    'https://chat.whatsapp.com/PlancheTribuEst2026');
 
 -- ---------------------------------------------------------------------------
--- Les programmes (EVENTS0), à leur écart du 25 octobre ; et les quatre dimanches passés de Grâce (« Mes derniers
--- cultes » : présente, présente, absente, présente). La « Formation des responsables » n'est pas reprise : notre
+-- Les programmes (EVENTS0), à leur écart du 25 octobre ; et les onze dimanches passés de Grâce (« Mes derniers
+-- cultes » : présente, présente, absente, présente ; avant : toujours présente). La « Formation des responsables » n'est pas reprise : notre
 -- agenda n'a pas de public « responsables ».
 -- ---------------------------------------------------------------------------
 insert into public.service_types (id, community_id, church_id, name) values
@@ -190,7 +190,14 @@ insert into planche_programmes values
   (13, 'Culte d''action de grâce', 35, '10:00', '12:00', 'Salle principale', 1, 'church', null),
   (14, 'Veillée de Noël', 60, '19:00', '21:30', 'Salle principale', 1, 'church', null),
   (15, 'Culte de fin d''année', 67, '20:00', '23:30', 'Salle principale', 1, 'church', null),
-  -- Les quatre dimanches passés (« Mes derniers cultes »)
+  -- Les onze dimanches passés (« Moi » : les 12 dernières semaines ; « Mes derniers cultes » : les quatre derniers)
+  (81, 'Culte de célébration', -77, '10:00', '12:00', 'Salle principale', 1, 'church', null),
+  (82, 'Culte de célébration', -70, '10:00', '12:00', 'Salle principale', 1, 'church', null),
+  (83, 'Culte de célébration', -63, '10:00', '12:00', 'Salle principale', 1, 'church', null),
+  (84, 'Culte de célébration', -56, '10:00', '12:00', 'Salle principale', 1, 'church', null),
+  (85, 'Culte de célébration', -49, '10:00', '12:00', 'Salle principale', 1, 'church', null),
+  (86, 'Culte de célébration', -42, '10:00', '12:00', 'Salle principale', 1, 'church', null),
+  (87, 'Culte de célébration', -35, '10:00', '12:00', 'Salle principale', 1, 'church', null),
   (91, 'Culte de célébration', -28, '10:00', '12:00', 'Salle principale', 1, 'church', null),
   (92, 'Culte de célébration', -21, '10:00', '12:00', 'Salle principale', 1, 'church', null),
   (93, 'Culte de célébration', -14, '10:00', '12:00', 'Salle principale', 1, 'church', null),
@@ -219,7 +226,15 @@ update public.service_schedules set archived_at = now() where church_id = '0c0f1
 insert into public.attendances (community_id, church_id, service_id, person_id, method, is_visitor)
 select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001',
        ('a72f1a00-0000-4000-8000-0000000000' || s)::uuid, 'ad0f1a00-0000-4000-8000-000000000001', 'manual', false
-from unnest(array['5b', '5c', '5e']) as s;
+from unnest(array['51', '52', '53', '54', '55', '56', '57', '5b', '5c', '5e']) as s;
+
+-- « Moi » : six versets gardés, et le parcours d'intégration demandé pour devenir membre (la « Prochaine étape »)
+insert into public.saved_items (community_id, church_id, person_id, kind, verse_locale, verse_day)
+select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001',
+       'ad0f1a00-0000-4000-8000-000000000001', 'verse', 'fr', d
+from generate_series(1, 6) as d;
+update public.church_settings set membership_requirements = '["integration"]'::jsonb
+where church_id = '0c0f1a00-0000-4000-8000-000000000001';
 
 -- ---------------------------------------------------------------------------
 -- Les annonces (planche « annonces ») : Grâce reçoit celles de l'église et de sa tribu, pas celle du Média
@@ -247,3 +262,8 @@ insert into public.message_recipients (community_id, church_id, message_id, pers
 insert into public.notifications (community_id, church_id, person_id, kind, message_id) values
   ('0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', 'ad0f1a00-0000-4000-8000-000000000001',
    'message', 'a10f1a00-0000-4000-8000-000000000001');
+
+-- « Direct » : les quatre pages de diffusion de la planche (liens fictifs, domaine réservé example.org)
+insert into public.live_platforms (community_id, church_id, name, url, position)
+select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', n, 'https://example.org/' || lower(n), p
+from (values ('Facebook', 1), ('YouTube', 2), ('TikTok', 3), ('Instagram', 4)) as v(n, p);

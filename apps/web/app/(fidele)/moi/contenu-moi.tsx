@@ -66,12 +66,17 @@ export async function ContenuMoi({
       {carte !== null ? (
         <section
           aria-label={t("carte.titre")}
-          className="flex flex-col gap-1.5 rounded-3xl bg-linear-150 from-brand-dark from-55% to-brand px-5 pt-5 pb-4 text-brand-foreground"
+          className="relative isolate flex flex-col gap-1.5 overflow-hidden rounded-3xl bg-linear-150 from-brand-night via-brand-dark via-55% to-brand px-5 pt-5 pb-4 text-brand-foreground shadow-xl"
         >
+          {/* Lot V1b · la lueur dorée du coin supérieur droit (planche .moi-card), sous le contenu */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-1/2 -right-1/2 -z-10 size-full bg-radial from-brand-secondary/30 to-transparent to-70%"
+          />
           <div className="flex items-start justify-between gap-3">
             <span
               aria-hidden="true"
-              className="flex size-14 items-center justify-center rounded-full bg-brand-foreground text-title font-extrabold text-brand-dark"
+              className="flex size-14.5 items-center justify-center rounded-full bg-brand-foreground text-xl font-extrabold text-brand-dark"
             >
               {initiales(carte.first_name, carte.last_name)}
             </span>
@@ -86,10 +91,10 @@ export async function ContenuMoi({
               />
             )}
           </div>
-          <p className="mt-2 text-greeting font-extrabold">
+          <p className="mt-1.5 text-verse leading-tight font-extrabold">
             {carte.first_name} {carte.last_name}
           </p>
-          <p className="text-copy">
+          <p className="text-copy text-on-dark">
             {[
               t(`carte.statut.${carte.status}`),
               carte.tribe_name,
@@ -105,12 +110,12 @@ export async function ContenuMoi({
               .join(" · ")}
           </p>
           {/* Lot V1 · L'église et, à droite, « Ma fiche » (planche) : l'onglet Fiche */}
-          <div className="mt-3 flex items-center justify-between gap-3 border-t border-brand-foreground/20 pt-1 text-small">
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-brand-foreground/15 pt-1 text-small font-medium text-on-dark">
             <span className="min-w-0 truncate">{carte.church_name}</span>
             <Link
               prefetch={false}
               href="/moi?onglet=fiche"
-              className="flex min-h-button shrink-0 items-center gap-1 rounded-button font-semibold focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:outline-none"
+              className="flex min-h-button shrink-0 items-center gap-1 rounded-button focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:outline-none"
             >
               {t("carte.maFiche")}
               <Icon name="chevron-right" aria-hidden="true" className="size-4" />
@@ -126,7 +131,7 @@ export async function ContenuMoi({
         <>
           <nav
             aria-label={t("onglets.titre")}
-            className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1"
+            className="grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1"
           >
             {ONGLETS.map((o) => (
               <Link
@@ -134,8 +139,10 @@ export async function ContenuMoi({
                 key={o}
                 href={o === "parcours" ? "/moi" : `/moi?onglet=${o}`}
                 aria-current={onglet === o ? "page" : undefined}
-                className={`flex min-h-button items-center justify-center rounded-lg text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
-                  onglet === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+                className={`flex min-h-button items-center justify-center rounded-lg text-copy focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                  onglet === o
+                    ? "bg-card font-semibold text-foreground shadow-sm"
+                    : "font-medium text-muted-foreground"
                 }`}
               >
                 {t(`onglets.${o}`)}

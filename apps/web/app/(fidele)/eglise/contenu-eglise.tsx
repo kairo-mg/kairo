@@ -61,17 +61,17 @@ export async function ContenuEglise({
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-dark text-brand-foreground"
+              className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-night text-brand-foreground"
             >
               <Icon name="users" className="size-6" />
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
-              <h2 id="ma-tribu" className="text-meta text-muted-foreground">
+              <h2 id="ma-tribu" className="text-small text-muted-foreground">
                 {te("maTribu")}
               </h2>
               <p className="text-title font-bold text-foreground">{tribu.name}</p>
               {details(tribu.leader, tribu.members, false) && (
-                <p className="text-meta text-muted-foreground">
+                <p className="text-small text-muted-foreground">
                   {details(tribu.leader, tribu.members, false)}
                 </p>
               )}
@@ -104,7 +104,7 @@ export async function ContenuEglise({
         {departements.length === 0 ? (
           <p className="text-small text-muted-foreground">{td("aucun")}</p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-2.5">
             {departements.map((d) => {
               const etat = statut.get(d.id);
               return (
@@ -124,7 +124,7 @@ export async function ContenuEglise({
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-item font-semibold text-foreground">{d.name}</span>
                       {details(d.leader, d.members, true) && (
-                        <span className="text-meta text-muted-foreground">
+                        <span className="text-small text-muted-foreground">
                           {details(d.leader, d.members, true)}
                         </span>
                       )}
@@ -146,7 +146,7 @@ export async function ContenuEglise({
                         className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-meta font-semibold ${
                           etat === "active"
                             ? "bg-primary/10 text-brand-dark"
-                            : "bg-brand-secondary/20 text-foreground"
+                            : "bg-brand-secondary-light text-brand-secondary-dark"
                         }`}
                       >
                         {etat === "active" && <Icon name="check" className="size-3.5" />}

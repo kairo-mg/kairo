@@ -113,7 +113,11 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await parent.setViewportSize({ width: 402, height: 874 });
     await parent.screenshot({ path: "tmp/captures/presence-deux-enfants-mobile.png" });
     await expect(parent).toHaveScreenshot("presence-deux-enfants.png", {
-      mask: [parent.getByTestId("service-date")],
+      // « Mes derniers cultes » porte des dates qui changent chaque semaine
+      mask: [
+        parent.getByTestId("service-date"),
+        parent.getByRole("region", { name: "Mes derniers cultes" }),
+      ],
     });
     await parent.getByRole("button", { name: "Je suis présent", exact: true }).click();
     await expect(parent.getByRole("status")).toHaveText(

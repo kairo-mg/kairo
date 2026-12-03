@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const CASE: Record<EtatSemaine, string> = {
   present: "bg-primary",
-  pending: "border-2 border-warning bg-card",
-  excused: "bg-warning/30",
+  pending: "border-2 border-brand-secondary bg-card",
+  excused: "bg-brand-secondary-light",
   none: "bg-muted",
   absent: "bg-muted",
 };
@@ -85,43 +85,50 @@ export default async function SeriePage() {
 
   return (
     <>
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-        <header className="flex items-center gap-2.5 pt-4">
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
+        <header className="flex items-center gap-2 pt-3.5">
           <Link
             href="/"
             aria-label={t("retour")}
-            className="flex size-button shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex size-button shrink-0 items-center justify-center rounded-full bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <Icon name="chevron-left" className="size-5" />
+            <Icon name="chevron-left" className="size-5.5" />
           </Link>
-          <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
+          <h1 className="text-page font-extrabold text-foreground">{t("titre")}</h1>
         </header>
 
         <section
           aria-label={t("actuelle")}
-          className="flex flex-col items-center gap-1 rounded-3xl bg-brand-dark px-5 pt-6 pb-4 text-center text-brand-foreground"
+          className="relative isolate flex flex-col items-center gap-1 overflow-hidden rounded-3xl bg-linear-160 from-brand-night to-brand-dark px-5 pt-6.5 pb-4.5 text-center text-brand-foreground"
         >
+          {/* Lot V1b · la lueur dorée autour de la lampe (planche .serie-hero), sous le contenu */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-1/3 -z-10 h-full bg-radial from-brand-secondary/20 to-transparent to-60%"
+          />
           <Icon
             name="lamp"
             strokeWidth={1.4}
             className={`size-16 ${serie.lit ? "text-brand-secondary" : "text-brand-foreground/60"}`}
           />
           <p className="text-6xl font-extrabold tabular-nums">{serie.current_weeks}</p>
-          <p className="text-item font-semibold">{t("semaines", { count: serie.current_weeks })}</p>
-          <p className="mt-2 max-w-xs text-copy">
+          <p className="text-item font-semibold text-on-dark">
+            {t("semaines", { count: serie.current_weeks })}
+          </p>
+          <p className="mt-2 mb-1.5 max-w-xs text-copy">
             {t(`message.${message}`, { suivante: serie.current_weeks + 1 })}
           </p>
           {!serie.lit && (
             <Link
               href="/presence"
-              className="mt-3 inline-flex min-h-button items-center gap-2 rounded-xl bg-brand-secondary px-5 font-bold text-foreground focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:outline-none"
+              className="mt-1 inline-flex min-h-button items-center gap-1.5 rounded-button bg-brand-secondary px-4.5 text-copy font-bold text-brand-night focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:outline-none"
             >
               <Icon name="qr" className="size-4.5" />
               {t("pointer")}
             </Link>
           )}
           {serie.record_weeks > 0 && serie.record_from && serie.record_to && (
-            <p className="mt-4 flex w-full items-center justify-center gap-1.5 border-t border-brand-foreground/20 pt-3 text-small">
+            <p className="mt-2.5 flex w-full items-center justify-center gap-1.5 border-t border-brand-foreground/15 pt-3 text-small text-on-dark">
               <Icon name="award" className="size-4" />
               {t("record", {
                 count: serie.record_weeks,
@@ -144,10 +151,10 @@ export default async function SeriePage() {
               {t("surDouze", { n: presentes, total: semaines.length })}
             </span>
           </div>
-          <ol className="grid grid-cols-12 gap-1">
+          <ol className="grid grid-cols-12 gap-1.25">
             {semaines.map((s, i) => (
               <li key={fins[i] ?? i} className="flex flex-col items-center gap-1">
-                <span aria-hidden="true" className={`h-6 w-full rounded-md ${CASE[s]}`} />
+                <span aria-hidden="true" className={`h-5.5 w-full rounded-md ${CASE[s]}`} />
                 <span className="sr-only">
                   {t("semaine", { date: jour(fins[i] ?? "", "long"), etat: t(`etat.${s}`) })}
                 </span>
@@ -170,7 +177,7 @@ export default async function SeriePage() {
           </div>
           {serie.excused_keeps && (
             <p className="flex items-center gap-2 text-meta text-muted-foreground">
-              <span aria-hidden="true" className="size-3 rounded-sm bg-warning/30" />
+              <span aria-hidden="true" className="size-3 rounded-sm bg-brand-secondary-light" />
               {t("legendeProtegee")}
             </p>
           )}
@@ -184,7 +191,7 @@ export default async function SeriePage() {
             <div className="flex items-center gap-3">
               <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
+                className="flex size-10.5 shrink-0 items-center justify-center rounded-xl bg-brand-secondary-light text-brand-secondary-dark"
               >
                 <Icon name="calendar" className="size-5" />
               </span>

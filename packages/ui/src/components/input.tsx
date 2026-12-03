@@ -12,7 +12,7 @@ function Input({ className, ...props }: InputPrimitive.Props) {
     <InputPrimitive
       data-slot="input"
       className={cn(
-        "h-button w-full min-w-0 rounded-field border border-input bg-background px-3 text-copy text-foreground outline-none",
+        "h-button w-full min-w-0 rounded-field border border-input bg-card px-3 text-copy text-foreground outline-none",
         "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
         "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
         "disabled:cursor-not-allowed disabled:opacity-50",

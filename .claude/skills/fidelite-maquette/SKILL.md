@@ -19,7 +19,7 @@ Les références (`docs/design/reference/*.png`) sont « planche + vert et doré
 - **Aucun texte en dur** : tout passe par `fr.json` (règle 14).
 - **Cibles tactiles de 44 px au moins**, contraste de **4,5 : 1 au moins** (3 : 1 pour un grand texte) (règle 15).
 - **Pas de mode sombre** : l'application n'en a pas (celui de la planche ne concerne que la planche).
-- **Les jetons de la planche** (décision 31) : fond de page `bg-background` (rôle `surface-page`), cartes `rounded-card border border-card-line bg-card` (sans bordure visible dans le thème de Vases d'honneur), lignes `border-border` (rôle `line`), citations bibliques `font-serif` (Source Serif 4). Jamais la valeur elle-même dans un composant.
+- **Les jetons de la planche** (décision 31) : fond de page `bg-background` (rôle `surface-page`), cartes `rounded-card border border-card-line bg-card` (sans bordure visible dans le thème de Vases d'honneur), lignes `border-border` (rôle `line`), citations bibliques `font-serif` (Source Serif 4), titres d'écran `text-headline` (32 px, « Moi ») et `text-page` (28 px, ses sous-pages), teintes dérivées `brand-night`, `brand-secondary-dark`, `brand-secondary-light`, `on-dark` (calculées en CSS depuis le thème). Jamais la valeur elle-même dans un composant.
 - **Ton bienveillant** : jamais de classement, de badge lié aux dons, de message culpabilisant (règle 16).
 
 ## Pour chaque écran
@@ -44,7 +44,7 @@ Les références (`docs/design/reference/*.png`) sont « planche + vert et doré
    ```
 
    La capture est écrite dans `tmp/captures/<ecran>-<largeur>.png` (dossier ignoré par Git). Le script ne visite **que** `localhost` et `*.localhost`.
-5. **Comparer à l'œil** : ouvrir la référence et la capture l'une après l'autre. Chercher les écarts d'**espacement**, de **taille de texte**, d'**alignement**, de **rayon**, de **débordement**. **Ne pas tenir compte** du matériel simulé de la planche (heure « 10:06 », île dynamique, barre du bas, barre de fenêtre du navigateur), des polices de secours (Source Serif 4 et Manrope ne sont pas dans le dépôt) et des couleurs dérivées non corrigées. Corriger, recapturer, recommencer jusqu'à ce qu'il ne reste aucun écart visible.
+5. **Comparer à l'œil** : ouvrir la référence et la capture l'une après l'autre. Chercher les écarts d'**espacement**, de **taille de texte**, d'**alignement**, de **rayon**, de **débordement**. **Ne pas tenir compte** du matériel simulé de la planche (heure « 10:06 », île dynamique, barre du bas, barre de fenêtre du navigateur), des polices de secours (Manrope n'est pas dans le dépôt ; Source Serif 4 l'est depuis la décision 31) et des couleurs dérivées non corrigées. Corriger, recapturer, recommencer jusqu'à ce qu'il ne reste aucun écart visible.
 6. **Vérifier** :
    - **À 360 px** (écrans téléphone, sans référence) : `pnpm capture:app -- --url <adresse> --nom <ecran> --verifier-360`. Aucun débordement horizontal, aucun bouton coupé ni texte de bouton tronqué. Le script sort en erreur sinon.
    - **Au clavier** : Tab parcourt les éléments dans l'ordre visuel, le focus est toujours visible, Entrée et Espace activent les boutons, Échap ferme un panneau.

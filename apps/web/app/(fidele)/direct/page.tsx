@@ -25,6 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// Lot V1b · L'icône d'une page de diffusion, d'après son nom (planche « direct ») ; une autre plateforme : la caméra
+function iconeDePlateforme(nom: string): "users" | "camera" | "music" {
+  const n = nom.trim().toLowerCase();
+  if (n.includes("facebook")) return "users";
+  if (n.includes("tiktok")) return "music";
+  return "camera";
+}
+
 export default async function DirectPage() {
   const community = await getCurrentCommunity();
   if (community === null) notFound();
@@ -81,14 +89,14 @@ export default async function DirectPage() {
 
   return (
     <>
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-        <header className="flex items-center gap-2.5 pt-4">
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
+        <header className="flex items-center gap-2 pt-1">
           <Link
             href="/"
             aria-label={t("retour")}
-            className="flex size-button shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex size-button shrink-0 items-center justify-center rounded-full bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <Icon name="chevron-left" className="size-5" />
+            <Icon name="chevron-left" className="size-5.5" />
           </Link>
           <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
         </header>
@@ -96,7 +104,7 @@ export default async function DirectPage() {
         {seance !== null ? (
           <section
             aria-labelledby="direct-en-cours"
-            className="flex flex-col gap-3 rounded-3xl bg-brand-dark p-5.5 text-brand-foreground"
+            className="flex flex-col gap-4 rounded-3xl bg-brand-night p-5.5 text-brand-foreground"
           >
             <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-destructive px-2.5 py-1 text-meta font-bold text-white uppercase">
               <span aria-hidden="true" className="size-2 rounded-full bg-white" />
@@ -125,7 +133,7 @@ export default async function DirectPage() {
           </section>
         ) : (
           <section className="flex flex-col gap-2.5 rounded-card border border-card-line bg-card p-5.5">
-            <h2 className="text-item font-bold text-foreground">{t("aucun")}</h2>
+            <h2 className="text-title font-bold text-foreground">{t("aucun")}</h2>
             <p className="text-small text-muted-foreground">
               {prochain !== null &&
                 `${t("prochain", {
@@ -163,13 +171,13 @@ export default async function DirectPage() {
                         nom: p.name,
                         etat: allume ? t("enDirect") : t("pasEnDirect"),
                       })}
-                      className="flex min-h-14 items-center gap-3 px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      className="flex min-h-14 items-center gap-3 px-3.5 py-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                       <span
                         aria-hidden="true"
-                        className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${allume ? "bg-brand-light text-brand-dark" : "bg-muted text-muted-foreground"}`}
+                        className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${allume ? "bg-primary/10 text-brand-dark" : "bg-muted text-muted-foreground"}`}
                       >
-                        <Icon name="camera" className="size-4.5" />
+                        <Icon name={iconeDePlateforme(p.name)} className="size-4.5" />
                       </span>
                       <span className="min-w-0 flex-1 truncate text-item font-semibold text-foreground">
                         {p.name}

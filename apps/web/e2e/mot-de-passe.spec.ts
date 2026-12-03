@@ -32,8 +32,11 @@ test("mot de passe facultatif : refusé avant, créé avec un code, puis connexi
   // Créer son mot de passe dans « Moi » › Réglages, après un code reçu par courriel
   await connecterFidele(page, EMAIL);
   await page.goto(`${BASE}/moi/reglages`, { waitUntil: "domcontentloaded" });
-  const securite = page.getByRole("region", { name: "Connexion et sécurité" });
+  const securite = page.getByRole("region", { name: "Compte et sécurité" });
+  // Lot V1b · Les lignes de la planche s'ouvrent au toucher : les appareils, puis le mot de passe
+  await securite.getByText("Appareils connectés", { exact: true }).click();
   await expect(securite.getByText("Cet appareil")).toBeVisible();
+  await securite.getByText("Mot de passe", { exact: true }).click();
   // Le compte vient de recevoir un code de connexion : la limite d'envoi de Supabase (1 s en local) passe d'abord
   await page.waitForTimeout(1_100);
   const depuis = Date.now();
