@@ -38,3 +38,135 @@ insert into public.member_roles (community_id, church_id, membership_id, role, s
    'super_admin', 'church', null, false),
   ('0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', 'ae0f2a00-0000-4000-8000-000000000001',
    'pastor', 'church', null, true);
+
+-- ---------------------------------------------------------------------------
+-- Les dimanches : douze, du 9 août au 25 octobre de la planche (k = semaines avant « aujourd'hui »). Les cinq derniers
+-- viennent de planche-fidele.sql (k = 0 : a72f1a00…01 ; k = 1 à 4 : …5e, …5d, …5c, …5b) ; les sept plus anciens ici.
+-- ---------------------------------------------------------------------------
+insert into public.services (id, community_id, church_id, schedule_id, service_type_id, title, starts_at, ends_at,
+                             occurrence_at, audience, audience_id, location)
+select ('a72f2a00-0000-4000-8000-0000000000' || lpad(to_hex(k), 2, '0'))::uuid, '0a0f1a00-0000-4000-8000-000000000001',
+       '0c0f1a00-0000-4000-8000-000000000001', 'a71f1a00-0000-4000-8000-000000000001',
+       'a70f1a00-0000-4000-8000-000000000001', 'Culte de célébration',
+       (((now() at time zone 'America/Toronto')::date - 7 * k) + time '10:00') at time zone 'America/Toronto',
+       (((now() at time zone 'America/Toronto')::date - 7 * k) + time '12:00') at time zone 'America/Toronto',
+       (((now() at time zone 'America/Toronto')::date - 7 * k) + time '10:00') at time zone 'America/Toronto',
+       'church', null, 'Salle principale'
+from generate_series(5, 11) as k;
+
+-- Le culte du dimanche k
+create temporary table planche_dimanches (k int primary key, service uuid) on commit drop;
+insert into planche_dimanches values
+  (0, 'a72f1a00-0000-4000-8000-000000000001'), (1, 'a72f1a00-0000-4000-8000-00000000005e'),
+  (2, 'a72f1a00-0000-4000-8000-00000000005d'), (3, 'a72f1a00-0000-4000-8000-00000000005c'),
+  (4, 'a72f1a00-0000-4000-8000-00000000005b');
+insert into planche_dimanches
+select k, ('a72f2a00-0000-4000-8000-0000000000' || lpad(to_hex(k), 2, '0'))::uuid from generate_series(5, 11) as k;
+
+-- ---------------------------------------------------------------------------
+-- Les présences (MEMBERS0 : present, last). Règle, la MÊME que la planche (fonction attendsK) : chacun vient chaque
+-- dimanche depuis son arrivée (premier) jusqu'à sa dernière présence (dernier) ; Grâce manque le 11 octobre (k = 2,
+-- planche-fidele.sql l'a déjà semée). Joël n'est venu que le 25 octobre, Mireille que le 6 septembre (k = 7).
+-- ---------------------------------------------------------------------------
+create temporary table planche_presences (n int, premier int, dernier int) on commit drop;
+insert into planche_presences values
+  -- n, arrivée (k le plus ancien), dernière présence (k le plus récent)
+  ( 2, 11, 2), ( 3, 11, 3), ( 4, 0, 0), ( 5, 11, 0), ( 6, 11, 0), ( 7, 11, 0), ( 8, 11, 0), ( 9, 11, 0),
+  (10, 11, 0), (11, 1, 0), (12, 2, 0), (13, 11, 0), (14, 11, 0), (15, 11, 0), (16, 11, 1), (17, 11, 0),
+  (18, 11, 0), (19, 11, 0), (20, 11, 0), (21, 11, 1), (22, 11, 1), (23, 11, 1), (24, 0, 0), (25, 7, 7),
+  (26, 11, 0), (27, 11, 0), (28, 11, 0);
+insert into public.attendances (community_id, church_id, service_id, person_id, method, is_visitor, recorded_at)
+select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', d.service,
+       ('ad0f1a00-0000-4000-8000-0000000000' || lpad(to_hex(p.n), 2, '0'))::uuid,
+       -- Jamais « qr_screen » : un test (registration_attendance) compte toutes ces présences de la base
+       case when p.n % 2 = 0 then 'manual' else 'member_card' end,
+       p.n in (24, 25), s.starts_at + make_interval(mins => 2 + (p.n * 3) % 50)
+from planche_presences p
+join planche_dimanches d on d.k between p.dernier and p.premier
+join public.services s on s.id = d.service;
+-- Grâce : aussi les dimanches plus anciens que ceux de planche-fidele.sql (elle est là depuis août)
+insert into public.attendances (community_id, church_id, service_id, person_id, method, is_visitor, recorded_at)
+select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', d.service,
+       'ad0f1a00-0000-4000-8000-000000000001', 'manual', false, s.starts_at + interval '4 minutes'
+from planche_dimanches d join public.services s on s.id = d.service where d.k between 5 and 10;
+
+-- Les nouveaux venus sont arrivés le jour de leur première présence (Aïcha le 25 oct., Daniel le 18, Fatou le 11)
+update public.memberships m set joined_at = s.starts_at
+from planche_presences p, planche_dimanches d, public.services s
+where m.id = ('ae0f1a00-0000-4000-8000-0000000000' || lpad(to_hex(p.n), 2, '0'))::uuid
+  and p.n in (4, 11, 12) and d.k = p.premier and s.id = d.service;
+
+-- ---------------------------------------------------------------------------
+-- Le foyer Koffi : Grâce et ses trois enfants (planche « fiche », « presence »)
+-- ---------------------------------------------------------------------------
+insert into public.households (id, community_id, church_id, responsible_person_id) values
+  ('a40f2a00-0000-4000-8000-000000000001', '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001',
+   'ad0f1a00-0000-4000-8000-000000000001');
+insert into public.household_members (community_id, church_id, household_id, person_id, relation, parental_consent_at)
+select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', 'a40f2a00-0000-4000-8000-000000000001',
+       ('ad0f1a00-0000-4000-8000-0000000000' || lpad(to_hex(n), 2, '0'))::uuid,
+       case when n = 1 then 'responsible' else 'child' end, case when n = 1 then null else now() end
+from unnest(array[1, 21, 22, 23]) as n;
+
+-- ---------------------------------------------------------------------------
+-- Le suivi pastoral (planche « suivi ») : alertes d'absence ouvertes, au pasteur principal ; la visite chez Jean
+-- (Paul K., 20 oct.) et l'appel à Kevin ; Aïcha, nouvelle venue, est « à accueillir » (moins de 30 jours)
+-- ---------------------------------------------------------------------------
+insert into public.absence_alerts (community_id, church_id, membership_id, for_person_id, weeks_absent, created_for_date)
+select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001',
+       ('ae0f1a00-0000-4000-8000-0000000000' || lpad(to_hex(a.n), 2, '0'))::uuid, 'ad0f2a00-0000-4000-8000-000000000001',
+       a.semaines, (now() at time zone 'America/Toronto')::date - a.ordre
+from (values (2, 2, 6), (3, 3, 5), (14, 2, 4), (13, 2, 3), (19, 2, 2)) as a (n, semaines, ordre);
+insert into public.pastoral_visits (community_id, church_id, membership_id, author_person_id, kind, happened_on, summary,
+                                    follow_up)
+values
+  ('0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', 'ae0f1a00-0000-4000-8000-000000000003',
+   'ad0f1a00-0000-4000-8000-000000000005', 'visit', (now() at time zone 'America/Toronto')::date - 5,
+   'Visite à domicile. Période difficile au travail ; prière ensemble.', 'Prévoir un appel dans deux semaines.'),
+  ('0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', 'ae0f1a00-0000-4000-8000-00000000000d',
+   'ad0f2a00-0000-4000-8000-000000000001', 'call', (now() at time zone 'America/Toronto')::date - 1,
+   'Appel : tout va bien, il revient dimanche.', '');
+
+-- ---------------------------------------------------------------------------
+-- Les dons (planche « dons ») : catégories, modes de paiement, et les six saisies du registre, en cents ; saisies par
+-- le trésorier fictif « R. Kouadio » et par « A. Mensah »
+-- ---------------------------------------------------------------------------
+insert into public.persons (id, community_id, first_name, last_name) values
+  ('ad0f2a00-0000-4000-8000-000000000002', '0a0f1a00-0000-4000-8000-000000000001', 'R.', 'Kouadio'),
+  ('ad0f2a00-0000-4000-8000-000000000003', '0a0f1a00-0000-4000-8000-000000000001', 'A.', 'Mensah');
+insert into public.memberships (id, community_id, church_id, person_id, status) values
+  ('ae0f2a00-0000-4000-8000-000000000002', '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001',
+   'ad0f2a00-0000-4000-8000-000000000002', 'member'),
+  ('ae0f2a00-0000-4000-8000-000000000003', '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001',
+   'ad0f2a00-0000-4000-8000-000000000003', 'member');
+insert into public.member_roles (community_id, church_id, membership_id, role, scope_type, scope_id, is_lead)
+select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', m, 'treasurer', 'church', null, false
+from unnest(array['ae0f2a00-0000-4000-8000-000000000002', 'ae0f2a00-0000-4000-8000-000000000003']::uuid[]) as m;
+
+insert into public.donation_categories (id, community_id, church_id, name, position)
+select ('dc0f2a00-0000-4000-8000-00000000000' || i)::uuid, '0a0f1a00-0000-4000-8000-000000000001',
+       '0c0f1a00-0000-4000-8000-000000000001', nom, i
+from unnest(array['Dîme', 'Offrande', 'Mission', 'Construction']) with ordinality as c (nom, i);
+insert into public.payment_methods (id, community_id, church_id, name, position)
+select ('d90f2a00-0000-4000-8000-00000000000' || i)::uuid, '0a0f1a00-0000-4000-8000-000000000001',
+       '0c0f1a00-0000-4000-8000-000000000001', nom, i
+from unnest(array['Espèces', 'Interac', 'Chèque']) with ordinality as c (nom, i);
+
+-- date : jours avant « aujourd'hui » ; quête : rattachée au culte de ce dimanche ; donateur : numéro de la personne
+insert into public.donations (community_id, church_id, service_id, category_id, payment_method_id, amount_cents, currency,
+                              donated_on, person_id, recorded_by)
+select '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001', d.service,
+       ('dc0f2a00-0000-4000-8000-00000000000' || x.cat)::uuid, ('d90f2a00-0000-4000-8000-00000000000' || x.mode)::uuid,
+       x.cents, 'CAD', (now() at time zone 'America/Toronto')::date - x.jours,
+       case when x.donateur is null then null
+            else ('ad0f1a00-0000-4000-8000-0000000000' || lpad(to_hex(x.donateur), 2, '0'))::uuid end,
+       ('ad0f2a00-0000-4000-8000-00000000000' || x.saisie)::uuid
+from (values
+  (0, 2, 1, 124000, null::int, 2, 0),    -- Offrande, quête du culte, espèces, R. Kouadio
+  (0, 1, 1, 218000, null, 2, 0),         -- Dîme, quête du culte
+  (1, 1, 2, 15000, 1, 2, null),          -- Dîme, Grâce Koffi, Interac, la veille
+  (4, 3, 3, 20000, 3, 3, null),          -- Mission, Jean Bamba, chèque, A. Mensah
+  (7, 2, 1, 109000, null, 2, 1),         -- Offrande, quête du culte du 18
+  (7, 4, 1, 66000, null, 3, 1)           -- Construction, quête du culte du 18, A. Mensah
+) as x (jours, cat, mode, cents, donateur, saisie, dimanche)
+left join planche_dimanches d on d.k = x.dimanche;
