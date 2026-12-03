@@ -317,6 +317,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ka-rail .kx-ri{height:44px}
 .ka .kx-ib{width:44px;height:44px;border:0;background:none}.ka .kx-av{width:32px;height:32px}
 .ka-church{font-weight:500;font-size:13.5px;white-space:nowrap}
+.ka .kx-main>*{max-width:980px}
 .ka-rl{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .ka-rail .kx-ri{position:relative}.ka-rail .kx-ri.on{color:var(--k-ink)}.ka-rail .kx-ri.on svg{color:var(--a-teal)}
 .ka-rail .kx-ri.on::before{content:'';position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--a-teal)}
@@ -1652,7 +1653,7 @@ function scrSuiviAdmin() {
   return desktop('suivi-admin', `${pageHead('Suivi pastoral', `Alerte automatique après ${S.seuil} dimanches d'absence (réglable dans Paramètres) · visible par le pasteur et les responsables de tribu`)}
   <div class="row g10 wrapr"><span class="chip c-grey">${ic('lock', 12, 2)}Confidentiel</span><label class="field" for="sv-filter" style="flex-direction:row;align-items:center;gap:8px">Statut<select id="sv-filter" style="width:auto"><option value="tous">Tous</option>${opts.map(o => `<option ${f === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label><button type="button" class="btn btn-g" data-act="suivi-filter-go">Filtrer</button></div>
   <section class="card" style="padding:8px 16px"><div class="tblw"><table class="tbl" style="min-width:720px"><thead><tr><th>Personne</th><th>Tribu</th><th>Motif</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
-    ${list.map(s => `<tr><td style="font-weight:600">${esc(s.name)}</td><td>${esc(tribeName(s.tribu))}</td><td class="muted">${esc(s.reason)}</td><td>${statusChip(s.status)}${s.contact ? `<span class="t12m" style="display:block;padding-top:4px">Dernier contact : ${esc(s.contact)}</span>` : ''}</td><td>${s.close ? `<button type="button" class="btn btn-g" data-act="toast" data-msg="Suivi clos.">Clore le suivi</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Personne dans cet état.</td></tr>'}
+    ${list.map(s => `<tr><td style="font-weight:600"><span style="display:inline-flex;align-items:center;min-height:44px">${esc(s.name)}</span></td><td>${esc(tribeName(s.tribu))}</td><td class="muted">${esc(s.reason)}</td><td>${statusChip(s.status)}${s.contact ? `<span class="t12m" style="display:block;padding-top:4px">Dernier contact : ${esc(s.contact)}</span>` : ''}</td><td>${s.close ? `<button type="button" class="btn btn-g" data-act="toast" data-msg="Suivi clos.">Clore le suivi</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Personne dans cet état.</td></tr>'}
   </tbody></table></div></section>`, WHO);
 }
 const EXPORTS = [['presences', 'Présences du mois', 'Excel', 'Pasteur, accueil'], ['dons', 'Dons du mois par catégorie', 'Excel', 'Trésorier, pasteur'], ['fideles', 'Liste des fidèles', 'Excel', 'Pasteur'], ['audit', "Journal d'audit", 'Excel', 'Super admin']];

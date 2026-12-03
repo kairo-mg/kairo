@@ -161,7 +161,7 @@ export default async function SuiviPage({ searchParams }: Props) {
                           prefetch={false}
                           href={`/admin/fideles/${l.membership_id}`}
                           aria-label={t("openFile", { name: nom })}
-                          className="text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          className="inline-flex min-h-button items-center text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
                           {nom}
                         </Link>

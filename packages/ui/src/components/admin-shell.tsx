@@ -56,8 +56,10 @@ export function AdminShell({ topBar, navLabel, railOpen, rail, skipLabel, childr
           tabIndex={-1}
           className="min-w-0 flex-1 overflow-y-auto overscroll-contain outline-none"
         >
-          <div className="px-5 pt-8 pb-14 md:px-10">
-            <div className="mx-auto flex w-full max-w-265 flex-col gap-5">{children}</div>
+          {/* Largeur de 1 060 px marges comprises (980 px de contenu, planche corrigée) : le menu ouvert au survol
+              (232 px) ne recouvre pas le contenu sur un écran courant */}
+          <div className="mx-auto flex w-full max-w-265 flex-col gap-5 px-5 pt-8 pb-14 md:px-10">
+            {children}
           </div>
         </main>
       </div>
