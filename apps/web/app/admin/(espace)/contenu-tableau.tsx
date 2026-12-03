@@ -161,7 +161,7 @@ export async function ContenuTableau({
                 className={`inline-flex min-h-button items-center rounded-lg px-4 text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                   filtres.periode === p
                     ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground"
+                    : "text-zinc-700"
                 }`}
               >
                 {td(`periodes.${p}`)}

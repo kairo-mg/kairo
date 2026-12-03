@@ -141,7 +141,8 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
                 {total === null || calcul ? t("calcul") : t("compteur", { count: total })}
               </span>
               {compteur.etat === "compte" && !calcul && (
-                <span className="text-small text-muted-foreground">
+                // Sur le fond teinté du compteur : gris foncé, pour 4,5 : 1 au moins
+                <span className="text-small text-zinc-700">
                   {t("canaux", {
                     application: compteur.parApplication,
                     courriel: compteur.parCourriel,

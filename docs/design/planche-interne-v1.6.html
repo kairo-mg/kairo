@@ -204,7 +204,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kx-top{height:48px;border-bottom:1px solid var(--k-line);background:var(--k-surface);display:flex;align-items:center;gap:10px;padding:0 14px}
 .kx-crumb{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;min-width:0;flex-wrap:nowrap}
 .kx-org{border:0;background:none;padding:4px 2px;font:600 13px var(--f-body);color:var(--k-ink)}
-.kx-sep{color:#D1D5DB;font-size:18px;font-weight:300;padding:0 2px}
+.kx-sep{color:#6B7280;font-size:18px;font-weight:300;padding:0 2px}
 .kx-env{font-size:10px;font-weight:600;letter-spacing:.06em;border:1px solid var(--k-line);border-radius:999px;padding:1px 7px;color:var(--k-muted);white-space:nowrap}
 .kx-sel{height:28px;border:0;background:transparent;font:500 13px var(--f-body);color:var(--k-ink);padding:0 4px;max-width:200px}
 .kx-sel.b{height:32px;border:1px dashed #D0D5DD;border-radius:6px;padding:0 8px;background:var(--k-surface)}
@@ -509,6 +509,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ka-phone .btn-live{height:44px;font-size:16px;font-weight:600}
 .ka-phone fieldset legend{padding-top:0}
 .ka-phone h2{margin:0}
+/* Lot V2 : contraste AA (4,5 : 1) des petits textes posés sur un fond teinté */
+.kx .msg-count .t12m,.kx .lamp-prev .t12m,.kx .ib-it.on .t12m{color:var(--k-soft)}
+.ka .seg button:not([aria-pressed="true"]){color:var(--k-soft)}
 </style>
 </head>
 <body>
@@ -2587,7 +2590,7 @@ function scrAnnonces() {
   <div style="display:grid;grid-template-columns:2fr 3fr;gap:20px;align-items:start">
     <form class="card col" style="padding:20px;gap:14px" data-form="annonce"><h2 class="h2" style="font-size:17px">Nouveau message</h2>
       <label class="field" for="an-title">Titre<input id="an-title" required data-bind="msgF.title" value="${esc(f.title)}"></label>
-      <label class="field" for="an-msg">Message<textarea id="an-msg" required data-bind="msgF.msg">${esc(f.msg)}</textarea></label>
+      <label class="field" for="an-msg">Message<textarea id="an-msg" rows="5" required data-bind="msgF.msg">${esc(f.msg)}</textarea></label>
       <fieldset class="msg-aud"><legend>Destinataires</legend>
         <label class="field" for="an-cible">Groupe<select id="an-cible" data-act="msg-f" data-v="cible">${pubOptions(f.cible)}</select></label>
         <div class="msg-g">${sel('an-st', 'msg-f" data-v="statut', [['tous', 'Tous'], ['membre', 'Membres'], ['assemblee', 'Assemblée'], ['nouveau', 'Nouveaux venus'], ['visiteur', 'Visiteurs']], f.statut, 'Statut')}
