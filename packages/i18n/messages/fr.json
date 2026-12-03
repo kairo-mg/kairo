@@ -1941,16 +1941,16 @@
     },
     "followUp": {
       "title": "Suivi pastoral",
-      "help": "Les personnes de votre périmètre à appeler après une absence, ou à accueillir dans leurs premières semaines. Un appel ou une visite notés sur la fiche changent leur état ici.",
+      "help": "Alerte automatique après {seuil} dimanches d’absence (réglable dans Paramètres) · visible par le pasteur et les responsables de tribu",
       "confidential": "Confidentiel",
-      "filterLabel": "État",
+      "filterLabel": "Statut",
       "filterAll": "Tous",
       "filterButton": "Filtrer",
       "columns": {
         "person": "Personne",
         "tribe": "Tribu",
         "reason": "Motif",
-        "state": "État",
+        "state": "Statut",
         "actions": "Actions"
       },
       "noTribe": "Sans tribu",

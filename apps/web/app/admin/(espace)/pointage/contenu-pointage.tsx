@@ -132,7 +132,7 @@ export async function ContenuPointage({
           )}
           {service.is_open && <CardScanner key={service.id} serviceId={service.id} />}
           <section className="flex flex-col gap-3">
-            <h2 className="text-title font-bold">{t("manualTitle")}</h2>
+            <h2 className="text-title font-semibold">{t("manualTitle")}</h2>
             <p className="text-small text-muted-foreground">{t("manualHelp")}</p>
             {family && fiche && (
               <FamilyForm

@@ -33,7 +33,7 @@ const CHAMP = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
 const LISTE =
   "h-button rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const CARTE = "flex flex-col gap-4 rounded-card border border-card-line bg-card p-6";
-const TITRE = "text-title font-bold text-foreground";
+const TITRE = "text-title font-semibold text-foreground";
 
 type Membre = {
   membershipId: string;

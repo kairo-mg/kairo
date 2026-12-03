@@ -180,7 +180,7 @@ export default async function CultesPage() {
       <p className="text-item text-muted-foreground">{t("intro")}</p>
       <div className="grid items-start gap-4 xl:grid-cols-3">
         <section className={CARD}>
-          <h2 className="text-title font-bold">{t("new")}</h2>
+          <h2 className="text-title font-semibold">{t("new")}</h2>
           {types?.length ? (
             <FormulaireAdmin action={saveService} bouton={t("publish")} messages={messages}>
               {fields()}
@@ -190,7 +190,7 @@ export default async function CultesPage() {
           )}
         </section>
         <section className={`${CARD} xl:col-span-2`}>
-          <h2 className="text-title font-bold">{t("upcoming")}</h2>
+          <h2 className="text-title font-semibold">{t("upcoming")}</h2>
           {!services?.length && <p className="text-small text-muted-foreground">{t("empty")}</p>}
           <ul className="divide-y divide-border">
             {(services ?? []).map((service) => (
@@ -265,7 +265,7 @@ export default async function CultesPage() {
         </section>
       </div>
       <section className={CARD}>
-        <h2 className="text-title font-bold">{t("types")}</h2>
+        <h2 className="text-title font-semibold">{t("types")}</h2>
         <FormulaireAdmin action={saveServiceType} bouton={t("addType")} messages={messages} enLigne>
           <label className="flex flex-col gap-1 text-small font-semibold">
             {t("typeName")}

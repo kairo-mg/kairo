@@ -146,6 +146,8 @@
   /* le texte du verset du jour : .verse p, 23 px, interligne 1,38 (V06-03) */
   --text-verse: 23px;
   --text-verse--line-height: 1.38;
+  /* étiquette de l'administration : .kx .chip, 11 px, ligne 242 (lot V2) */
+  --text-tag: 11px;
   --text-display: 26px;
   --text-display--line-height: 1.15;
   --text-display--letter-spacing: -0.01em;
@@ -324,7 +326,8 @@ body:has(
    change pas.
      --k-bg #FAFAFA (neutral-50) : fond de page        --k-line #E4E7EB (gray-200) : lignes, contour des cartes
      --k-ink #171717 (neutral-900) : texte              --k-muted #6B7280 (gray-500) : texte secondaire
-     .kx .card : coins de 8 px, contour d'un pixel      .kx .h1 : 22 px, graisse 500 */
+     .kx .card : coins de 8 px, contour d'un pixel      .kx .h1 : 22 px, graisse 500
+     .kx .btn, .kx .inp : coins de 6 px (la hauteur reste de 44 px, règle 15 ; la planche est corrigée) */
 [data-espace="admin"] {
   --background: var(--color-neutral-50);
   --border: var(--color-gray-200);
@@ -333,6 +336,11 @@ body:has(
   --card-foreground: var(--color-neutral-900);
   --muted-foreground: var(--color-gray-500);
   --radius-card: 8px;
+  /* .kx .btn et .kx .field input : coins de 6 px */
+  --radius-button: 6px;
+  --radius-field: 6px;
   --text-display: 22px;
   --text-display--line-height: 1.25;
+  /* .kx .h2 : les titres de section et de carte font 14 px, graisse 600 */
+  --text-title: 14px;
 }

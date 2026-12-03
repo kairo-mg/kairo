@@ -94,7 +94,7 @@ export default async function AccesPage() {
 
       <section aria-labelledby="acces-modules" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="acces-modules" className="text-title font-bold text-foreground">
+          <h2 id="acces-modules" className="text-title font-semibold text-foreground">
             {t("titreModules")}
           </h2>
           <p className="text-small text-muted-foreground">{t("texteModules")}</p>
@@ -146,7 +146,7 @@ export default async function AccesPage() {
       </section>
 
       <section aria-labelledby="acces-permissions" className={CARTE}>
-        <h2 id="acces-permissions" className="text-title font-bold text-foreground">
+        <h2 id="acces-permissions" className="text-title font-semibold text-foreground">
           {t("titrePermissions")}
         </h2>
         <p className="text-small leading-normal text-muted-foreground">{t("textePermissions")}</p>

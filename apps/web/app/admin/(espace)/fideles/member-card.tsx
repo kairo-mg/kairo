@@ -23,7 +23,7 @@ export function MemberCard({
       <>
         <div className="flex min-w-0 flex-col gap-2">
           <p className="text-small font-semibold">{church}</p>
-          <p className="break-words text-title font-bold">{name}</p>
+          <p className="break-words text-title font-semibold">{name}</p>
           <p className="text-meta text-muted-foreground">{t("caption")}</p>
         </div>
         {/* QR produit par qrcode, aucune donnée saisie interprétée comme du HTML. */}
@@ -39,7 +39,7 @@ export function MemberCard({
     ) : null;
   return (
     <section className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-6">
-      <h2 className="text-title font-bold">{t("title")}</h2>
+      <h2 className="text-title font-semibold">{t("title")}</h2>
       <p className="text-small text-muted-foreground">{t("help")}</p>
       <form action={submit}>
         <input type="hidden" name="membershipId" value={membershipId} />

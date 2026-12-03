@@ -75,7 +75,7 @@ export function BornePointage({
     <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background pt-safe">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4">
         <div className="flex min-w-0 flex-col">
-          <h1 className="text-title font-extrabold text-foreground">{titre}</h1>
+          <h1 className="text-title font-semibold text-foreground">{titre}</h1>
           <p className="text-small text-muted-foreground">{sousTitre}</p>
         </div>
         <div className="flex flex-wrap items-center gap-4">

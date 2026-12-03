@@ -95,7 +95,7 @@ export default async function DemarragePage() {
       {entete}
       <section aria-labelledby="demarrage-eglise" className={CARTE}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="demarrage-eglise" className="text-title font-bold text-foreground">
+          <h2 id="demarrage-eglise" className="text-title font-semibold text-foreground">
             {eglise.name}
           </h2>
           <span className="text-small text-muted-foreground">

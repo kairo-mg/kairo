@@ -80,7 +80,7 @@ export function QrTournant({ initial, alt, aide, serviceId, church, title }: Pro
       ref={figure}
       className="flex w-full flex-col items-center justify-center gap-3 bg-card p-4"
     >
-      <h2 className="text-center text-title font-bold text-foreground">{church}</h2>
+      <h2 className="text-center text-title font-semibold text-foreground">{church}</h2>
       {title && <p className="text-center text-item text-foreground">{title}</p>}
       {/* eslint-disable-next-line @next/next/no-img-element -- une image SVG dessinée par le serveur (adresse data:) */}
       <img

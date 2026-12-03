@@ -189,8 +189,8 @@
       "appareil": "phone",
       "largeur": 402,
       "hauteur": 874,
-      "octets": 70180,
-      "sha256": "feb9026d55e50c248fb3e38b98370b1d664f921c4a3aadf68471028ca172374a"
+      "octets": 71520,
+      "sha256": "1413718f9a63a96b1e58587b65211ab2f30dc12deb01f99aa9de2bc90ee4990d"
     },
     {
       "id": "dept",
@@ -221,16 +221,16 @@
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 1566,
-      "octets": 212165,
-      "sha256": "8368e637ae6b1f0192bb994fbf36e08b0d5088901fff1e6a53f900adabedca4d"
+      "octets": 214874,
+      "sha256": "c011ca8230e0aa01afca2de7eb6cb1815309821ea2b72b4b429f6350fb7bbe0f"
     },
     {
       "id": "fideles",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 1856,
-      "octets": 215755,
-      "sha256": "e58a9e471f87717e24c33b9da1ffb4a4509f05e8b8d1ecaaf2735dcab25e6e80"
+      "octets": 217133,
+      "sha256": "d32685403bfdd09202a307ef9835355e2138531510dc71698743854a9f861713"
     },
     {
       "id": "fiche-admin",
@@ -252,9 +252,9 @@
       "id": "suivi-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 912,
-      "octets": 97752,
-      "sha256": "314591c36a3fcb69f4f85584fba60b92ead37f85e567359016070d3960627fc6"
+      "hauteur": 821,
+      "octets": 106355,
+      "sha256": "2269bae7373f24f34fe13efedcdd9a14316bdd48228cab6c13eec75f3fcb6c26"
     },
     {
       "id": "structures",
@@ -301,8 +301,8 @@
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 84557,
-      "sha256": "b13934b5fa114b7e8cedb9df48557591c3baab87ffa634b4c0cfac2510881fcd"
+      "octets": 62667,
+      "sha256": "77cc81b163813874f239de0a489411ae8d859418d6236a2332e78152f5616552"
     },
     {
       "id": "parametres",

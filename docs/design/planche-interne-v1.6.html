@@ -673,13 +673,17 @@ function initState() {
       {id:2,title:'Rencontre de tribu chez la famille Kouassi',msg:'Nous parlerons du projet de Noël.',cible:'tribu:est',when:'Samedi 31 octobre · 18 h 00'},
       {id:3,title:'Nouveaux micros sans fil',msg:'Formation rapide jeudi avant la répétition.',cible:'dept:media',when:'Jeudi 29 octobre'}
     ], nextAnnId: 10,
+    // Lot V2 : comme follow_up_list (l'application) : nouveaux venus de moins de 30 jours « à accueillir », absences
+    // « à appeler » ; un appel ou une visite notés changent l'état ; ceux déjà contactés en dernier, puis par date
     suivi: [
-      {id:'marc',name:'Marc Dossou',reason:'Absent 2 dimanches de suite',tribu:'est',status:'À appeler'},
-      {id:'jean',name:'Jean Bamba',reason:'Absent 3 dimanches de suite',tribu:'est',status:'Visite notée'},
-      {id:'aicha',name:'Aïcha Traoré',reason:'Nouvelle venue, à accueillir',tribu:'est',status:'À accueillir'},
-      {id:'rose',name:'Rose Mensah',reason:'Absente 2 dimanches de suite',tribu:'nord',status:'À appeler'},
-      {id:'kevin',name:'Kevin Lafleur',reason:'Absent 2 dimanches de suite',tribu:'ouest',status:'Appel fait'},
-      {id:'olivier',name:'Olivier Gagnon',reason:'Absent 2 dimanches de suite',tribu:'centre',status:'À appeler'}
+      {id:'fatou',name:'Fatou Diallo',reason:'Nouveau venu depuis le 11 octobre 2026',tribu:'sud',status:'À accueillir',close:false},
+      {id:'daniel',name:'Daniel Roy',reason:'Nouveau venu depuis le 18 octobre 2026',tribu:'ouest',status:'À accueillir',close:false},
+      {id:'marc',name:'Marc Dossou',reason:'Absent 2 dimanches de suite',tribu:'est',status:'À appeler',close:true},
+      {id:'rose',name:'Rose Mensah',reason:'Absent 2 dimanches de suite',tribu:'nord',status:'À appeler',close:true},
+      {id:'olivier',name:'Olivier Gagnon',reason:'Absent 2 dimanches de suite',tribu:'centre',status:'À appeler',close:true},
+      {id:'aicha',name:'Aïcha Traoré',reason:'Nouveau venu depuis le 25 octobre 2026',tribu:'est',status:'À accueillir',close:false},
+      {id:'jean',name:'Jean Bamba',reason:'Absent 3 dimanches de suite',tribu:'est',status:'Visite notée',close:true,contact:'20 octobre 2026'},
+      {id:'kevin',name:'Kevin Lafleur',reason:'Absent 2 dimanches de suite',tribu:'ouest',status:'Appel fait',close:true,contact:'24 octobre 2026'}
     ],
     visits: [ {name:'Jean Bamba',date:'20 oct.',by:'Paul K.',note:'Visite à domicile. Période difficile au travail ; prière ensemble. Prévoir un appel dans deux semaines.'} ],
     visitOpen: null, callShown: null,
@@ -1637,31 +1641,25 @@ function scrSuiviAdmin() {
   if (!S.modules.suivi) return desktop('suivi-admin', disabledModule('Suivi pastoral'), WHO);
   const f = S.suiviFilter;
   const list = S.suivi.filter(s => f === 'tous' || s.status === f);
-  const opts = ['À appeler', 'À accueillir', 'Appel fait', 'Visite notée', 'Clos'];
+  const opts = ['À appeler', 'À accueillir', 'Appel fait', 'Visite notée'];
   return desktop('suivi-admin', `${pageHead('Suivi pastoral', `Alerte automatique après ${S.seuil} dimanches d'absence (réglable dans Paramètres) · visible par le pasteur et les responsables de tribu`)}
-  <div class="row g10 wrapr"><span class="chip c-grey">${ic('lock', 12, 2)}Confidentiel</span><label class="field" for="sv-filter" style="flex-direction:row;align-items:center;gap:8px">Statut<select id="sv-filter" data-act="suivi-filter" style="width:auto"><option value="tous">Tous</option>${opts.map(o => `<option ${f === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label></div>
-  <section class="card" style="padding:8px 16px"><div class="tblw"><table class="tbl" style="min-width:720px"><thead><tr><th>Personne</th><th>Tribu</th><th>Motif</th><th>Statut</th></tr></thead><tbody>
-    ${list.map(s => `<tr><td style="font-weight:600">${esc(s.name)}</td><td>${esc(tribeName(s.tribu))}</td><td class="muted">${esc(s.reason)}</td><td><label for="sv-${s.id}" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Statut de ${esc(s.name)}</label><select id="sv-${s.id}" class="inp" style="width:auto;height:38px" data-act="suivi-status" data-v="${s.id}">${opts.map(o => `<option ${s.status === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Aucune personne avec ce statut.</td></tr>'}
-  </tbody></table></div></section>
-  <section class="card col" style="padding:20px;gap:10px"><h2 class="h2" style="font-size:17px">Visites et appels récents</h2>
-    ${S.visits.map(v => `<div class="col g6" style="padding:12px;border-radius:12px;background:var(--a-bg)"><span class="t13m">${esc(v.date)} · ${esc(v.by)} · ${esc(v.name)}</span><span style="font-size:14px;line-height:1.5">${esc(v.note)}</span></div>`).join('')}
-    <span class="t12m">Chaque lecture de ces notes est inscrite au journal d'audit.</span></section>`, WHO);
+  <div class="row g10 wrapr"><span class="chip c-grey">${ic('lock', 12, 2)}Confidentiel</span><label class="field" for="sv-filter" style="flex-direction:row;align-items:center;gap:8px">Statut<select id="sv-filter" style="width:auto"><option value="tous">Tous</option>${opts.map(o => `<option ${f === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label><button type="button" class="btn btn-g" data-act="suivi-filter-go">Filtrer</button></div>
+  <section class="card" style="padding:8px 16px"><div class="tblw"><table class="tbl" style="min-width:720px"><thead><tr><th>Personne</th><th>Tribu</th><th>Motif</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+    ${list.map(s => `<tr><td style="font-weight:600">${esc(s.name)}</td><td>${esc(tribeName(s.tribu))}</td><td class="muted">${esc(s.reason)}</td><td>${statusChip(s.status)}${s.contact ? `<span class="t12m" style="display:block;padding-top:4px">Dernier contact : ${esc(s.contact)}</span>` : ''}</td><td>${s.close ? `<button type="button" class="btn btn-g" data-act="toast" data-msg="Suivi clos.">Clore le suivi</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Personne dans cet état.</td></tr>'}
+  </tbody></table></div></section>`, WHO);
 }
 const EXPORTS = [['presences', 'Présences du mois', 'Excel', 'Pasteur, accueil'], ['dons', 'Dons du mois par catégorie', 'Excel', 'Trésorier, pasteur'], ['fideles', 'Liste des fidèles', 'Excel', 'Pasteur'], ['audit', "Journal d'audit", 'Excel', 'Super admin']];
 function scrRapports() {
-  const tot = donTotals(), sum = Object.values(tot).reduce((a, b) => a + b, 0);
-  return desktop('rapports', `${pageHead('Rapports et exports', "Chaque fichier généré indique qui l'a demandé et quand.")}
+  // Lot V2 : l'écran « Exports » de l'application (présences et dons d'une période, journalisés) ; sans le journal
+  // d'audit ni le rapport mensuel, qui ne sont pas construits pour le pilote
+  const periode = (id) => `<div class="row g10 wrapr" style="align-items:flex-end"><label class="field" for="${id}-du">Du<input id="${id}-du" type="date" value="2026-09-25" style="width:136px"></label><label class="field" for="${id}-au">Au<input id="${id}-au" type="date" value="2026-10-25" style="width:136px"></label>`;
+  return desktop('rapports', `${pageHead('Exports', "Les présences et les dons d'une période, en fichier Excel. Chaque export est journalisé : qui, quand, quelle période.")}
   <div class="flexw">
-    <section class="card fa" style="padding:8px 16px"><div class="tblw"><table class="tbl" style="min-width:560px"><thead><tr><th>Rapport</th><th>Format</th><th>Accès</th><th></th></tr></thead><tbody>
-      ${EXPORTS.map(([k, n, f, who]) => `<tr><td style="font-weight:600">${n}</td><td>${f}</td><td class="muted">${who}</td><td style="text-align:right"><button type="button" class="btn btn-g btn-sm" data-act="gen" data-v="${k}">${ic('download', 16)}Générer</button></td></tr>`).join('')}
-      <tr><td style="font-weight:600">Rapport mensuel complet</td><td>PDF</td><td class="muted">Pasteur</td><td style="text-align:right"><span class="chip c-gold">2027</span></td></tr>
-    </tbody></table></div></section>
-    <section class="card fb col" style="padding:20px;gap:12px"><div class="row between"><h2 class="h2" style="font-size:17px">Rapport d'octobre</h2><span class="chip c-grey">Brouillon</span></div>
-      ${[['Présence moyenne par dimanche', '206'], ['Nouveaux venus', '8'], ['Visiteurs d\'autres églises', String(visitorsCount())], ['Dons du mois', money0(sum)]].map(([k, v]) => `<div class="row between" style="font-size:14px;padding:6px 0;border-bottom:1px solid var(--a-line2)"><span class="muted">${k}</span><span style="font-weight:700">${v}</span></div>`).join('')}
-      <button type="button" class="btn btn-o" data-act="toast" data-msg="La validation du rapport mensuel et son envoi aux niveaux supérieurs arrivent avec la supervision (2027).">Valider et clôturer <span class="chip c-gold">2027</span></button></section>
+    <section class="card fb col" style="padding:20px;gap:12px;flex:1 1 400px"><h2 class="h2">Présences</h2><span class="t13m">Date, culte, personne, façon de pointer, statut. Un an au plus.</span>${periode('ex-pr')}<button type="button" class="btn btn-p" data-act="gen" data-v="presences">Exporter les présences</button></div></section>
+    <section class="card fb col" style="padding:20px;gap:12px;flex:1 1 400px"><h2 class="h2">Dons</h2><span class="t13m">Date, catégorie, mode, montant ; le donateur seulement si votre rôle le permet. Un an au plus.</span>${periode('ex-do')}<button type="button" class="btn btn-p" data-act="gen" data-v="dons">Exporter les dons</button></div></section>
   </div>
-  <section class="card col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Fichiers générés</h2>
-    <div class="list">${S.exports.map(e => `<div class="li row" style="padding:10px 0">${ic('file', 18)}<span class="col f1"><span style="font-weight:600">${esc(e.name)}</span><span class="t13m">${esc(e.t)} · ${esc(e.who)}</span></span><span class="t12m">${e.size}</span></div>`).join('') || '<div class="empty">Aucun fichier généré pour le moment.</div>'}</div></section>`, WHO);
+  <section class="card col" style="padding:20px;gap:8px"><h2 class="h2">Derniers exports</h2>
+    <div class="list">${S.exports.map(e => `<div class="li row" style="padding:10px 0">${ic('file', 18)}<span class="col f1"><span style="font-weight:600">${esc(e.name)}</span><span class="t13m">${esc(e.t)} · ${esc(e.who)}</span></span><span class="t12m">${e.size}</span></div>`).join('') || '<span class="t13m">Aucun export pour l\'instant.</span>'}</div></section>`, WHO);
 }
 function scrParametres() {
   const cats = S.donCats;
@@ -2715,7 +2713,7 @@ const A = {
   'act-finish': () => { S.act.step = 5; log('R. Kouadio', 'Compte activé', 'Trésorier · mot de passe et double authentification configurés'); },
   'act-restart': () => { S.act = { step: 1, err: '', saved: false }; },
   'pres-culte': el => { S.presCulte = el.value; },
-  'suivi-filter': el => { S.suiviFilter = el.value; },
+  'suivi-filter-go': () => { const el = document.getElementById('sv-filter'); if (el) S.suiviFilter = el.value; },
   'suivi-status': el => { const x = S.suivi.find(y => y.id === el.dataset.v); x.status = el.value; log(WHO, 'Suivi pastoral', x.name + ' : ' + el.value); },
   gen: el => { const e = EXPORTS.find(x => x[0] === el.dataset.v); S.clock += 1; S.exports.unshift({ name: e[1] + ' · octobre 2026.xlsx', t: clockStr(), who: WHO, size: ['48 Ko', '22 Ko', '31 Ko', '64 Ko'][EXPORTS.indexOf(e)] }); log(WHO, 'Export généré', e[1]); toast('« ' + e[1] + ' » généré (maquette : aucun fichier réel).'); },
   'cat-toggle': el => { const c = S.donCats[Number(el.dataset.v)]; c.archived = !c.archived; log(WHO, c.archived ? 'Catégorie archivée' : 'Catégorie restaurée', c.name); },

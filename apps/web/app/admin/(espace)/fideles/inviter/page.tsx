@@ -57,7 +57,7 @@ export default async function InviteMemberPage() {
           </label>
         </FormulaireAdmin>
       </section>
-      <h2 className="text-title font-bold">{t("pendingTitle")}</h2>
+      <h2 className="text-title font-semibold">{t("pendingTitle")}</h2>
       {(invitations ?? []).length === 0 && (
         <p className="text-item text-muted-foreground">{t("empty")}</p>
       )}

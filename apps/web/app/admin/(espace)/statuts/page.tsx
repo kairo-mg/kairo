@@ -76,7 +76,7 @@ export default async function StatutsPage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
         <p className="text-item text-muted-foreground">{t("texte")}</p>
       </div>
@@ -131,7 +131,7 @@ export default async function StatutsPage() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section aria-labelledby="statuts-devenir" className={CARTE}>
-          <h2 id="statuts-devenir" className="text-title font-bold text-foreground">
+          <h2 id="statuts-devenir" className="text-title font-semibold text-foreground">
             {t("devenirMembre")}
           </h2>
           <p className="text-small text-muted-foreground">{t("devenirMembreTexte")}</p>
@@ -162,7 +162,7 @@ export default async function StatutsPage() {
         </section>
 
         <section aria-labelledby="statuts-departements" className={CARTE}>
-          <h2 id="statuts-departements" className="text-title font-bold text-foreground">
+          <h2 id="statuts-departements" className="text-title font-semibold text-foreground">
             {t("rejoindreDepartement")}
           </h2>
           <p className="text-small text-muted-foreground">{t("departements")}</p>

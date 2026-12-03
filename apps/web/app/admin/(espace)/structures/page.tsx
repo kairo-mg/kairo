@@ -145,7 +145,7 @@ export default async function StructuresPage() {
   const carte = (type: GroupType, titre: string, nouveau: string, groupes: Groupe[]) => (
     <section aria-labelledby={`groupes-${type}`} className={CARTE}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={`groupes-${type}`} className="text-title font-bold text-foreground">
+        <h2 id={`groupes-${type}`} className="text-title font-semibold text-foreground">
           {titre}
         </h2>
         <span className="text-meta text-muted-foreground">

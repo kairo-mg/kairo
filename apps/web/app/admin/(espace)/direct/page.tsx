@@ -75,7 +75,7 @@ export default async function DirectAdminPage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <h1 className="text-display font-medium text-foreground">{t("title")}</h1>
         <p className="text-small text-muted-foreground">{t("intro")}</p>
       </div>

@@ -61,7 +61,7 @@ export function PastoralVisits({
       aria-labelledby="pastoral-visits"
       className="flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5"
     >
-      <h2 id="pastoral-visits" className="text-title font-bold">
+      <h2 id="pastoral-visits" className="text-title font-semibold">
         {t("title")}
       </h2>
       <p className="text-small text-muted-foreground">{t("privacy")}</p>

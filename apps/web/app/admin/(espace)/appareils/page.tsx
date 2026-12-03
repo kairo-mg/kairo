@@ -49,7 +49,7 @@ export default async function AppareilsPage() {
         aria-labelledby="appareils-liste"
         className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-6"
       >
-        <h2 id="appareils-liste" className="text-title font-bold text-foreground">
+        <h2 id="appareils-liste" className="text-title font-semibold text-foreground">
           {t("titreListe")}
         </h2>
         <ul className="flex flex-col divide-y divide-border">

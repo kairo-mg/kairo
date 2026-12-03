@@ -72,7 +72,7 @@ export default async function ConfidentialNotesPage({
         </section>
         {member && (
           <div className="flex min-w-0 flex-col gap-3">
-            <h2 className="text-title font-bold">
+            <h2 className="text-title font-semibold">
               {member.first_name} {member.last_name}
             </h2>
             <PastoralNotes

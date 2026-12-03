@@ -77,7 +77,7 @@ export function PastoralNotes({
       aria-labelledby="pastoral-notes"
       className="flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5"
     >
-      <h2 id="pastoral-notes" className="text-title font-bold">
+      <h2 id="pastoral-notes" className="text-title font-semibold">
         {t("title")}
       </h2>
       <p className="text-small text-muted-foreground">{t("privacy")}</p>

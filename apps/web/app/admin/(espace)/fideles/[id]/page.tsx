@@ -242,7 +242,7 @@ export default async function FichePage({ params }: Props) {
               aria-labelledby="fiche-archivage"
               className="flex flex-col gap-4 border-t border-border p-5"
             >
-              <h2 id="fiche-archivage" className="text-title font-bold text-foreground">
+              <h2 id="fiche-archivage" className="text-title font-semibold text-foreground">
                 {ta("titre", { nom })}
               </h2>
               <div className="grid gap-4 lg:grid-cols-2">
@@ -352,7 +352,7 @@ export default async function FichePage({ params }: Props) {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section aria-labelledby="fiche-identite" className={CARTE}>
-          <h2 id="fiche-identite" className="text-title font-bold text-foreground">
+          <h2 id="fiche-identite" className="text-title font-semibold text-foreground">
             {t("identite")}
           </h2>
           <dl className="text-item">
@@ -404,7 +404,7 @@ export default async function FichePage({ params }: Props) {
         </section>
 
         <section aria-labelledby="fiche-groupes" className={CARTE}>
-          <h2 id="fiche-groupes" className="text-title font-bold text-foreground">
+          <h2 id="fiche-groupes" className="text-title font-semibold text-foreground">
             {t("groupes")}
           </h2>
           <dl className="text-item">
@@ -469,7 +469,7 @@ export default async function FichePage({ params }: Props) {
         </section>
 
         <section aria-labelledby="fiche-foyer" className={CARTE}>
-          <h2 id="fiche-foyer" className="text-title font-bold text-foreground">
+          <h2 id="fiche-foyer" className="text-title font-semibold text-foreground">
             {t("foyer")}
           </h2>
           {membresFoyer.length === 0 ? (
@@ -546,7 +546,7 @@ export default async function FichePage({ params }: Props) {
         )}
         {parcours.length > 0 && (
           <section aria-labelledby="fiche-parcours" className={CARTE}>
-            <h2 id="fiche-parcours" className="text-title font-bold text-foreground">
+            <h2 id="fiche-parcours" className="text-title font-semibold text-foreground">
               {tp("titre")}
             </h2>
             <ul className="text-item">
@@ -633,7 +633,7 @@ export default async function FichePage({ params }: Props) {
         )}
         {historique.length > 0 && (
           <section aria-labelledby="fiche-historique" className={CARTE}>
-            <h2 id="fiche-historique" className="text-title font-bold text-foreground">
+            <h2 id="fiche-historique" className="text-title font-semibold text-foreground">
               {t("historique.titre")}
             </h2>
             <ul className="text-item">

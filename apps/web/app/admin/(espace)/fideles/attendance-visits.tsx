@@ -21,7 +21,7 @@ export async function AttendanceVisits({
   if (error || !data?.length) return null;
   return (
     <section className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-6">
-      <h2 className="text-title font-bold">{t("title")}</h2>
+      <h2 className="text-title font-semibold">{t("title")}</h2>
       <ul className="flex flex-col gap-2 text-item">
         {data.map((visit) => (
           <li key={`${visit.visited_on}:${visit.church_name}`}>

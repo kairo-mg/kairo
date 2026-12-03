@@ -95,7 +95,7 @@ export default async function ComptePage() {
       <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
       <div className="grid gap-5 lg:grid-cols-2">
         <section aria-labelledby="compte-profil" className={CARTE}>
-          <h2 id="compte-profil" className="text-title font-bold text-foreground">
+          <h2 id="compte-profil" className="text-title font-semibold text-foreground">
             {t("profil.titre")}
           </h2>
           <FormulaireAdmin
@@ -143,7 +143,7 @@ export default async function ComptePage() {
         </section>
 
         <section aria-labelledby="compte-securite" className={CARTE}>
-          <h2 id="compte-securite" className="text-title font-bold text-foreground">
+          <h2 id="compte-securite" className="text-title font-semibold text-foreground">
             {t("securite.titre")}
           </h2>
           <h3 className="text-item font-bold text-foreground">{t("securite.motDePasse")}</h3>
@@ -195,7 +195,7 @@ export default async function ComptePage() {
         </section>
 
         <section aria-labelledby="compte-connexions" className={CARTE}>
-          <h2 id="compte-connexions" className="text-title font-bold text-foreground">
+          <h2 id="compte-connexions" className="text-title font-semibold text-foreground">
             {t("connexions.titre")}
           </h2>
           <ul className="flex flex-col divide-y divide-border">
@@ -231,7 +231,7 @@ export default async function ComptePage() {
         </section>
 
         <section aria-labelledby="compte-acces" className={CARTE}>
-          <h2 id="compte-acces" className="text-title font-bold text-foreground">
+          <h2 id="compte-acces" className="text-title font-semibold text-foreground">
             {t("acces.titre")}
           </h2>
           <p className="text-small text-foreground">

@@ -111,7 +111,7 @@ export async function RegistreDons({
               className="flex flex-col gap-1 rounded-card border-2 border-primary p-4"
             >
               <span className="text-small text-muted-foreground">{t("totalPeriode")}</span>
-              <span className="text-title font-bold text-brand-dark tabular-nums">
+              <span className="text-title font-semibold text-brand-dark tabular-nums">
                 {montant(cents, devise)}
               </span>
             </li>

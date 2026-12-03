@@ -59,7 +59,7 @@ export default async function InvitationsPage() {
             aria-labelledby="invitations-en-attente"
             className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-6"
           >
-            <h2 id="invitations-en-attente" className="text-title font-bold text-foreground">
+            <h2 id="invitations-en-attente" className="text-title font-semibold text-foreground">
               {t("enAttente")}
             </h2>
             {(enAttente ?? []).length === 0 ? (

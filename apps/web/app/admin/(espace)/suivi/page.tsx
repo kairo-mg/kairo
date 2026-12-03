@@ -7,6 +7,7 @@ import { verifierAccesAdmin } from "../../../../lib/admin/acces";
 import { getActiveChurchAuthority } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { getServerSupabase } from "../../../../lib/supabase/server";
+import { Icon } from "@kairo/ui/components/icon";
 import { FormulaireAdmin } from "../formulaire-admin";
 import { cloreSuivi } from "./actions";
 
@@ -23,12 +24,13 @@ const ETATS: Record<FollowUpState, "toCall" | "toWelcome" | "callDone" | "visitD
   call_done: "callDone",
   visit_done: "visitDone",
 };
-// Les états « à faire » en couleur d'alerte douce, les autres en neutre
+// Les couleurs des étiquettes de la planche (statusChip) : « à appeler » orange, « à accueillir » doré, le reste aux
+// couleurs de l'église. Échelle de Tailwind (règle 10) ; contraste de plus de 4,5 : 1.
 const PASTILLE: Record<FollowUpState, string> = {
-  to_call: "bg-warning/15 text-foreground",
-  to_welcome: "bg-primary/10 text-foreground",
-  call_done: "bg-muted text-muted-foreground",
-  visit_done: "bg-muted text-muted-foreground",
+  to_call: "bg-orange-50 text-orange-800",
+  to_welcome: "bg-brand-secondary/15 text-yellow-800",
+  call_done: "bg-primary/10 text-brand-dark",
+  visit_done: "bg-primary/10 text-brand-dark",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -63,8 +65,13 @@ export default async function SuiviPage({ searchParams }: Props) {
   if (!actif) notFound();
 
   const filtre = followUpFilterSchema.parse((await searchParams).etat);
-  const [{ data, error }, t, tf, format] = await Promise.all([
+  const [{ data, error }, { data: reglages }, t, tf, format] = await Promise.all([
     supabase.rpc("follow_up_list", { p_church: acces.eglise.id }),
+    supabase
+      .from("church_settings")
+      .select("absence_threshold")
+      .eq("church_id", acces.eglise.id)
+      .maybeSingle(),
     getTranslations("admin.followUp"),
     getTranslations("admin.formulaires"),
     getFormatter(),
@@ -76,20 +83,23 @@ export default async function SuiviPage({ searchParams }: Props) {
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <h1 className="text-display font-medium text-foreground">{t("title")}</h1>
-        <p className="text-item text-muted-foreground">{t("help")}</p>
+        <p className="text-copy text-muted-foreground">
+          {t("help", { seuil: reglages?.absence_threshold ?? 2 })}
+        </p>
       </div>
-      <form method="get" className="flex flex-wrap items-end gap-3">
-        <span className="inline-flex h-8 items-center rounded-full bg-muted px-3 text-small font-semibold text-muted-foreground">
+      <form method="get" className="flex flex-wrap items-center gap-2.5">
+        <span className="inline-flex items-center gap-1 rounded-sm bg-surface-muted px-1.5 py-0.5 text-tag font-medium text-brand-dark">
+          <Icon name="lock" className="size-3" />
           {t("confidential")}
         </span>
-        <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+        <label className="flex items-center gap-2 text-meta font-medium text-foreground">
           {t("filterLabel")}
           <select
             name="etat"
             defaultValue={filtre ?? ""}
-            className="h-button rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-button w-auto rounded-md border border-input bg-card px-2.5 text-small font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="">{t("filterAll")}</option>
             {FOLLOW_UP_STATES.map((etat) => (
@@ -101,7 +111,7 @@ export default async function SuiviPage({ searchParams }: Props) {
         </label>
         <button
           type="submit"
-          className="h-button rounded-button border border-input bg-background px-4 text-small font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="h-button rounded-md border border-border bg-card px-3 text-small font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("filterButton")}
         </button>
@@ -109,7 +119,7 @@ export default async function SuiviPage({ searchParams }: Props) {
 
       <section
         aria-labelledby="suivi-liste"
-        className="rounded-card border border-card-line bg-card p-4"
+        className="rounded-card border border-card-line bg-card px-4 py-2"
       >
         <h2 id="suivi-liste" className="sr-only">
           {t("title")}
@@ -120,22 +130,22 @@ export default async function SuiviPage({ searchParams }: Props) {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-xl text-left text-item">
+            <table className="w-full min-w-180 text-left text-small">
               <thead>
-                <tr className="border-b border-border text-small text-muted-foreground">
-                  <th scope="col" className="py-2 pr-3 font-semibold">
+                <tr className="border-b border-border text-meta text-muted-foreground">
+                  <th scope="col" className="px-2.5 py-2.25 font-medium">
                     {t("columns.person")}
                   </th>
-                  <th scope="col" className="py-2 pr-3 font-semibold">
+                  <th scope="col" className="px-2.5 py-2.25 font-medium">
                     {t("columns.tribe")}
                   </th>
-                  <th scope="col" className="py-2 pr-3 font-semibold">
+                  <th scope="col" className="px-2.5 py-2.25 font-medium">
                     {t("columns.reason")}
                   </th>
-                  <th scope="col" className="py-2 pr-3 font-semibold">
+                  <th scope="col" className="px-2.5 py-2.25 font-medium">
                     {t("columns.state")}
                   </th>
-                  <th scope="col" className="py-2 font-semibold">
+                  <th scope="col" className="px-2.5 py-2.25 font-medium">
                     {t("columns.actions")}
                   </th>
                 </tr>
@@ -145,26 +155,26 @@ export default async function SuiviPage({ searchParams }: Props) {
                   const nom = `${l.first_name} ${l.last_name}`;
                   const etat = l.state as FollowUpState;
                   return (
-                    <tr key={l.membership_id} className="border-b border-border last:border-b-0">
-                      <td className="py-3 pr-3 font-semibold">
+                    <tr key={l.membership_id} className="border-b border-border/60 last:border-b-0">
+                      <td className="px-2.5 py-2.5 font-semibold">
                         <Link
                           prefetch={false}
                           href={`/admin/fideles/${l.membership_id}`}
                           aria-label={t("openFile", { name: nom })}
-                          className="inline-flex min-h-button items-center text-primary hover:underline"
+                          className="text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
                           {nom}
                         </Link>
                       </td>
-                      <td className="py-3 pr-3">{l.tribe_name ?? t("noTribe")}</td>
-                      <td className="py-3 pr-3 text-muted-foreground">
+                      <td className="px-2.5 py-2.5">{l.tribe_name ?? t("noTribe")}</td>
+                      <td className="px-2.5 py-2.5 text-muted-foreground">
                         {l.reason === "absence"
                           ? t("reasons.absence", { count: l.weeks_absent ?? 0 })
                           : t("reasons.newcomer", { date: date(l.since) })}
                       </td>
-                      <td className="py-3 pr-3">
+                      <td className="px-2.5 py-2.5">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-small font-semibold ${PASTILLE[etat]}`}
+                          className={`inline-flex rounded-sm px-1.5 py-0.5 text-tag font-medium ${PASTILLE[etat]}`}
                         >
                           {t(`states.${ETATS[etat]}`)}
                         </span>
@@ -174,7 +184,7 @@ export default async function SuiviPage({ searchParams }: Props) {
                           </span>
                         )}
                       </td>
-                      <td className="py-3">
+                      <td className="px-2.5 py-2.5">
                         {l.reason === "absence" && (
                           <FormulaireAdmin
                             action={cloreSuivi}

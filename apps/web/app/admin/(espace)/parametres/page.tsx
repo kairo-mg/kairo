@@ -94,7 +94,7 @@ export default async function ParametresPage({
       <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
 
       <section aria-labelledby="parametres-eglise" className={CARTE}>
-        <h2 id="parametres-eglise" className="text-title font-bold text-foreground">
+        <h2 id="parametres-eglise" className="text-title font-semibold text-foreground">
           {t("eglise")}
         </h2>
         <dl className="grid grid-cols-1 gap-3 text-item sm:grid-cols-2">
@@ -124,7 +124,7 @@ export default async function ParametresPage({
         }}
       >
         <section aria-labelledby="parametres-suivi" className={CARTE}>
-          <h2 id="parametres-suivi" className="text-title font-bold text-foreground">
+          <h2 id="parametres-suivi" className="text-title font-semibold text-foreground">
             {t("suivi")}
           </h2>
           <label htmlFor="parametres-seuil" className={CHAMP}>
@@ -146,7 +146,7 @@ export default async function ParametresPage({
         </section>
 
         <section aria-labelledby="parametres-adhesion" className={CARTE}>
-          <h2 id="parametres-adhesion" className="text-title font-bold text-foreground">
+          <h2 id="parametres-adhesion" className="text-title font-semibold text-foreground">
             {t("adhesion")}
           </h2>
           <label htmlFor="parametres-politique" className={CHAMP}>
@@ -167,7 +167,7 @@ export default async function ParametresPage({
         </section>
 
         <section aria-labelledby="parametres-conservation" className={CARTE}>
-          <h2 id="parametres-conservation" className="text-title font-bold text-foreground">
+          <h2 id="parametres-conservation" className="text-title font-semibold text-foreground">
             {t("conservation")}
           </h2>
           <label htmlFor="parametres-duree" className={CHAMP}>
@@ -204,7 +204,7 @@ export default async function ParametresPage({
       {/* V07-12 · Le mode formation : l'ouvrir (église réelle) ou y ajouter son équipe (église de formation) */}
       {autorite.isSuperAdmin && !eglise.isTraining && (
         <section aria-labelledby="parametres-formation" className={CARTE}>
-          <h2 id="parametres-formation" className="text-title font-bold text-foreground">
+          <h2 id="parametres-formation" className="text-title font-semibold text-foreground">
             {tm("carteTitre")}
           </h2>
           <p className="text-item leading-normal text-muted-foreground">{tm("carteTexte")}</p>
@@ -222,7 +222,7 @@ export default async function ParametresPage({
       )}
       {candidats !== null && (
         <section aria-labelledby="parametres-equipe-formation" className={CARTE}>
-          <h2 id="parametres-equipe-formation" className="text-title font-bold text-foreground">
+          <h2 id="parametres-equipe-formation" className="text-title font-semibold text-foreground">
             {tm("equipeTitre")}
           </h2>
           <p className="text-item leading-normal text-muted-foreground">{tm("equipeTexte")}</p>
