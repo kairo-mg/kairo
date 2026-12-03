@@ -1187,19 +1187,23 @@ function scrMedia() {
   <div class="col g8"><span class="lbl">Aperçu de la notification</span><div class="card row" style="padding:12px 14px"><span class="appicon" style="width:36px;height:36px;border-radius:9px"><img src="${LOGO}" alt=""></span><span class="col f1"><span style="font-size:14px;font-weight:600">Vases d'honneur</span><span class="t13m">Le culte est en direct sur ${livePfList()}.</span></span><span class="t12m">maintenant</span></div></div>`}`);
 }
 function scrPointage() {
+  // Lot V2 : la borne d'accueil de l'application (/admin/pointage/borne) : logo, titre, église et heure du culte,
+  // compteur avec visiteurs et enfants, QR d'entrée, « Quitter la borne » ; recherche ; une grille de cartes au nom
+  // seul, triée par nom de famille ; un toucher pointe (le retrait passe par « Corriger une présence »).
   const q = S.ptSearch.toLowerCase();
-  const list = S.members.filter(m => (m.p + ' ' + m.n).toLowerCase().includes(q));
-  const nb = presentCount();
-  const sub = m => m.statut === 'visiteur' ? `<span class="chip" style="background:var(--a-white);border:1px solid var(--a-field);color:var(--a-soft)">Visiteur · ${esc(m.origine.replace("Vases d'honneur ", ''))}</span>`
-    : m.enfant ? `<span class="t12m">${2026 - m.an >= 12 ? 'Jeunesse' : 'Enfant'} · foyer Koffi</span>` : m.ailleurs && !m.present ? `<span class="t12m">${esc(tribeName(m.tribu))} · présent à Montréal</span>` : `<span class="t12m">${esc(tribeName(m.tribu))}${m.id === 'grace' ? ' · foyer de 3' : ''}</span>`;
-  return tablet(`<div class="thead"><div class="row g12"><span class="appicon s44"><img src="${LOGO}" alt=""></span><div class="col"><span style="font:800 22px var(--f-display)">Pointage · Culte de célébration</span><span class="t13m">Dimanche 25 octobre 2026 · Saint-Hyacinthe, entrée principale</span></div></div>
-    <div class="row g16"><div class="col" style="align-items:flex-end"><span class="t12m">Présents</span><span id="pt-total" style="font:700 32px var(--f-body);font-variant-numeric:tabular-nums;color:var(--a-teal-d)">${nb}</span><span class="t12m">dont ${visitorsCount()} visiteurs · ${kidsCount()} enfants</span></div><button type="button" class="btn btn-p" data-act="toast" data-msg="Le code QR tournant de Saint-Hyacinthe est affiché sur l'écran de l'entrée.">${ic('qr', 18)}Afficher le QR d'entrée</button></div></div>
+  const tous = [...S.members].sort((a, b) => (a.n + ' ' + a.p).localeCompare(b.n + ' ' + b.p, 'fr'));
+  const list = tous.filter(m => (m.p + ' ' + m.n).toLowerCase().includes(q));
+  const pres = S.members.filter(m => m.present);
+  const nv = pres.filter(m => m.statut === 'visiteur').length, ne = pres.filter(m => m.enfant).length;
+  const pl = (n, un, plus, zero) => n === 0 ? zero : `${n} ${n === 1 ? un : plus}`;
+  return tablet(`<div class="thead"><div class="row g12"><span class="appicon s44"><img src="${LOGO}" alt=""></span><div class="col"><span style="font:700 22px/1.25 var(--f-body)">Pointage · Culte de célébration</span><span class="t13m">Vases d'honneur Saint-Hyacinthe · dimanche 25 octobre à 10 h 00</span></div></div>
+    <div class="row g16"><div class="col" style="align-items:flex-end"><span class="t12m">Présents</span><span id="pt-total" style="font:500 22px/1.25 var(--f-body);font-variant-numeric:tabular-nums;color:var(--a-teal-d)">${pres.length}</span><span class="t12m">dont ${pl(nv, 'visiteur', 'visiteurs', 'aucun visiteur')} · ${pl(ne, 'enfant', 'enfants', 'aucun enfant')}</span></div><button type="button" class="btn btn-p" data-act="toast" data-msg="Le code QR tournant de Saint-Hyacinthe est affiché sur l'écran de l'entrée.">${ic('qr', 18)}Afficher le QR d'entrée</button><button type="button" class="btn btn-o" style="border-color:var(--a-line);color:var(--a-ink)" data-act="toast" data-msg="Retour au pointage de l'administration.">${ic('x', 18)}Quitter la borne</button></div></div>
   <div class="tbody">
-    <div class="row g10 wrapr"><label class="f1" for="pt-search" style="position:relative;min-width:240px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rechercher un fidèle</span><span style="position:absolute;left:12px;top:12px;color:var(--a-muted)">${ic('search')}</span><input id="pt-search" class="inp" style="padding-left:40px" placeholder="Rechercher un nom" value="${esc(S.ptSearch)}" data-input="ptSearch"></label>
-      <button type="button" class="btn btn-o" data-act="toast" data-msg="Inscription rapide d'un nouveau venu : même formulaire que sur téléphone.">${ic('plus', 18)}Nouveau venu</button>
-      <button type="button" class="btn btn-g" data-act="toast" data-msg="Recherche du visiteur dans toute la communauté par son code de carte ; il est compté comme visiteur.">${ic('globe', 18)}Visiteur d'une autre église</button></div>
-    <div class="ptgrid">${list.map(m => `<button type="button" class="ptcard" data-act="pt" data-v="${m.id}" aria-pressed="${m.present}"><span class="av ${m.statut === 'visiteur' || m.enfant ? 'g' : ''}">${initials(m.p + ' ' + m.n)}</span><span class="col" style="gap:3px"><span class="t15">${esc(m.p)} ${esc(m.n)}</span>${sub(m)}</span><span class="ck">${m.present ? ic('check', 16, 3) : ''}</span></button>`).join('') || '<div class="card empty">Aucun nom ne correspond.</div>'}</div>
-    <p class="t13m" style="margin:0">Touchez une carte pour pointer ou retirer une présence. Le pointage fonctionne aussi hors ligne et se synchronise dès que la connexion revient.</p>
+    <div class="row g10 wrapr"><label class="f1" for="pt-search" style="position:relative;min-width:240px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rechercher un nom</span><span style="position:absolute;left:12px;top:12px;color:var(--a-muted)">${ic('search')}</span><input id="pt-search" class="inp" style="padding-left:40px" placeholder="Rechercher un nom" value="${esc(S.ptSearch)}" data-input="ptSearch"></label>
+      <button type="button" class="btn btn-o" data-act="toast" data-msg="Inscription rapide d'un nouveau venu : même formulaire que sur téléphone.">${ic('plus', 18)}Nouveau venu</button></div>
+    <p class="t13m" role="status" style="margin:0;min-height:18px"></p>
+    <div class="ptgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${list.map(m => `<button type="button" class="ptcard" data-act="pt" data-v="${m.id}" aria-pressed="${m.present}"><span class="av">${initials(m.p + ' ' + m.n)}</span><span class="t15" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.p)} ${esc(m.n)}</span><span class="ck">${m.present ? ic('check', 16, 3) : ''}</span></button>`).join('') || '<div class="card empty">Aucun nom ne correspond.</div>'}</div>
+    <p class="t13m" style="margin:0">Touchez une carte pour pointer une présence. Pour retirer une présence, passez par « Corriger une présence » dans le pointage.</p>
   </div>`);
 }
 

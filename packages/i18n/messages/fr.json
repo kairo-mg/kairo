@@ -1786,6 +1786,7 @@
       "titreOnglet": "Borne d'accueil",
       "titre": "Pointage · {culte}",
       "presents": "Présents",
+      "detail": "dont {visiteurs, plural, =0 {aucun visiteur} one {# visiteur} other {# visiteurs}} · {enfants, plural, =0 {aucun enfant} one {# enfant} other {# enfants}}",
       "qr": "Afficher le QR d'entrée",
       "quitter": "Quitter la borne",
       "rechercher": "Rechercher un nom",

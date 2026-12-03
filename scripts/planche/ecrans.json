@@ -94,7 +94,7 @@
     "connexion": "admin"
   },
   "pointage": {
-    "route": "/admin/pointage",
+    "route": "/admin/pointage/borne",
     "connexion": "admin"
   },
   "media": {

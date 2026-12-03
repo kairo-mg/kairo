@@ -21,12 +21,18 @@ export function BornePointage({
   sousTitre,
   personnes,
   presents,
+  detail,
+  logo,
 }: {
   serviceId: string;
   titre: string;
   sousTitre: string;
   personnes: Personne[];
   presents: number;
+  /** « dont N visiteurs · N enfants », ou rien si le résumé n'a pas été lu */
+  detail: string | null;
+  /** L'adresse publique du logo de la communauté, ou rien */
+  logo: string | null;
 }) {
   const t = useTranslations("admin.borne");
   const [liste, setListe] = useState(personnes);
@@ -74,9 +80,22 @@ export function BornePointage({
   return (
     <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background pt-safe">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4">
-        <div className="flex min-w-0 flex-col">
-          <h1 className="text-title font-semibold text-foreground">{titre}</h1>
-          <p className="text-small text-muted-foreground">{sousTitre}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          {logo !== null && (
+            // Une balise <img> simple : un logo SVG ne doit jamais être servi en ligne dans la page (fiche V01-10)
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={logo}
+              alt=""
+              width={44}
+              height={44}
+              className="size-11 shrink-0 rounded-xl bg-brand object-cover"
+            />
+          )}
+          <div className="flex min-w-0 flex-col">
+            <h1 className="text-display font-bold text-foreground">{titre}</h1>
+            <p className="text-small text-muted-foreground">{sousTitre}</p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <p className="flex flex-col items-end" aria-live="polite">
@@ -87,6 +106,7 @@ export function BornePointage({
             >
               {total}
             </span>
+            {detail !== null && <span className="text-meta text-muted-foreground">{detail}</span>}
           </p>
           <Link
             prefetch={false}
@@ -109,14 +129,21 @@ export function BornePointage({
 
       <main className="flex flex-1 flex-col gap-4 px-6 py-5">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex min-w-60 flex-1 flex-col gap-1 text-small font-semibold text-foreground">
-            {t("rechercher")}
+          {/* Planche : la loupe dans le champ, l'étiquette lue par les lecteurs d'écran */}
+          <label className="relative flex min-w-60 flex-1 flex-col">
+            <span className="sr-only">{t("rechercher")}</span>
+            <Icon
+              name="search"
+              className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground"
+            />
             <Input
               type="search"
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
+              placeholder={t("rechercher")}
               maxLength={60}
               autoComplete="off"
+              className="pl-10"
             />
           </label>
           <Link
@@ -151,7 +178,7 @@ export function BornePointage({
                     onClick={() => pointer(p)}
                     aria-pressed={p.present}
                     aria-label={p.present ? t("present", { nom }) : t("pointer", { nom })}
-                    className={`flex min-h-16 w-full items-center gap-3 rounded-card border px-4 py-3 text-left transition-colors active:scale-98 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                    className={`flex min-h-14 w-full items-center gap-2.5 rounded-card border px-3 py-2.5 text-left transition-colors active:scale-98 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                       p.present
                         ? "border-primary bg-primary/10"
                         : "border-border bg-card hover:bg-muted"
