@@ -109,7 +109,11 @@ test("confirmation, double scan et expiration pendant la saisie", async ({
     await page.setViewportSize({ width: 402, height: 874 });
     await page.screenshot({ path: "tmp/captures/presence-confirmation-mobile.png" });
     await expect(page).toHaveScreenshot("presence-confirmation.png", {
-      mask: [page.getByTestId("service-date")],
+      // « Mes derniers cultes » porte des dates qui changent chaque semaine
+      mask: [
+        page.getByTestId("service-date"),
+        page.getByRole("region", { name: "Mes derniers cultes" }),
+      ],
     });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
