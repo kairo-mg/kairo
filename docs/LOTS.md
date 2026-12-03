@@ -287,7 +287,7 @@ Migrations en attente pour la préproduction :
 - [x] **Les 4 points reportés de « Mon compte »** : après le pilote, tâche V12-24 de la 1.2.0 (décision de Melki, 3 décembre 2026).
 - [x] **V07-13 · écran « Abonnement et facturation »** : reporté en 1.4.0, où il devient V14-11, branché sur la facturation de la console et Stripe (les montants n'existent pas encore en base ; décision de Melki, 3 décembre 2026).
 - [ ] **Lot V · finition visuelle, écran par écran** (décidé par Melki le 26 novembre, confirmé le 3 décembre) : chaque écran comparé à la planche v1.6 avec le skill `fidelite-maquette` (espacements, tailles, couleurs, états vides, 360 px, contraste, clavier) ; les écrans les plus utilisés seulement ; une demande de fusion par espace :
-  - [ ] **V1 · espace fidèle** : accueil, présence, Mon église, agenda, Moi ;
+  - [x] **V1 · espace fidèle (#150, sans migration)** : accueil, présence, Mon église, agenda, Moi. Écart voulu : fond blanc et cartes bordées (charte). À décider : les heures en « 19 h 00 » (passer de `fr` à `fr-CA`) ;
   - [ ] **V2 · administration** : tableau de bord, pointage, fidèles.
 - [ ] **Documents** :
   - [x] ce fichier (« Où on en est ») et l'« État du projet » de `ROADMAP.md` à jour (3 décembre 2026 ; à refaire à la revue du gel) ;
