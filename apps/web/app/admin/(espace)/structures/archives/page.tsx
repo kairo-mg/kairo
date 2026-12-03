@@ -11,7 +11,7 @@ import { restaurerGroupe } from "../actions";
 // Lot H2 · Les tribus et départements archivés de l'église ACTIVE, à restaurer (super admin, pasteur principal, comme
 // l'archivage ; la base décide : restore_group). Une page à part : l'écran principal reste le même, qu'il y ait des
 // archives ou non.
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [community, t] = await Promise.all([

@@ -11,7 +11,7 @@ export async function AccueilEgliseVisitee({ eglise }: { eglise: EgliseVisitee }
   return (
     <section
       aria-labelledby="eglise-visitee"
-      className="flex flex-col gap-3 rounded-card border border-border bg-card p-5"
+      className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5"
     >
       <h2 id="eglise-visitee" className="text-title font-bold text-foreground">
         {t("titre", { church: eglise.name })}

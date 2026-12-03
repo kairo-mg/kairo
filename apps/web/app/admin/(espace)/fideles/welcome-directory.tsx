@@ -91,7 +91,7 @@ export async function WelcomeDirectory({
       {people.map((person) => (
         <section
           key={person.membership_id}
-          className="flex flex-col gap-3 rounded-card border border-border bg-card p-5"
+          className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5"
         >
           {!membershipId && (
             <Link

@@ -8,7 +8,7 @@ import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../formulaire-admin";
 import { archiveService, archiveServiceType, saveService, saveServiceType } from "./actions";
 
-const CARD = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const CARD = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 const SELECT =
   "h-button w-full rounded-button border border-input bg-background px-3 text-small text-foreground";
 

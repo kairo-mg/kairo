@@ -257,14 +257,14 @@ isOneToOne: false
                   ]
                 },"departments": {
                   Row: {
-                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"description": string | null,"id": string,"name": string
+                    "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"description": string | null,"icon": string | null,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"name": string
+                    "archived_at"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"description"?: string | null,"icon"?: string | null,"id"?: string,"name": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string
+                    "archived_at"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"description"?: string | null,"icon"?: string | null,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     
@@ -1227,6 +1227,26 @@ isOneToOne: false
       referencedColumns: ["community_id","id"]
     }
                   ]
+                },"tribe_links": {
+                  Row: {
+                    "church_id": string,"community_id": string,"created_at": string,"id": string,"tribe_id": string,"updated_at": string,"whatsapp_url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"tribe_id": string,"updated_at"?: string,"whatsapp_url": string
+                  }
+                  Update: {
+                    "church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"tribe_id"?: string,"updated_at"?: string,"whatsapp_url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tribe_links_community_id_church_id_tribe_id_fkey"
+      columns: ["community_id","church_id","tribe_id"]
+isOneToOne: false
+      referencedRelation: "tribes"
+      referencedColumns: ["community_id","church_id","id"]
+    }
+                  ]
                 },"tribes": {
                   Row: {
                     "archived_at": string | null,"church_id": string,"community_id": string,"created_at": string,"description": string | null,"id": string,"name": string
@@ -2090,6 +2110,9 @@ isOneToOne: false
                            },
 "set_church_module":
 { Args: { "p_church": string,"p_enabled": boolean,"p_key": string }; Returns: undefined
+                           },
+"set_group_presentation":
+{ Args: { "p_group": string,"p_icon": string,"p_type": string,"p_whatsapp": string }; Returns: undefined
                            },
 "set_membership_requirements":
 { Args: { "p_church": string,"p_keys": (string)[] }; Returns: undefined

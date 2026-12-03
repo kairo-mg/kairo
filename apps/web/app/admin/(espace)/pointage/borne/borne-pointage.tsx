@@ -137,7 +137,7 @@ export function BornePointage({
         </p>
 
         {affichees.length === 0 ? (
-          <p className="rounded-card border border-border bg-card p-5 text-item text-muted-foreground">
+          <p className="rounded-card border border-card-line bg-card p-5 text-item text-muted-foreground">
             {t("aucun")}
           </p>
         ) : (

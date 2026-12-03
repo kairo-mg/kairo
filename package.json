@@ -25,6 +25,7 @@
     "controle:style": "node scripts/controle-style.mjs",
     "capture:planche": "node scripts/run-in-playwright.mjs none scripts/capture-planche.mjs",
     "capture:app": "node scripts/run-in-playwright.mjs host scripts/capture-app.mjs",
+    "compare:planche": "node scripts/run-in-playwright.mjs host scripts/compare-planche.mjs",
     "test:charge:presences": "node scripts/load-attendance.mjs"
   },
   "devDependencies": {

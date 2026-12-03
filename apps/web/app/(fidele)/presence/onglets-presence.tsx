@@ -192,7 +192,7 @@ function MaCarte() {
   return (
     <section
       aria-labelledby="ma-carte"
-      className="flex flex-col items-center gap-4 rounded-card border border-border bg-card p-6 text-center"
+      className="flex flex-col items-center gap-4 rounded-card border border-card-line bg-card p-6 text-center"
     >
       <h2 id="ma-carte" className="text-title font-bold text-foreground">
         {t("carteTitre")}

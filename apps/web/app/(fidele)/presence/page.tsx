@@ -54,7 +54,7 @@ export default async function PresencePage() {
           <h1 className="text-display font-extrabold text-foreground">{t("title")}</h1>
           {scan && children !== null ? (
             <section
-              className="flex flex-col gap-4 rounded-card border border-border bg-card p-5"
+              className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-5"
               aria-label={t("recognized")}
             >
               <p className="text-small font-semibold text-primary">{t("recognized")}</p>
@@ -105,7 +105,7 @@ export default async function PresencePage() {
           {semaines.length > 0 && (
             <section
               aria-labelledby="derniers-cultes"
-              className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+              className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
             >
               <div className="flex items-baseline justify-between gap-2">
                 <h2 id="derniers-cultes" className="text-item font-semibold text-foreground">

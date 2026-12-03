@@ -65,7 +65,7 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
           </Link>
           <span className="text-small text-muted-foreground">{t("titre")}</span>
         </header>
-        <article className="flex flex-col gap-3 rounded-card border border-border bg-card p-5">
+        <article className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5">
           <PucePublic type={m.target_type} nom={m.target_name} />
           <h1 className="text-display font-extrabold break-words text-foreground">{m.title}</h1>
           <p className="text-small text-muted-foreground">

@@ -69,7 +69,7 @@ export function LiveAttendance({
             className="grid grid-cols-2 gap-2 sm:grid-cols-4"
           >
             {(["total", "members", "visitors", "children"] as const).map((key) => (
-              <div key={key} className="rounded-card border border-border bg-card p-2">
+              <div key={key} className="rounded-card border border-card-line bg-card p-2">
                 <dt className="text-small text-muted-foreground">{t(key)}</dt>
                 <dd data-testid={`attendance-${key}`} className="text-title font-semibold">
                   {summary[key]}

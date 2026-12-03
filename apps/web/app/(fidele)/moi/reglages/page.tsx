@@ -124,7 +124,7 @@ export default async function ReglagesPage() {
           >
             {t("notifications")}
           </h2>
-          <div className="flex flex-col gap-2 rounded-card border border-border bg-card p-4">
+          <div className="flex flex-col gap-2 rounded-card border border-card-line bg-card p-4">
             <h3 className="text-item font-semibold text-foreground">{t("appareil.titre")}</h3>
             <ActiverNotifications clePublique={configurationPush()?.publique ?? null} />
           </div>
@@ -136,7 +136,7 @@ export default async function ReglagesPage() {
             messages={messages}
           >
             <input type="hidden" name="churchId" value={eglise} />
-            <fieldset className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+            <fieldset className="flex flex-col divide-y divide-border rounded-card border border-card-line bg-card">
               <legend className="sr-only">{t("preferences.types")}</legend>
               {CHOIX.map((c) => (
                 <label key={c.nom} className={ligne}>
@@ -159,7 +159,7 @@ export default async function ReglagesPage() {
               ))}
             </fieldset>
 
-            <fieldset className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+            <fieldset className="flex flex-col divide-y divide-border rounded-card border border-card-line bg-card">
               <legend className="sr-only">{t("calme.titre")}</legend>
               <label className={ligne}>
                 <span
@@ -223,11 +223,11 @@ export default async function ReglagesPage() {
           >
             {t("securite.titre")}
           </h2>
-          <div className="flex flex-col gap-2 rounded-card border border-border bg-card p-4">
+          <div className="flex flex-col gap-2 rounded-card border border-card-line bg-card p-4">
             <h3 className="text-item font-semibold text-foreground">{t("securite.motDePasse")}</h3>
             <MotDePasse />
           </div>
-          <div className="flex flex-col gap-2 rounded-card border border-border bg-card p-4">
+          <div className="flex flex-col gap-2 rounded-card border border-card-line bg-card p-4">
             <h3 className="text-item font-semibold text-foreground">{t("securite.appareils")}</h3>
             <p className="text-meta text-muted-foreground">{t("securite.appareilsAide")}</p>
             <ul className="flex flex-col divide-y divide-border">
@@ -292,7 +292,7 @@ export default async function ReglagesPage() {
             reinitialiser={false}
             messages={messagesAnniversaire}
           >
-            <label className="flex flex-col gap-1.5 rounded-card border border-border bg-card p-4 text-item font-semibold text-foreground">
+            <label className="flex flex-col gap-1.5 rounded-card border border-card-line bg-card p-4 text-item font-semibold text-foreground">
               {t("donnees.anniversaire.titre")}
               <select
                 name="visibility"
@@ -307,7 +307,7 @@ export default async function ReglagesPage() {
               </span>
             </label>
           </FormulaireAdmin>
-          <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+          <div className="flex flex-col divide-y divide-border rounded-card border border-card-line bg-card">
             <Link
               href="/moi/donnees"
               className="flex min-h-14 items-center gap-3 px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -345,7 +345,7 @@ export default async function ReglagesPage() {
           <h2 id="reglages-langue" className="text-meta font-bold text-muted-foreground uppercase">
             {t("langue.titre")}
           </h2>
-          <div className="flex min-h-14 items-center gap-3 rounded-card border border-border bg-card px-4 py-2.5">
+          <div className="flex min-h-14 items-center gap-3 rounded-card border border-card-line bg-card px-4 py-2.5">
             <span
               aria-hidden="true"
               className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
@@ -367,7 +367,7 @@ export default async function ReglagesPage() {
           </h2>
           <Link
             href="/installer"
-            className="flex min-h-14 items-center gap-3 rounded-card border border-border bg-card px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex min-h-14 items-center gap-3 rounded-card border border-card-line bg-card px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <span
               aria-hidden="true"
@@ -385,7 +385,7 @@ export default async function ReglagesPage() {
           <Link
             prefetch={false}
             href="/?visite=1"
-            className="flex min-h-14 items-center gap-3 rounded-card border border-border bg-card px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex min-h-14 items-center gap-3 rounded-card border border-card-line bg-card px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <span
               aria-hidden="true"
@@ -401,7 +401,7 @@ export default async function ReglagesPage() {
           </Link>
           <Link
             href="/moi/avis?depuis=/moi/reglages"
-            className="flex min-h-14 items-center gap-3 rounded-card border border-border bg-card px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex min-h-14 items-center gap-3 rounded-card border border-card-line bg-card px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <span
               aria-hidden="true"

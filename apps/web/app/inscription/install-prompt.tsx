@@ -46,7 +46,7 @@ export function InstallPrompt() {
   return (
     <section
       aria-label={t("title")}
-      className="flex flex-col gap-3 rounded-card border border-border bg-card p-4 print:hidden"
+      className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4 print:hidden"
     >
       <h2 className="text-title font-bold text-foreground">{t("title")}</h2>
       <p className="text-small text-muted-foreground">{t("intro")}</p>

@@ -241,7 +241,7 @@ export function OfflineCheckin({ scope, sessionId, serviceId }: Props) {
       ref={root}
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
-      className="rounded-card border border-border bg-card p-3"
+      className="rounded-card border border-card-line bg-card p-3"
     >
       <summary className="flex min-h-button cursor-pointer items-center text-item font-semibold">
         {t("title")}

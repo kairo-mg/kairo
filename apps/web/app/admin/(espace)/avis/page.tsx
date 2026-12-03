@@ -86,7 +86,7 @@ export default async function AvisAdminPage({ searchParams }: Props) {
       </div>
       <section
         aria-labelledby="avis-envoyer"
-        className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5"
+        className="flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5"
       >
         <h2 id="avis-envoyer" className="text-item font-semibold text-foreground">
           {t("envoyerTitre")}
@@ -125,7 +125,7 @@ export default async function AvisAdminPage({ searchParams }: Props) {
                 return (
                   <li
                     key={r.id}
-                    className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-4"
+                    className="flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-4"
                   >
                     <div className="flex flex-wrap items-center gap-2 text-small text-muted-foreground">
                       <span className="rounded-full bg-muted px-2.5 py-0.5 font-semibold text-foreground">

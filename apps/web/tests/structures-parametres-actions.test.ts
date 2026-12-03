@@ -12,6 +12,7 @@ vi.mock("../lib/auth", () => ({ getActiveChurch }));
 import { enregistrerReglages } from "../app/admin/(espace)/parametres/actions";
 import {
   archiverGroupe,
+  changerPresentation,
   creerGroupe,
   renommerGroupe,
 } from "../app/admin/(espace)/structures/actions";
@@ -118,6 +119,82 @@ describe("réglages", () => {
       await enregistrerReglages(
         PRET,
         formulaire({ absenceThreshold: "3", deptJoinPolicy: "members", notesRetentionYears: "8" }),
+      ),
+    ).toEqual({ etat: "erreur", erreur: "refus" });
+  });
+});
+
+// Socle de la planche · icône d'un département, lien WhatsApp d'une tribu
+describe("changerPresentation", () => {
+  it("l'icône d'un département, de la liste fermée", async () => {
+    expect(
+      await changerPresentation(
+        PRET,
+        formulaire({ type: "department", groupId: TRIBU, icon: "music" }),
+      ),
+    ).toEqual({ etat: "fait" });
+    expect(rpc).toHaveBeenCalledWith("set_group_presentation", {
+      p_type: "department",
+      p_group: TRIBU,
+      p_icon: "music",
+      p_whatsapp: null,
+    });
+  });
+
+  it("aucune icône : null", async () => {
+    await changerPresentation(PRET, formulaire({ type: "department", groupId: TRIBU, icon: "" }));
+    expect(rpc).toHaveBeenCalledWith("set_group_presentation", {
+      p_type: "department",
+      p_group: TRIBU,
+      p_icon: null,
+      p_whatsapp: null,
+    });
+  });
+
+  it("le lien WhatsApp d'une tribu, nettoyé ; vide pour le retirer", async () => {
+    await changerPresentation(
+      PRET,
+      formulaire({
+        type: "tribe",
+        groupId: TRIBU,
+        whatsapp: " https://chat.whatsapp.com/AbCdEfGhIj12345 ",
+      }),
+    );
+    expect(rpc).toHaveBeenLastCalledWith("set_group_presentation", {
+      p_type: "tribe",
+      p_group: TRIBU,
+      p_icon: null,
+      p_whatsapp: "https://chat.whatsapp.com/AbCdEfGhIj12345",
+    });
+    await changerPresentation(PRET, formulaire({ type: "tribe", groupId: TRIBU, whatsapp: "" }));
+    expect(rpc).toHaveBeenLastCalledWith("set_group_presentation", {
+      p_type: "tribe",
+      p_group: TRIBU,
+      p_icon: null,
+      p_whatsapp: null,
+    });
+  });
+
+  it("refuse une icône hors liste ou un autre lien, sans appeler la base", async () => {
+    for (const champs of <Record<string, string>[]>[
+      { type: "department", groupId: TRIBU, icon: "guitare" },
+      { type: "tribe", groupId: TRIBU, whatsapp: "https://exemple.test/groupe" },
+      { type: "tribe", groupId: "pas-un-uuid", whatsapp: "" },
+    ]) {
+      expect(await changerPresentation(PRET, formulaire(champs))).toEqual({
+        etat: "erreur",
+        erreur: "formulaire",
+      });
+    }
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("un refus de la base est rendu tel quel", async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: "42501", message: "refus" } });
+    expect(
+      await changerPresentation(
+        PRET,
+        formulaire({ type: "department", groupId: TRIBU, icon: "door" }),
       ),
     ).toEqual({ etat: "erreur", erreur: "refus" });
   });

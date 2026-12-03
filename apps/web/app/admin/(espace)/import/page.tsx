@@ -74,7 +74,7 @@ export default async function ImportPage() {
         <p className="text-small text-muted-foreground">{t("intro")}</p>
         <p className="text-small text-muted-foreground">{t("colonnes")}</p>
       </div>
-      <section className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5">
+      <section className="flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5">
         <FormulaireImport textes={textes} />
       </section>
     </div>

@@ -154,7 +154,7 @@ export async function ContenuMoi({
         <Link
           prefetch={false}
           href="/absences"
-          className="flex min-h-button items-center rounded-card border border-border bg-card p-4 font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex min-h-button items-center rounded-card border border-card-line bg-card p-4 font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("absences")}
         </Link>
@@ -162,7 +162,7 @@ export async function ContenuMoi({
       {preferences.length > 0 && (
         <section
           aria-labelledby="moi-courriels"
-          className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+          className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
         >
           <h2 id="moi-courriels" className="text-title font-bold text-foreground">
             {tc("titre")}

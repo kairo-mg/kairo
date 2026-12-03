@@ -28,7 +28,7 @@ export async function ContenuMessages({ lecture }: { lecture: ReturnType<typeof 
       {messages.length === 0 ? (
         <p className="text-item text-muted-foreground">{t("vide")}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+        <ul className="flex flex-col divide-y divide-border rounded-card border border-card-line bg-card">
           {messages.map((m) => (
             <li key={m.id}>
               <Link

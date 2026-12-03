@@ -77,7 +77,7 @@ export function CardScanner({ serviceId }: { serviceId: string }) {
 
   return (
     <details
-      className="rounded-card border border-border bg-card p-4"
+      className="rounded-card border border-card-line bg-card p-4"
       onToggle={(event) => {
         if (!event.currentTarget.open) {
           generation.current++;

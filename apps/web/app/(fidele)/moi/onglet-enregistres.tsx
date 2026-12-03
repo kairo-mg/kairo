@@ -38,7 +38,7 @@ export async function OngletEnregistres({ eglise, fuseau }: { eglise: string; fu
         return (
           <article
             key={e.id}
-            className="flex items-start gap-3 rounded-card border border-border bg-card p-4"
+            className="flex items-start gap-3 rounded-card border border-card-line bg-card p-4"
           >
             <span
               aria-hidden="true"

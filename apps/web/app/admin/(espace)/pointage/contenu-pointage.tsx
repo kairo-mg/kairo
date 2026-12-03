@@ -151,7 +151,7 @@ export async function ContenuPointage({
                   prefetch={false}
                   key={person.membership_id}
                   href={`/admin/pointage?culte=${service.id}&q=${encodeURIComponent(query)}&fiche=${person.membership_id}`}
-                  className="flex min-h-button items-center rounded-card border border-border bg-card p-4 text-item font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-h-button items-center rounded-card border border-card-line bg-card p-4 text-item font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="min-w-0 break-words">
                     {person.first_name} {person.last_name}

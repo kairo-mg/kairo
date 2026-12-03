@@ -8,7 +8,7 @@ import { enregistrerDonNominatif, enregistrerQuetes } from "./actions";
 // V07-04 · La saisie, pour le trésorier : les quêtes d'un culte (un montant par catégorie, un mode) et un don nominatif
 // (le donateur trouvé par son nom : donor_directory, noms seulement). Montants saisis « 1 234,56 », convertis en
 // cents par le serveur (Zod) ; la base revérifie tout et décide (trésorier seul).
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 const CHAMP = "flex min-w-0 flex-1 flex-col gap-1 text-small font-semibold text-foreground";
 const SELECT =
   "h-button rounded-lg border border-input bg-card px-3 text-copy font-normal text-foreground";

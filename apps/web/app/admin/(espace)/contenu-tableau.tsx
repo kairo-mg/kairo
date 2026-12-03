@@ -45,7 +45,7 @@ function Barre({ part, total }: { part: number; total: number }) {
     </span>
   );
 }
-const CARTE = "flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5";
 
 export async function ContenuTableau({
   eglise,

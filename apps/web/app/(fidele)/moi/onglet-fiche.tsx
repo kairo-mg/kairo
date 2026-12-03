@@ -39,7 +39,7 @@ export async function OngletFiche({ eglise, fuseau }: { eglise: string; fuseau: 
     <>
       <section
         aria-labelledby="fiche-infos"
-        className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+        className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
       >
         <h2 id="fiche-infos" className="text-title font-bold text-foreground">
           {t("titre")}
@@ -65,7 +65,7 @@ export async function OngletFiche({ eglise, fuseau }: { eglise: string; fuseau: 
         reinitialiser={false}
         messages={messages}
       >
-        <fieldset className="flex flex-col gap-3 rounded-card border border-border bg-card p-4">
+        <fieldset className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4">
           <legend className="sr-only">{t("modifier")}</legend>
           <h2 className="text-title font-bold text-foreground">{t("modifier")}</h2>
           <label className={libelle}>
@@ -121,7 +121,7 @@ export async function OngletFiche({ eglise, fuseau }: { eglise: string; fuseau: 
 
       <section
         aria-labelledby="fiche-eglises"
-        className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+        className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
       >
         <h2 id="fiche-eglises" className="text-title font-bold text-foreground">
           {t("eglises")}
@@ -146,7 +146,7 @@ export async function OngletFiche({ eglise, fuseau }: { eglise: string; fuseau: 
       <Link
         prefetch={false}
         href="/moi/reglages"
-        className="flex min-h-button items-center rounded-card border border-border bg-card p-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="flex min-h-button items-center rounded-card border border-card-line bg-card p-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {t("versReglages")}
       </Link>

@@ -47,7 +47,7 @@ export default async function InstallerPage() {
   const guide = (id: string, titre: string, etapes: Etape[]) => (
     <section
       aria-labelledby={id}
-      className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+      className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
     >
       <h2 id={id} className="text-title font-bold text-foreground">
         {titre}

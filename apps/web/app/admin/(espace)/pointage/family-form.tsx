@@ -30,7 +30,7 @@ export function FamilyForm({
       <form
         ref={form}
         action={submit}
-        className="flex flex-col gap-3 rounded-card border border-border bg-card p-5"
+        className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5"
       >
         <h3 className="text-item font-semibold">{t("household")}</h3>
         <input type="hidden" name="serviceId" value={serviceId} />

@@ -16,14 +16,17 @@ insert into kairo.communities (id, slug, name, status, logo_path, primary_color,
   -- attendant le vrai : un fichier dans le compartiment « branding » (supabase/storage/branding).
   ('0a000000-0000-4000-8000-000000000001', 'vdh', 'Vases d''honneur', 'active',
    'communities/0a000000-0000-4000-8000-000000000001/logo.png', '#006C69', 'fr',
-   -- Le thème de la charte (V01-20), valeurs web : docs/design/CHARTE-VASES-D-HONNEUR.md. brand-primary reste dans
-   -- primary_color (une seule source). Les six accents de la charte, dans son ordre : rouge pourpre, rose fuchsia, bleu,
-   -- bleu turquoise, orange, vert anis. « success » est le vert VH, pas le vert #32C832 (adaptation 3 de la charte).
+   -- Le thème (V01-20). Depuis le 3 décembre 2026 (décision 31, Melki) : les couleurs de la PLANCHE v1.6, telles que
+   -- ses références les montrent (docs/design/reference : vert et doré de la charte, le reste de la planche). La charte
+   -- (docs/design/CHARTE-VASES-D-HONNEUR.md) attend : fond gris clair « surface-page », lignes « line », cartes sans
+   -- bordure (« card-line » = blanc), texte #14201F et #566462, gris des onglets #E7EDEB, rouge #B3202C, vert foncé
+   -- #0B4F4A. brand-primary reste dans primary_color (une seule source). Les six accents de la charte, dans son ordre.
    -- Les contrastes sont vérifiés par community.integration.test.ts.
    '{
-     "brand-primary-light": "#128C7E", "brand-primary-dark": "#075E54", "brand-secondary": "#CEAD1E",
-     "surface": "#FFFFFF", "surface-muted": "#D6D1CE", "text-body": "#6D6E71", "text-strong": "#1D1D1F",
-     "success": "#006C69", "danger": "#CD3C14", "info": "#527EDB", "warning": "#FFCC00",
+     "brand-primary-light": "#128C7E", "brand-primary-dark": "#0B4F4A", "brand-secondary": "#CEAD1E",
+     "surface": "#FFFFFF", "surface-muted": "#E7EDEB", "text-body": "#566462", "text-strong": "#14201F",
+     "surface-page": "#F3F6F5", "line": "#DDE5E3", "card-line": "#FFFFFF",
+     "success": "#006C69", "danger": "#B3202C", "info": "#527EDB", "warning": "#FFCC00",
      "accent-1": "#B01E29", "accent-2": "#E60065", "accent-3": "#009ADE",
      "accent-4": "#06A7B5", "accent-5": "#EC8001", "accent-6": "#B1C431",
      "font-heading": "montserrat", "font-body": "montserrat"

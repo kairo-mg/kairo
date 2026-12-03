@@ -124,7 +124,7 @@ export default async function DirectPage() {
             )}
           </section>
         ) : (
-          <section className="flex flex-col gap-2.5 rounded-card border border-border bg-card p-5.5">
+          <section className="flex flex-col gap-2.5 rounded-card border border-card-line bg-card p-5.5">
             <h2 className="text-item font-bold text-foreground">{t("aucun")}</h2>
             <p className="text-small text-muted-foreground">
               {prochain !== null &&
@@ -150,7 +150,7 @@ export default async function DirectPage() {
           {(plateformes ?? []).length === 0 ? (
             <p className="text-small text-muted-foreground">{t("aucunePlateforme")}</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+            <ul className="flex flex-col divide-y divide-border rounded-card border border-card-line bg-card">
               {(plateformes ?? []).map((p) => {
                 const allume = seance?.platform_ids.includes(p.id) ?? false;
                 return (

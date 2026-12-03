@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEPARTMENT_ICONS, WHATSAPP_GROUP_LINK } from "./groups";
 import { membershipStatusSchema } from "./schemas/roles";
 
 // Lot P2 (suite) · Ce que rendent fidele_agenda (P2-05), fidele_moi (P2-06) et fidele_eglise : chaque écran de l'espace
@@ -69,13 +70,22 @@ const nombreSchema = z.number().int().nonnegative().nullish();
 export const egliseFideleSchema = z.object({
   church_id: z.uuid().nullable(),
   tribe: z
-    .object({ id: z.uuid(), name: z.string(), leader: responsableSchema, members: nombreSchema })
+    .object({
+      id: z.uuid(),
+      name: z.string(),
+      leader: responsableSchema,
+      members: nombreSchema,
+      // Socle de la planche : le lien du groupe WhatsApp de SA tribu (absent ou null : pas de bouton)
+      whatsapp: z.string().regex(WHATSAPP_GROUP_LINK).nullish(),
+    })
     .nullish(),
   departments: z.array(
     z.object({
       id: z.uuid(),
       name: z.string(),
       status: z.enum(["pending", "active"]).nullable(),
+      // Socle de la planche : l'icône du département (liste fermée ; absente ou null : l'icône par défaut)
+      icon: z.enum(DEPARTMENT_ICONS).nullish(),
       leader: responsableSchema,
       members: nombreSchema,
     }),

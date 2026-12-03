@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const CHAMP = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
 const LISTE =
   "h-button rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const CARTE = "flex flex-col gap-4 rounded-card border border-border bg-card p-6";
+const CARTE = "flex flex-col gap-4 rounded-card border border-card-line bg-card p-6";
 const TITRE = "text-title font-bold text-foreground";
 
 type Membre = {

@@ -135,6 +135,36 @@ describe("egliseFideleSchema", () => {
     expect(egliseFideleSchema.safeParse({ ...ecran, tribe: null }).success).toBe(true);
   });
 
+  // Socle de la planche
+  it("accepte l'icône d'un département et le lien WhatsApp de la tribu, et refuse les autres valeurs", () => {
+    const ecran = {
+      church_id: EGLISE,
+      tribe: {
+        id: GROUPE,
+        name: "Tribu Est",
+        leader: "Paul K.",
+        members: 28,
+        whatsapp: "https://chat.whatsapp.com/AbCdEfGhIj12345",
+      },
+      departments: [
+        { id: ID, name: "Louange", status: "active", icon: "music", leader: null, members: 18 },
+      ],
+    };
+    expect(egliseFideleSchema.parse(ecran)).toEqual(ecran);
+    expect(
+      egliseFideleSchema.safeParse({
+        ...ecran,
+        tribe: { ...ecran.tribe, whatsapp: "https://exemple.test/x" },
+      }).success,
+    ).toBe(false);
+    expect(
+      egliseFideleSchema.safeParse({
+        ...ecran,
+        departments: [{ ...ecran.departments[0], icon: "guitare" }],
+      }).success,
+    ).toBe(false);
+  });
+
   it("refuse un nombre de membres négatif ou non entier", () => {
     for (const members of [-1, 2.5]) {
       expect(

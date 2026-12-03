@@ -54,10 +54,11 @@ describe("THEME_ROLES", () => {
   });
 
   // La même liste est dans la base (kairo.is_valid_theme) : le test pgTAP community_theme.test.sql insère un thème
-  // avec dix-huit rôles. Si vous ajoutez ou retirez un rôle ici, changez AUSSI la fonction SQL (nouvelle migration)
+  // avec tous les rôles. Si vous ajoutez ou retirez un rôle ici, changez AUSSI la fonction SQL (nouvelle migration)
   // et ce nombre : sinon le code accepterait un rôle que la base refuse, ou l'inverse.
-  it("compte dix-huit rôles, comme la base", () => {
-    expect(THEME_ROLES).toHaveLength(18);
+  // 21 depuis le socle de la planche (surface-page, line, card-line ; migration planche_socle).
+  it("compte vingt et un rôles, comme la base", () => {
+    expect(THEME_ROLES).toHaveLength(21);
   });
 
   it("n'a aucun doublon", () => {

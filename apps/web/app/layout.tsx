@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { hexColorSchema } from "@kairo/core";
 import { getCurrentCommunity } from "../lib/community";
-import { montserrat } from "./fonts";
+import { montserrat, sourceSerif } from "./fonts";
 import { ServiceWorker } from "./service-worker";
 import "./globals.css";
 
@@ -50,7 +50,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const theme = themeVariables(community) as CSSProperties;
 
   return (
-    <html lang={locale} className={montserrat.variable} style={theme}>
+    <html lang={locale} className={`${montserrat.variable} ${sourceSerif.variable}`} style={theme}>
       <body>
         {/* Les composants client reçoivent ainsi la langue et les textes (next-intl) */}
         <NextIntlClientProvider>{children}</NextIntlClientProvider>

@@ -52,7 +52,7 @@ export default async function ConfidentialNotesPage({
       <div className="grid min-w-0 gap-5 lg:grid-cols-2">
         <section
           aria-label={t("directory")}
-          className="rounded-card border border-border bg-card p-5"
+          className="rounded-card border border-card-line bg-card p-5"
         >
           <p className="text-small text-muted-foreground">{t("limit")}</p>
           <ul className="flex flex-col">

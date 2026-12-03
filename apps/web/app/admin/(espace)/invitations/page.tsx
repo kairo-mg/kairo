@@ -46,18 +46,18 @@ export default async function InvitationsPage() {
     <>
       <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
       {eglise === undefined ? (
-        <section className="rounded-card border border-border bg-card p-6">
+        <section className="rounded-card border border-card-line bg-card p-6">
           <p className="text-item text-muted-foreground">{t("reserve")}</p>
         </section>
       ) : (
         <>
-          <section className="flex flex-col gap-4 rounded-card border border-border bg-card p-6">
+          <section className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-6">
             <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
             <FormulaireInvitation />
           </section>
           <section
             aria-labelledby="invitations-en-attente"
-            className="flex flex-col gap-3 rounded-card border border-border bg-card p-6"
+            className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-6"
           >
             <h2 id="invitations-en-attente" className="text-title font-bold text-foreground">
               {t("enAttente")}

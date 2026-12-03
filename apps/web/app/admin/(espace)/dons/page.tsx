@@ -23,7 +23,7 @@ import { SaisieDons } from "./saisie";
 // Lot P6 · P6-05 · Les vérifications d'abord (accès, rôle, module Dons lu dans le contexte déjà chargé par le gabarit :
 // un aller-retour de moins), le 404 reste vrai ; puis la page, où la saisie et le registre, qui lisent la base,
 // arrivent chacun sous <Suspense> avec leur squelette.
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 const CHAMP = "flex min-w-0 flex-1 flex-col gap-1 text-small font-semibold text-foreground";
 const TYPES = [
   { kind: "category", table: "donation_categories" },

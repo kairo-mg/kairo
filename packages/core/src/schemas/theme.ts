@@ -25,6 +25,11 @@ export const THEME_ROLES = [
   "accent-4",
   "accent-5",
   "accent-6",
+  // Socle de la fidélité à la planche (3 décembre 2026) : le fond de la page, les lignes, le contour des cartes.
+  // Par défaut (globals.css) : surface, surface-muted et la couleur des lignes, comme avant.
+  "surface-page",
+  "line",
+  "card-line",
 ] as const;
 
 export type ThemeRole = (typeof THEME_ROLES)[number];

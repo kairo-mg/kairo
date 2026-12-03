@@ -10,3 +10,12 @@ export const montserrat = localFont({
   variable: "--font-montserrat",
   display: "swap",
 });
+
+// Socle de la planche (décision 31) : Source Serif 4, la police des citations bibliques de la planche (verset du jour).
+// Même principe que Montserrat : le fichier est dans le dépôt (licence OFL), aucun appel à Google Fonts.
+export const sourceSerif = localFont({
+  src: "./fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2",
+  weight: "200 900",
+  variable: "--font-source-serif",
+  display: "swap",
+});

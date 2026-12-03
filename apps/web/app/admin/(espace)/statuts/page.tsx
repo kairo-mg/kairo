@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const STATUTS = ["visitor", "newcomer", "assembly", "member", "child"] as const;
-const CARTE = "flex flex-col gap-3 rounded-card border border-border bg-card p-6";
+const CARTE = "flex flex-col gap-3 rounded-card border border-card-line bg-card p-6";
 
 export default async function StatutsPage() {
   const [autorite, supabase] = await Promise.all([getActiveChurchAuthority(), getServerSupabase()]);
@@ -83,7 +83,7 @@ export default async function StatutsPage() {
 
       <section
         aria-labelledby="statuts-liste"
-        className="rounded-card border border-border bg-card p-4"
+        className="rounded-card border border-card-line bg-card p-4"
       >
         <h2 id="statuts-liste" className="sr-only">
           {t("titre")}

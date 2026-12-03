@@ -7,7 +7,7 @@ import { corrigerDon, retirerDon } from "./actions";
 // V07-03, V07-04 · Les totaux par catégorie (sans aucun nom) et le registre d'une période : chacun voit ce que la base
 // lui permet (donation_register : le nom du donateur seulement à qui lit les dons nominatifs). Le trésorier retire un
 // don saisi par erreur (archivé, jamais effacé).
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 const ETIQUETTE = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
 const CHAMP =
   "h-button w-full min-w-0 rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";

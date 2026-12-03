@@ -1,0 +1,12 @@
+{
+  "_lisez-moi": "Écrans comparés par pnpm compare:planche (scripts/compare-planche.mjs). route : l'adresse dans l'application (communauté de démonstration planche.localhost) ; connexion : « fidele » (grace-planche@test.local, par code), « admin » (compte d'administration de démonstration, mot de passe et code TOTP de test), ou « aucune » ; masques : rectangles [x, y, largeur, hauteur] à ignorer EN PLUS du matériel simulé (dans le repère de la référence). Lot V1b (fidèle et accès) : ces entrées. Lot V2 (administration et équipes) : ajoute les siennes.",
+  "accueil": { "route": "/", "connexion": "fidele" },
+  "presence": { "route": "/presence", "connexion": "fidele" },
+  "eglise": { "route": "/eglise", "connexion": "fidele" },
+  "agenda": { "route": "/agenda", "connexion": "fidele" },
+  "fiche": { "route": "/moi", "connexion": "fidele" },
+  "reglages": { "route": "/moi/reglages", "connexion": "fidele" },
+  "serie": { "route": "/serie", "connexion": "fidele" },
+  "direct": { "route": "/direct", "connexion": "fidele" },
+  "login-admin": { "route": "/admin/connexion", "connexion": "aucune" }
+}

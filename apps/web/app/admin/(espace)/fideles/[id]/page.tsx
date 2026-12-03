@@ -81,7 +81,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const CARTE = "flex flex-col gap-3 rounded-card border border-border bg-card p-6";
+const CARTE = "flex flex-col gap-3 rounded-card border border-card-line bg-card p-6";
 const LIGNE =
   "flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-2.5 last:border-b-0";
 
@@ -233,7 +233,7 @@ export default async function FichePage({ params }: Props) {
         </section>
       ) : (
         peutArchiver && (
-          <details className="group rounded-card border border-border bg-card">
+          <details className="group rounded-card border border-card-line bg-card">
             <summary className="flex min-h-button cursor-pointer items-center gap-2 px-5 py-3 text-small font-semibold text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
               <Icon name="archive" className="size-4" />
               {ta("ouvrir")}

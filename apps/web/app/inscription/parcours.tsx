@@ -418,7 +418,7 @@ export function Parcours({
     <>
       {enTete}
       {titreEtape(t("donnees.titre"))}
-      <section className="flex flex-col gap-2.5 rounded-card border border-border bg-card p-4">
+      <section className="flex flex-col gap-2.5 rounded-card border border-card-line bg-card p-4">
         <h2 className="text-item font-semibold text-foreground">{t("donnees.carteTitre")}</h2>
         <p className="text-small leading-normal text-muted-foreground">
           {t(`consentement.${CONSENT_VERSION}`)}
