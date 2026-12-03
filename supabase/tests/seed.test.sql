@@ -29,7 +29,9 @@ select is(
   'America/Toronto CAD', 'Saint-Hyacinthe a son fuseau et sa devise (aucune valeur par défaut en base)'
 );
 select is(
-  (select count(*)::int from public.church_settings where notes_retention_years = 5),
+  -- Les communautés de seed.sql seulement (supabase/seeds/ ajoute la communauté de démonstration de la planche)
+  (select count(*)::int from public.church_settings where notes_retention_years = 5
+     and community_id in ('0a000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000002')),
   3, 'les trois églises (dont Montréal, V02-13) ont leurs réglages, avec 5 ans de conservation des notes'
 );
 select is(
