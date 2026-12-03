@@ -25,10 +25,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const CARTE = "flex flex-col gap-4 rounded-card border border-card-line bg-card p-6";
-const CHAMP = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
+const CARTE = "flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5";
+// La planche (.kx .field) : libellé de 12 px, graisse 500, au-dessus du champ
+const CHAMP = "flex flex-col gap-1.5 text-meta font-medium text-foreground";
 const LISTE =
-  "h-button rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+  "h-button w-full rounded-field border border-input bg-card px-2.5 text-small font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
 const CLE_POLITIQUE = {
   all: "all",
   assembly_and_members: "assemblyAndMembers",
@@ -90,24 +91,10 @@ export default async function ParametresPage({
 
   return (
     <>
-      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
-      <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
-
-      <section aria-labelledby="parametres-eglise" className={CARTE}>
-        <h2 id="parametres-eglise" className="text-title font-semibold text-foreground">
-          {t("eglise")}
-        </h2>
-        <dl className="grid grid-cols-1 gap-3 text-item sm:grid-cols-2">
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-small text-muted-foreground">{t("nom")}</dt>
-            <dd className="font-semibold text-foreground">{eglise.name}</dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-small text-muted-foreground">{t("fuseau")}</dt>
-            <dd className="font-semibold text-foreground">{eglise.timezone}</dd>
-          </div>
-        </dl>
-      </section>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
+        <p className="text-copy text-muted-foreground">{t("texte")}</p>
+      </div>
 
       <FormulaireAdmin
         action={enregistrerReglages}
@@ -123,82 +110,105 @@ export default async function ParametresPage({
           enCours: tf("enCours"),
         }}
       >
-        <section aria-labelledby="parametres-suivi" className={CARTE}>
-          <h2 id="parametres-suivi" className="text-title font-semibold text-foreground">
-            {t("suivi")}
-          </h2>
-          <label htmlFor="parametres-seuil" className={CHAMP}>
-            {t("seuil")}
-            <select
-              id="parametres-seuil"
-              name="absenceThreshold"
-              defaultValue={reglages.absence_threshold}
-              className={LISTE}
-            >
-              {seuils.map((n) => (
-                <option key={n} value={n}>
-                  {t("seuilOption", { n })}
-                </option>
+        <div className="grid items-start gap-4 lg:grid-cols-3">
+          <section aria-labelledby="parametres-eglise" className={CARTE}>
+            <h2 id="parametres-eglise" className="text-title font-semibold text-foreground">
+              {t("eglise")}
+            </h2>
+            <dl className="flex flex-col text-copy">
+              {(
+                [
+                  ["nom", eglise.name],
+                  ["fuseau", eglise.timezone],
+                ] as const
+              ).map(([cle, valeur]) => (
+                <div
+                  key={cle}
+                  className="flex items-baseline justify-between gap-3 border-b border-border/60 py-1.5"
+                >
+                  <dt className="text-muted-foreground">{t(cle)}</dt>
+                  <dd className="text-right font-semibold text-foreground">{valeur}</dd>
+                </div>
               ))}
-            </select>
-          </label>
-          <p className="text-small text-muted-foreground">{t("seuilAide")}</p>
-        </section>
+            </dl>
+          </section>
+          <section aria-labelledby="parametres-suivi" className={CARTE}>
+            <h2 id="parametres-suivi" className="text-title font-semibold text-foreground">
+              {t("suivi")}
+            </h2>
+            <label htmlFor="parametres-seuil" className={CHAMP}>
+              {t("seuil")}
+              <select
+                id="parametres-seuil"
+                name="absenceThreshold"
+                defaultValue={reglages.absence_threshold}
+                className={LISTE}
+              >
+                {seuils.map((n) => (
+                  <option key={n} value={n}>
+                    {t("seuilOption", { n })}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="text-meta text-muted-foreground">{t("seuilAide")}</p>
+          </section>
 
-        <section aria-labelledby="parametres-adhesion" className={CARTE}>
-          <h2 id="parametres-adhesion" className="text-title font-semibold text-foreground">
-            {t("adhesion")}
-          </h2>
-          <label htmlFor="parametres-politique" className={CHAMP}>
-            {t("politique")}
-            <select
-              id="parametres-politique"
-              name="deptJoinPolicy"
-              defaultValue={politique}
-              className={LISTE}
-            >
-              {(Object.keys(CLE_POLITIQUE) as (keyof typeof CLE_POLITIQUE)[]).map((cle) => (
-                <option key={cle} value={cle}>
-                  {t(`politiques.${CLE_POLITIQUE[cle]}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </section>
+          <section aria-labelledby="parametres-adhesion" className={CARTE}>
+            <h2 id="parametres-adhesion" className="text-title font-semibold text-foreground">
+              {t("adhesion")}
+            </h2>
+            <label htmlFor="parametres-politique" className={CHAMP}>
+              {t("politique")}
+              <select
+                id="parametres-politique"
+                name="deptJoinPolicy"
+                defaultValue={politique}
+                className={LISTE}
+              >
+                {(Object.keys(CLE_POLITIQUE) as (keyof typeof CLE_POLITIQUE)[]).map((cle) => (
+                  <option key={cle} value={cle}>
+                    {t(`politiques.${CLE_POLITIQUE[cle]}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </section>
 
-        <section aria-labelledby="parametres-conservation" className={CARTE}>
-          <h2 id="parametres-conservation" className="text-title font-semibold text-foreground">
-            {t("conservation")}
-          </h2>
-          <label htmlFor="parametres-duree" className={CHAMP}>
-            {t("conservationChamp")}
-            <select
-              id="parametres-duree"
-              // Désactivée pour les autres : un champ désactivé n'est pas envoyé ; la valeur actuelle l'est (ci-dessous)
-              name={autorite.isPrincipalPastor ? "notesRetentionYears" : undefined}
-              defaultValue={reglages.notes_retention_years}
-              disabled={!autorite.isPrincipalPastor}
-              aria-describedby="parametres-duree-aide"
-              className={LISTE}
-            >
-              {durees.map((n) => (
-                <option key={n} value={n}>
-                  {t("conservationOption", { n })}
-                </option>
-              ))}
-            </select>
-          </label>
-          {!autorite.isPrincipalPastor && (
-            <input
-              type="hidden"
-              name="notesRetentionYears"
-              value={reglages.notes_retention_years}
-            />
-          )}
-          <p id="parametres-duree-aide" className="text-small text-muted-foreground">
-            {t("conservationAide")}
-          </p>
-        </section>
+          <section aria-labelledby="parametres-conservation" className={CARTE}>
+            <h2 id="parametres-conservation" className="text-title font-semibold text-foreground">
+              {t("conservation")}
+            </h2>
+            <label htmlFor="parametres-duree" className={CHAMP}>
+              {t("conservationChamp")}
+              <select
+                id="parametres-duree"
+                // Désactivée pour les autres : un champ désactivé n'est pas envoyé ; la valeur actuelle l'est (ci-dessous)
+                name={autorite.isPrincipalPastor ? "notesRetentionYears" : undefined}
+                defaultValue={reglages.notes_retention_years}
+                disabled={!autorite.isPrincipalPastor}
+                aria-describedby="parametres-duree-aide"
+                className={LISTE}
+              >
+                {durees.map((n) => (
+                  <option key={n} value={n}>
+                    {t("conservationOption", { n })}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {!autorite.isPrincipalPastor && (
+              <input
+                type="hidden"
+                name="notesRetentionYears"
+                value={reglages.notes_retention_years}
+              />
+            )}
+            <p id="parametres-duree-aide" className="text-meta text-muted-foreground">
+              {t("conservationAide")}
+            </p>
+          </section>
+        </div>
       </FormulaireAdmin>
 
       {/* V07-12 · Le mode formation : l'ouvrir (église réelle) ou y ajouter son équipe (église de formation) */}
@@ -207,7 +217,7 @@ export default async function ParametresPage({
           <h2 id="parametres-formation" className="text-title font-semibold text-foreground">
             {tm("carteTitre")}
           </h2>
-          <p className="text-item leading-normal text-muted-foreground">{tm("carteTexte")}</p>
+          <p className="text-copy text-muted-foreground">{tm("carteTexte")}</p>
           {parametres.formation === "refus" && (
             <p role="alert" className="text-small text-destructive">
               {tm("refus")}
@@ -225,7 +235,7 @@ export default async function ParametresPage({
           <h2 id="parametres-equipe-formation" className="text-title font-semibold text-foreground">
             {tm("equipeTitre")}
           </h2>
-          <p className="text-item leading-normal text-muted-foreground">{tm("equipeTexte")}</p>
+          <p className="text-copy text-muted-foreground">{tm("equipeTexte")}</p>
           {!candidats.success || candidats.data.length === 0 ? (
             <p className="text-small text-muted-foreground">{tm("aucun")}</p>
           ) : (

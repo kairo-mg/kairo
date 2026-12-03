@@ -1669,23 +1669,20 @@ function scrRapports() {
     <div class="list">${S.exports.map(e => `<div class="li row" style="padding:10px 0">${ic('file', 18)}<span class="col f1"><span style="font-weight:600">${esc(e.name)}</span><span class="t13m">${esc(e.t)} · ${esc(e.who)}</span></span><span class="t12m">${e.size}</span></div>`).join('') || '<span class="t13m">Aucun export pour l\'instant.</span>'}</div></section>`, WHO);
 }
 function scrParametres() {
-  const cats = S.donCats;
+  // Lot V2 : les réglages de l'application sur cet écran (seuil d'absence, adhésion aux départements, conservation des
+  // notes), en grille, enregistrés ensemble. Les catégories de dons, les plateformes du direct et les cultes réguliers
+  // se règlent sur leur propre écran (Dons, Lancer le direct, Cultes) ; le nom et la ville de l'église sont posés par Kaïro.
+  const carte = (titre, corps) => `<section class="card col" style="padding:20px;gap:12px"><h2 class="h2">${titre}</h2>${corps}</section>`;
+  const choix = (id, label, opts, val) => `<label class="field" for="${id}">${label}<select id="${id}">${opts.map(([v, l]) => `<option value="${v}" ${v === val ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
   return desktop('parametres', `${pageHead("Paramètres de l'église", 'Tout se règle ici, sans toucher au code. Chaque modification est journalisée.')}
-  <div class="flexw">
-    <section class="card fb col" style="padding:20px;gap:12px"><h2 class="h2" style="font-size:17px">Église</h2>
-      ${[['Nom', "Vases d'honneur Saint-Hyacinthe"], ['Ville', 'Saint-Hyacinthe (Québec)'], ['Fuseau horaire', 'Heure de l\'Est (Toronto)'], ['Langue par défaut', 'Français'], ['Monnaie', 'Dollar canadien (CAD)']].map(([k, v]) => `<div class="row between" style="font-size:14px;padding:6px 0;border-bottom:1px solid var(--a-line2)"><span class="muted">${k}</span><span style="font-weight:600;text-align:right">${esc(v)}</span></div>`).join('')}
-      <button type="button" class="btn btn-g" data-act="toast" data-msg="Modification des informations de l'église (formulaire du pilote).">${ic('edit', 18)}Modifier</button></section>
-    <section class="card fb col" style="padding:20px;gap:12px"><h2 class="h2" style="font-size:17px">Catégories de dons</h2>
-      <div class="list">${cats.map((c, i) => `<div class="li row" style="padding:8px 0"><span class="f1 ${c.archived ? 'muted' : ''}" style="font-weight:600">${esc(c.name)}${c.archived ? ' · archivée' : ''}</span>${c.archived ? `<button type="button" class="btn btn-g btn-sm" data-act="cat-toggle" data-v="${i}">Restaurer</button>` : `<button type="button" class="btn btn-d btn-sm" data-act="cat-toggle" data-v="${i}">Archiver</button>`}</div>`).join('')}</div>
-      <form class="row g8" data-form="cat-add"><label class="f1" for="cat-name"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nouvelle catégorie</span><input id="cat-name" class="inp" placeholder="Nouvelle catégorie" value="Jeunesse" required></label><button type="submit" class="btn btn-p">${ic('plus', 18)}Ajouter</button></form></section>
-    <section class="card fb col" style="padding:20px;gap:12px"><h2 class="h2" style="font-size:17px">Suivi pastoral</h2>
-      <label class="field" for="seuil">Alerter le responsable de tribu après<select id="seuil" data-act="seuil">${[2, 3, 4].map(n => `<option value="${n}" ${S.seuil === n ? 'selected' : ''}>${n} dimanches d'absence de suite</option>`).join('')}</select></label>
-      <span class="t12m">Une présence dans une autre église Vases d'honneur ne compte jamais comme une absence.</span></section>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start">
+    ${carte('Église', [['Nom', "Vases d'honneur Saint-Hyacinthe"], ['Fuseau horaire', 'America/Toronto']].map(([k, v]) => `<div class="row between" style="font-size:14px;padding:6px 0;border-bottom:1px solid var(--k-line2)"><span class="muted">${k}</span><span style="font-weight:600;text-align:right">${esc(v)}</span></div>`).join(''))}
+    ${carte('Suivi pastoral', choix('seuil', 'Alerter le responsable de tribu après', [1, 2, 3, 4].map(n => [n, n === 1 ? '1 dimanche d\'absence' : `${n} dimanches d'absence de suite`]), S.seuil) + '<span class="t12m">Une présence dans une autre église de la communauté ne compte jamais comme une absence.</span>')}
+    ${carte('Adhésion aux départements', choix('adhesion', 'Qui peut demander à entrer dans un département', [['tous', 'Tout le monde, visiteurs compris'], ['assemblee', "L'assemblée et les membres"], ['membres', 'Les membres seulement']], S.parc.deptJoin))}
+    ${carte('Conservation des notes pastorales', choix('retention', "Durée de conservation après l'archivage d'une fiche", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [String(n), n === 1 ? '1 an' : `${n} ans`]), '5') + '<span class="t12m">Seul le pasteur principal la modifie. La nouvelle durée ne vaut que pour les fiches archivées ensuite.</span>')}
   </div>
-  <div class="flexw">
-    <section class="card fb col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Plateformes du direct</h2><div class="list">${[['Facebook', 'facebook.com/vasesdhonneur.sth'], ['YouTube', 'youtube.com/@vasesdhonneur'], ['TikTok', 'tiktok.com/@vasesdhonneur'], ['Instagram', 'instagram.com/vasesdhonneur']].map(([n, u]) => `<div class="li row" style="padding:10px 0"><span style="font-weight:600;width:90px">${n}</span><span class="f1 t13m" style="font-family:var(--f-mono)">${u}</span><button type="button" class="btn btn-g btn-sm" data-act="toast" data-msg="Modification du lien ${n} (exemple fictif).">Modifier</button></div>`).join('')}</div></section>
-    <section class="card fb col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Cultes réguliers</h2><div class="list">${[['Culte de célébration', 'Dimanche · 10 h 00'], ['Soirée de prière', 'Mercredi · 19 h 00']].map(([n, w]) => `<div class="li row" style="padding:10px 0"><span class="f1" style="font-weight:600">${n}</span><span class="t13m">${w}</span></div>`).join('')}</div><button type="button" class="link" data-go="agenda-admin" style="align-self:flex-start">Gérer dans l'agenda</button></section>
-  </div>`, WHO);
+  <div><button type="button" class="btn btn-p" data-act="toast" data-msg="Paramètres enregistrés.">Enregistrer les paramètres</button></div>
+  ${S.formation ? '' : `<section class="card col" style="padding:20px;gap:12px"><h2 class="h2">Mode formation</h2><span style="font-size:14px;color:var(--k-muted)">Une église aux données fictives pour apprendre et tester sans risque. Rien n’en part : ni courriel, ni notification, ni invitation. Vous y entrez d’abord, puis vous y ajoutez votre équipe.</span><div><button type="button" class="btn btn-g" data-act="formation-on">Ouvrir le mode formation</button></div></section>`}`, WHO);
 }
 function scrBoutique() {
   const books = [['Choisis pour servir', 'Pasteur principal', 'Papier', '24,95 $', 18], ['Trente jours de méditation', 'Collectif de l\'église', 'Papier', '14,95 $', 4], ['Prier en famille', 'Esther N\'Dri', 'Numérique', '9,99 $', null]];
@@ -2784,6 +2781,7 @@ const A = {
   'onb-qr': () => { S.onb.qr = true; log(WHO, 'Affiche QR téléchargée', "Entrée principale"); toast("Affiche QR téléchargée (maquette : aucun fichier réel)."); },
   'onb-form': () => { S.onb.form = true; S.formation = true; log(WHO, 'Mode formation ouvert', "Essai de l'équipe d'accueil"); toast('Mode formation : données fictives.'); },
   'formation-off': () => { S.formation = false; toast("Retour à l'église réelle : Saint-Hyacinthe."); },
+  'formation-on': () => { S.formation = true; toast('Mode formation : données fictives.'); },
   'cons-logout': () => { S.cons.auth = false; S.cons.step = 1; consLog('Déconnexion', 'Console technique'); },
   'err-fix': el => { const e = S.cons.errors.splice(Number(el.dataset.v), 1)[0]; consLog('Erreur résolue', e.msg); },
   'ch-toggle': el => { const ch = S.cons.churches[Number(el.dataset.v)]; ch.statut = ch.statut === 'Suspendue' ? 'En préparation' : 'Suspendue'; consLog(ch.statut === 'Suspendue' ? 'Église suspendue' : 'Église réactivée', ch.name); },
