@@ -52,10 +52,6 @@
     "route": "/admin/fideles/ae0f1a00-0000-4000-8000-000000000001",
     "connexion": "admin"
   },
-  "presences-admin": {
-    "route": "/admin/presences",
-    "connexion": "admin"
-  },
   "suivi-admin": {
     "route": "/admin/suivi",
     "connexion": "admin"

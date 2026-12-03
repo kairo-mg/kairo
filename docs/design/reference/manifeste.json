@@ -241,14 +241,6 @@
       "sha256": "da26f0e8979e314756ec6b7e523293a8134b145cf4d8235b415942059537e182"
     },
     {
-      "id": "presences-admin",
-      "appareil": "desktop",
-      "largeur": 1320,
-      "hauteur": 1297,
-      "octets": 172250,
-      "sha256": "3d70a9067e858c4627aa89e6b826a3a7b622994542b84f722ec93ebcc9df5af1"
-    },
-    {
       "id": "suivi-admin",
       "appareil": "desktop",
       "largeur": 1320,
@@ -324,9 +316,9 @@
       "id": "statuts",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 929,
-      "octets": 132722,
-      "sha256": "1c6eb7e1d4c259b968921220aa34e3684ec631208cba2c4b7e678439f2be51b9"
+      "hauteur": 1016,
+      "octets": 126840,
+      "sha256": "797cdf1eb9d0705e1a082985ba0b377651509e0386d18dc93780d2e4371f2bf1"
     },
     {
       "id": "vertumetre-admin",

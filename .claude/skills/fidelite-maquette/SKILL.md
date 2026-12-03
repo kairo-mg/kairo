@@ -57,7 +57,7 @@ Les références (`docs/design/reference/*.png`) sont « planche + vert et doré
 
 | Commande | Effet |
 | --- | --- |
-| `pnpm capture:planche` | Refait les 52 références de la planche (Docker, sans réseau) |
+| `pnpm capture:planche` | Refait les 51 références de la planche (Docker, sans réseau) |
 | `pnpm capture:planche -- --verifier` | Vérifie qu'elles n'ont pas changé |
 | `pnpm capture:planche -- --contraste` | Audit AA de la planche, avant et après le correctif de la charte |
 | `pnpm capture:app -- --url … --nom … --largeur … --hauteur …` | Capture l'application locale |

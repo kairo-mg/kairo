@@ -715,7 +715,7 @@ function initState() {
     clock: 6, selMember: 'grace', search: '', tribuFilter: 'toutes', ptSearch: '',
     inv: { mode: 'home', code: 'VDH-7Q2K', err: '' }, consQ: '', comFilter: 'tous', moiTab: 'parcours', moiNextDone: false,
     vert: { on: false, done: false, edit: false, v: { physique: 7, pro: 6, famille: 8, spirituel: 7 }, note: '', share: 'prive', contact: false }, photo: null, card: { photo: true, serie: true, badges: true },
-    delPanel: false, parc: { deptJoin: 'tous', retention: '7', steps: { integ: true, bapteme: true, engagement: false, tribu: true } },
+    delPanel: false, parc: { deptJoin: 'tous', retention: '7', steps: { integ: true, bapteme: false, engagement: false, tribu: false } },
     msgF: { cible: 'eglise', statut: 'tous', sexe: 'tous', age: 'tous', home: true, title: "Collecte de vêtements d'hiver", msg: "Déposez vos dons à l'accueil jusqu'au 15 novembre.", when: 'Jusqu\'au 15 novembre' },
     ecr: { to: 'tribu', sujet: 'priere', msg: "Pouvez-vous prier pour mon entretien d'embauche jeudi ? Merci !", share: false, sent: false, sentMsg: '', replies: [] }, inboxSel: 'grace',
     gam: { on: true, scope: 'tous', protect: true, pause: 4, other: true }, seriePause: false, badgeForm: false, badgeNew: null, bf: { type: 'auto', icon: 'award', cond: 'serie' },
@@ -2430,21 +2430,26 @@ function scrPartage() {
 
 /* Statuts et parcours */
 function scrStatuts() {
+  // Lot V2 : les textes, les étapes et les nombres de l'application. Les nombres comptent la liste de la planche (les
+  // trois comptes de l'équipe, pasteur et trésoriers, sont membres) ; « qui peut rejoindre un département » se règle
+  // dans les paramètres de l'église (un seul endroit) ; les étapes s'enregistrent ensemble.
   const P = S.parc;
-  const counts = { visiteur: 9, nouveau: 21, assemblee: 46, membre: 126, enfant: 38 };
-  const rows = [['visiteur', 'Visiteur', 'Membre d\'une autre église Vases d\'honneur, de passage', 'Inscription en indiquant son église'], ['nouveau', 'Nouveau venu', 'Ses trois premiers mois', 'Première inscription'], ['assemblee', 'Assemblée', 'Fréquente l\'église, sans être membre officiel', 'Automatique après trois mois de présence'], ['membre', 'Membre', 'Membre officiel de l\'église', 'Officialisé par le pasteur, après les étapes ci-dessous'], ['enfant', 'Enfant', 'Moins de 14 ans, rattaché à un foyer', 'Inscrit par un parent']];
+  const STAFF = 3;
+  const counts = { visiteur: 0, nouveau: 0, assemblee: 0, membre: STAFF, enfant: 0 };
+  MEMBERS0.forEach(m => { counts[m.statut] += 1; });
+  const rows = [['visiteur', 'Visiteur', "Membre d'une autre église de la communauté, de passage", 'Inscription en indiquant son église'], ['nouveau', 'Nouveau venu', 'Ses trois premiers mois', 'Première inscription'], ['assemblee', 'Assemblée', "Fréquente l'église, sans être membre officiel", 'Automatique après trois mois et une présence'], ['membre', 'Membre', "Membre officiel de l'église", 'Officialisé par le pasteur principal, après les étapes ci-dessous'], ['enfant', 'Enfant', 'Moins de 14 ans, rattaché à un foyer', 'Inscrit par un parent']];
   const sw = (on, act, v, label) => `<button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${label}" data-act="${act}" data-v="${v}"><span></span></button>`;
   return desktop('statuts', `${pageHead('Statuts et parcours', "Distinguer l'assemblée des membres officiels, et définir les étapes pour le devenir. À valider avec le pasteur avant le lancement.")}
   <section class="card" style="padding:6px 16px"><div class="tblw"><table class="tbl" style="min-width:720px"><thead><tr><th>Statut</th><th>Qui</th><th>Comment on y entre</th><th style="text-align:right">Personnes</th></tr></thead><tbody>
     ${rows.map(([k, l, d, e]) => `<tr><td>${statutChip({ statut: k, origine: "Vases d'honneur Québec" }).replace('Visiteur · Québec', 'Visiteur')}</td><td class="muted">${d}</td><td class="muted">${e}</td><td class="num">${counts[k]}</td></tr>`).join('')}
   </tbody></table></div></section>
-  <div class="flexw">
-    <section class="card fb col kx-pad" style="gap:4px"><h2 class="h2">Devenir membre</h2><span class="t13m" style="margin-bottom:6px">Les étapes cochées sont exigées avant que le pasteur puisse officialiser un membre.</span>
-      ${[['integ', "Parcours d'intégration suivi", 'Rencontres avec le responsable de tribu'], ['bapteme', 'Baptême', 'Date et lieu notés sur la fiche'], ['engagement', "Engagement d'adhésion", 'Signé avec le pasteur'], ['tribu', 'Membre d\'une tribu', 'Rattaché à une tribu']].map(([k, l, d]) => `<div class="kx-line"><span class="col f1" style="gap:2px"><span style="font-weight:500">${l}</span><span class="t12m">${d}</span></span>${sw(P.steps[k], 'parc-step', k, l)}</div>`).join('')}
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start">
+    <section class="card col kx-pad" style="gap:4px"><h2 class="h2">Devenir membre</h2><span class="t13m" style="margin-bottom:6px">Les étapes activées sont exigées avant que le pasteur principal puisse officialiser un membre.</span>
+      ${[['integ', "Parcours d'intégration suivi", 'Rencontres avec le responsable de tribu'], ['bapteme', 'Baptême', 'Noté sur la fiche'], ['engagement', "Engagement d'adhésion", 'Signé avec le pasteur'], ['tribu', "Membre d'une tribu", 'Rattaché à une tribu (constaté automatiquement)']].map(([k, l, d]) => `<div class="kx-line"><span class="col f1" style="gap:2px"><span style="font-weight:500">${l}</span><span class="t12m">${d}</span></span>${sw(P.steps[k], 'parc-step', k, l)}</div>`).join('')}
+      <div style="margin-top:8px"><button type="button" class="btn btn-p" data-act="toast" data-msg="Étapes enregistrées.">Enregistrer les étapes</button></div>
       <span class="t12m" style="margin-top:8px">Officialisation : pasteur principal, depuis la fiche du fidèle. L'action est journalisée.</span></section>
-    <section class="card fa col kx-pad" style="gap:10px"><h2 class="h2">Rejoindre un département</h2><span class="t13m">Le bouton « Rejoindre » apparaît dans « Mon église » pour :</span>
-      <div class="seg" role="group" aria-label="Qui peut demander à rejoindre un département">${[['tous', 'Tout le monde'], ['assemblee', 'Assemblée et membres'], ['membres', 'Membres seulement']].map(([k, l]) => `<button type="button" aria-pressed="${P.deptJoin === k}" data-act="parc-join" data-v="${k}">${l}</button>`).join('')}</div>
-      <span class="t12m">Chaque demande est validée par le responsable du département. Dans « Moi », la prochaine étape suggérée suit le statut : rejoindre une tribu, devenir membre, puis servir dans un département.</span></section>
+    <section class="card col kx-pad" style="gap:10px"><h2 class="h2">Rejoindre un département</h2><span class="t13m">Qui peut demander à rejoindre un département : réglé dans les paramètres de l'église.</span>
+      <button type="button" class="link" data-go="parametres" style="align-self:flex-start">Ouvrir les paramètres</button></section>
   </div>`, WHO);
 }
 function moiNext() {
@@ -2579,7 +2584,6 @@ const SCREENS = [
   {id:'tableau',g:'admin',label:'Tableau de bord',r:scrTableau,dev:'desktop',who:'Pasteur',why:'Présences, tendance, dons, tribus et fidèles à suivre, sur fond blanc.',tryit:['Les chiffres suivent le pointage, les dons et le suivi pastoral.']},
   {id:'fideles',g:'admin',label:'Fidèles',r:scrFideles,dev:'desktop',who:'Pasteur, accueil',why:'Toutes les fiches, avec recherche et filtre par tribu.',tryit:['Cherchez « Bam », puis ouvrez la fiche de Jean Bamba.']},
   {id:'fiche-admin',g:'admin',label:"Fiche d'un fidèle",r:scrFicheAdmin,dev:'desktop',who:'Pasteur',why:'Coordonnées, présences et suivi pastoral confidentiel.',tryit:['Ouvrez une fiche depuis « Fidèles ».']},
-  {id:'presences-admin',g:'admin',label:'Présences',r:scrPresencesAdmin,dev:'desktop',who:'Pasteur, accueil',why:'Les présences de chaque culte : membres, visiteurs, enfants, nouveaux venus et méthode de pointage.',tryit:['Pointez quelqu\'un dans « Pointage accueil », puis revenez ici.','Changez de culte avec le sélecteur.']},
   {id:'suivi-admin',g:'admin',label:'Suivi pastoral',r:scrSuiviAdmin,dev:'desktop',who:'Pasteur',why:"Toutes les personnes à suivre, leur statut et les visites, avec l'alerte d'absence réglable.",tryit:['Passez Rose Mensah à « Appel fait », puis ouvrez le tableau de bord.']},
   {id:'structures',g:'admin',label:'Tribus et départements',r:scrStructures,dev:'desktop',who:'Super admin, pasteur',why:'Tout se gère sans code : ajouter, renommer, archiver, restaurer.',tryit:["Ajoutez un département « Protocole » : il apparaît dans « Mon église » côté fidèle."]},
   {id:'agenda-admin',g:'admin',label:'Agenda',r:scrAgendaAdmin,dev:'desktop',who:'Pasteur, administration',why:'Créer les programmes, choisir qui les voit et la répétition.',tryit:["Publiez « Soirée de louange » le 27 octobre : elle devient le prochain programme sur l'accueil."]},
