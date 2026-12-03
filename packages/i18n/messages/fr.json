@@ -1026,7 +1026,8 @@
       "aFaireCloche": "À faire cette semaine : {count, plural, =0 {rien} one {# action} other {# actions}}",
       "import": "Importer des membres",
       "avis": "Donner mon avis",
-      "chargement": "Chargement…"
+      "chargement": "Chargement…",
+      "demarrage": "Démarrage de l'église"
     },
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
@@ -2531,6 +2532,62 @@
         "verrouiller": "Verrouiller l'administration",
         "deconnexion": "Se déconnecter"
       }
+    },
+    "demarrage": {
+      "titre": "Démarrage de l'église",
+      "titreOnglet": "Démarrage de l'église · {eglise}",
+      "intro": "La liste à suivre pour chaque nouvelle église, du logo au premier culte pointé. Elle se coche toute seule, au fil de la configuration.",
+      "reserve": "Cette page est réservée au super admin de l'église.",
+      "erreur": "La liste ne peut pas être lue pour le moment. Réessayez dans un instant.",
+      "progression": "{fait} sur {total}",
+      "barre": "Démarrage de l'église",
+      "fait": "Fait",
+      "aFaire": "À faire",
+      "pret": "L'église est prête. Les prochaines églises suivront exactement la même liste.",
+      "actionPour": "{action} : {etape}",
+      "actions": {
+        "ouvrir": "Ouvrir",
+        "inviter": "Inviter un responsable",
+        "relancer": "Relancer les invitations",
+        "qr": "Ouvrir le QR de l'entrée",
+        "formation": "Ouvrir le mode formation",
+        "pointer": "Pointer un culte"
+      },
+      "etapes": {
+        "identite": {
+          "titre": "Nom, logo et couleurs",
+          "detail": "{fait, select, oui {Posés par Kaïro pour la communauté} other {À demander à l'équipe Kaïro}}"
+        },
+        "cultes": {
+          "titre": "Cultes réguliers",
+          "detail": "{n, plural, =0 {Aucun culte régulier} one {# culte régulier} other {# cultes réguliers}}"
+        },
+        "dons": {
+          "titre": "Catégories de dons",
+          "detail": "{n, plural, =0 {Aucune catégorie} one {# catégorie active} other {# catégories actives}}"
+        },
+        "groupes": {
+          "titre": "Tribus et départements",
+          "detail": "{tribus, plural, =0 {Aucune tribu} one {# tribu} other {# tribus}}, {departements, plural, =0 {aucun département} one {# département} other {# départements}}"
+        },
+        "responsables": {
+          "titre": "Responsables invités",
+          "detail": "{total, plural, =0 {Aucune invitation envoyée} other {{actives} sur {total} ont activé leur compte}}"
+        },
+        "qr": {
+          "titre": "QR de l'entrée essayé",
+          "detail": "{n, plural, =0 {Aucune présence par le QR de l'entrée} one {# présence par le QR de l'entrée} other {# présences par le QR de l'entrée}}"
+        },
+        "formation": {
+          "titre": "Équipe d'accueil formée",
+          "detail": "{ouverte, select, oui {{equipe, plural, =0 {Mode formation ouvert, équipe à ajouter} one {Mode formation ouvert, # personne dans l'équipe} other {Mode formation ouvert, # personnes dans l'équipe}}} other {Un essai complet en mode formation}}"
+        },
+        "premierCulte": {
+          "titre": "Premier culte pointé",
+          "detail": "{n, plural, =0 {Aucune présence enregistrée} one {# présence enregistrée} other {# présences enregistrées}}"
+        }
+      },
+      "titreEtat": "{titre} : {etat}"
     }
   }
 }

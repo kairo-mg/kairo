@@ -1492,6 +1492,9 @@ isOneToOne: false
               "enabled": boolean,"module_key": string
             }[]
                            },
+"church_onboarding":
+{ Args: { "p_church": string }; Returns: Json
+                           },
 "claim_lockout_alert":
 { Args: { "p_community": string,"p_email": string }; Returns: boolean
                            },

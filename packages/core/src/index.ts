@@ -361,3 +361,5 @@ export {
   visiteAFaire,
 } from "./visite";
 export type { EspaceVisite } from "./visite";
+export { demarrageSchema, etapesDemarrage } from "./demarrage";
+export type { ActionDemarrage, CleEtapeDemarrage, Demarrage, EtapeDemarrage } from "./demarrage";
