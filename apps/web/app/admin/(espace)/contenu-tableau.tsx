@@ -45,7 +45,9 @@ function Barre({ part, total }: { part: number; total: number }) {
     </span>
   );
 }
-const CARTE = "flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-2.5 rounded-card border border-card-line bg-card p-5";
+// Une carte d'indicateur : 14 × 16 px de marge, comme .kx .kpi de la planche
+const INDICATEUR = "flex min-w-0 flex-col gap-1 rounded-card border border-card-line bg-card px-4 py-3.5";
 
 export async function ContenuTableau({
   eglise,
@@ -179,7 +181,7 @@ export async function ContenuTableau({
 
       <form method="get" className="flex flex-wrap items-end gap-3" aria-label={td("filtres")}>
         <input type="hidden" name="periode" value={filtres.periode} />
-        <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+        <label className="flex flex-col gap-1.5 text-meta font-medium text-foreground">
           {td("tribu")}
           <select
             name="tribu"
@@ -194,7 +196,7 @@ export async function ContenuTableau({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+        <label className="flex flex-col gap-1.5 text-meta font-medium text-foreground">
           {td("type")}
           <select
             name="type"
@@ -220,7 +222,7 @@ export async function ContenuTableau({
       {aFaire && <AFaire todo={aFaire} />}
 
       <section aria-label={td("indicateurs")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <div className={CARTE}>
+        <div className={INDICATEUR}>
           <span className="text-small text-muted-foreground">{td("presents")}</span>
           <span className="text-display font-medium text-foreground tabular-nums">
             {nombre(k?.last_present)}
@@ -236,7 +238,7 @@ export async function ContenuTableau({
             </span>
           )}
         </div>
-        <div className={CARTE}>
+        <div className={INDICATEUR}>
           <span className="text-small text-muted-foreground">{td("moyenne4")}</span>
           <span className="text-display font-medium text-foreground tabular-nums">
             {nombre(k?.avg_last_4)}
@@ -248,7 +250,7 @@ export async function ContenuTableau({
             })}
           </span>
         </div>
-        <div className={CARTE}>
+        <div className={INDICATEUR}>
           <span className="text-small text-muted-foreground">{td("nouveaux")}</span>
           <span className="text-display font-medium text-foreground tabular-nums">
             {nombre(k?.newcomers)}
@@ -260,7 +262,7 @@ export async function ContenuTableau({
           )}
         </div>
         {k?.donations_cents !== null && k?.donations_cents !== undefined && (
-          <div className={CARTE}>
+          <div className={INDICATEUR}>
             <span className="text-small text-muted-foreground">{td("dons")}</span>
             <span className="text-display font-medium text-foreground tabular-nums">
               {k.currency
@@ -276,7 +278,7 @@ export async function ContenuTableau({
           <Link
             prefetch={false}
             href="/admin/suivi"
-            className={`${CARTE} border-warning focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
+            className={`${INDICATEUR} border-warning focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
           >
             <span className="text-small text-muted-foreground">{td("aSuivre")}</span>
             <span className="text-display font-medium text-foreground tabular-nums">
@@ -377,7 +379,7 @@ export async function ContenuTableau({
           {tribus.length === 0 ? (
             <p className="text-small text-muted-foreground">{td("aucuneTribu")}</p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-3.5">
               {tribus.map((tr) => (
                 <li key={tr.tribe_id} className="flex flex-col gap-1.5">
                   <span className="flex items-baseline justify-between gap-2 text-copy">
@@ -410,7 +412,7 @@ export async function ContenuTableau({
             {(categories ?? []).length === 0 ? (
               <p className="text-small text-muted-foreground">{td("aucunDon")}</p>
             ) : (
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-3.5">
                 {(categories ?? []).map((c) => (
                   <li key={`${c.category_id}-${c.currency}`} className="flex flex-col gap-1.5">
                     <span className="flex items-baseline justify-between gap-2 text-copy">
