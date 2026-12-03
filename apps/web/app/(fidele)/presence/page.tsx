@@ -76,11 +76,12 @@ export default async function PresencePage() {
                   </h2>
                   <p className="text-item text-muted-foreground">{scan.service.service_title}</p>
                   <p data-testid="service-date" className="text-small text-muted-foreground">
-                    {new Intl.DateTimeFormat("fr-CA", {
+                    {/* Lot V1b : écrite comme sur le téléphone (la région vient de i18n/request.ts) */}
+                    {format.dateTime(new Date(scan.service.starts_at), {
                       dateStyle: "full",
                       timeStyle: "short",
                       timeZone: scan.service.timezone,
-                    }).format(new Date(scan.service.starts_at))}
+                    })}
                   </p>
                 </div>
               </div>
