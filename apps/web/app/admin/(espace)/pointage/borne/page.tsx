@@ -1,4 +1,9 @@
-import { attendanceSummarySchema, getPublicStorageUrl, hasModule, serviceIdSchema } from "@kairo/core";
+import {
+  attendanceSummarySchema,
+  getPublicStorageUrl,
+  hasModule,
+  serviceIdSchema,
+} from "@kairo/core";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";

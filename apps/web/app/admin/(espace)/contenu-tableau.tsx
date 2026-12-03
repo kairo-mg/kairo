@@ -47,7 +47,8 @@ function Barre({ part, total }: { part: number; total: number }) {
 }
 const CARTE = "flex min-w-0 flex-col gap-2.5 rounded-card border border-card-line bg-card p-5";
 // Une carte d'indicateur : 14 × 16 px de marge, comme .kx .kpi de la planche
-const INDICATEUR = "flex min-w-0 flex-col gap-1 rounded-card border border-card-line bg-card px-4 py-3.5";
+const INDICATEUR =
+  "flex min-w-0 flex-col gap-1 rounded-card border border-card-line bg-card px-4 py-3.5";
 
 export async function ContenuTableau({
   eglise,
@@ -159,9 +160,7 @@ export async function ContenuTableau({
                 href={lien(p)}
                 aria-current={filtres.periode === p ? "page" : undefined}
                 className={`inline-flex min-h-button items-center rounded-lg px-4 text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
-                  filtres.periode === p
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-zinc-700"
+                  filtres.periode === p ? "bg-card text-foreground shadow-sm" : "text-zinc-700"
                 }`}
               >
                 {td(`periodes.${p}`)}
