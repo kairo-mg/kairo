@@ -716,7 +716,7 @@ function initState() {
     inv: { mode: 'home', code: 'VDH-7Q2K', err: '' }, consQ: '', comFilter: 'tous', moiTab: 'parcours', moiNextDone: false,
     vert: { on: false, done: false, edit: false, v: { physique: 7, pro: 6, famille: 8, spirituel: 7 }, note: '', share: 'prive', contact: false }, photo: null, card: { photo: true, serie: true, badges: true },
     delPanel: false, parc: { deptJoin: 'tous', retention: '7', steps: { integ: true, bapteme: false, engagement: false, tribu: false } },
-    msgF: { cible: 'eglise', statut: 'tous', sexe: 'tous', age: 'tous', home: true, title: "Collecte de vêtements d'hiver", msg: "Déposez vos dons à l'accueil jusqu'au 15 novembre.", when: 'Jusqu\'au 15 novembre' },
+    msgF: { cible: 'eglise', statut: 'tous', sexe: 'tous', age: 'tous', home: false, title: '', msg: '', when: '' },
     ecr: { to: 'tribu', sujet: 'priere', msg: "Pouvez-vous prier pour mon entretien d'embauche jeudi ? Merci !", share: false, sent: false, sentMsg: '', replies: [] }, inboxSel: 'grace',
     gam: { on: true, scope: 'tous', protect: true, pause: 4, other: true }, seriePause: false, badgeForm: false, badgeNew: null, bf: { type: 'auto', icon: 'award', cond: 'serie' },
     badges: [
@@ -2491,21 +2491,22 @@ function delPanel(m) {
 
 /* Messages et annonces : destinataires filtrés */
 function msgCount() {
+  // Lot V2 : compté sur la liste de la planche (et les trois comptes de l'équipe), comme l'application ; deux personnes
+  // ont l'application (Grâce et le pasteur), aucune n'a accepté les courriels dans la démonstration
   const f = S.msgF, c = f.cible;
-  let base = c === 'eglise' ? 176 : c === 'responsables' ? 18 : c.startsWith('tribu:') ? (S.tribes.find(t => 'tribu:' + t.id === c) || { count: 0 }).count : (S.depts.find(d => 'dept:' + d.id === c) || { count: 0 }).count;
-  const st = { tous: 1, membre: .62, assemblee: .24, nouveau: .1, visiteur: .04 }[f.statut];
-  const sx = { tous: 1, H: .45, F: .55 }[f.sexe];
-  const ag = { tous: 1, '18-35': .38, '36-59': .44, '60+': .18 }[f.age];
-  const n = Math.max(f.statut === 'tous' && f.sexe === 'tous' && f.age === 'tous' ? base : 1, Math.round(base * st * sx * ag));
-  return { n, notif: Math.round(n * .88), mail: Math.round(n * .74) };
+  const statuts = { membre: 'membre', assemblee: 'assemblee', nouveau: 'nouveau', visiteur: 'visiteur' };
+  let gens = c === 'eglise' ? MEMBERS0 : c.startsWith('tribu:') ? MEMBERS0.filter(m => 'tribu:' + m.tribu === c) : MEMBERS0.filter(m => m.depts.some(d => 'dept:' + d === c));
+  gens = gens.filter(m => (f.statut === 'tous' || m.statut === statuts[f.statut]) && (f.sexe === 'tous' || m.s === f.sexe) && f.age === 'tous');
+  const n = gens.length + (c === 'eglise' && f.statut !== 'nouveau' && f.statut !== 'visiteur' && f.statut !== 'assemblee' && f.age === 'tous' ? 3 : 0);
+  return { n, notif: gens.filter(m => m.id === 'grace').length + (c === 'eglise' ? 1 : 0), mail: 0 };
 }
 function scrAnnonces() {
   if (!S.modules.annonces) return desktop('annonces', disabledModule('Annonces'), WHO);
   const f = S.msgF, k = msgCount();
   const sel = (id, act, opts, cur, label) => `<label class="field" for="${id}">${label}<select id="${id}" data-act="${act}">${opts.map(([v, l]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
-  return desktop('annonces', `${pageHead('Messages et annonces', "Écrivez à toute l'église ou à un groupe précis. Le message part en notification et par courriel, selon les choix de chacun, et peut s'afficher sur l'accueil.")}
-  <div class="flexw">
-    <form class="card fb col" style="padding:20px;gap:14px" data-form="annonce"><h2 class="h2" style="font-size:17px">Nouveau message</h2>
+  return desktop('annonces', `${pageHead('Messages et annonces', "Écrivez à toute l'église ou à un groupe précis. Le message part en notification, et par courriel aux personnes qui l'acceptent ; il peut aussi s'afficher sur l'accueil.")}
+  <div style="display:grid;grid-template-columns:2fr 3fr;gap:20px;align-items:start">
+    <form class="card col" style="padding:20px;gap:14px" data-form="annonce"><h2 class="h2" style="font-size:17px">Nouveau message</h2>
       <label class="field" for="an-title">Titre<input id="an-title" required data-bind="msgF.title" value="${esc(f.title)}"></label>
       <label class="field" for="an-msg">Message<textarea id="an-msg" required data-bind="msgF.msg">${esc(f.msg)}</textarea></label>
       <fieldset class="msg-aud"><legend>Destinataires</legend>
@@ -2513,12 +2514,13 @@ function scrAnnonces() {
         <div class="msg-g">${sel('an-st', 'msg-f" data-v="statut', [['tous', 'Tous'], ['membre', 'Membres'], ['assemblee', 'Assemblée'], ['nouveau', 'Nouveaux venus'], ['visiteur', 'Visiteurs']], f.statut, 'Statut')}
         ${sel('an-sx', 'msg-f" data-v="sexe', [['tous', 'Tous'], ['F', 'Femmes'], ['H', 'Hommes']], f.sexe, 'Sexe')}
         ${sel('an-age', 'msg-f" data-v="age', [['tous', 'Tous'], ['18-35', '18 à 35 ans'], ['36-59', '36 à 59 ans'], ['60+', '60 ans et plus']], f.age, 'Âge')}</div>
-        <div class="msg-count"><b>${k.n} personne${k.n > 1 ? 's' : ''}</b><span class="t12m">${k.notif} par notification · ${k.mail} par courriel (celles qui l'acceptent)</span></div></fieldset>
-      <div class="row g16 wrapr"><label class="check" for="an-home"><input type="checkbox" id="an-home" data-act="msg-home" ${f.home ? 'checked' : ''}>Afficher aussi sur l'accueil</label><label class="field" for="an-when" style="flex:1;min-width:180px">Date affichée<input id="an-when" required data-bind="msgF.when" value="${esc(f.when)}"></label></div>
-      <button type="submit" class="btn btn-p">${ic('mega', 18)}Envoyer à ${k.n} personne${k.n > 1 ? 's' : ''}</button>
-      <span class="t12m">Les fidèles ne répondent pas ici : ils écrivent à l'église depuis « Moi ». La discussion de groupe fait partie de la vision (étape 2027).</span></form>
-    <section class="card fa col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Messages envoyés</h2><div class="list">
-      ${S.annonces.map(a => `<div class="li row" style="padding:12px 0"><span class="col f1"><span style="font-size:15px;font-weight:600">${esc(a.title)}</span><span class="t13m">${esc(a.msg)}</span>${a.aud ? `<span class="t12m">${esc(a.aud)}</span>` : ''}</span><span class="col" style="align-items:flex-end;gap:4px">${a.cible === 'eglise' ? `<span class="chip c-red">Toute l'église</span>` : pubChip(a.cible)}<span class="t12m">${esc(a.when)}</span></span></div>`).join('')}</div></section>
+        <div class="msg-count"><b>${k.n === 0 ? 'Personne ne recevra ce message' : k.n === 1 ? '1 personne recevra ce message' : k.n + ' personnes recevront ce message'}</b><span class="t12m">${k.notif} par notification · ${k.mail} par courriel (celles qui l'acceptent)</span></div>
+        <span class="t12m">Un filtre d'âge ne retient que les personnes dont la date de naissance est connue ; un filtre d'adultes n'atteint jamais un enfant.</span></fieldset>
+      <div class="row g16 wrapr"><label class="check" for="an-home"><input type="checkbox" id="an-home" data-act="msg-home" ${f.home ? 'checked' : ''}>Afficher aussi sur l'accueil</label>${f.home ? `<label class="field" for="an-when" style="flex:1;min-width:180px">Date affichée<input id="an-when" required data-bind="msgF.when" value="${esc(f.when)}"></label>` : ''}</div>
+      <button type="submit" class="btn btn-p">${ic('mail', 18)}Envoyer à ${k.n} personne${k.n > 1 ? 's' : ''}</button>
+      <span class="t12m">Les fidèles ne répondent pas ici : ils écrivent à l'église depuis « Moi » (prévu en 2027).</span></form>
+    <section class="card col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Messages envoyés</h2><div class="list">
+      ${S.annonces.map(a => `<div class="li col" style="padding:12px 0;gap:4px"><span class="row between wrapr" style="gap:8px"><span style="font-size:15px;font-weight:600">${esc(a.title)}</span>${a.cible === 'eglise' ? `<span class="chip c-red">Toute l'église</span>` : pubChip(a.cible)}</span><span class="t13m">${esc(a.msg)}</span><span class="t13m">25 octobre 2026 · aucun destinataire · aucun courriel</span><span class="row g16"><button type="button" class="link row g6" style="min-height:44px" data-act="toast" data-msg="Corriger le titre ou le texte.">${ic('edit', 16)}Corriger</button><button type="button" class="link row g6" style="min-height:44px;color:var(--a-red)" data-act="toast" data-msg="Retirer l'annonce.">${ic('archive', 16)}Retirer</button></span></div>`).join('')}</div></section>
   </div>`, WHO);
 }
 

@@ -153,3 +153,22 @@ from (values
   (7, 4, 1, 66000, null, 3, 1)           -- Construction, quête du culte du 18, A. Mensah
 ) as x (jours, cat, mode, cents, donateur, saisie, dimanche)
 left join planche_dimanches d on d.k = x.dimanche;
+
+-- ---------------------------------------------------------------------------
+-- « Messages envoyés » (planche « annonces ») : l'écran montre les messages de la personne connectée. Les trois
+-- annonces de la planche, envoyées par le « Pasteur principal » ; sans destinataire (celles que reçoit Grâce sont dans
+-- planche-fidele.sql : l'espace fidèle ne change pas)
+-- ---------------------------------------------------------------------------
+insert into public.messages (id, community_id, church_id, author_person_id, title, body, audience, channels, status, sent_at)
+values
+  ('a10f2a00-0000-4000-8000-000000000001', '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001',
+   'ad0f2a00-0000-4000-8000-000000000001', 'Repas communautaire après le culte', 'Apportez un plat à partager.',
+   '{"cible": {"type": "church"}}', array['app'], 'sent', now() - interval '2 hours'),
+  ('a10f2a00-0000-4000-8000-000000000002', '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001',
+   'ad0f2a00-0000-4000-8000-000000000001', 'Rencontre de tribu chez la famille Kouassi', 'Nous parlerons du projet de Noël.',
+   '{"cible": {"type": "tribe", "id": "d10f1a00-0000-4000-8000-000000000001"}}', array['app'], 'sent',
+   now() - interval '3 hours'),
+  ('a10f2a00-0000-4000-8000-000000000003', '0a0f1a00-0000-4000-8000-000000000001', '0c0f1a00-0000-4000-8000-000000000001',
+   'ad0f2a00-0000-4000-8000-000000000001', 'Nouveaux micros sans fil', 'Formation rapide jeudi avant la répétition.',
+   '{"cible": {"type": "department", "id": "df0f1a00-0000-4000-8000-000000000004"}}', array['app'], 'sent',
+   now() - interval '4 hours');

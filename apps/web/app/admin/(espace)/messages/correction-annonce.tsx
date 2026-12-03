@@ -31,11 +31,11 @@ export async function CorrectionAnnonce({
     enCours: tf("enCours"),
   });
   return (
-    <div className="flex flex-wrap gap-2">
-      <details className="w-full">
+    <div className="flex flex-wrap gap-x-4">
+      <details className="open:w-full">
         <summary
           aria-label={t("corrigerNom", { titre })}
-          className="flex h-button w-fit cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-background px-3 text-small font-medium text-foreground hover:bg-muted"
+          className="flex h-button w-fit cursor-pointer list-none items-center gap-1.5 text-small font-semibold text-primary hover:underline"
         >
           <Icon name="edit" className="size-4" />
           {t("corriger")}
@@ -73,10 +73,10 @@ export async function CorrectionAnnonce({
           </FormulaireAdmin>
         </div>
       </details>
-      <details className="w-full">
+      <details className="open:w-full">
         <summary
           aria-label={t("retirerNom", { titre })}
-          className="flex h-button w-fit cursor-pointer list-none items-center gap-1.5 rounded-button border border-destructive/40 bg-background px-3 text-small font-medium text-destructive hover:bg-destructive/10"
+          className="flex h-button w-fit cursor-pointer list-none items-center gap-1.5 text-small font-semibold text-destructive hover:underline"
         >
           <Icon name="archive" className="size-4" />
           {t("retirer")}

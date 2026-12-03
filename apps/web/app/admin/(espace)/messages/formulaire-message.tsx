@@ -58,19 +58,19 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
   ];
 
   return (
-    <form ref={formulaire} action={envoyer} className="flex flex-col gap-4">
+    <form ref={formulaire} action={envoyer} className="flex flex-col gap-3.5">
       <input type="hidden" name="id" value={id} />
-      <label className="flex flex-col gap-1 text-small font-semibold">
+      <label className="flex flex-col gap-1.5 text-meta font-medium">
         {t("titre")}
         <Input name="titre" required maxLength={120} className="font-normal" />
       </label>
-      <label className="flex flex-col gap-1 text-small font-semibold">
+      <label className="flex flex-col gap-1.5 text-meta font-medium">
         {t("texte")}
         <textarea name="texte" required maxLength={5000} rows={5} className={ZONE} />
       </label>
       <fieldset className="flex flex-col gap-3 rounded-field border border-border p-4">
-        <legend className="px-1 text-small font-semibold">{t("destinataires")}</legend>
-        <label className="flex flex-col gap-1 text-small font-semibold">
+        <legend className="px-1 text-meta font-semibold">{t("destinataires")}</legend>
+        <label className="flex flex-col gap-1.5 text-meta font-medium">
           {t("groupe")}
           <select
             name="groupe"
@@ -101,7 +101,7 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
           </select>
         </label>
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="flex flex-col gap-1 text-small font-semibold">
+          <label className="flex flex-col gap-1.5 text-meta font-medium">
             {t("statut")}
             <select name="statut" className={CHAMP} onChange={recompter} defaultValue="tous">
               <option value="tous">{t("tous")}</option>
@@ -112,7 +112,7 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-small font-semibold">
+          <label className="flex flex-col gap-1.5 text-meta font-medium">
             {t("sexe")}
             <select name="sexe" className={CHAMP} onChange={recompter} defaultValue="tous">
               <option value="tous">{t("tous")}</option>
@@ -120,7 +120,7 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
               <option value="male">{t("hommes")}</option>
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-small font-semibold">
+          <label className="flex flex-col gap-1.5 text-meta font-medium">
             {t("age")}
             <select name="age" className={CHAMP} onChange={recompter} defaultValue="tous">
               <option value="tous">{t("tous")}</option>
@@ -137,7 +137,7 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
             <span className="text-small text-destructive">{t(`erreurs.${compteur.erreur}`)}</span>
           ) : (
             <>
-              <span className="text-item font-bold text-primary" data-testid="compteur">
+              <span className="text-item font-bold text-brand-dark" data-testid="compteur">
                 {total === null || calcul ? t("calcul") : t("compteur", { count: total })}
               </span>
               {compteur.etat === "compte" && !calcul && (
@@ -151,7 +151,7 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
             </>
           )}
         </div>
-        <p className="text-small text-muted-foreground">{t("ageNote")}</p>
+        <p className="text-meta text-muted-foreground">{t("ageNote")}</p>
       </fieldset>
       <label className="flex min-h-11 items-center gap-3 text-small text-foreground">
         <input type="checkbox" name="accueil" value="oui" className="size-5 accent-primary" />
@@ -175,7 +175,7 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
           {t(`erreurs.${envoi.erreur}`)}
         </p>
       )}
-      <p className="text-small text-muted-foreground">{t("sansReponse")}</p>
+      <p className="text-meta text-muted-foreground">{t("sansReponse")}</p>
     </form>
   );
 }

@@ -111,6 +111,16 @@ export default async function MessagesPage() {
       : (noms.get(cible.id) ?? t("groupes.archive"));
   };
 
+  // Les pastilles de la planche (pubChip) : toute l'église en rouge clair, une tribu en doré, un département en vert
+  const pastilleDuPublic = (brut: unknown) => {
+    const type = messageAudienceSchema.safeParse(brut).data?.cible.type;
+    return type === "tribe"
+      ? "bg-brand-secondary/15 text-yellow-800"
+      : type === "department"
+        ? "bg-primary/10 text-brand-dark"
+        : "bg-red-50 text-red-700";
+  };
+
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-col gap-1.5">
@@ -121,7 +131,7 @@ export default async function MessagesPage() {
       </div>
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-5">
         <section className={`${CARTE} lg:col-span-2`} aria-labelledby="nouveau-message">
-          <h2 id="nouveau-message" className="text-item font-semibold text-foreground">
+          <h2 id="nouveau-message" className="text-title font-semibold text-foreground">
             {t("nouveau")}
           </h2>
           {groupes.length === 0 ? (
@@ -131,7 +141,7 @@ export default async function MessagesPage() {
           )}
         </section>
         <section className={`${CARTE} lg:col-span-3`} aria-labelledby="messages-envoyes">
-          <h2 id="messages-envoyes" className="text-item font-semibold text-foreground">
+          <h2 id="messages-envoyes" className="text-title font-semibold text-foreground">
             {t("envoyes")}
           </h2>
           {envoyes.error !== null || envoyes.data.length === 0 ? (
@@ -149,7 +159,9 @@ export default async function MessagesPage() {
                         </span>
                       )}
                     </span>
-                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-small text-foreground">
+                    <span
+                      className={`rounded-sm px-1.5 py-0.5 text-tag font-medium ${pastilleDuPublic(m.audience)}`}
+                    >
                       {nomDuPublic(m.audience)}
                     </span>
                   </div>

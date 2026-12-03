@@ -276,9 +276,9 @@
       "id": "annonces",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1085,
-      "octets": 121782,
-      "sha256": "e5b71b056b2ef8a18de9b83c8dcb15ed987751468736ae9089561235c42855f6"
+      "hauteur": 1047,
+      "octets": 128598,
+      "sha256": "e4e518974bfe6b0af7d94ef75c4804b611f71bb779554129dc6fb8c93f2a4400"
     },
     {
       "id": "messages-recus",
