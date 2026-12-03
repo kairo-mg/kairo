@@ -66,7 +66,8 @@
   },
   "dons": {
     "route": "/admin/dons",
-    "connexion": "admin"
+    "connexion": "admin",
+    "compte": "tresorier-planche@test.local"
   },
   "annonces": {
     "route": "/admin/messages",

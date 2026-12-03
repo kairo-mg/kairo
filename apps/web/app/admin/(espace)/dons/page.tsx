@@ -24,7 +24,7 @@ import { SaisieDons } from "./saisie";
 // un aller-retour de moins), le 404 reste vrai ; puis la page, où la saisie et le registre, qui lisent la base,
 // arrivent chacun sous <Suspense> avec leur squelette.
 const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
-const CHAMP = "flex min-w-0 flex-1 flex-col gap-1 text-small font-semibold text-foreground";
+const CHAMP = "flex min-w-0 flex-1 flex-col gap-1.5 text-meta font-medium text-foreground";
 const TYPES = [
   { kind: "category", table: "donation_categories" },
   { kind: "method", table: "payment_methods" },

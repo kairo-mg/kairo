@@ -8,7 +8,7 @@ import { corrigerDon, retirerDon } from "./actions";
 // lui permet (donation_register : le nom du donateur seulement à qui lit les dons nominatifs). Le trésorier retire un
 // don saisi par erreur (archivé, jamais effacé).
 const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
-const ETIQUETTE = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
+const ETIQUETTE = "flex flex-col gap-1.5 text-meta font-medium text-foreground";
 const CHAMP =
   "h-button w-full min-w-0 rounded-field border border-input bg-background px-3 text-item font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -87,11 +87,11 @@ export async function RegistreDons({
         {t("titre")}
       </h2>
       <form method="get" className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+        <label className="flex flex-col gap-1.5 text-meta font-medium text-foreground">
           {t("du")}
           <Input type="date" name="du" defaultValue={du} required />
         </label>
-        <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+        <label className="flex flex-col gap-1.5 text-meta font-medium text-foreground">
           {t("au")}
           <Input type="date" name="au" defaultValue={au} required />
         </label>
@@ -132,7 +132,7 @@ export async function RegistreDons({
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-96 text-left text-copy">
-          <caption className="pb-2 text-left text-small font-semibold text-foreground">
+          <caption className="pb-2 text-left text-title font-semibold text-foreground">
             {t("totaux")}
           </caption>
           <thead className="text-small text-muted-foreground">
@@ -181,7 +181,7 @@ export async function RegistreDons({
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-xl text-left text-copy">
-          <caption className="pb-2 text-left text-small font-semibold text-foreground">
+          <caption className="pb-2 text-left text-title font-semibold text-foreground">
             {t("detail")}
           </caption>
           <thead className="text-small text-muted-foreground">

@@ -1317,23 +1317,40 @@ function scrAgendaAdmin() {
     </tbody></table></div></section>
   </div>`, WHO);
 }
+// Lot V2 : le menu du trésorier dans l'application (tableau de bord, dons, exports), sans cloche
+const SIDE_TRESORIER = SIDE.filter(x => ['tableau', 'dons', 'rapports'].includes(x.id));
+const dateLongue = d => { const [y, m, j] = d.split('-').map(Number); return `${j === 1 ? '1er' : j} ${['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][m - 1]} ${y}`; };
 function scrDons() {
-  const tot = donTotals(), sum = Object.values(tot).reduce((a, b) => a + b, 0);
-  if (!S.modules.dons) return desktop('dons', disabledModule('Registre des dons'), 'R. Kouadio');
-  return desktop('dons', `${pageHead('Registre des dons', 'Octobre 2026 · visible par le trésorier et le pasteur', `<button type="button" class="btn btn-g" data-act="export">${ic('download', 18)}Exporter en Excel</button>`)}
-  <section class="kgrid" aria-label="Totaux d'octobre"><div class="kpi" style="border:1.5px solid var(--a-teal)"><span class="t13m">Total du mois</span><span class="kv" style="color:var(--a-teal-d)">${money0(sum)}</span></div>${donCatNames().map(c => `<div class="kpi"><span class="t13m">${c}</span><span class="kv" style="font-size:24px">${money0(tot[c] || 0)}</span></div>`).join('')}</section>
-  <div class="flexw">
-    <form class="card fb col" style="padding:20px;gap:14px" data-form="don"><h2 class="h2" style="font-size:17px">Saisir un don</h2>
-      <div class="seg" role="group" aria-label="Type de don"><button type="button" data-act="dontype" data-v="quete" aria-pressed="${S.donType === 'quete'}">Quête du culte</button><button type="button" data-act="dontype" data-v="nominatif" aria-pressed="${S.donType === 'nominatif'}">Don nominatif</button></div>
-      ${S.donType === 'nominatif' ? `<label class="field" for="don-from">Fidèle<select id="don-from">${S.members.map(m => `<option>${esc(m.p)} ${esc(m.n)}</option>`).join('')}</select></label>` : `<label class="field" for="don-culte">Culte<select id="don-culte"><option>Dimanche 25 octobre · Culte de célébration</option></select></label>`}
-      <div class="row g10"><label class="field f1" for="don-cat">Catégorie<select id="don-cat">${donCatNames().map(c => `<option>${esc(c)}</option>`).join('')}</select></label><label class="field f1" for="don-mode">Mode<select id="don-mode"><option>Espèces</option><option>Chèque</option><option>Interac</option></select></label></div>
-      <label class="field" for="don-amount">Montant ($)<input id="don-amount" inputmode="decimal" required value="250,00"></label>
-      <button type="submit" class="btn btn-p">Enregistrer</button>
-      <p class="t13m row g8" style="margin:0;align-items:flex-start">${ic('lock', 16)}Chaque saisie est inscrite au journal d'audit. Double validation et clôture mensuelle : début 2027.</p></form>
-    <section class="card fa col" style="padding:20px;gap:12px"><div class="row between wrapr"><h2 class="h2" style="font-size:17px">Saisies récentes</h2><span class="t13m">${S.dons.length} sur ${18 + S.dons.length} · du plus récent au plus ancien</span></div>
-      <div class="tblw"><table class="tbl" style="min-width:620px"><thead><tr><th>Date</th><th>Catégorie</th><th>Provenance</th><th>Mode</th><th style="text-align:right">Montant</th><th>Saisi par</th></tr></thead><tbody>
-      ${S.dons.slice(0, 8).map(d => `<tr><td>${shortDate(d.date)}</td><td>${esc(d.cat)}</td><td class="${d.from === 'Quête du culte' ? 'muted' : ''}">${esc(d.from)}</td><td>${esc(d.mode)}</td><td class="num">${money(d.amount)}</td><td class="muted">${esc(d.by)}</td></tr>`).join('')}</tbody></table></div></section>
-  </div>`, 'R. Kouadio');
+  // Lot V2 : l'écran « Dons » de l'application, vu par le trésorier : saisie des quêtes d'un culte par catégorie, don
+  // nominatif (recherche du donateur), puis registre et totaux d'une période (du 25 septembre au 25 octobre)
+  if (!S.modules.dons) return desktop('dons', disabledModule('Registre des dons'), 'R. Kouadio', { side: SIDE_TRESORIER, bell: false });
+  const cats = donCatNames();
+  const tot = {}; cats.forEach(c => { tot[c] = { q: 0, n: 0 }; });
+  S.dons.forEach(d => { const t = tot[d.cat] || (tot[d.cat] = { q: 0, n: 0 }); if (d.from === 'Quête du culte') t.q += d.amount; else t.n += d.amount; });
+  const somme = c => tot[c].q + tot[c].n, total = cats.reduce((a, c) => a + somme(c), 0);
+  const kpi = (label, v, fort) => `<div class="kpi" style="${fort ? 'border:1.5px solid var(--a-teal)' : ''}"><span class="t13m">${label}</span><span style="font-weight:700;${fort ? 'color:var(--a-teal-d)' : ''}">${money(v)}</span></div>`;
+  return desktop('dons', `${pageHead('Dons', "Les quêtes et les dons de l'église, leurs totaux, les catégories et les modes de paiement.")}
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start">
+    <form class="card col" style="padding:20px;gap:14px" data-form="don"><h2 class="h2">Quêtes d'un culte</h2>
+      <label class="field" for="don-culte">Culte<select id="don-culte"><option>Culte de célébration · dimanche 25 octobre à 10 h 06</option></select></label>
+      <label class="field" for="don-mode">Mode de paiement<select id="don-mode"><option>Espèces</option><option>Interac</option><option>Chèque</option></select></label>
+      <span class="field" style="margin-bottom:-6px">Montant par catégorie</span>
+      ${cats.map((c, i) => `<label class="row between" for="don-c${i}" style="font-size:14px">${esc(c)}<input id="don-c${i}" class="inp" inputmode="decimal" placeholder="0,00" style="width:160px;text-align:right"></label>`).join('')}
+      <span class="t12m">Laissez vide une catégorie sans quête. Par exemple : 1 234,56</span>
+      <div><button type="submit" class="btn btn-p">Enregistrer les quêtes</button></div></form>
+    <section class="card col" style="padding:20px;gap:12px"><h2 class="h2">Don nominatif</h2><span class="t13m">Cherchez le donateur par son nom (deux lettres au moins). Seul le trésorier voit les dons nominatifs.</span>
+      <div class="row g10" style="align-items:flex-end"><label class="field f1" for="don-nom">Nom du donateur<input id="don-nom"></label><button type="button" class="btn btn-g" data-act="toast" data-msg="Recherche du donateur.">Chercher</button></div></section>
+  </div>
+  <section class="card col" style="padding:20px;gap:14px"><h2 class="h2">Registre et totaux</h2>
+    <div class="row g10 wrapr" style="align-items:flex-end"><label class="field" for="reg-du">Du<input id="reg-du" type="date" value="2026-09-25" style="width:136px"></label><label class="field" for="reg-au">Au<input id="reg-au" type="date" value="2026-10-25" style="width:136px"></label><button type="button" class="btn btn-g">Afficher</button></div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">${kpi('Total de la période', total, true)}${cats.map(c => kpi(c, somme(c))).join('')}</div>
+    <h3 class="h2">Totaux par catégorie</h3>
+    <div class="tblw"><table class="tbl"><thead><tr><th>Catégorie</th><th style="text-align:right">Quêtes</th><th style="text-align:right">Dons nominatifs</th><th style="text-align:right">Total</th></tr></thead><tbody>
+      ${cats.map(c => `<tr><td style="font-weight:600">${esc(c)}</td><td class="num">${money(tot[c].q)}</td><td class="num">${money(tot[c].n)}</td><td class="num" style="font-weight:700">${money(somme(c))}</td></tr>`).join('')}</tbody></table></div>
+    <h3 class="h2">Détail</h3>
+    <div class="tblw"><table class="tbl"><thead><tr><th>Date</th><th>Catégorie</th><th>Mode</th><th>Donateur ou culte</th><th style="text-align:right">Montant</th><th>Actions</th></tr></thead><tbody>
+      ${S.dons.map(d => `<tr><td>${dateLongue(d.date)}</td><td>${esc(d.cat)}</td><td>${esc(d.mode)}</td><td>${d.from === 'Quête du culte' ? 'Culte de célébration' : esc(d.from)}</td><td class="num">${money(d.amount)}</td><td><button type="button" class="link" data-act="toast" data-msg="Corriger le don.">Corriger</button></td></tr>`).join('')}</tbody></table></div>
+  </section>`, 'R. Kouadio', { side: SIDE_TRESORIER, bell: false });
 }
 function scrAnnonces() {
   if (!S.modules.annonces) return desktop('annonces', disabledModule('Annonces'), WHO);
@@ -1998,12 +2015,12 @@ function todoItems() {
     { id: 'rap', done: !!S.todo.rap, t: "Rapport d'octobre à valider", d: 'Envoyé ensuite aux responsables du territoire (2027)', act: 'todo-rap', b: 'Valider' }
   ];
 }
-function desktop(active, inner, who) {
+function desktop(active, inner, who, opts = {}) {
   const isSup = active === 'sup';
   const ri = (on, attrs, icon, label, extra = '') => `<button type="button" class="kx-ri ${on ? 'on' : ''}" ${attrs} aria-label="${label}" ${on ? 'aria-current="page"' : ''}>${ic(icon, 18)}<span class="ka-rl">${label}${extra}</span></button>`;
   const items = isSup
     ? SUP_SIDE.map(([id, l, i]) => ri(active === id, id === 'sup' ? 'data-go="sup"' : `data-act="toast" data-msg="${l} : phase de supervision, 2027."`, i, l)).join('')
-    : SIDE.map(s => {
+    : (opts.side || SIDE).map(s => {
       if (s.sec) return `<div class="ka-sep"><span>${s.sec.charAt(0) + s.sec.slice(1).toLowerCase()}</span></div>`;
       if (s.mod && !S.modules[s.mod]) return '';
       const on = active === s.id || (active === 'fiche-admin' && s.id === 'fideles');
@@ -2017,7 +2034,7 @@ function desktop(active, inner, who) {
   return `<div class="win app kx ka"><div class="winbar"><i style="background:var(--dot-r)"></i><i style="background:var(--dot-y)"></i><i style="background:var(--dot-g)"></i><span class="wt">app.vasesdhonneur.org · ${isSup ? 'Supervision' : 'Administration'}</span></div>
     <div class="kx-top"><div class="kx-crumb"><span class="kx-logo" style="width:26px;height:26px;border-radius:7px"><img src="${LOGO}" alt=""></span><span class="ka-org">Vases d'honneur</span>${crumb}</div>
       <span style="margin-left:auto"></span>
-      <button type="button" class="kx-ib ka-bell" data-go="tableau" aria-label="À faire : ${todoCount()}">${ic('bell', 16)}${!isSup && todoCount() ? '<i></i>' : ''}</button><span class="kx-av ka-av" title="${esc(who)}">${esc(initials(who))}</span></div>
+      ${opts.bell === false ? '' : `<button type="button" class="kx-ib ka-bell" data-go="tableau" aria-label="À faire : ${todoCount()}">${ic('bell', 16)}${!isSup && todoCount() ? '<i></i>' : ''}</button>`}<span class="kx-av ka-av" title="${esc(who)}">${esc(initials(who))}</span></div>
     <div class="kx-body"><nav class="kx-rail ka-rail ${S.railPin ? 'pinned' : ''}" aria-label="${isSup ? 'Supervision' : 'Administration'}"><div class="kx-railin">${items}<div class="col" style="margin-top:auto;gap:4px">${isSup ? '' : `<button type="button" class="kx-ri" data-act="toast" data-msg="Donner mon avis." aria-label="Donner mon avis">${ic('chat', 18)}<span class="ka-rl">Donner mon avis</span></button><button type="button" class="kx-ri" data-act="toast" data-msg="Mes appareils." aria-label="Mes appareils">${ic('device', 18)}<span class="ka-rl">Mes appareils</span></button>`}<button type="button" class="kx-ri" data-act="rail-pin" aria-pressed="${!!S.railPin}" aria-label="${S.railPin ? 'Replier le menu' : 'Garder le menu ouvert'}">${ic(S.railPin ? 'chevl' : 'chev', 18)}<span class="ka-rl">${S.railPin ? 'Replier le menu' : 'Garder le menu ouvert'}</span></button><button type="button" class="kx-ri" data-act="toast" data-msg="Se déconnecter." aria-label="Se déconnecter">${ic('signout', 18)}<span class="ka-rl">Se déconnecter</span></button><div class="ka-who"><span class="ka-rl t12m ka-whot">${esc(who)}</span></div></div></div></nav>
       <main class="kx-main">${!isSup && S.formation ? FORMATION_BANNER : ''}${inner}</main></div></div>`;
 }
