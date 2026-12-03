@@ -105,8 +105,8 @@ export default async function ReglagesPage() {
 
   return (
     <>
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-        <header className="flex items-center gap-2.5 pt-4">
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
+        <header className="flex items-center gap-2.5 pt-3">
           <Link
             href="/moi"
             aria-label={t("retour")}
@@ -185,7 +185,7 @@ export default async function ReglagesPage() {
                     required
                     step={60}
                     defaultValue={heureCourte(p.quiet_start)}
-                    className="min-h-button rounded-button border border-input bg-background px-3 text-item text-foreground"
+                    className="min-h-button rounded-button border border-input bg-card px-3 text-item text-foreground"
                   />
                 </label>
                 <label className="flex items-center gap-2 text-small text-foreground">
@@ -196,7 +196,7 @@ export default async function ReglagesPage() {
                     required
                     step={60}
                     defaultValue={heureCourte(p.quiet_end)}
-                    className="min-h-button rounded-button border border-input bg-background px-3 text-item text-foreground"
+                    className="min-h-button rounded-button border border-input bg-card px-3 text-item text-foreground"
                   />
                 </label>
               </div>

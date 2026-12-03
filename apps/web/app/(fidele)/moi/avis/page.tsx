@@ -39,8 +39,8 @@ export default async function AvisPage({ searchParams }: Props) {
     enCours: t("enCours"),
   };
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-      <header className="flex items-center gap-2.5 pt-4">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
+      <header className="flex items-center gap-2.5 pt-3">
         <Link
           href="/moi/reglages"
           aria-label={t("retour")}

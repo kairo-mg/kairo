@@ -370,7 +370,7 @@
       "ouvrirCamera": "Ouvrir la caméra",
       "fermerCamera": "Fermer la caméra",
       "apercu": "Image de la caméra",
-      "aideScanner": "Le code de l’entrée change toutes les 30 secondes : scannez celui qui est affiché maintenant.",
+      "aideScanner": "Le code contient l’église et le culte, et change toutes les 30 secondes.",
       "cameraRefusee": "La caméra n’est pas disponible. Autorisez-la dans les réglages du téléphone, ou montrez votre carte à l’accueil.",
       "codeEtranger": "Ce code n’est pas celui de l’entrée de votre église. Scannez le code affiché à l’écran de l’accueil.",
       "ouverture": "Code lu, ouverture…",

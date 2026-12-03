@@ -37,6 +37,14 @@
   --surface-page: var(--surface);
   --line: var(--surface-muted);
   --card-line: var(--line);
+  /* Teintes DÉRIVÉES des couleurs de l'église (lot V1b, planche v1.6) : calculées ici, jamais saisies, donc aucune
+     nouvelle couleur en base. Doré foncé (étiquettes « Prochain programme », --a-gold-d), doré clair (pastilles,
+     --a-gold-l), vert nuit (le verset du jour, --a-teal-n), texte clair sur fond foncé (--a-on-dark).
+     Contrastes (Vases d'honneur) : doré foncé 5,8 : 1 sur blanc et 5,1 : 1 sur doré clair ; doré 5,4 : 1 sur vert nuit. */
+  --brand-secondary-dark: color-mix(in srgb, var(--brand-secondary) 58%, black);
+  --brand-secondary-light: color-mix(in srgb, var(--brand-secondary) 18%, white);
+  --brand-primary-night: color-mix(in srgb, var(--brand-primary-dark) 80%, black);
+  --on-dark: color-mix(in srgb, var(--brand-primary) 19%, white);
 
   /* ----------------------------------------------------------------------------------------------------------
      Les variables de shadcn/ui (V01-20), RELIÉES à nos rôles : aucune valeur ici, seulement des renvois.
@@ -81,6 +89,10 @@
   --color-brand-light: var(--brand-primary-light);
   --color-brand-dark: var(--brand-primary-dark);
   --color-brand-secondary: var(--brand-secondary);
+  --color-brand-secondary-dark: var(--brand-secondary-dark);
+  --color-brand-secondary-light: var(--brand-secondary-light);
+  --color-brand-night: var(--brand-primary-night);
+  --color-on-dark: var(--on-dark);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-surface-page: var(--surface-page);

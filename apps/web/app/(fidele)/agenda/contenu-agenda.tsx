@@ -196,7 +196,7 @@ export async function ContenuAgenda({
   return (
     <>
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
-        <header className="flex flex-col pt-4">
+        <header className="flex flex-col pt-3">
           <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
           <span className="text-small text-muted-foreground first-letter:uppercase">
             {t("periode", {

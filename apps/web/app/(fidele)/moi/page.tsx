@@ -41,8 +41,8 @@ export default async function MoiPage({
   if (person === null) redirect("/connexion");
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-      <header className="flex items-center justify-between gap-3 pt-4">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
+      <header className="flex items-center justify-between gap-3 pt-3">
         <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
         {/* L'engrenage (planche « fiche ») : les réglages, dont les notifications (lot 24) */}
         <Link

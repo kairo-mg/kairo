@@ -81,8 +81,8 @@ export default async function DirectPage() {
 
   return (
     <>
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-        <header className="flex items-center gap-2.5 pt-4">
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
+        <header className="flex items-center gap-2.5 pt-3">
           <Link
             href="/"
             aria-label={t("retour")}
