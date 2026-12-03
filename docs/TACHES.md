@@ -339,6 +339,7 @@ Fiche : [`versions/v1.2.0-administration-complete.md`](versions/v1.2.0-administr
 | V12-21 | Connexion avec un compte existant d'une autre église de la communauté (« Je suis de passage » complet) | E | B | 4 h |
 | V12-22 | Tâches « S » du pilote restées reportées, s'il en reste | S | A et B | 8 h |
 | V12-23 | Mise à jour des guides d'aide et des notes de version « Quoi de neuf » | E | A | 2 h |
+| V12-24 | « Mon compte », les 4 points reportés du pilote (courriel de connexion, notifications par courriel, ville des connexions, préférences d'affichage) | S | A et B | 10 h |
 
 ## Version 1.3.0 · Console Kaïro, exploitation
 

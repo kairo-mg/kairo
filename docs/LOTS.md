@@ -14,7 +14,7 @@ L'ordre de travail de toutes les tâches restantes jusqu'au pilote (1.0.0, 31 d�
 
 ## Où on en est
 
-*Mis à jour le 1er décembre 2026.* Les lots 1 à 33 du plan sont faits (0.3.0 à 0.7.0, et la préparation de la bêta), ainsi que les lots hors plan F, M, P1 à P7, D, E1 à E3, F2 et H1. **La liste de travail jusqu'au pilote, avec ses cases à cocher, est dans la section « Jusqu'au pilote : la liste de travail »** plus bas : les fonctionnalités avant le gel du 13 décembre (H2, G1, G2 et E4, E5, formation, documents), puis la stabilisation (lots 34 à 38). Reportés après le pilote : le reste du lot 27, le lot 32 sauf le mode formation.
+*Mis à jour le 3 décembre 2026.* Les lots 1 à 33 du plan sont faits (0.3.0 à 0.7.0, et la préparation de la bêta), ainsi que les lots hors plan F, M, P1 à P7, D, E1 à E5, F2, G1, G2, H1 et H2, le mode formation (#146), la visite guidée (#147) et le démarrage guidé (#148). **Avant le gel du 13 décembre, il reste la finition visuelle (lot V) et les documents** : voir « Jusqu'au pilote : la liste de travail » plus bas. Puis Melki lance les 7 migrations en préproduction, passe Supabase et Vercel en Pro et teste tout ; enfin la stabilisation (lots 34 à 38). Reportés après le pilote : le reste du lot 27, l'écran « Abonnement et facturation » (V07-13, repris par V14-11 en 1.4.0) et les 4 points de « Mon compte » (V12-24, 1.2.0).
 
 ## Lots faits
 
@@ -68,7 +68,7 @@ La 0.4.0 a toutes ses tâches fusionnées (#94 à #99) ; sa clôture formelle re
 | 24 | PWA et notifications | V06-17 PWA Serwist (E) · V06-18 Web Push, heures calmes (E) · V06-19 aide « Installer l'application » (E) | 8 h | |
 | 25 (#114, fait) | Carte et série | V06-20 carte de membre (E) · V06-21 série de présences (E) · V06-27 tables des badges (P) | 7 h | Jamais de classement ni de badge lié aux dons (règle 16) |
 | 26 🔒 (#115, fait) | « Moi » | V06-22 parcours du mois (E) · V06-25 fiche modifiable, enregistrés (E) · V06-26 réglages, téléchargement des données, **suppression du compte** (E) | 8 h | Loi 25 |
-| 27 *(facultatif, repris plus tard)* | Confort | V06-16 flux iCalendar (S) · V06-23 photo de profil (S) · V06-24 carte en image (S) · V06-28 « Donner mon avis » (S) | 9 h | Report proposé, **sauf V06-28** si la bêta l'utilise (V08-02) |
+| 27 *(facultatif, repris plus tard)* | Confort | V06-16 flux iCalendar (S) · V06-23 photo de profil (S) · V06-24 carte en image (S) · V06-28 « Donner mon avis » (S, fait avec V08-02, #122) | 9 h | V06-16, V06-23 et V06-24 reportées après le pilote (V12-22) |
 
 ### 0.7.0 · Dons et pilotage · gel des fonctionnalités le 13 décembre
 
@@ -78,7 +78,7 @@ La 0.4.0 a toutes ses tâches fusionnées (#94 à #99) ; sa clôture formelle re
 | 29 🔒 (#117, fait) | Saisie et exports | V07-04 saisie des quêtes et dons nominatifs (E) · V07-09 exports Excel journalisés (E) | 7 h | |
 | 30 (#119, fait) | Tableau de bord | V07-08 vues SQL agrégées (E) · V07-05 indicateurs clés (E) · V07-07 filtres (E) | 8 h | Vues sans données personnelles |
 | 31 (#121, fait) | Graphiques et « À faire » | V07-06 graphiques (E) · V07-10 « À faire cette semaine » (E) | 8 h | |
-| 32 *(facultatif)* | Démarrage et formation | V07-11 démarrage guidé (S) · V07-12 mode formation (S) · V07-13 écran « Abonnement » (S) | 8 h | V07-12 sert à la formation (V10-05) : à garder si possible |
+| 32 (fait, sauf V07-13) | Démarrage et formation | V07-11 démarrage guidé (S, #148) · V07-12 mode formation (S, #146) · V07-13 écran « Abonnement » (S) | 8 h | V07-13 reportée en 1.4.0 : elle devient V14-11, branchée sur la facturation de la console (décision de Melki, 3 décembre 2026) |
 | — | Revue du gel | V07-14 (E, réunion, A et B) | 1 h | Pas de code |
 
 ### 0.8.0 · Bêta
@@ -244,7 +244,7 @@ Audit du 30 novembre : chaque écran de l'administration comparé à ses actions
 
 **Préproduction** : décision de Melki (1er décembre 2026), les migrations ne sont lancées en préproduction qu'**une fois toute la liste « avant le gel » finie**. D'ici là, la préproduction reste au lot F2 (#140) ; les migrations en attente s'accumulent ci-dessous.
 
-Le circuit, pour chaque lot (1er décembre 2026) : une demande de fusion, la CI verte, **fusion par Melki** sur `main`. La branche `preprod` n'est mise à jour qu'**après** les migrations (d'abord la base, ensuite le code : le code de `main` appelle des fonctions que la préproduction n'a pas encore). Recommandation : migrer dès que le mode formation et la visite guidée sont fusionnés, sans attendre le démarrage guidé, pour garder quelques jours avant le gel (test sur iPhone, temps de réponse).
+Le circuit, pour chaque lot (1er décembre 2026) : une demande de fusion, la CI verte, **fusion par Melki** sur `main`. La branche `preprod` n'est mise à jour qu'**après** les migrations (d'abord la base, ensuite le code : le code de `main` appelle des fonctions que la préproduction n'a pas encore). Confirmé par Melki le 3 décembre 2026 : il lance les migrations une fois la liste « avant le gel » finie (finition visuelle et documents), puis passe Supabase et Vercel en Pro et teste tout.
 
 Migrations en attente pour la préproduction :
 
@@ -254,7 +254,7 @@ Migrations en attente pour la préproduction :
 - [ ] `20261209090000_my_account` (G2 et E4, #144)
 - [ ] `20261210090000_visited_church` (E5, #145)
 - [ ] `20261211090000_training_church` (mode formation, #146)
-- [ ] `20261212090000_church_onboarding` (démarrage guidé V07-11, #148, une fois fusionnée)
+- [ ] `20261212090000_church_onboarding` (démarrage guidé V07-11, #148)
 
 #### Avant le gel du 13 décembre : les fonctionnalités
 
@@ -278,15 +278,19 @@ Migrations en attente pour la préproduction :
   - [x] **Sécurité (fidèle)** : mot de passe **facultatif**, créé ou changé après un code reçu par courriel ; connexion par mot de passe à côté du code (même réponse pour un courriel inconnu ou un mot de passe faux, 5 essais au plus) ;
   - [x] **Appareils** : la page existante (V02-16) pour l'administration ; dans « Moi » › Réglages pour le fidèle (déconnecter un autre appareil, `revoke_my_device`) ;
   - [x] **Mes accès et mes données** : mes rôles, le journal de mes consultations sensibles (90 jours, un nombre par jour, `my_sensitive_reads`), télécharger mes données ;
-  - [ ] **À décider par Melki** (non faits, raisons dans la demande de fusion) : changer son courriel de connexion (il faut d'abord envoyer nous-mêmes le courriel de confirmation aux deux adresses) ; préférences de notifications de l'administration et résumé quotidien (aucune notification de l'administration ne part encore par courriel) ; ville approximative des connexions (un service de localisation par adresse IP, nouvelle dépendance) ; page d'ouverture et densité des tableaux.
+  - [x] **Décidé par Melki le 3 décembre 2026 : après le pilote (V12-24, 1.2.0)** (non faits, raisons dans la demande de fusion #144) : changer son courriel de connexion (il faut d'abord envoyer nous-mêmes le courriel de confirmation aux deux adresses) ; préférences de notifications de l'administration et résumé quotidien (aucune notification de l'administration ne part encore par courriel) ; ville approximative des connexions (un service de localisation par adresse IP, nouvelle dépendance) ; page d'ouverture et densité des tableaux.
 - [x] **E5 · L'église visitée (#145, migration `visited_church`)** : après un passage comme visiteur dans une autre église de la communauté, l'écran Présence affiche « Bienvenue à {église} », sa ville et ses trois prochains programmes ouverts à toute l'église. La base exige une présence dans cette église depuis moins de 24 heures ; jamais un programme réservé à un groupe, ni ses membres.
-- [ ] **Formation** : trois lots **l'un après l'autre**, chacun avec sa demande de fusion (décision de Melki, 1er décembre 2026) :
+- [x] **Formation** : trois lots **l'un après l'autre**, chacun avec sa demande de fusion (décision de Melki, 1er décembre 2026) :
   - [x] **mode formation (V07-12, #146, migration `training_church`)** : une église `is_training` aux données fictives (vingt fiches inventées sans courriel ni téléphone, deux tribus, un département, le culte du dimanche sur huit semaines avec présences, des dons). Planche v1.6 : bandeau doré permanent « Mode formation : données fictives. Rien de ce que vous faites ici ne touche l'église réelle. » avec « Quitter le mode formation », option « Mode formation (données fictives) » du sélecteur, étiquette « ÉGLISE RÉELLE » ou « FORMATION », annonce au changement d'espace. **Écarts voulus** : le sélecteur garde son bouton « Changer » (WCAG 3.2.2) ; pas de choix de l'espace à la connexion (refusé, cahier 4.15). **Accès, option A** : le super admin d'une église réelle l'ouvre dans Paramètres (une seule par communauté, `open_training_church`), puis ajoute son équipe dans « Équipe de formation » : **choix b**, tout membre d'une église réelle qui a un compte, même sans rôle (`add_training_member`, rôles de toute l'église ; ceux de tribu ou de département par l'écran des rôles). Ces rôles ne valent que dans la formation. **La base bloque** : invitations, QR d'entrée, courriels d'annonce, notifications poussées, avis de changement de rôle et d'accès sensible ; jamais l'église d'un fidèle (`my_home_church`) ni l'église active d'office (`admin_context`). Un compte, une invitation : l'administrateur ne connaît jamais un mot de passe (décision du 1er décembre).
   - [x] **visite guidée des boutons (#147, sans migration)**, à la première ouverture : espace fidèle (présence, Mon église, Agenda, Moi, cloche) et administration (menu, Fidèles, Pointage, Suivi, Messages, église active, cloche, compte) ; une étape dont le bouton n'est pas affiché est sautée. Mémoire par compte (`user_metadata`) et sur l'appareil ; « Revoir la visite guidée » dans Moi › Réglages et dans le menu du compte ;
-  - [ ] **démarrage guidé (V07-11, #148 en relecture, migration `church_onboarding`)** : `/admin/demarrage` pour le super admin, huit étapes qui se cochent seules à partir des données (planche v1.6). Écart voulu : « QR de l'entrée essayé » au lieu de « Affiche QR imprimée » (le QR change toutes les 30 s).
-- [ ] **Les 4 points reportés de « Mon compte »** (ci-dessus) : recommandation, tous après le pilote ; à confirmer par Melki.
+  - [x] **démarrage guidé (V07-11, #148, migration `church_onboarding`)** : `/admin/demarrage` pour le super admin, huit étapes qui se cochent seules à partir des données (planche v1.6). Écarts voulus : « QR de l'entrée essayé » au lieu de « Affiche QR imprimée » (le QR change toutes les 30 s) ; « Inviter un responsable » tant que personne n'est invité.
+- [x] **Les 4 points reportés de « Mon compte »** : après le pilote, tâche V12-24 de la 1.2.0 (décision de Melki, 3 décembre 2026).
+- [x] **V07-13 · écran « Abonnement et facturation »** : reporté en 1.4.0, où il devient V14-11, branché sur la facturation de la console et Stripe (les montants n'existent pas encore en base ; décision de Melki, 3 décembre 2026).
+- [ ] **Lot V · finition visuelle, écran par écran** (décidé par Melki le 26 novembre, confirmé le 3 décembre) : chaque écran comparé à la planche v1.6 avec le skill `fidelite-maquette` (espacements, tailles, couleurs, états vides, 360 px, contraste, clavier) ; les écrans les plus utilisés seulement ; une demande de fusion par espace :
+  - [ ] **V1 · espace fidèle** : accueil, présence, Mon église, agenda, Moi ;
+  - [ ] **V2 · administration** : tableau de bord, pointage, fidèles.
 - [ ] **Documents** :
-  - [ ] ce fichier (« Où on en est ») et l'« État du projet » de `ROADMAP.md` à jour ;
+  - [x] ce fichier (« Où on en est ») et l'« État du projet » de `ROADMAP.md` à jour (3 décembre 2026 ; à refaire à la revue du gel) ;
   - [ ] clôtures formelles 0.2.0 à 0.7.0 : `CHANGELOG.md` préparé, **étiquettes posées par Melki**.
 
 #### Entre le gel et le pilote : la stabilisation, dans cet ordre
