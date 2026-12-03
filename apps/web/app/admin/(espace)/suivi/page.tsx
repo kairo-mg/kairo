@@ -77,7 +77,7 @@ export default async function SuiviPage({ searchParams }: Props) {
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <h1 className="text-display font-semibold text-foreground">{t("title")}</h1>
+        <h1 className="text-display font-medium text-foreground">{t("title")}</h1>
         <p className="text-item text-muted-foreground">{t("help")}</p>
       </div>
       <form method="get" className="flex flex-wrap items-end gap-3">

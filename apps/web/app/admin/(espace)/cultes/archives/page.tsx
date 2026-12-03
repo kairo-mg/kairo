@@ -64,7 +64,7 @@ export default async function ArchivesCultesPage() {
       >
         {t("retour")}
       </Link>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
       <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
       <section aria-labelledby="cultes-archives" className={CARTE}>
         <h2 id="cultes-archives" className="sr-only">

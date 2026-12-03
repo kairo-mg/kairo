@@ -35,7 +35,7 @@ export default async function DemarragePage() {
   const t = await getTranslations("admin.demarrage");
   const entete = (
     <div className="flex flex-col gap-1">
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
       <p className="text-item text-muted-foreground">{t("intro")}</p>
     </div>
   );

@@ -44,7 +44,7 @@ export default async function InvitationsPage() {
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
       {eglise === undefined ? (
         <section className="rounded-card border border-card-line bg-card p-6">
           <p className="text-item text-muted-foreground">{t("reserve")}</p>

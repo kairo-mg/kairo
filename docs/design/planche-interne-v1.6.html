@@ -313,6 +313,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ka .seg{border-radius:8px}.ka .seg button{border-radius:6px;font-size:13px}
 .ka .bar{height:6px;border-radius:3px}
 .ka-todo{padding:16px 20px;gap:2px;border-left:3px solid var(--a-teal)!important}
+.ka .btn,.ka .btn-sm{height:44px}.ka .field input,.ka .field select,.ka .inp{height:44px}
+.ka-rail .kx-ri{height:44px}
+.ka .kx-ib{width:44px;height:44px;border:0;background:none}.ka .kx-av{width:32px;height:32px}
+.ka-church{font-weight:500;font-size:13.5px;white-space:nowrap}
 .ka-rl{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .ka-rail .kx-ri{position:relative}.ka-rail .kx-ri.on{color:var(--k-ink)}.ka-rail .kx-ri.on svg{color:var(--a-teal)}
 .ka-rail .kx-ri.on::before{content:'';position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--a-teal)}
@@ -527,6 +531,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 /* ---------- Icônes ---------- */
 const IC = {
+  inbox: '<path d="M4 13 6.5 5h11L20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  award: '<circle cx="12" cy="9" r="5.5"/><path d="m8.6 13.3-1.3 7.2 4.7-2.5 4.7 2.5-1.3-7.2"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  upload: '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 19h14"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3M14 9l2 2"/>',
+  device: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  signout: '<path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="m15 8 4 4-4 4"/><path d="M19 12H9"/>',
   home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.4 4.5 4"/>',
   qr:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
@@ -815,27 +828,33 @@ function phone(tab, inner, noTab) {
     </div></div></div>`;
 }
 function tablet(inner) { return `<div class="app" data-fit="1100"><div class="tablet"><div class="tscreen">${inner}</div></div></div>`; }
+// Lot V2 (décision 31) : le menu de l'APPLICATION (apps/web/lib/admin/menu.ts), tel que le voit le super admin et
+// pasteur principal ; sans ce qui n'est pas construit pour le pilote (messages reçus, boutique, badges, Vertumètre,
+// facturation, journal d'audit). go : l'écran de la planche, s'il existe.
 const SIDE = [
   {id:'tableau',label:'Tableau de bord',icon:'grid'},
+  {id:'agenda-admin',label:'Cultes',icon:'cal',mod:'agenda'},
+  {id:'pointage',label:'Pointage accueil',icon:'check',mod:'presences'},
   {id:'fideles',label:'Fidèles',icon:'user'},
-  {id:'presences-admin',label:'Présences',icon:'qr',mod:'presences'},
+  {id:'qr-entree',label:"QR de l'entrée",icon:'qr',go:false},
+  {id:'requests',label:"Demandes d'adhésion",icon:'inbox'},
   {id:'suivi-admin',label:'Suivi pastoral',icon:'heart',mod:'suivi'},
-  {id:'structures',label:'Tribus et départements',icon:'users'},
-  {id:'agenda-admin',label:'Agenda',icon:'cal',mod:'agenda'},
-  {id:'dons',label:'Dons',icon:'coin',mod:'dons'},
+  {id:'alertes',label:'Alertes d’absence',icon:'bell',mod:'suivi',go:false},
   {id:'annonces',label:'Messages et annonces',icon:'mega',mod:'annonces'},
-  {id:'messages-recus',label:'Messages reçus · 2027',icon:'chat'},
-  {id:'rapports',label:'Rapports et exports',icon:'chart'},
-  {id:'boutique',label:'Boutique · 2027',icon:'save'},
+  {id:'media',label:'Lancer le direct',icon:'live',mod:'direct'},
+  {id:'dons',label:'Dons',icon:'coin',mod:'dons'},
+  {id:'rapports',label:'Exports',icon:'download'},
+  {id:'notes-conf',label:'Notes confidentielles',icon:'lock',mod:'suivi',go:false},
   {sec:'ADMINISTRATION'},
-  {id:'parametres',label:'Paramètres',icon:'sliders'},
-  {id:'badges-admin',label:'Badges et série',icon:'award'},
-  {id:'statuts',label:'Statuts et parcours',icon:'users'},
-  {id:'vertumetre-admin',label:'Vertumètre · 2027',icon:'chart'},
-  {id:'demarrage',label:"Démarrage de l'église",icon:'check'},
-  {id:'facturation-admin',label:'Abonnement et facturation',icon:'coin'},
-  {id:'acces',label:'Accès et modules',icon:'shield'},
-  {id:'journal',label:"Journal d'audit",icon:'file'}
+  {id:'acces-part',label:'Accès particuliers',icon:'eye',go:false},
+  {id:'demarrage',label:"Démarrage de l'église",icon:'award'},
+  {id:'invitations',label:'Invitations',icon:'mail',go:false},
+  {id:'import',label:'Importer des membres',icon:'upload',go:false},
+  {id:'statuts',label:'Statuts et parcours',icon:'flag'},
+  {id:'roles',label:'Rôles',icon:'key',go:false},
+  {id:'structures',label:'Tribus et départements',icon:'users'},
+  {id:'parametres',label:"Paramètres de l'église",icon:'sliders'},
+  {id:'acces',label:'Accès et modules',icon:'shield'}
 ];
 function desktopV1(active, inner, who) {
   const items = SIDE.map(s => {
@@ -851,7 +870,7 @@ function desktopV1(active, inner, who) {
       <button type="button" class="navi" style="margin-top:auto;border:1px solid var(--a-line);min-height:52px" data-act="switch-space">${ic('home')}<span class="col" style="gap:0"><span class="t12m">Espace actif · changer</span><span style="font-weight:600;color:var(--a-ink)">${S.formation ? 'Mode formation' : 'Saint-Hyacinthe'}</span></span></button><div class="row g10" style="padding:12px 8px 0;border-top:1px solid var(--a-line2)"><span class="av" style="width:36px;height:36px;font-size:13px">${initials(who)}</span><div class="col"><span style="font-size:14px;font-weight:600">${esc(who)}</span><span class="t12m">Connecté · démo · propulsé par Kaïro</span></div></div>
     </aside><main class="mainp">${S.formation ? FORMATION_BANNER : ''}${inner}</main></div></div>`;
 }
-const pageHead = (title, sub, actions = '') => `<header class="row between wrapr" style="align-items:flex-end;gap:16px"><div class="col g6"><div class="row g10 wrapr"><h1 class="h1 s30">${title}</h1><span class="chip c-gold">Données fictives</span></div><span class="t13m" style="font-size:14px">${sub}</span></div><div class="row g10 wrapr">${actions}</div></header>`;
+const pageHead = (title, sub, actions = '') => `<header class="row between wrapr" style="align-items:flex-end;gap:16px"><div class="col g6"><div class="row g10 wrapr"><h1 class="h1 s30">${title}</h1></div><span class="t13m" style="font-size:14px">${sub}</span></div><div class="row g10 wrapr">${actions}</div></header>`;
 
 /* ---------- Écrans fidèle ---------- */
 function scrInscription() {
@@ -1972,16 +1991,17 @@ function desktop(active, inner, who) {
       if (s.mod && !S.modules[s.mod]) return '';
       const on = active === s.id || (active === 'fiche-admin' && s.id === 'fideles');
       const n = s.id === 'tableau' ? todoCount() : 0;
-      return ri(on, `data-go="${s.id}"`, s.icon, s.label.replace(' · 2027', ''), (s.id === 'boutique' ? '<span class="chip c-gold">2027</span>' : '') + (n ? `<span class="ka-badge" aria-label="${n} à faire">${n}</span>` : '')).replace('</svg>', n ? '</svg><i class="ka-dot"></i>' : '</svg>');
+      return ri(on, s.go === false ? `data-act="toast" data-msg="${s.label} : écran de l'application, pas dans cette planche."` : `data-go="${s.id}"`, s.icon, s.label.replace(' · 2027', ''), (s.id === 'boutique' ? '<span class="chip c-gold">2027</span>' : '') + (n ? `<span class="ka-badge" aria-label="${n} à faire">${n}</span>` : '')).replace('</svg>', n ? '</svg><i class="ka-dot"></i>' : '</svg>');
     }).join('');
   const crumb = isSup
     ? `<span class="kx-sep" aria-hidden="true">/</span><span class="ka-lab">Supervision</span><span class="kx-sep" aria-hidden="true">/</span><select class="kx-sel" data-act="terr-sel" aria-label="Changer de territoire">${terrOrder().map(id => `<option value="${id}" ${S.terr === id ? 'selected' : ''}>${'  '.repeat(terrDepth(id))}${esc(TERR[id].name)}</option>`).join('')}</select><span class="kx-env">2027</span>`
+    : !S.formation ? `<span class="kx-sep" aria-hidden="true">/</span><span class="ka-church">Vases d'honneur Saint-Hyacinthe</span>`
     : `<span class="kx-sep" aria-hidden="true">/</span><select class="kx-sel" data-act="space-sel" aria-label="Changer d'espace"><option value="sth" ${S.formation ? '' : 'selected'}>Saint-Hyacinthe</option><option value="formation" ${S.formation ? 'selected' : ''}>Mode formation (données fictives)</option><option value="mtl" disabled>Montréal · après le pilote</option></select><span class="kx-env ${S.formation ? 'gold' : ''}">${S.formation ? 'FORMATION' : 'ÉGLISE RÉELLE'}</span>`;
   return `<div class="win app kx ka"><div class="winbar"><i style="background:var(--dot-r)"></i><i style="background:var(--dot-y)"></i><i style="background:var(--dot-g)"></i><span class="wt">app.vasesdhonneur.org · ${isSup ? 'Supervision' : 'Administration'}</span></div>
     <div class="kx-top"><div class="kx-crumb"><span class="kx-logo" style="width:26px;height:26px;border-radius:7px"><img src="${LOGO}" alt=""></span><span class="ka-org">Vases d'honneur</span>${crumb}</div>
-      <button type="button" class="kx-search ka-search" data-act="toast" data-msg="Recherche rapide (⌘K) : trouver un fidèle ou lancer une action. Prévue après le pilote.">${ic('search', 15)}<span>${isSup ? 'Rechercher une église, un territoire…' : 'Rechercher un fidèle, une action…'}</span><span class="kx-kbd">⌘K</span></button>
+      <span style="margin-left:auto"></span>
       <button type="button" class="kx-ib ka-bell" data-go="tableau" aria-label="À faire : ${todoCount()}">${ic('bell', 16)}${!isSup && todoCount() ? '<i></i>' : ''}</button><span class="kx-av ka-av" title="${esc(who)}">${esc(initials(who))}</span></div>
-    <div class="kx-body"><nav class="kx-rail ka-rail ${S.railPin ? 'pinned' : ''}" aria-label="${isSup ? 'Supervision' : 'Administration'}"><div class="kx-railin">${items}<div class="col" style="margin-top:auto;gap:4px"><button type="button" class="kx-ri" data-act="rail-pin" aria-pressed="${!!S.railPin}" aria-label="${S.railPin ? 'Replier le menu' : 'Garder le menu ouvert'}">${ic(S.railPin ? 'chevl' : 'chev', 18)}<span class="ka-rl">${S.railPin ? 'Replier le menu' : 'Garder le menu ouvert'}</span></button><div class="ka-who"><span class="ka-rl t12m ka-whot">${esc(who)}</span></div></div></div></nav>
+    <div class="kx-body"><nav class="kx-rail ka-rail ${S.railPin ? 'pinned' : ''}" aria-label="${isSup ? 'Supervision' : 'Administration'}"><div class="kx-railin">${items}<div class="col" style="margin-top:auto;gap:4px">${isSup ? '' : `<button type="button" class="kx-ri" data-act="toast" data-msg="Donner mon avis." aria-label="Donner mon avis">${ic('chat', 18)}<span class="ka-rl">Donner mon avis</span></button><button type="button" class="kx-ri" data-act="toast" data-msg="Mes appareils." aria-label="Mes appareils">${ic('device', 18)}<span class="ka-rl">Mes appareils</span></button>`}<button type="button" class="kx-ri" data-act="rail-pin" aria-pressed="${!!S.railPin}" aria-label="${S.railPin ? 'Replier le menu' : 'Garder le menu ouvert'}">${ic(S.railPin ? 'chevl' : 'chev', 18)}<span class="ka-rl">${S.railPin ? 'Replier le menu' : 'Garder le menu ouvert'}</span></button><button type="button" class="kx-ri" data-act="toast" data-msg="Se déconnecter." aria-label="Se déconnecter">${ic('signout', 18)}<span class="ka-rl">Se déconnecter</span></button><div class="ka-who"><span class="ka-rl t12m ka-whot">${esc(who)}</span></div></div></div></nav>
       <main class="kx-main">${!isSup && S.formation ? FORMATION_BANNER : ''}${inner}</main></div></div>`;
 }
 function todoCard() {

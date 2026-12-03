@@ -174,7 +174,7 @@ export default async function FichePage({ params }: Props) {
           mène au parcours, où la base revérifie les étapes et le rôle de pasteur principal. */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-display font-semibold text-foreground">{nom}</h1>
+          <h1 className="text-display font-medium text-foreground">{nom}</h1>
           <p className="text-small text-muted-foreground">
             {[nomTribu, ...nomsDepartements].filter(Boolean).join(" · ") || t("aucun")}
           </p>

@@ -220,161 +220,161 @@
       "id": "tableau",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1538,
-      "octets": 216620,
-      "sha256": "b6e1e15f2bb2ee75884809caee7f2f332206f3c73e03e90b89336f31a5127c52"
+      "hauteur": 1566,
+      "octets": 212165,
+      "sha256": "8368e637ae6b1f0192bb994fbf36e08b0d5088901fff1e6a53f900adabedca4d"
     },
     {
       "id": "fideles",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1846,
-      "octets": 219974,
-      "sha256": "54912079bf56d790ce00d2ef51ba6a50109e747dac12824cb055b55d7a1566f7"
+      "hauteur": 1856,
+      "octets": 215755,
+      "sha256": "e58a9e471f87717e24c33b9da1ffb4a4509f05e8b8d1ecaaf2735dcab25e6e80"
     },
     {
       "id": "fiche-admin",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 81553,
-      "sha256": "48a92296c607840a0d53c644a1477cc22048f210569b33bac3dd8bee4ee5a205"
+      "octets": 74460,
+      "sha256": "389568f017f39d36994b095eb1de41d464228f61c8ad6ccded35d550dba430d4"
     },
     {
       "id": "presences-admin",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 1237,
-      "octets": 177301,
-      "sha256": "e93ef78131754c8951f481eaac6814997ea8134fb9a7d22a119263a45731b38e"
+      "octets": 173103,
+      "sha256": "fb6dbab2ecf923833ef986f055ddb86a4e77ac708a23879eb20ad6f75db35f6e"
     },
     {
       "id": "suivi-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 902,
-      "octets": 104670,
-      "sha256": "60f18d31b1c5782a253c2bfa276ae7e2a994ff106854d473b899146f7f86cb15"
+      "hauteur": 912,
+      "octets": 97752,
+      "sha256": "314591c36a3fcb69f4f85584fba60b92ead37f85e567359016070d3960627fc6"
     },
     {
       "id": "structures",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 814,
-      "octets": 104870,
-      "sha256": "9cd2bd24fea23e3b6964a38b3cee7fe0d09e7582ca3d824c9acb84dd5bc164fe"
+      "hauteur": 839,
+      "octets": 97919,
+      "sha256": "bde5301a2ef715d6da497c6038566f446ddd25cc82fb6f39027f6b68ed762224"
     },
     {
       "id": "agenda-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1068,
-      "octets": 181209,
-      "sha256": "e2e2bf07d5adaa0eb7391ba8a9e8446c5bfb6acf059975c742cc90947160d131"
+      "hauteur": 1283,
+      "octets": 178961,
+      "sha256": "0a10a0acdfe91983c3efb02129b46d0b3aef8511339faa04a5f1f19bab5ecd8e"
     },
     {
       "id": "dons",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 814,
-      "octets": 124031,
-      "sha256": "15fda8610c5497d043cf0d2440011748ac0557caac080d898872abee92f5a9ec"
+      "hauteur": 847,
+      "octets": 117535,
+      "sha256": "8f154856953b91932dfb3eed4e57b096e1ee85f692383a6e8a795321fffe7083"
     },
     {
       "id": "annonces",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 997,
-      "octets": 126235,
-      "sha256": "371eb95370438a342c0ddf187bb796511bdfcbc2fdef9f5567b42b99bcab3295"
+      "hauteur": 1049,
+      "octets": 119921,
+      "sha256": "bb128371be04799e806374f06edee1cc595da5474ff4dba1cbc14bcb2877410e"
     },
     {
       "id": "messages-recus",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 90089,
-      "sha256": "e5a994c97a04ec30650e2b45ce50dcab05912df58523182f3f7352bd25a2de51"
+      "octets": 83126,
+      "sha256": "8f62d84a09acb119224b4ffc458aaebd8b2449ee0245036e0cc655b389378c8d"
     },
     {
       "id": "rapports",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 91733,
-      "sha256": "40ebd4f91c55f56b0f16d5999e63b147c5d3cddcd6e5a95a42f2ff97bfa78b9e"
+      "octets": 84557,
+      "sha256": "b13934b5fa114b7e8cedb9df48557591c3baab87ffa634b4c0cfac2510881fcd"
     },
     {
       "id": "parametres",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 869,
-      "octets": 125751,
-      "sha256": "25f3d45e32ae1eb2e19a4180bc9cc31964d889c63aa051f3f740c2e540fae949"
+      "hauteur": 977,
+      "octets": 120455,
+      "sha256": "023671947c489b81770380e49651314f6444aa1816519ddf891681b69af3a6ea"
     },
     {
       "id": "badges-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1497,
-      "octets": 224441,
-      "sha256": "dc0453ad68e44bc8bf90442046ebafbf879df3d95b7db86ddeaa1ed1b0c81456"
+      "hauteur": 1533,
+      "octets": 221202,
+      "sha256": "329b4dc1059fa2402955e3e0aecc06dffb2a2bbfd4955994c9673bc3cb07e432"
     },
     {
       "id": "statuts",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 929,
-      "octets": 138961,
-      "sha256": "bee477877cfc141df52fc106836370ad7f5e9d7f594841a57763764909fe8098"
+      "octets": 131876,
+      "sha256": "b0cecad32d6194ce8b73f1e937778d8ecd130090fdf2e9681cfcfaa76c260016"
     },
     {
       "id": "vertumetre-admin",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 827,
-      "octets": 127660,
-      "sha256": "2512b79c91a732a2636aa57506a8769810893a01675b9efe8fcaf2c71057a383"
+      "octets": 120547,
+      "sha256": "8a146f5c0c6ab7c3abd3c216462ddb881324f897bd869e19ee1463350f1123a7"
     },
     {
       "id": "boutique",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 94440,
-      "sha256": "ac19adbe70b30a4823becab4e96b1083bc1c32c226f76bc11149935a84d155af"
+      "octets": 87481,
+      "sha256": "d570ceb419a0fc80281325f302a7d23e7e6ec44110d65c2ab708d2b69d16da38"
     },
     {
       "id": "demarrage",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 844,
-      "octets": 92656,
-      "sha256": "3305bd6e41acfdcb4ae50e0fa376402a15d957237bcb51b9eb34ea2caeb8a84c"
+      "hauteur": 865,
+      "octets": 86065,
+      "sha256": "1fdf1e08485d44905a00bf6417a46761fb5d665bd2a60626b8b3d86fb40016fd"
     },
     {
       "id": "facturation-admin",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 122198,
-      "sha256": "2b7eb8d6ab305beafe9d8ef1406dc777ff19c6172965f9377fff74f9c1037165"
+      "octets": 114940,
+      "sha256": "3769706b7d50e09d144e5f732713c4c0bb7e78dcf72f5096ad0ca0102ce2ca93"
     },
     {
       "id": "acces",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1592,
-      "octets": 194693,
-      "sha256": "1d3e0e7033d3c428413f759ffe77c33c3f56ae03d037b5242ff4ef52802038e6"
+      "hauteur": 1593,
+      "octets": 190893,
+      "sha256": "233fafe6828f136813f34939adaa3236d6d3680972ba3f4289a630ddfcb4b71d"
     },
     {
       "id": "journal",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 79542,
-      "sha256": "9670c292ca3b33458c1793b14dc50eaa58e51f26f86b0fa35f46f0fb06f0984b"
+      "octets": 72130,
+      "sha256": "d7c221351d2e00809c98461412e5e436f9d7ec7e6b9995988b0d02c95e2fab92"
     },
     {
       "id": "console",
@@ -453,8 +453,8 @@
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 98601,
-      "sha256": "82776e8d2db335105a5a3e08c5e2ce844ee64952946bb497f293989d56d78949"
+      "octets": 93201,
+      "sha256": "678308388984eaa18c814a6be546c397793efad48656ab3d91ce5a633629bbc3"
     }
   ]
 }

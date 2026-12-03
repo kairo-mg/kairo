@@ -76,7 +76,7 @@ export default async function ParametresPage({
   if ((!autorite.isSuperAdmin && !autorite.isPrincipalPastor) || reglages === null) {
     return (
       <>
-        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
         <section className={CARTE}>
           <p className="text-item text-muted-foreground">{t("reserve")}</p>
         </section>
@@ -90,7 +90,7 @@ export default async function ParametresPage({
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
       <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
 
       <section aria-labelledby="parametres-eglise" className={CARTE}>

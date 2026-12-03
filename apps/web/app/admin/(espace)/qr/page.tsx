@@ -45,7 +45,7 @@ export default async function QrPage({
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
       <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
       <section className="flex flex-col items-center gap-4 rounded-card border border-card-line bg-card p-6">
         {qr.etat === "pret" ? (

@@ -77,7 +77,7 @@ export default async function StatutsPage() {
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
         <p className="text-item text-muted-foreground">{t("texte")}</p>
       </div>
 

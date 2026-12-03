@@ -92,7 +92,7 @@ export default async function ComptePage() {
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
       <div className="grid gap-5 lg:grid-cols-2">
         <section aria-labelledby="compte-profil" className={CARTE}>
           <h2 id="compte-profil" className="text-title font-bold text-foreground">

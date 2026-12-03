@@ -83,7 +83,7 @@ export function BornePointage({
             <span className="text-meta text-muted-foreground">{t("presents")}</span>
             <span
               data-testid="borne-total"
-              className="text-display font-bold text-brand-dark tabular-nums"
+              className="text-display font-medium text-brand-dark tabular-nums"
             >
               {total}
             </span>

@@ -132,7 +132,7 @@ export async function ContenuTableau({
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-display font-semibold text-foreground">{td("titre")}</h1>
+          <h1 className="text-display font-medium text-foreground">{td("titre")}</h1>
           <p className="text-small text-muted-foreground">
             {k?.last_service_at
               ? td("dernierCulte", {
@@ -222,7 +222,7 @@ export async function ContenuTableau({
       <section aria-label={td("indicateurs")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <div className={CARTE}>
           <span className="text-small text-muted-foreground">{td("presents")}</span>
-          <span className="text-display font-semibold text-foreground tabular-nums">
+          <span className="text-display font-medium text-foreground tabular-nums">
             {nombre(k?.last_present)}
           </span>
           {ecartMoyenne !== null && (
@@ -238,7 +238,7 @@ export async function ContenuTableau({
         </div>
         <div className={CARTE}>
           <span className="text-small text-muted-foreground">{td("moyenne4")}</span>
-          <span className="text-display font-semibold text-foreground tabular-nums">
+          <span className="text-display font-medium text-foreground tabular-nums">
             {nombre(k?.avg_last_4)}
           </span>
           <span className="text-small text-muted-foreground">
@@ -250,7 +250,7 @@ export async function ContenuTableau({
         </div>
         <div className={CARTE}>
           <span className="text-small text-muted-foreground">{td("nouveaux")}</span>
-          <span className="text-display font-semibold text-foreground tabular-nums">
+          <span className="text-display font-medium text-foreground tabular-nums">
             {nombre(k?.newcomers)}
           </span>
           {ecartArrivees !== null && (
@@ -262,7 +262,7 @@ export async function ContenuTableau({
         {k?.donations_cents !== null && k?.donations_cents !== undefined && (
           <div className={CARTE}>
             <span className="text-small text-muted-foreground">{td("dons")}</span>
-            <span className="text-display font-semibold text-foreground tabular-nums">
+            <span className="text-display font-medium text-foreground tabular-nums">
               {k.currency
                 ? montant(Number(k.donations_cents), k.currency)
                 : nombre(Number(k.donations_cents))}
@@ -279,7 +279,7 @@ export async function ContenuTableau({
             className={`${CARTE} border-warning focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
           >
             <span className="text-small text-muted-foreground">{td("aSuivre")}</span>
-            <span className="text-display font-semibold text-foreground tabular-nums">
+            <span className="text-display font-medium text-foreground tabular-nums">
               {nombre(k.to_follow)}
             </span>
             <span className="text-small text-muted-foreground">

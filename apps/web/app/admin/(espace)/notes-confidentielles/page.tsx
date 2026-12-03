@@ -40,7 +40,7 @@ export default async function ConfidentialNotesPage({
   const member = selected?.data?.[0];
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <h1 className="text-display font-semibold">{t("title")}</h1>
+      <h1 className="text-display font-medium">{t("title")}</h1>
       <p className="text-item text-muted-foreground">{t("help")}</p>
       <form className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-0 flex-1 flex-col gap-2 text-small font-semibold">

@@ -32,7 +32,7 @@ type ShellProps = {
 
 export function AdminShell({ topBar, navLabel, railOpen, rail, skipLabel, children }: ShellProps) {
   return (
-    <div className="flex h-dvh flex-col bg-surface-muted/25">
+    <div data-espace="admin" className="flex h-dvh flex-col bg-background text-foreground">
       <a
         href="#contenu"
         className="sr-only z-50 rounded-button bg-primary px-4 py-3 text-small font-medium text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
@@ -56,8 +56,8 @@ export function AdminShell({ topBar, navLabel, railOpen, rail, skipLabel, childr
           tabIndex={-1}
           className="min-w-0 flex-1 overflow-y-auto overscroll-contain outline-none"
         >
-          <div className="mx-auto flex w-full max-w-265 flex-col gap-5 px-5 pt-8 pb-14 md:px-10">
-            {children}
+          <div className="px-5 pt-8 pb-14 md:px-10">
+            <div className="mx-auto flex w-full max-w-265 flex-col gap-5">{children}</div>
           </div>
         </main>
       </div>

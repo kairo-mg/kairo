@@ -61,7 +61,7 @@ export default async function AdminPage({
     return (
       <>
         {annonce}
-        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
         <section className="rounded-card border border-card-line bg-card p-6">
           <p className="text-item leading-normal text-muted-foreground">
             {t("texte", { prenom: personne.firstName })}

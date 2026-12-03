@@ -49,7 +49,7 @@ export default async function StructuresPage() {
   if (!autorite.isSuperAdmin && !autorite.isPrincipalPastor) {
     return (
       <>
-        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
         <section className={CARTE}>
           <p className="text-item text-muted-foreground">{t("reserve")}</p>
         </section>
@@ -301,7 +301,7 @@ export default async function StructuresPage() {
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
       <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
       <div className="grid gap-5 lg:grid-cols-2">
         {carte("tribe", t("tribus"), t("nouvelleTribu"), enGroupes(tribus))}

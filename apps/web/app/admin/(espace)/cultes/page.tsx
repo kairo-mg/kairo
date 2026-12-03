@@ -176,7 +176,7 @@ export default async function CultesPage() {
   );
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("heading")}</h1>
+      <h1 className="text-display font-medium text-foreground">{t("heading")}</h1>
       <p className="text-item text-muted-foreground">{t("intro")}</p>
       <div className="grid items-start gap-4 xl:grid-cols-3">
         <section className={CARD}>

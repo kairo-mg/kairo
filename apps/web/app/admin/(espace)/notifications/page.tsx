@@ -58,7 +58,7 @@ export default async function NotificationsPage({
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
         {(notifications?.unread ?? 0) > 0 && <ToutLu />}
       </div>
       <nav aria-label={t("filtres")} className="flex flex-wrap gap-2">

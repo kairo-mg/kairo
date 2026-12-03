@@ -134,7 +134,7 @@ export async function ContenuFideles({
           ligne en dessous */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+          <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
           <p className="text-small text-muted-foreground">
             {t("compte", { affichees: affichees.length, total: lignes.length })}
           </p>

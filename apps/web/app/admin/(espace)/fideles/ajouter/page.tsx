@@ -13,7 +13,7 @@ export default async function AddMemberPage() {
   const t = await getTranslations("admin.welcome");
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("title")}</h1>
+      <h1 className="text-display font-medium text-foreground">{t("title")}</h1>
       <p className="text-item text-muted-foreground">{t("intro")}</p>
       <WelcomeForm />
     </>
