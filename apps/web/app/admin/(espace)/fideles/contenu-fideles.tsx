@@ -24,10 +24,11 @@ const SUIVI: Record<
   FollowUpState,
   { cle: "toCall" | "toWelcome" | "callDone" | "visitDone"; classe: string }
 > = {
-  to_call: { cle: "toCall", classe: "bg-warning/15 text-foreground" },
-  to_welcome: { cle: "toWelcome", classe: "bg-primary/10 text-foreground" },
-  call_done: { cle: "callDone", classe: "bg-muted text-muted-foreground" },
-  visit_done: { cle: "visitDone", classe: "bg-muted text-muted-foreground" },
+  // Les mêmes couleurs que le suivi pastoral (statusChip de la planche)
+  to_call: { cle: "toCall", classe: "bg-orange-50 text-orange-800" },
+  to_welcome: { cle: "toWelcome", classe: "bg-brand-secondary/15 text-yellow-800" },
+  call_done: { cle: "callDone", classe: "bg-primary/10 text-brand-dark" },
+  visit_done: { cle: "visitDone", classe: "bg-primary/10 text-brand-dark" },
 };
 const estEtatSuivi = (v: string | null): v is FollowUpState =>
   v !== null && (FOLLOW_UP_STATES as readonly string[]).includes(v);
@@ -205,27 +206,27 @@ export async function ContenuFideles({
         ) : (
           <table className="w-full min-w-2xl border-collapse text-left text-small">
             <thead>
-              <tr className="border-b border-border text-muted-foreground">
-                <th scope="col" className="px-2 py-2 font-semibold">
+              <tr className="border-b border-border text-meta text-muted-foreground">
+                <th scope="col" className="px-2.5 py-2.25 font-medium whitespace-nowrap">
                   {t("colonnes.nom")}
                 </th>
-                <th scope="col" className="px-2 py-2 font-semibold">
+                <th scope="col" className="px-2.5 py-2.25 font-medium whitespace-nowrap">
                   {t("colonnes.sexe")}
                 </th>
-                <th scope="col" className="px-2 py-2 font-semibold">
+                <th scope="col" className="px-2.5 py-2.25 font-medium whitespace-nowrap">
                   {t("colonnes.appartenance")}
                 </th>
-                <th scope="col" className="px-2 py-2 font-semibold">
+                <th scope="col" className="px-2.5 py-2.25 font-medium whitespace-nowrap">
                   {t("colonnes.tribu")}
                 </th>
-                <th scope="col" className="px-2 py-2 font-semibold">
+                <th scope="col" className="px-2.5 py-2.25 font-medium whitespace-nowrap">
                   {t("colonnes.departements")}
                 </th>
-                <th scope="col" className="px-2 py-2 font-semibold">
+                <th scope="col" className="px-2.5 py-2.25 font-medium whitespace-nowrap">
                   {t("colonnes.presence")}
                 </th>
                 {voitSuivi && (
-                  <th scope="col" className="px-2 py-2 font-semibold">
+                  <th scope="col" className="px-2.5 py-2.25 font-medium whitespace-nowrap">
                     {t("colonnes.suivi")}
                   </th>
                 )}
@@ -233,7 +234,7 @@ export async function ContenuFideles({
             </thead>
             <tbody>
               {affichees.map((l) => (
-                <tr key={l.id} className="border-b border-border last:border-b-0">
+                <tr key={l.id} className="border-b border-border/60 last:border-b-0">
                   <th scope="row" className="px-2 py-2.5 font-semibold text-foreground">
                     <Link
                       prefetch={false}
@@ -254,7 +255,7 @@ export async function ContenuFideles({
                   </td>
                   <td className="px-2 py-2.5">
                     <span
-                      className={`rounded-chip px-2 py-0.5 text-meta font-medium ${PASTILLE_STATUT[l.statut] ?? ""}`}
+                      className={`rounded-sm px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${PASTILLE_STATUT[l.statut] ?? ""}`}
                     >
                       {t(`statuts.${l.statut}`)}
                     </span>
@@ -279,7 +280,7 @@ export async function ContenuFideles({
                     <td className="px-2 py-2.5">
                       {estEtatSuivi(l.suivi) ? (
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-meta font-semibold whitespace-nowrap ${SUIVI[l.suivi].classe}`}
+                          className={`rounded-sm px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${SUIVI[l.suivi].classe}`}
                         >
                           {ts(`states.${SUIVI[l.suivi].cle}`)}
                         </span>
