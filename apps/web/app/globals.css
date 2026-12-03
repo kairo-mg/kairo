@@ -158,6 +158,13 @@
   /* le texte du verset du jour : .verse p, 23 px, interligne 1,38 (V06-03) */
   --text-verse: 23px;
   --text-verse--line-height: 1.38;
+  /* Lot V1b · titres d'écran de l'espace fidèle : .moi-title, ligne 330 (32 px pour « Moi », 28 px pour ses sous-pages) */
+  --text-headline: 32px;
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -0.015em;
+  --text-page: 28px;
+  --text-page--line-height: 1.1;
+  --text-page--letter-spacing: -0.015em;
   --text-display: 26px;
   --text-display--line-height: 1.15;
   --text-display--letter-spacing: -0.01em;

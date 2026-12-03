@@ -55,13 +55,13 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
   return (
     <>
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
-        <header className="flex items-center gap-2.5 pt-3">
+        <header className="flex items-center gap-2 pt-1">
           <Link
             href="/messages"
             aria-label={t("retour")}
-            className="flex size-button shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex size-button shrink-0 items-center justify-center rounded-full bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <Icon name="chevron-left" className="size-5" />
+            <Icon name="chevron-left" className="size-5.5" />
           </Link>
           <span className="text-small text-muted-foreground">{t("titre")}</span>
         </header>

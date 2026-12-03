@@ -712,7 +712,10 @@
         "de": "De",
         "a": "à",
         "direct": "Le début du direct quand même",
-        "directDetail": "Même pendant les heures calmes"
+        "directDetail": "Même pendant les heures calmes",
+        "valeur": "{debut} à {fin}",
+        "desactivees": "Désactivées",
+        "activer": "Activer les heures calmes"
       },
       "preferences": {
         "types": "Ce que je reçois",
@@ -748,8 +751,8 @@
       "avis": "Donner mon avis",
       "avisDetail": "Un problème, une idée ? Écrivez à l'équipe de l'église.",
       "securite": {
-        "titre": "Connexion et sécurité",
-        "motDePasse": "Mot de passe (facultatif)",
+        "titre": "Compte et sécurité",
+        "motDePasse": "Mot de passe",
         "aide": "Avec un mot de passe, vous vous connectez sans attendre de code. Pour le créer ou le changer, nous vous envoyons d'abord un code par courriel.",
         "recevoirCode": "Recevoir un code",
         "codeEnvoye": "Un code à 6 chiffres vient d'être envoyé à votre courriel. Saisissez-le, puis choisissez votre mot de passe.",
@@ -772,7 +775,9 @@
         "deconnecterNom": "Déconnecter {appareil}",
         "deconnecte": "Appareil déconnecté.",
         "erreurAppareil": "Cet appareil n'a pas pu être déconnecté.",
-        "enCoursAppareil": "Un instant…"
+        "enCoursAppareil": "Un instant…",
+        "courriel": "Courriel de connexion",
+        "modifier": "Modifier"
       }
     },
     "installer": {

@@ -59,32 +59,41 @@ export default async function ConnexionAdminPage({ searchParams }: Props) {
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
 
+  const entete = (
+    <>
+      <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
+      {verrou && (
+        <p
+          role="status"
+          className="rounded-field bg-surface-muted/40 p-3 text-small text-foreground"
+        >
+          {t("verrou")}
+        </p>
+      )}
+      {inactivite && (
+        <p
+          role="status"
+          className="rounded-field bg-surface-muted/40 p-3 text-small text-foreground"
+        >
+          {t("inactivite")}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <main className="flex min-h-dvh flex-col md:flex-row">
-      <div className="flex flex-1 items-center justify-center bg-surface-muted/40 px-5 py-10">
-        <div className="flex w-full max-w-105 flex-col gap-4.5 rounded-card bg-card p-7 shadow-sm">
-          <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
-          {verrou && (
-            <p
-              role="status"
-              className="rounded-field bg-surface-muted/40 p-3 text-small text-foreground"
-            >
-              {t("verrou")}
-            </p>
-          )}
-          {inactivite && (
-            <p
-              role="status"
-              className="rounded-field bg-surface-muted/40 p-3 text-small text-foreground"
-            >
-              {t("inactivite")}
-            </p>
-          )}
-          <FormulaireConnexionAdmin eglise={community.name} etatInitial={etatInitial} />
+      <div className="flex grow basis-95 items-center justify-center bg-background px-5 py-10">
+        <div className="flex w-full max-w-105 flex-col gap-4.5 rounded-card border border-card-line bg-card p-7">
+          <FormulaireConnexionAdmin
+            eglise={community.name}
+            etatInitial={etatInitial}
+            entete={entete}
+          />
           <p className="text-meta text-muted-foreground">{t("pasDeCompte")}</p>
         </div>
       </div>
-      <div className="flex flex-1 flex-col justify-center gap-4 bg-brand-dark px-10 py-12 text-white">
+      <div className="flex grow basis-80 flex-col justify-center gap-4 bg-brand-night px-10 py-12 text-brand-foreground">
         {logo !== null && (
           // Une balise <img> simple : un logo SVG ne doit jamais être servi en ligne dans la page (fiche V01-10)
           // eslint-disable-next-line @next/next/no-img-element
@@ -93,15 +102,15 @@ export default async function ConnexionAdminPage({ searchParams }: Props) {
             alt={t("logo", { eglise: community.name })}
             width={72}
             height={72}
-            className="size-18 rounded-card bg-brand object-cover"
+            className="size-18 rounded-2xl bg-brand object-cover"
           />
         )}
-        <p className="text-display font-extrabold">
+        <p className="text-page font-extrabold">
           {community.name}
           <br />
           {t("marque")}
         </p>
-        <p className="text-small">{t("reserve")}</p>
+        <p className="text-small text-on-dark">{t("reserve")}</p>
       </div>
     </main>
   );
