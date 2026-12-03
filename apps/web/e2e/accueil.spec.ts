@@ -61,7 +61,7 @@ test("accueil : bonjour, verset du jour, partage, barre d'onglets", async ({
   // Le verset change chaque jour, et sa longueur change la hauteur de la carte : un texte fixe pour la capture (le
   // texte et la référence restent masqués). Sans cela, la référence ne vaut que pour le jour où elle a été faite.
   await verset
-    .locator("p.font-heading")
+    .locator("p.font-serif")
     .evaluate(
       (el) =>
         (el.textContent =

@@ -105,8 +105,8 @@ export async function ContenuAccueil({
 
   return (
     <>
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-        <header className="flex min-w-0 items-center gap-2.5 pt-4">
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
+        <header className="flex min-w-0 items-center gap-2.5 pt-3">
           {logo !== null && (
             // Comme la connexion : une balise <img> simple (un logo SVG n'est jamais servi en ligne dans la page)
             // eslint-disable-next-line @next/next/no-img-element
@@ -115,7 +115,7 @@ export async function ContenuAccueil({
               alt={t("logo", { eglise: community.name })}
               width={44}
               height={44}
-              className="size-11 shrink-0 rounded-xl bg-brand object-cover"
+              className="size-9 shrink-0 rounded-lg bg-brand object-cover"
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col">
@@ -136,7 +136,7 @@ export async function ContenuAccueil({
               aria-label={t("lampe", { count: serie.current_weeks, allumee: String(serie.lit) })}
               className={`flex h-button shrink-0 items-center gap-1 rounded-full border px-3 text-item font-bold tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                 serie.lit
-                  ? "border-warning bg-warning/20 text-foreground"
+                  ? "border-brand-secondary/50 bg-brand-secondary-light text-brand-secondary-dark"
                   : "border-border bg-card text-muted-foreground"
               }`}
             >
@@ -190,19 +190,24 @@ export async function ContenuAccueil({
 
         <section
           aria-labelledby="verset-du-jour"
-          className="flex flex-col gap-3.5 rounded-3xl bg-brand-dark px-5.5 pt-5.5 pb-2.5 text-brand-foreground"
+          className="flex flex-col gap-3.5 rounded-3xl bg-brand-night px-5.5 pt-5.5 pb-2.5 text-brand-foreground"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="verset-du-jour" className="text-meta font-bold tracking-wider uppercase">
+            <h2
+              id="verset-du-jour"
+              className="text-meta font-bold tracking-widest text-brand-secondary uppercase"
+            >
               {tv("titre")}
             </h2>
             {verset && (
-              <span className="text-small">{tv("source", { reference: verset.reference })}</span>
+              <span className="text-small text-on-dark">
+                {tv("source", { reference: verset.reference })}
+              </span>
             )}
           </div>
           {verset ? (
             <>
-              <p className="font-heading text-verse">{verset.text}</p>
+              <p className="font-serif text-verse">{verset.text}</p>
               <div className="flex flex-wrap items-center gap-1 border-t border-brand-foreground/15 pt-1.5">
                 <PartagerVerset texte={verset.text} reference={verset.reference} />
                 {eglise !== null && (
@@ -230,13 +235,13 @@ export async function ContenuAccueil({
             <div className="flex items-center justify-between gap-2">
               <h2
                 id="prochain-programme"
-                className="text-meta font-bold tracking-wider text-primary uppercase"
+                className="text-meta font-bold tracking-widest text-brand-secondary-dark uppercase"
               >
                 {t("programme.titre")}
               </h2>
               {/* Lot V1 · « Enregistrer » en icône dans l'en-tête : les actions du bas tiennent sur une ligne (planche) */}
               <span className="flex items-center gap-1">
-                <span className="rounded-full bg-warning/20 px-2.5 py-0.5 text-meta font-semibold text-foreground">
+                <span className="rounded-full bg-brand-secondary-light px-2.5 py-0.5 text-meta font-semibold text-brand-secondary-dark">
                   {t("programme.dans", { count: dans })}
                 </span>
                 {eglise !== null && (
@@ -251,13 +256,13 @@ export async function ContenuAccueil({
               </span>
             </div>
             <div className="flex min-w-0 items-start gap-3">
-              <span className="flex w-13 shrink-0 flex-col items-center rounded-xl bg-destructive py-1.5 text-white">
+              <span className="flex h-14.5 w-13 shrink-0 flex-col items-center justify-center rounded-2xl bg-destructive text-white">
                 <span className="text-meta font-bold uppercase">
                   {format
                     .dateTime(new Date(prochain.startsAt), { weekday: "short", timeZone })
                     .replace(".", "")}
                 </span>
-                <span className="text-display leading-none font-extrabold">
+                <span className="text-greeting leading-tight font-extrabold">
                   {format.dateTime(new Date(prochain.startsAt), { day: "numeric", timeZone })}
                 </span>
               </span>

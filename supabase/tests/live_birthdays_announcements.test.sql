@@ -21,7 +21,10 @@ grant select, insert, update on lot22_ids to authenticated;
 -- ---------------------------------------------------------------------------
 -- 1. Les plateformes du direct (V06-11)
 -- ---------------------------------------------------------------------------
-select is((select count(*)::integer from public.live_platforms), 0,
+-- Lot V1b : la communauté de démonstration de la planche (0a0f1a00-…, supabase/seeds/planche-fidele.sql) a les siens,
+-- fictifs ; le compte porte sur les communautés de test habituelles.
+select is((select count(*)::integer from public.live_platforms
+           where community_id in ('0a000000-0000-4000-8000-000000000001', '0a000000-0000-4000-8000-000000000002')), 0,
   'décision 21 : aucun lien du direct au départ (saisis par l''église au lancement)');
 
 select tests.lot22_login('media@test.local');

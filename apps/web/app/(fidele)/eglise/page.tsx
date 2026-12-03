@@ -46,8 +46,8 @@ export default async function EglisePage() {
   if (person === null) redirect("/connexion");
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-      <h1 className="pt-4 text-display font-extrabold text-foreground">{t("titre")}</h1>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
+      <h1 className="pt-3 text-display font-extrabold text-foreground">{t("titre")}</h1>
       <Suspense fallback={<SqueletteEglise libelle={tn("chargement")} />}>
         <ContenuEglise ecranPromis={ecranPromis} />
       </Suspense>

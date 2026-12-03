@@ -44,10 +44,14 @@ export default async function EntreePage({ searchParams }: Props) {
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4.5 px-5 py-6 pt-safe pb-safe">
+    // Lot V1b · Comme la planche (scrInscription) : l'écran d'accueil du scan part du haut, sous la zone sûre ; les
+    // messages d'erreur restent centrés.
+    <main
+      className={`mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 py-6 pt-safe pb-safe ${valable ? "justify-start" : "justify-center"}`}
+    >
       {valable ? (
         <>
-          <div className="flex items-center justify-between">
+          <div className="mt-6 flex items-center justify-between">
             <Link
               href="/connexion"
               aria-label={t("quitter")}
@@ -82,14 +86,14 @@ export default async function EntreePage({ searchParams }: Props) {
             <Link
               prefetch
               href="/inscription"
-              className="inline-flex h-button items-center justify-center rounded-button bg-primary px-4 text-small font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="inline-flex h-button items-center justify-center rounded-button bg-primary px-4 text-copy font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               {t("creer")}
             </Link>
             <Link
               prefetch
               href="/connexion"
-              className="inline-flex h-button items-center justify-center rounded-button border border-input bg-background px-4 text-small font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="inline-flex h-button items-center justify-center rounded-button border border-border bg-card px-4 text-copy font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               {t("connexion")}
             </Link>

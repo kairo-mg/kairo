@@ -62,9 +62,9 @@ function SqueletteAgenda({ libelle }: { libelle: string }) {
   return (
     <ZoneEnChargement
       libelle={libelle}
-      className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar"
+      className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar"
     >
-      <div className="flex flex-col gap-2 pt-4">
+      <div className="flex flex-col gap-2 pt-3">
         <Squelette className="h-8 w-36 rounded-chip" />
         <Squelette className="h-4 w-48 rounded-chip" />
       </div>

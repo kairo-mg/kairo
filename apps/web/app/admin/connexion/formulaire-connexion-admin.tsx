@@ -13,10 +13,12 @@ import { actionConnexionAdmin, type EtatConnexionAdmin } from "./actions";
 // (et les nouveaux codes de secours) doit survivre (leçon de V02-10).
 // Accessibilité : libellés, autocomplete, erreurs annoncées et reliées, focus sur le premier champ de chaque étape.
 
-type Props = { eglise: string; etatInitial: EtatConnexionAdmin };
+// Lot V1b · « entete » : le titre de la page et ses avis, rendus ici pour suivre l'étiquette « Étape 1 sur 2 » comme sur
+// la planche (l'étiquette au-dessus du titre) ; aux autres étapes, ils restent en tête.
+type Props = { eglise: string; etatInitial: EtatConnexionAdmin; entete: ReactNode };
 const sansAbonnement = () => () => {};
 
-export function FormulaireConnexionAdmin({ eglise, etatInitial }: Props) {
+export function FormulaireConnexionAdmin({ eglise, etatInitial, entete }: Props) {
   const t = useTranslations("admin.connexion");
   const [etat, envoyer, enCours] = useActionState(actionConnexionAdmin, etatInitial);
   const premierChamp = useRef<HTMLInputElement>(null);
@@ -58,7 +60,7 @@ export function FormulaireConnexionAdmin({ eglise, etatInitial }: Props) {
   const decrit = erreur ? "admin-erreur" : undefined;
   const champ = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
   const etapeLabel = (texte: string) => (
-    <p className="text-meta font-bold uppercase tracking-wide text-brand-dark">{texte}</p>
+    <p className="text-meta font-bold tracking-widest text-brand-dark uppercase">{texte}</p>
   );
   const lienAction = (intention: string, texte: string): ReactNode => (
     <form action={envoyer}>
@@ -71,124 +73,74 @@ export function FormulaireConnexionAdmin({ eglise, etatInitial }: Props) {
 
   if (etat.etape === "connecte") {
     return (
-      <p role="status" className="text-item text-foreground">
-        <Link
-          prefetch={false}
-          href="/admin"
-          className="font-semibold text-primary underline underline-offset-4"
-        >
-          {t("continuer")}
-        </Link>
-      </p>
+      <>
+        {entete}
+        <p role="status" className="text-item text-foreground">
+          <Link
+            prefetch={false}
+            href="/admin"
+            className="font-semibold text-primary underline underline-offset-4"
+          >
+            {t("continuer")}
+          </Link>
+        </p>
+      </>
     );
   }
 
   if (etat.etape === "codes") {
     return (
-      <section aria-labelledby="admin-codes" className="flex flex-col gap-4">
-        <h2 id="admin-codes" className="text-title font-bold text-foreground">
-          {t("titreCodes")}
-        </h2>
-        <p className="text-item leading-normal text-muted-foreground">{t("texteCodes")}</p>
-        <ol className="grid grid-cols-2 gap-2 font-mono text-item text-foreground">
-          {etat.codes.map((code) => (
-            <li key={code} className="rounded-field bg-surface-muted/40 px-3 py-2">
-              {code}
-            </li>
-          ))}
-        </ol>
-        {/* Un vrai chargement : la session aal2 est relue partout */}
-        <a
-          href="/admin"
-          className="inline-flex h-button items-center justify-center rounded-button bg-primary px-4 text-small font-medium text-primary-foreground"
-        >
-          {t("boutonFin")}
-        </a>
-      </section>
+      <>
+        {entete}
+        <section aria-labelledby="admin-codes" className="flex flex-col gap-4">
+          <h2 id="admin-codes" className="text-title font-bold text-foreground">
+            {t("titreCodes")}
+          </h2>
+          <p className="text-item leading-normal text-muted-foreground">{t("texteCodes")}</p>
+          <ol className="grid grid-cols-2 gap-2 font-mono text-item text-foreground">
+            {etat.codes.map((code) => (
+              <li key={code} className="rounded-field bg-surface-muted/40 px-3 py-2">
+                {code}
+              </li>
+            ))}
+          </ol>
+          {/* Un vrai chargement : la session aal2 est relue partout */}
+          <a
+            href="/admin"
+            className="inline-flex h-button items-center justify-center rounded-button bg-primary px-4 text-small font-medium text-primary-foreground"
+          >
+            {t("boutonFin")}
+          </a>
+        </section>
+      </>
     );
   }
 
   if (etat.etape === "totp" || etat.etape === "secours") {
     const secours = etat.etape === "secours";
     return (
-      <div className="flex flex-col gap-4">
-        {etapeLabel(t("etape2"))}
-        <h2 className="text-title font-bold text-foreground">
-          {secours ? t("titreSecours") : t("titreCode")}
-        </h2>
-        <p className="text-item leading-normal text-muted-foreground">
-          {secours ? t("texteSecours") : t("texteCode")}
-        </p>
-        <form action={envoyer} className="flex flex-col gap-4" noValidate>
-          <input type="hidden" name="intention" value={secours ? "secours" : "code"} />
-          <label htmlFor="admin-code" className={champ}>
-            {secours ? t("champSecours") : t("champCode")}
-            <Input
-              ref={premierChamp}
-              id="admin-code"
-              name="code"
-              inputMode={secours ? "text" : "numeric"}
-              autoComplete="one-time-code"
-              autoCapitalize={secours ? "characters" : undefined}
-              maxLength={secours ? 20 : 7}
-              required
-              aria-invalid={erreur !== null || undefined}
-              aria-describedby={decrit}
-            />
-          </label>
-          {alerte}
-          <Button type="submit" className="w-full" disabled={enCours}>
-            {enCours ? t("enCours") : secours ? t("boutonSecours") : t("boutonCode")}
-          </Button>
-        </form>
-        {secours
-          ? lienAction("versCode", t("retourCode"))
-          : lienAction("versSecours", t("lienSecours"))}
-      </div>
-    );
-  }
-
-  if (etat.etape === "inscrire" || etat.etape === "inscription") {
-    return (
-      <div className="flex flex-col gap-4">
-        {etapeLabel(t("etape2"))}
-        <h2 className="text-title font-bold text-foreground">{t("titreInscription")}</h2>
-        <p className="text-item leading-normal text-muted-foreground">{t("texteInscription")}</p>
-        {etat.etape === "inscrire" ? (
-          <form action={envoyer} className="flex flex-col gap-4">
-            <input type="hidden" name="intention" value="preparer" />
-            {alerte}
-            <Button type="submit" className="w-full" disabled={enCours}>
-              {enCours ? t("enCours") : t("boutonPreparer")}
-            </Button>
-          </form>
-        ) : (
+      <>
+        {entete}
+        <div className="flex flex-col gap-4">
+          {etapeLabel(t("etape2"))}
+          <h2 className="text-title font-bold text-foreground">
+            {secours ? t("titreSecours") : t("titreCode")}
+          </h2>
+          <p className="text-item leading-normal text-muted-foreground">
+            {secours ? t("texteSecours") : t("texteCode")}
+          </p>
           <form action={envoyer} className="flex flex-col gap-4" noValidate>
-            <input type="hidden" name="intention" value="codeInscription" />
-            {/* Le code QR est une image SVG fournie par Supabase Auth (adresse data:) */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={etat.qrCode}
-              alt={t("qr")}
-              width={192}
-              height={192}
-              className="size-48 self-center bg-white"
-            />
-            <p className="text-small text-muted-foreground">
-              {t("cleManuelle")}{" "}
-              <code data-testid="cle-totp" className="break-all font-mono text-foreground">
-                {etat.secret}
-              </code>
-            </p>
-            <label htmlFor="admin-code-inscription" className={champ}>
-              {t("champCode")}
+            <input type="hidden" name="intention" value={secours ? "secours" : "code"} />
+            <label htmlFor="admin-code" className={champ}>
+              {secours ? t("champSecours") : t("champCode")}
               <Input
                 ref={premierChamp}
-                id="admin-code-inscription"
+                id="admin-code"
                 name="code"
-                inputMode="numeric"
+                inputMode={secours ? "text" : "numeric"}
                 autoComplete="one-time-code"
-                maxLength={7}
+                autoCapitalize={secours ? "characters" : undefined}
+                maxLength={secours ? 20 : 7}
                 required
                 aria-invalid={erreur !== null || undefined}
                 aria-describedby={decrit}
@@ -196,52 +148,117 @@ export function FormulaireConnexionAdmin({ eglise, etatInitial }: Props) {
             </label>
             {alerte}
             <Button type="submit" className="w-full" disabled={enCours}>
-              {enCours ? t("enCours") : t("boutonCode")}
+              {enCours ? t("enCours") : secours ? t("boutonSecours") : t("boutonCode")}
             </Button>
           </form>
-        )}
-      </div>
+          {secours
+            ? lienAction("versCode", t("retourCode"))
+            : lienAction("versSecours", t("lienSecours"))}
+        </div>
+      </>
+    );
+  }
+
+  if (etat.etape === "inscrire" || etat.etape === "inscription") {
+    return (
+      <>
+        {entete}
+        <div className="flex flex-col gap-4">
+          {etapeLabel(t("etape2"))}
+          <h2 className="text-title font-bold text-foreground">{t("titreInscription")}</h2>
+          <p className="text-item leading-normal text-muted-foreground">{t("texteInscription")}</p>
+          {etat.etape === "inscrire" ? (
+            <form action={envoyer} className="flex flex-col gap-4">
+              <input type="hidden" name="intention" value="preparer" />
+              {alerte}
+              <Button type="submit" className="w-full" disabled={enCours}>
+                {enCours ? t("enCours") : t("boutonPreparer")}
+              </Button>
+            </form>
+          ) : (
+            <form action={envoyer} className="flex flex-col gap-4" noValidate>
+              <input type="hidden" name="intention" value="codeInscription" />
+              {/* Le code QR est une image SVG fournie par Supabase Auth (adresse data:) */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={etat.qrCode}
+                alt={t("qr")}
+                width={192}
+                height={192}
+                className="size-48 self-center bg-white"
+              />
+              <p className="text-small text-muted-foreground">
+                {t("cleManuelle")}{" "}
+                <code data-testid="cle-totp" className="break-all font-mono text-foreground">
+                  {etat.secret}
+                </code>
+              </p>
+              <label htmlFor="admin-code-inscription" className={champ}>
+                {t("champCode")}
+                <Input
+                  ref={premierChamp}
+                  id="admin-code-inscription"
+                  name="code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={7}
+                  required
+                  aria-invalid={erreur !== null || undefined}
+                  aria-describedby={decrit}
+                />
+              </label>
+              {alerte}
+              <Button type="submit" className="w-full" disabled={enCours}>
+                {enCours ? t("enCours") : t("boutonCode")}
+              </Button>
+            </form>
+          )}
+        </div>
+      </>
     );
   }
 
   return (
-    <form
-      action={envoyer}
-      className="flex flex-col gap-4"
-      noValidate
-      data-pret={pret ? "oui" : undefined}
-    >
+    <>
       {etapeLabel(t("etape1"))}
-      <input type="hidden" name="intention" value="motDePasse" />
-      <label htmlFor="admin-courriel" className={champ}>
-        {t("champCourriel")}
-        <Input
-          ref={premierChamp}
-          id="admin-courriel"
-          name="email"
-          type="email"
-          autoComplete="username"
-          required
-          aria-invalid={erreur !== null || undefined}
-          aria-describedby={decrit}
-        />
-      </label>
-      <label htmlFor="admin-mot-de-passe" className={champ}>
-        {t("champMotDePasse")}
-        <Input
-          id="admin-mot-de-passe"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          aria-invalid={erreur !== null || undefined}
-          aria-describedby={decrit}
-        />
-      </label>
-      {alerte}
-      <Button type="submit" className="w-full" disabled={enCours}>
-        {enCours ? t("enCours") : t("bouton")}
-      </Button>
-    </form>
+      {entete}
+      <form
+        action={envoyer}
+        className="flex flex-col gap-4"
+        noValidate
+        data-pret={pret ? "oui" : undefined}
+      >
+        <input type="hidden" name="intention" value="motDePasse" />
+        <label htmlFor="admin-courriel" className={champ}>
+          {t("champCourriel")}
+          <Input
+            ref={premierChamp}
+            id="admin-courriel"
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+            aria-invalid={erreur !== null || undefined}
+            aria-describedby={decrit}
+          />
+        </label>
+        <label htmlFor="admin-mot-de-passe" className={champ}>
+          {t("champMotDePasse")}
+          <Input
+            id="admin-mot-de-passe"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            aria-invalid={erreur !== null || undefined}
+            aria-describedby={decrit}
+          />
+        </label>
+        {alerte}
+        <Button type="submit" className="w-full" disabled={enCours}>
+          {enCours ? t("enCours") : t("bouton")}
+        </Button>
+      </form>
+    </>
   );
 }

@@ -99,10 +99,12 @@ export async function ContenuAgenda({
   const ligne = (p: ProgrammeAffiche, avecDate: boolean) => {
     const jour = jourDe(p);
     return (
-      <li key={p.id} className="flex min-w-0 items-center gap-3 px-4 py-3">
+      <li key={p.id} className="flex min-w-0 items-center gap-3 px-3.5 py-3">
         {avecDate ? (
           <span className="flex w-10 shrink-0 flex-col items-center text-foreground">
-            <span className="text-meta font-semibold uppercase">{jourCourt(jour)}</span>
+            <span className="text-meta font-semibold text-muted-foreground uppercase">
+              {jourCourt(jour)}
+            </span>
             <span className="text-title font-extrabold">{Number(jour.slice(8))}</span>
           </span>
         ) : (
@@ -117,8 +119,10 @@ export async function ContenuAgenda({
             {p.groupe && (
               <span
                 className={cn(
-                  "rounded-md px-2 py-0.5 text-meta font-semibold text-foreground",
-                  p.audience === "tribe" ? "bg-warning/20" : "bg-primary/10",
+                  "rounded-chip px-2 py-0.5 text-meta font-semibold",
+                  p.audience === "tribe"
+                    ? "bg-brand-secondary-light text-brand-secondary-dark"
+                    : "bg-primary/10 text-brand-dark",
                 )}
               >
                 {p.groupe}
@@ -146,7 +150,7 @@ export async function ContenuAgenda({
       {texte}
     </p>
   );
-  const etiquette = "text-meta font-bold tracking-wider text-muted-foreground uppercase";
+  const etiquette = "text-meta font-bold tracking-widest text-muted-foreground uppercase";
 
   let liste: ReactNode;
   if (q.jour) {
@@ -196,7 +200,7 @@ export async function ContenuAgenda({
   return (
     <>
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
-        <header className="flex flex-col pt-4">
+        <header className="flex flex-col pt-3">
           <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
           <span className="text-small text-muted-foreground first-letter:uppercase">
             {t("periode", {
@@ -208,7 +212,7 @@ export async function ContenuAgenda({
 
         {q.vue === "semaine" ? (
           <>
-            <nav aria-label={t("septJours")} className="grid grid-cols-7 gap-1">
+            <nav aria-label={t("septJours")} className="grid grid-cols-7 gap-1.5">
               {semaine.map((jour) => {
                 const choisi = q.jour === jour;
                 return (
@@ -219,10 +223,8 @@ export async function ContenuAgenda({
                     aria-current={choisi ? "date" : undefined}
                     aria-label={`${jourLong(jour)}${jours.has(jour) ? t("programmePrevu") : ""}`}
                     className={cn(
-                      "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                      choisi
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card text-foreground",
+                      "flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      choisi ? "bg-primary text-primary-foreground" : "bg-card text-foreground",
                     )}
                   >
                     <span className="text-meta font-semibold uppercase">{jourCourt(jour)}</span>
@@ -241,7 +243,7 @@ export async function ContenuAgenda({
             <Link
               prefetch={false}
               href={adresse(q, { vue: "mois", mois: moisCourant, jour: undefined })}
-              className="inline-flex min-h-button items-center gap-1 self-center text-small font-semibold text-primary"
+              className="-mt-2.5 -mb-2 inline-flex min-h-button items-center gap-1 self-center text-copy font-semibold text-primary"
             >
               {t("voirMois")}
               <Icon name="chevron-down" aria-hidden="true" className="size-4" />
@@ -348,10 +350,10 @@ export async function ContenuAgenda({
               href={adresse(q, { filtre: f.cle })}
               aria-current={q.filtre === f.cle ? "true" : undefined}
               className={cn(
-                "inline-flex min-h-button items-center rounded-full border px-4 text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "inline-flex min-h-button items-center rounded-full border px-3.5 text-small focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 q.filtre === f.cle
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-card text-foreground",
+                  ? "border-foreground bg-foreground font-semibold text-card"
+                  : "border-border bg-card font-medium text-foreground",
               )}
             >
               {t(`filtres.${f.libelle}`)}
