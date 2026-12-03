@@ -234,8 +234,20 @@ export async function ContenuAccueil({
               >
                 {t("programme.titre")}
               </h2>
-              <span className="rounded-full bg-warning/20 px-2.5 py-0.5 text-meta font-semibold text-foreground">
-                {t("programme.dans", { count: dans })}
+              {/* Lot V1 · « Enregistrer » en icône dans l'en-tête : les actions du bas tiennent sur une ligne (planche) */}
+              <span className="flex items-center gap-1">
+                <span className="rounded-full bg-warning/20 px-2.5 py-0.5 text-meta font-semibold text-foreground">
+                  {t("programme.dans", { count: dans })}
+                </span>
+                {eglise !== null && (
+                  <BoutonEnregistrer
+                    churchId={eglise}
+                    cible={{ kind: "service", serviceId: prochain.id }}
+                    enregistreId={programmeEnregistre}
+                    libelles={libellesEnregistrer}
+                    iconeSeule
+                  />
+                )}
               </span>
             </div>
             <div className="flex min-w-0 items-start gap-3">
@@ -275,7 +287,6 @@ export async function ContenuAccueil({
                 href={`/api/agenda/${prochain.id}`}
                 className="inline-flex min-h-button flex-1 items-center justify-center gap-2 rounded-button border border-primary px-3 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
-                <Icon name="calendar-plus" aria-hidden="true" className="size-4.5" />
                 {t("programme.ajouter")}
               </a>
               <Link
@@ -285,14 +296,6 @@ export async function ContenuAccueil({
               >
                 {t("programme.agenda")}
               </Link>
-              {eglise !== null && (
-                <BoutonEnregistrer
-                  churchId={eglise}
-                  cible={{ kind: "service", serviceId: prochain.id }}
-                  enregistreId={programmeEnregistre}
-                  libelles={libellesEnregistrer}
-                />
-              )}
               <BoutonPartager
                 texte={t("programme.partageTexte", {
                   titre: prochain.title,

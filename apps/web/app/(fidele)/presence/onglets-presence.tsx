@@ -117,6 +117,7 @@ function ScannerPresence() {
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Lot V1 · Coins de visée en doré sur le vert foncé (planche ; charte : le doré va avec le vert) */}
       <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl bg-brand-dark text-brand-foreground">
         <video
           ref={video}
@@ -130,19 +131,19 @@ function ScannerPresence() {
         {/* Le viseur de la planche : quatre coins, et la consigne */}
         <span
           aria-hidden="true"
-          className="absolute top-10 left-10 size-12 rounded-tl-xl border-t-4 border-l-4 border-brand-foreground"
+          className="absolute top-10 left-10 size-12 rounded-tl-xl border-t-4 border-l-4 border-brand-secondary"
         />
         <span
           aria-hidden="true"
-          className="absolute top-10 right-10 size-12 rounded-tr-xl border-t-4 border-r-4 border-brand-foreground"
+          className="absolute top-10 right-10 size-12 rounded-tr-xl border-t-4 border-r-4 border-brand-secondary"
         />
         <span
           aria-hidden="true"
-          className="absolute bottom-24 left-10 size-12 rounded-bl-xl border-b-4 border-l-4 border-brand-foreground"
+          className="absolute bottom-24 left-10 size-12 rounded-bl-xl border-b-4 border-l-4 border-brand-secondary"
         />
         <span
           aria-hidden="true"
-          className="absolute right-10 bottom-24 size-12 rounded-br-xl border-r-4 border-b-4 border-brand-foreground"
+          className="absolute right-10 bottom-24 size-12 rounded-br-xl border-r-4 border-b-4 border-brand-secondary"
         />
         <p className="relative px-6 text-center text-small font-semibold">{t("viser")}</p>
         <div className="absolute inset-x-0 bottom-5 flex justify-center">
@@ -162,7 +163,7 @@ function ScannerPresence() {
           )}
         </div>
       </div>
-      <p className="text-small text-muted-foreground">{t("aideScanner")}</p>
+      <p className="text-center text-small text-muted-foreground">{t("aideScanner")}</p>
       {message !== null && (
         <p
           role={message === "ouverture" ? "status" : "alert"}

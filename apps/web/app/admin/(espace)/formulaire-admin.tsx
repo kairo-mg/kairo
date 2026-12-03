@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@kairo/ui/lib/utils";
 import { Button } from "@kairo/ui/components/button";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
@@ -26,6 +27,8 @@ type Props = {
   enLigne?: boolean;
   // Un bouton d'action principale sur toute la largeur, plus haut (« On est en direct », planche « media »)
   pleineLargeur?: boolean;
+  // Lot V1 · Un bouton en contour vert, texte vert (planche, « Rejoindre » de « Mon église ») : l'action à faire
+  accent?: boolean;
   // Vider les champs après un succès (un ajout) ; pas pour une modification, dont les champs gardent la valeur enregistrée
   reinitialiser?: boolean;
   children?: ReactNode;
@@ -39,6 +42,7 @@ export function FormulaireAdmin({
   variant = "default",
   enLigne = false,
   pleineLargeur = false,
+  accent = false,
   reinitialiser = true,
   children,
 }: Props) {
@@ -72,13 +76,14 @@ export function FormulaireAdmin({
         variant={variant}
         disabled={enCours}
         aria-label={boutonNom}
-        className={
+        className={cn(
           pleineLargeur
             ? "h-14 w-full gap-2.5 text-base font-semibold"
             : enLigne
               ? undefined
-              : "self-start"
-        }
+              : "self-start",
+          accent && "border-primary font-semibold text-primary hover:text-primary",
+        )}
       >
         {enCours ? messages.enCours : bouton}
       </Button>

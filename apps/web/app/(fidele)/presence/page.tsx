@@ -123,7 +123,7 @@ export default async function PresencePage() {
                   <li key={fins[i] ?? i} className="flex flex-col items-center gap-1.5">
                     <span
                       aria-hidden="true"
-                      className={`size-7 rounded-full ${etat === "present" ? "bg-primary" : "border-2 border-input"}`}
+                      className={`size-7 rounded-full ${etat === "present" ? "bg-primary" : "border-2 border-border"}`}
                     />
                     <span aria-hidden="true" className="text-meta text-muted-foreground">
                       {fins[i] ? jour(fins[i]) : ""}

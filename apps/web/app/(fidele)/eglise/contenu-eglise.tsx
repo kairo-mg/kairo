@@ -77,10 +77,15 @@ export async function ContenuEglise({
         </section>
       )}
       <section aria-labelledby="accueil-departements" className="flex flex-col gap-3">
-        <h2 id="accueil-departements" className="text-title font-bold text-foreground">
-          {td("titre")}
-        </h2>
-        <p className="text-item leading-normal text-muted-foreground">{td("texte")}</p>
+        {/* Lot V1 · Le titre et, à droite, « Choisissez où servir » (planche) */}
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="accueil-departements" className="text-title font-bold text-foreground">
+            {td("titre")}
+          </h2>
+          {departements.length > 0 && (
+            <span className="text-small text-muted-foreground">{td("choisir")}</span>
+          )}
+        </div>
         {departements.length === 0 ? (
           <p className="text-small text-muted-foreground">{td("aucun")}</p>
         ) : (
@@ -115,6 +120,7 @@ export async function ContenuEglise({
                         bouton={td("rejoindre")}
                         boutonNom={td("demanderNom", { departement: d.name })}
                         variant="outline"
+                        accent
                         enLigne
                         messages={messages}
                       >

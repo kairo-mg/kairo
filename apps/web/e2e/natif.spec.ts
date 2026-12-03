@@ -34,9 +34,12 @@ test("transitions, clavier et défilement de l'espace fidèle", async ({ page },
   await expect(page).toHaveURL(`${BASE}/moi`);
   const ecran = page.locator("[data-ecran-fidele]");
   await ecran.evaluate((el) => el.setAttribute("data-essai", "meme-ecran"));
-  await page.getByRole("link", { name: "Fiche" }).click();
+  await page.getByRole("link", { name: "Fiche", exact: true }).click();
   await expect(page).toHaveURL(`${BASE}/moi?onglet=fiche`);
-  await expect(page.getByRole("link", { name: "Fiche" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Fiche", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await expect(ecran).toHaveAttribute("data-essai", "meme-ecran");
   await page.getByRole("link", { name: "Enregistrés" }).click();
   await expect(page).toHaveURL(`${BASE}/moi?onglet=enregistres`);
