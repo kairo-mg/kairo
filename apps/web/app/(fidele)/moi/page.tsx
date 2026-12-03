@@ -49,7 +49,7 @@ export default async function MoiPage({
           prefetch={false}
           href="/moi/reglages"
           aria-label={t("reglages")}
-          className="flex size-button shrink-0 items-center justify-center rounded-full bg-muted text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex size-button shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <Icon name="settings" className="size-5.5" />
         </Link>

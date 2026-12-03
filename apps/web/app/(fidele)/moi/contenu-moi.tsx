@@ -1,6 +1,7 @@
 import { getPublicStorageUrl, initiales, type Community } from "@kairo/core";
 import { Squelette, ZoneEnChargement } from "@kairo/ui/components/squelette";
 import { Button } from "@kairo/ui/components/button";
+import { Icon } from "@kairo/ui/components/icon";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -103,9 +104,18 @@ export async function ContenuMoi({
               .filter(Boolean)
               .join(" · ")}
           </p>
-          <p className="mt-3 border-t border-brand-foreground/20 pt-3 text-small">
-            {carte.church_name}
-          </p>
+          {/* Lot V1 · L'église et, à droite, « Ma fiche » (planche) : l'onglet Fiche */}
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-brand-foreground/20 pt-1 text-small">
+            <span className="min-w-0 truncate">{carte.church_name}</span>
+            <Link
+              prefetch={false}
+              href="/moi?onglet=fiche"
+              className="flex min-h-button shrink-0 items-center gap-1 rounded-button font-semibold focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:outline-none"
+            >
+              {t("carte.maFiche")}
+              <Icon name="chevron-right" aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
         </section>
       ) : (
         <p className="text-item font-semibold text-foreground">

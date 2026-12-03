@@ -164,7 +164,7 @@
       "bonjour": "Bonjour, {prenom}",
       "departements": {
         "titre": "Départements",
-        "texte": "Demandez à rejoindre un département : son responsable vous répondra.",
+        "choisir": "Choisissez où servir",
         "aucun": "Aucun département pour l'instant.",
         "rejoindre": "Rejoindre",
         "demanderNom": "Demander à rejoindre {departement}",
@@ -456,6 +456,7 @@
         "titre": "Ma carte de membre",
         "logo": "Logo de {eglise}",
         "depuis": "depuis {date}",
+        "maFiche": "Ma fiche",
         "statut": {
           "visitor": "Visiteur",
           "newcomer": "Nouveau venu",
@@ -477,7 +478,7 @@
         "enBref": "{mois} en bref",
         "dimanches": "{count, plural, =0 {aucun dimanche passé} one {# dimanche} other {# dimanches}}",
         "presences": "présences",
-        "surDimanches": "{n}/{total}",
+        "surTotal": "/{total}",
         "semaines": "{count, plural, one {semaine de suite} other {semaines de suite}}",
         "versets": "{count, plural, one {verset gardé} other {versets gardés}}",
         "dernieres": "Présence sur les 12 dernières semaines",

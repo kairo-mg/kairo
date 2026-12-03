@@ -58,7 +58,7 @@ test("parcours, enregistrés, fiche modifiable, anniversaire, mes données", asy
   await expect(liste).toContainText("Rien d'enregistré pour l'instant.");
 
   // La fiche modifiable
-  await page.getByRole("link", { name: "Fiche" }).click();
+  await page.getByRole("link", { name: "Fiche", exact: true }).click();
   await expect(page.getByRole("region", { name: "Ma fiche" })).toContainText(
     "Tribu Nord (fictive)",
   );

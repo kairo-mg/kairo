@@ -79,7 +79,11 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
           <div className="flex flex-col gap-0.5 pr-3">
             <dt className="order-2 text-meta text-muted-foreground">{t("presences")}</dt>
             <dd className="order-1 text-display font-extrabold text-foreground tabular-nums">
-              {t("surDimanches", { n: p.month_presences, total: p.month_sundays })}
+              {/* Lot V1 · « 2/4 » : le total en plus petit et plus discret (planche) */}
+              {p.month_presences}
+              <span className="text-copy font-semibold text-muted-foreground">
+                {t("surTotal", { total: p.month_sundays })}
+              </span>
             </dd>
           </div>
           {serie !== null && (
