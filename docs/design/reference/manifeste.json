@@ -260,9 +260,9 @@
       "id": "agenda-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1283,
-      "octets": 176266,
-      "sha256": "ad0eb87c300226b72cc128d8dea7666847b5e41215f5f1de6c6fec5dfce76e82"
+      "hauteur": 1536,
+      "octets": 213860,
+      "sha256": "ef506e5adba13948bd96f9af4caecdc195fb60223f6a83d6303e0b96525f85a0"
     },
     {
       "id": "dons",

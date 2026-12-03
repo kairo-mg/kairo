@@ -69,11 +69,11 @@ export default async function CultesPage() {
   const groups = [...(tribes ?? []), ...(departments ?? [])];
   const fields = (service?: NonNullable<typeof services>[number]) => (
     <>
-      <label className="flex flex-col gap-1 text-small font-semibold">
+      <label className="flex flex-col gap-1.5 text-meta font-medium [&_input]:text-small [&_input]:font-normal [&_select]:text-small [&_select]:font-normal">
         {t("title")}
         <Input name="title" defaultValue={service?.title} required maxLength={160} />
       </label>
-      <label className="flex flex-col gap-1 text-small font-semibold">
+      <label className="flex flex-col gap-1.5 text-meta font-medium [&_input]:text-small [&_input]:font-normal [&_select]:text-small [&_select]:font-normal">
         {t("type")}
         <select className={SELECT} name="typeId" defaultValue={service?.service_type_id} required>
           {(types ?? []).map((type) => (
@@ -84,7 +84,7 @@ export default async function CultesPage() {
         </select>
       </label>
       <div className="grid gap-3">
-        <label className="flex flex-col gap-1 text-small font-semibold">
+        <label className="flex flex-col gap-1.5 text-meta font-medium [&_input]:text-small [&_input]:font-normal [&_select]:text-small [&_select]:font-normal">
           {t("date")}
           <Input
             type="datetime-local"
@@ -107,7 +107,7 @@ export default async function CultesPage() {
             required
           />
         </label>
-        <label className="flex flex-col gap-1 text-small font-semibold">
+        <label className="flex flex-col gap-1.5 text-meta font-medium [&_input]:text-small [&_input]:font-normal [&_select]:text-small [&_select]:font-normal">
           {t("duration")}
           <Input
             type="number"
@@ -124,11 +124,11 @@ export default async function CultesPage() {
         </label>
       </div>
       <p className="text-small text-muted-foreground">{t("timezone", { zone: church.timezone })}</p>
-      <label className="flex flex-col gap-1 text-small font-semibold">
+      <label className="flex flex-col gap-1.5 text-meta font-medium [&_input]:text-small [&_input]:font-normal [&_select]:text-small [&_select]:font-normal">
         {t("location")}
         <Input name="location" defaultValue={service?.location} maxLength={200} />
       </label>
-      <label className="flex flex-col gap-1 text-small font-semibold">
+      <label className="flex flex-col gap-1.5 text-meta font-medium [&_input]:text-small [&_input]:font-normal [&_select]:text-small [&_select]:font-normal">
         {t("audience")}
         <select
           className={SELECT}
@@ -161,7 +161,7 @@ export default async function CultesPage() {
           <p className="text-small text-muted-foreground">{t("oneOccurrence")}</p>
         </>
       ) : (
-        <label className="flex flex-col gap-1 text-small font-semibold">
+        <label className="flex flex-col gap-1.5 text-meta font-medium [&_input]:text-small [&_input]:font-normal [&_select]:text-small [&_select]:font-normal">
           {t("repeat")}
           <select className={SELECT} name="recurrence">
             {(["none", "weekly", "monthly"] as const).map((value) => (
@@ -269,7 +269,7 @@ export default async function CultesPage() {
       <section className={CARD}>
         <h2 className="text-title font-semibold">{t("types")}</h2>
         <FormulaireAdmin action={saveServiceType} bouton={t("addType")} messages={messages} enLigne>
-          <label className="flex flex-col gap-1 text-small font-semibold">
+          <label className="flex flex-col gap-1.5 text-meta font-medium [&_input]:text-small [&_input]:font-normal [&_select]:text-small [&_select]:font-normal">
             {t("typeName")}
             <Input name="name" maxLength={80} required />
           </label>
@@ -285,7 +285,7 @@ export default async function CultesPage() {
                 reinitialiser={false}
               >
                 <input type="hidden" name="id" value={type.id} />
-                <label className="flex flex-col gap-1 text-small font-semibold">
+                <label className="flex flex-col gap-1.5 text-meta font-medium [&_input]:text-small [&_input]:font-normal [&_select]:text-small [&_select]:font-normal">
                   {t("typeName")}
                   <Input name="name" defaultValue={type.name} maxLength={80} required />
                 </label>

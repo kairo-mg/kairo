@@ -1304,21 +1304,27 @@ function pubOptions(sel) {
   return opts.map(([v, l]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
 }
 function scrAgendaAdmin() {
-  const list = S.events.filter(e => !e.archived && e.date >= TODAY).sort(sortEv);
-  return desktop('agenda-admin', `${pageHead('Agenda', "Les programmes apparaissent dans l'application et dans le calendrier des fidèles abonnés.")}
-  <div class="flexw">
-    <form class="card fb col" style="padding:20px;gap:14px" data-form="event"><h2 class="h2" style="font-size:17px">Nouveau programme</h2>
-      <label class="field" for="ev-title">Titre<input id="ev-title" required value="Soirée de louange"></label>
-      <div class="row g10"><label class="field f1" for="ev-date">Date<input id="ev-date" type="date" required value="2026-10-27" min="2026-10-25" max="2026-12-31"></label><label class="field f1" for="ev-time">Heure<input id="ev-time" type="time" required value="19:30"></label></div>
-      <label class="field" for="ev-lieu">Lieu<input id="ev-lieu" required value="Salle principale"></label>
-      <label class="field" for="ev-pub">Qui le voit<select id="ev-pub">${pubOptions('eglise')}</select></label>
-      <label class="field" for="ev-rep">Répétition<select id="ev-rep"><option>Aucune</option><option>Chaque semaine</option><option>Chaque mois</option></select></label>
-      <label class="check" for="ev-rappel"><input type="checkbox" id="ev-rappel" checked>Rappel aux personnes concernées la veille</label>
-      <button type="submit" class="btn btn-p">${ic('plus', 18)}Publier le programme</button>
-      <span class="t12m">Essayez : publiez-le, puis ouvrez « Accueil » et « Agenda » côté fidèle.</span></form>
-    <section class="card fa" style="padding:8px 16px"><div class="tblw"><table class="tbl" style="min-width:620px"><thead><tr><th>Date</th><th>Programme</th><th>Qui le voit</th><th>Lieu</th><th></th></tr></thead><tbody>
-      ${list.map(e => `<tr><td style="white-space:nowrap">${shortDate(e.date)} · ${hm(e.time)}</td><td style="font-weight:600">${esc(e.title)}${e.repeat !== 'Aucune' ? ` <span class="chip c-grey">${esc(e.repeat)}</span>` : ''}</td><td>${e.pub === 'eglise' ? "Toute l'église" : pubChip(e.pub)}</td><td class="muted">${esc(e.lieu)}</td><td style="text-align:right"><button type="button" class="btn btn-d btn-sm" data-act="ev-del" data-v="${e.id}" aria-label="Retirer ${esc(e.title)}">${ic('archive', 16)}Retirer</button></td></tr>`).join('')}
-    </tbody></table></div></section>
+  // Lot V2 : l'écran « Cultes et événements » de l'application : nouveau culte (type, date et heure, durée, fuseau de
+  // l'église, lieu, public, répétition), puis les cultes en cours et à venir avec « QR du culte », « Modifier » et
+  // « Archiver ». La « Formation des responsables » n'est pas reprise (pas de public « responsables » dans l'application).
+  const pub = e => e.pub === 'eglise' ? "Toute l'église" : e.pub.startsWith('tribu:') ? tribeName(e.pub.slice(6)) : deptName(e.pub.slice(5));
+  const quand = e => { const [y, m, d] = e.date.split('-').map(Number); return `${d} ${['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][m - 1]} ${y}, ${e.time.replace(':', ' h ')}`; };
+  const champ = (id, label, ctrl) => `<label class="field" for="${id}">${label}${ctrl}</label>`;
+  const liste = S.events.filter(e => !e.archived && e.pub !== 'responsables').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  return desktop('agenda-admin', `${pageHead('Cultes et événements', 'Préparez les huit prochaines semaines, dans le fuseau de votre église.')}
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:16px;align-items:start">
+    <form class="card col" style="padding:20px;gap:14px" data-form="event"><h2 class="h2">Nouveau culte</h2>
+      ${champ('ev-title', 'Titre', '<input id="ev-title" required>')}
+      ${champ('ev-type', 'Type de culte', '<select id="ev-type"><option>Culte</option><option>Prière</option><option>Rencontre</option></select>')}
+      ${champ('ev-date', 'Date et heure', '<input id="ev-date" type="datetime-local">')}
+      ${champ('ev-duree', 'Durée (minutes)', '<input id="ev-duree" inputmode="numeric" value="90">')}
+      <span class="t13m">Heure de l’église : America/Toronto</span>
+      ${champ('ev-lieu', 'Lieu', '<input id="ev-lieu">')}
+      ${champ('ev-pub', 'Qui le voit', '<select id="ev-pub"><option>Toute l’église</option><option>Une tribu</option><option>Un département</option></select>')}
+      ${champ('ev-rep', 'Répétition', '<select id="ev-rep"><option>Aucune</option><option>Chaque semaine</option><option>Chaque mois</option></select>')}
+      <div><button type="submit" class="btn btn-p">Publier le culte</button></div></form>
+    <section class="card col" style="padding:20px;gap:4px"><h2 class="h2" style="padding-bottom:8px">Cultes en cours et à venir</h2><div class="list">
+      ${liste.map(e => `<div class="li" style="padding:12px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center"><span class="col" style="gap:2px"><span style="font-size:15px;font-weight:600">${esc(e.title)}</span><span class="t13m">${quand(e)}</span><span class="t13m">${esc(e.lieu)} · ${esc(pub(e))}</span></span><span class="row g8"><button type="button" class="btn btn-g" style="color:var(--a-teal-d);text-decoration:underline" data-act="toast" data-msg="QR du culte.">QR du culte</button><button type="button" class="btn btn-g" data-act="toast" data-msg="Modifier le culte.">Modifier</button><button type="button" class="btn btn-d" data-act="toast" data-msg="Archiver le culte.">Archiver</button></span></div>`).join('')}</div></section>
   </div>`, WHO);
 }
 // Lot V2 : le menu du trésorier dans l'application (tableau de bord, dons, exports), sans cloche
