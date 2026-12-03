@@ -229,7 +229,7 @@ export async function RegistreDons({
                           montant: montant(l.amount_cents, l.currency),
                           date: jour(l.donated_on),
                         })}
-                        className="ml-auto flex h-button w-fit cursor-pointer list-none items-center rounded-button border border-border bg-background px-3 text-small font-medium text-foreground hover:bg-muted"
+                        className="ml-auto flex h-button w-fit cursor-pointer list-none items-center rounded-button border border-border bg-card px-3 text-small font-medium text-foreground hover:bg-muted"
                       >
                         {t("corriger")}
                       </summary>

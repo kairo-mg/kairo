@@ -252,9 +252,9 @@
       "id": "structures",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 839,
-      "octets": 97725,
-      "sha256": "73b830264802268be3fbb7f5eb1014a66a6358de47d6db7f214fe66026eea02a"
+      "hauteur": 1141,
+      "octets": 127123,
+      "sha256": "bf895fe879af2c77fa49b0269b5904084d0b7bb61237d825d3c6fcdb9ddb238a"
     },
     {
       "id": "agenda-admin",

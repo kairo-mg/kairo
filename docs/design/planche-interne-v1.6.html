@@ -1283,17 +1283,21 @@ function scrFicheAdmin() {
 }
 
 function scrStructures() {
+  // Lot V2 : comme l'application : ordre alphabétique, nom complet du responsable, « WhatsApp » (tribu) ou « Icône »
+  // (département) entre « Renommer » et « Archiver », création par le nom seul (le responsable se nomme dans « Rôles »),
+  // les archivés sur leur propre page
+  const RESP = { est: 'Paul Kouamé', ouest: 'Isaac Danso', nord: 'Rebecca Amoah', sud: 'Samuel Adjoumani', centre: 'Hélène Gagné', louange: 'Ruth Mensah', accueil: 'Samuel Adjoumani', enfants: "Esther N'Dri", media: 'David Lefebvre', intercession: 'Marthe Bonsu' };
   const block = (kind, items) => {
-    const act = items.filter(i => !i.archived), arc = items.filter(i => i.archived);
+    const act = items.filter(i => !i.archived).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     const title = kind === 'tribe' ? 'Tribus' : 'Départements';
-    return `<section class="card fb col" style="padding:20px;gap:12px"><div class="row between"><h2 class="h2" style="font-size:17px">${title}</h2><span class="t13m">${act.length} actifs</span></div>
-      <div class="list">${act.map(i => `<div class="li row" style="padding:10px 0">${S.editId === kind + i.id ? `<form class="row g8 f1" data-form="rename" data-v="${kind}:${i.id}"><label class="f1" for="rn-${i.id}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nouveau nom</span><input id="rn-${i.id}" class="inp" value="${esc(i.name)}" required></label><button type="submit" class="btn btn-p btn-sm">Enregistrer</button><button type="button" class="btn btn-g btn-sm" data-act="edit-cancel">Annuler</button></form>`
-        : `<span class="col f1"><span style="font-size:15px;font-weight:600">${esc(i.name)}</span><span class="t13m">Resp. : ${esc(i.resp)} · ${i.count} membres</span></span><button type="button" class="btn btn-g btn-sm" data-act="edit" data-v="${kind}:${i.id}">${ic('edit', 16)}Renommer</button><button type="button" class="btn btn-d btn-sm" data-act="archive" data-v="${kind}:${i.id}">${ic('archive', 16)}Archiver</button>`}</div>`).join('')}</div>
-      <form class="inline-form" data-form="add-${kind}"><span class="t15">${kind === 'tribe' ? 'Nouvelle tribu' : 'Nouveau département'}</span><div class="row g8 wrapr"><label class="field f1" for="add-${kind}-name" style="min-width:160px">Nom<input id="add-${kind}-name" required placeholder="${kind === 'tribe' ? 'Tribu Sud-Ouest' : 'Protocole'}"></label><label class="field f1" for="add-${kind}-resp" style="min-width:160px">Responsable<input id="add-${kind}-resp" required placeholder="Nom du responsable"></label></div><button type="submit" class="btn btn-p" style="align-self:flex-start">${ic('plus', 18)}Ajouter</button></form>
-      ${arc.length ? `<div class="col g6"><span class="lbl">Archivés</span>${arc.map(i => `<div class="row" style="padding:6px 0"><span class="f1 muted">${esc(i.name)}</span><button type="button" class="btn btn-g btn-sm" data-act="restore" data-v="${kind}:${i.id}">${ic('sync', 16)}Restaurer</button></div>`).join('')}</div>` : ''}</section>`;
+    return `<section class="card col" style="padding:20px;gap:12px"><div class="row between"><h2 class="h2">${title}</h2><span class="t12m">${act.length} actifs</span></div>
+      <div class="list">${act.map(i => `<div class="li" style="padding:12px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start"><span class="col" style="gap:2px"><span style="font-size:15px;font-weight:600">${esc(i.name)}</span><span class="t13m">Resp. : ${esc(RESP[i.id] || i.resp)} · ${i.count} membre${i.count > 1 ? 's' : ''}</span></span><span class="row g8 wrapr"><button type="button" class="btn btn-g" data-act="edit" data-v="${kind}:${i.id}">${ic('edit', 16)}Renommer</button>${kind === 'tribe' ? `<button type="button" class="btn btn-g" data-act="toast" data-msg="Lien du groupe WhatsApp de la tribu.">${ic('chat', 16)}WhatsApp</button>` : `<button type="button" class="btn btn-g" data-act="toast" data-msg="Icône du département.">${ic(i.icon || 'users', 16)}Icône</button>`}<button type="button" class="btn btn-d" data-act="archive" data-v="${kind}:${i.id}">${ic('archive', 16)}Archiver</button></span></div>`).join('')}</div>
+      <form class="inline-form" data-form="add-${kind}"><span class="t15">${kind === 'tribe' ? 'Nouvelle tribu' : 'Nouveau département'}</span><div class="row g8 wrapr" style="align-items:flex-end"><label class="field f1" for="add-${kind}-name" style="min-width:192px">Nom<input id="add-${kind}-name" required></label><button type="submit" class="btn btn-p">Ajouter</button></div></form></section>`;
   };
   return desktop('structures', `${pageHead('Tribus et départements', "Ajoutez, renommez ou archivez sans toucher au code. L'historique d'un élément archivé est conservé.")}
-  <div class="flexw">${block('tribe', S.tribes)}${block('dept', S.depts)}</div>`, WHO);
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start">${block('tribe', S.tribes)}${block('dept', S.depts)}</div>
+  <span class="t13m">Les responsables se nomment dans « Rôles » : celui d'une tribu, par le pasteur principal seulement.</span>
+  <div><button type="button" class="link" style="text-decoration:underline">Voir les groupes archivés</button></div>`, WHO);
 }
 function pubOptions(sel) {
   const opts = [['eglise', "Toute l'église"], ['responsables', 'Responsables']].concat(S.tribes.filter(t => !t.archived).map(t => ['tribu:' + t.id, t.name]), S.depts.filter(d => !d.archived).map(d => ['dept:' + d.id, d.name]));
