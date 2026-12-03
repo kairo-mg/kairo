@@ -5,9 +5,13 @@ description: Construire un écran de Kaïro fidèle à la planche de maquettes v
 
 # Fidélité à la maquette
 
-La **planche** (`docs/design/planche-interne-v1.6.html`) fait foi pour la **mise en page**. La **charte** (`docs/design/CHARTE-VASES-D-HONNEUR.md`) fait foi pour les **couleurs et les polices** (décision 21). Quand elles se contredisent : charte pour la couleur et la police, planche pour le reste. Ni Figma, ni Storybook, ni skill de design externe.
+**Depuis le 3 décembre 2026 (décision 31), la planche fait foi pour TOUT : mise en page, couleurs et polices.** Le but : l'application fidèle à la planche à 100 %. Les couleurs de la planche sont dans le thème de Vases d'honneur (base) ; la charte (`docs/design/CHARTE-VASES-D-HONNEUR.md`) attend. Ni Figma, ni Storybook, ni skill de design externe.
 
-La comparaison avec la planche se fait **à l'œil**, sur des captures. `toHaveScreenshot` compare l'application à **sa propre** référence, une fois l'écran validé : jamais à la planche.
+Les références (`docs/design/reference/*.png`) sont « planche + vert et doré de la charte ». La planche a été **corrigée** là où elle violait nos règles (44 px, contraste, boutons de démonstration) ou montrait ce qui n'est pas construit pour le pilote. Si l'application fait mieux que la planche, on corrige la planche (puis `pnpm capture:planche`), jamais l'inverse en silence.
+
+**La mesure se fait au pixel** : `pnpm compare:planche -- --ecran <id>` capture l'écran de l'application avec les **données de la planche** (communauté de démonstration `planche.localhost`, `supabase/seeds/planche-*.sql`, compte `grace-planche@test.local`), à la taille de la référence, dans l'image Docker de Playwright, puis écrit le pourcentage d'écart et une image des différences (`tmp/planche/<id>-ecarts.png`, en rouge). Le matériel simulé (barre d'état, île, indicateur du bas, barre de fenêtre) est masqué ou recadré. Les écrans et leurs adresses : `scripts/planche/ecrans.json`. Un écart qui vient seulement de la date du jour (la planche est le dimanche 25 octobre) est attendu : on le lit sur l'image des différences.
+
+`toHaveScreenshot` compare l'application à **sa propre** référence, une fois l'écran validé : jamais à la planche.
 
 ## Règles qui ne se négocient pas
 
@@ -15,10 +19,12 @@ La comparaison avec la planche se fait **à l'œil**, sur des captures. `toHaveS
 - **Aucun texte en dur** : tout passe par `fr.json` (règle 14).
 - **Cibles tactiles de 44 px au moins**, contraste de **4,5 : 1 au moins** (3 : 1 pour un grand texte) (règle 15).
 - **Pas de mode sombre** : l'application n'en a pas (celui de la planche ne concerne que la planche).
+- **Les jetons de la planche** (décision 31) : fond de page `bg-background` (rôle `surface-page`), cartes `rounded-card border border-card-line bg-card` (sans bordure visible dans le thème de Vases d'honneur), lignes `border-border` (rôle `line`), citations bibliques `font-serif` (Source Serif 4). Jamais la valeur elle-même dans un composant.
 - **Ton bienveillant** : jamais de classement, de badge lié aux dons, de message culpabilisant (règle 16).
 
 ## Pour chaque écran
 
+0. **Préparer** : `pnpm db:reset` (les dates de la démonstration se calculent au jour du reset), `pnpm build` et `pnpm start` (via `node scripts/with-supabase-env.mjs`), puis `pnpm compare:planche -- --ecran <id>`. Corriger, recompiler, remesurer jusqu'à un écart qui ne tient plus qu'aux dates et au contenu variable (verset du jour).
 1. **Ouvrir la référence.** Repérer l'identifiant de l'écran dans `docs/design/reference/manifeste.json`, puis lire `docs/design/reference/<ecran>.png` (outil Read : il affiche l'image). Noter sa taille native :
 
    | Appareil | Taille de la référence |

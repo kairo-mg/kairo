@@ -189,6 +189,25 @@ describe("avec la vraie base locale", () => {
       ["erreur (destructive = danger sur surface)", "--danger", "--surface", 4.5],
       ["avertissement (text-strong sur warning)", "--text-strong", "--warning", 4.5],
       ["contour d'un champ (input = text-body sur surface)", "--text-body", "--surface", 3],
+      // Socle de la planche : le fond de la page est gris clair (surface-page)
+      [
+        "texte principal sur le fond de page (text-strong sur surface-page)",
+        "--text-strong",
+        "--surface-page",
+        4.5,
+      ],
+      [
+        "texte courant sur le fond de page (text-body sur surface-page)",
+        "--text-body",
+        "--surface-page",
+        4.5,
+      ],
+      [
+        "texte vert sur le fond de page (brand-primary sur surface-page)",
+        "--brand-primary",
+        "--surface-page",
+        4.5,
+      ],
       ["anneau de focus (ring = brand-primary sur surface)", "--brand-primary", "--surface", 3],
     ];
     for (const [usage, texte, fond, minimum] of paires) {
@@ -201,10 +220,12 @@ describe("avec la vraie base locale", () => {
       contrastRatio(lire("--brand-secondary"), lire("--surface")),
       "jaune doré sur blanc",
     ).toBeLessThan(4.5);
+    // Depuis le socle de la planche (décision 31), le gris des onglets (#E7EDEB) remplace le warm grey : le texte gris
+    // s'y lit (≥ 4,5 : 1), l'adaptation 4 de la charte ne s'applique plus tant que ses couleurs attendent.
     expect(
       contrastRatio(lire("--text-body"), lire("--surface-muted")),
-      "gris sur warm grey",
-    ).toBeLessThan(4.5);
+      "texte gris sur le gris des onglets",
+    ).toBeGreaterThanOrEqual(4.5);
   });
 
   // Garde-fou de la fiche V01-10 pour les données de test : la couleur principale doit se lire sur du blanc

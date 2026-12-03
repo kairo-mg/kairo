@@ -111,7 +111,7 @@ export default async function DonneesPage() {
         <p className="text-copy text-foreground">{t("intro", { eglise: community.name })}</p>
         <section
           aria-labelledby="donnees-resume"
-          className="flex flex-col gap-2 rounded-card border border-border bg-card p-4"
+          className="flex flex-col gap-2 rounded-card border border-card-line bg-card p-4"
         >
           <h2 id="donnees-resume" className="text-title font-bold text-foreground">
             {t("resume")}

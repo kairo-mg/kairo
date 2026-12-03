@@ -24,6 +24,11 @@ const PLANCHE = join(RACINE, "docs/design/planche-interne-v1.6.html");
 const DOSSIER_REFERENCES = join(RACINE, "docs/design/reference");
 const MANIFESTE = join(DOSSIER_REFERENCES, "manifeste.json");
 const POLICE = join(RACINE, "apps/web/app/fonts/montserrat/montserrat-latin-wght-normal.woff2");
+// Socle de la planche (décision 31) : la police des citations (--f-serif), le même fichier que l'application
+const POLICE_CITATION = join(
+  RACINE,
+  "apps/web/app/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2",
+);
 
 // Le correctif de la charte : seules ces cinq variables de la planche ont un équivalent dans la charte.
 // Les teintes dérivées (--a-teal-d, --a-teal-n, --a-teal-l, les gris) n'en ont pas : on les laisse telles quelles.
@@ -85,7 +90,8 @@ const filtre = options
   .split(",");
 
 const policeBase64 = readFileSync(POLICE).toString("base64");
-const cssPolice = `@font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${policeBase64}) format('woff2');}`;
+const policeCitationBase64 = readFileSync(POLICE_CITATION).toString("base64");
+const cssPolice = `@font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${policeBase64}) format('woff2');}@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:block;src:url(data:font/woff2;base64,${policeCitationBase64}) format('woff2');}`;
 const cssCorrectif = `:root,:root[data-theme]{${CORRECTIF.map((c) => `${c.variable}:${valeurCss(c)}`).join(";")}}`;
 
 const empreinte = (octets) => createHash("sha256").update(octets).digest("hex");

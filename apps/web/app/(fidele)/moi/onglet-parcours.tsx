@@ -62,7 +62,7 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
     <>
       <section
         aria-labelledby="parcours-mois"
-        className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+        className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
       >
         <div className="flex items-baseline justify-between gap-2">
           <h2
@@ -121,7 +121,7 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
       {etape !== null && (
         <section
           aria-labelledby="parcours-etape"
-          className="flex items-center gap-3 rounded-card border border-border bg-card p-4"
+          className="flex items-center gap-3 rounded-card border border-card-line bg-card p-4"
         >
           <span
             aria-hidden="true"

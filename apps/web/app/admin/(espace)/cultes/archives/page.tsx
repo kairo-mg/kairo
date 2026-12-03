@@ -13,7 +13,7 @@ import { restaurerCulte, restaurerTypeCulte } from "../actions";
 // Lot H2 · Les types de cultes et les cultes à venir archivés de l'église ACTIVE, à restaurer (pasteur, super admin ;
 // la base décide : archived_services, restore_service, restore_service_type). Une page à part : l'écran des cultes
 // reste le même, qu'il y ait des archives ou non.
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [community, t] = await Promise.all([

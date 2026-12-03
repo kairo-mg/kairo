@@ -1,6 +1,11 @@
 "use server";
 
-import { groupArchiveSchema, groupCreateSchema, groupRenameSchema } from "@kairo/core";
+import {
+  groupArchiveSchema,
+  groupCreateSchema,
+  groupPresentationSchema,
+  groupRenameSchema,
+} from "@kairo/core";
 import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
 import { getActiveChurch } from "../../../../lib/auth";
 import { journaliserErreur } from "../../../../lib/journal";
@@ -98,6 +103,37 @@ export async function restaurerGroupe(
   });
   if (error !== null) {
     journaliserErreur("groupes.restauration_refusee", error, "restore_group");
+    return erreurDeLaBase(error.code);
+  }
+  return { etat: "fait" };
+}
+
+// Socle de la planche · L'icône d'un département (liste fermée) ou le lien du groupe WhatsApp d'une tribu. Zod relit
+// la saisie (règle 4 : une icône de la liste, un lien chat.whatsapp.com ou vide) ; la base décide
+// (set_group_presentation : super admin, pasteur principal, ou le responsable de la tribu pour son lien).
+export async function changerPresentation(
+  _precedent: EtatAction,
+  formulaire: FormData,
+): Promise<EtatAction> {
+  const type = formulaire.get("type");
+  const icone = formulaire.get("icon");
+  const saisie = groupPresentationSchema.safeParse(
+    type === "department"
+      ? { type, groupId: formulaire.get("groupId"), icon: icone === "" ? null : icone }
+      : { type, groupId: formulaire.get("groupId"), whatsapp: formulaire.get("whatsapp") ?? "" },
+  );
+  if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
+  const supabase = await getServerSupabase();
+  if (supabase === null) return { etat: "erreur", erreur: "technique" };
+  const { error } = await supabase.rpc("set_group_presentation", {
+    p_type: saisie.data.type,
+    p_group: saisie.data.groupId,
+    // La fonction prend les deux : seule la valeur du type demandé compte
+    p_icon: (saisie.data.type === "department" ? saisie.data.icon : null) as string,
+    p_whatsapp: (saisie.data.type === "tribe" ? saisie.data.whatsapp : null) as string,
+  });
+  if (error !== null) {
+    journaliserErreur("groupes.presentation_refusee", error, "set_group_presentation");
     return erreurDeLaBase(error.code);
   }
   return { etat: "fait" };

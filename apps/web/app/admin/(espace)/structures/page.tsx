@@ -1,5 +1,5 @@
-import type { GroupType } from "@kairo/core";
-import { Icon } from "@kairo/ui/components/icon";
+import { DEPARTMENT_ICONS, type GroupType } from "@kairo/core";
+import { Icon, type IconName } from "@kairo/ui/components/icon";
 import { Input } from "@kairo/ui/components/input";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -9,7 +9,7 @@ import { getActiveChurchAuthority } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../formulaire-admin";
-import { archiverGroupe, creerGroupe, renommerGroupe } from "./actions";
+import { archiverGroupe, changerPresentation, creerGroupe, renommerGroupe } from "./actions";
 
 // V03-10 · Tribus et départements de l'église ACTIVE (planche v1.6, écran « structures ») : chaque groupe avec son
 // responsable et son nombre de membres ; renommer, archiver (avec confirmation) ; ajouter.
@@ -25,9 +25,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const CARTE = "flex flex-col gap-4 rounded-card border border-border bg-card p-6";
+const CARTE = "flex flex-col gap-4 rounded-card border border-card-line bg-card p-6";
 
-type Groupe = { id: string; name: string; responsable: string | null; membres: number };
+type Groupe = {
+  id: string;
+  name: string;
+  responsable: string | null;
+  membres: number;
+  // Socle de la planche : l'icône d'un département, le lien WhatsApp d'une tribu
+  icon: string | null;
+  whatsapp: string | null;
+};
 
 export default async function StructuresPage() {
   const [autorite, supabase] = await Promise.all([getActiveChurchAuthority(), getServerSupabase()]);
@@ -49,32 +57,39 @@ export default async function StructuresPage() {
     );
   }
 
-  const [{ data: tribus }, { data: departements }, { data: adhesions }, { data: responsables }] =
-    await Promise.all([
-      supabase
-        .from("tribes")
-        .select("id, name")
-        .eq("church_id", eglise.id)
-        .is("archived_at", null)
-        .order("name"),
-      supabase
-        .from("departments")
-        .select("id, name")
-        .eq("church_id", eglise.id)
-        .is("archived_at", null)
-        .order("name"),
-      supabase
-        .from("group_members")
-        .select("group_id")
-        .eq("church_id", eglise.id)
-        .eq("status", "active"),
-      supabase
-        .from("member_roles")
-        .select("scope_id, membership_id")
-        .eq("church_id", eglise.id)
-        .in("role", ["tribe_leader", "dept_leader"])
-        .is("archived_at", null),
-    ]);
+  const [
+    { data: tribus },
+    { data: departements },
+    { data: adhesions },
+    { data: responsables },
+    { data: liensWhatsapp },
+  ] = await Promise.all([
+    supabase
+      .from("tribes")
+      .select("id, name")
+      .eq("church_id", eglise.id)
+      .is("archived_at", null)
+      .order("name"),
+    supabase
+      .from("departments")
+      .select("id, name, icon")
+      .eq("church_id", eglise.id)
+      .is("archived_at", null)
+      .order("name"),
+    supabase
+      .from("group_members")
+      .select("group_id")
+      .eq("church_id", eglise.id)
+      .eq("status", "active"),
+    supabase
+      .from("member_roles")
+      .select("scope_id, membership_id")
+      .eq("church_id", eglise.id)
+      .in("role", ["tribe_leader", "dept_leader"])
+      .is("archived_at", null),
+    // Les liens WhatsApp des tribus (RLS : l'administration de l'église les lit)
+    supabase.from("tribe_links").select("tribe_id, whatsapp_url").eq("church_id", eglise.id),
+  ]);
   // Les noms des responsables : leur appartenance, puis leur fiche (la RLS montre celles de l'église)
   const appartenances = (responsables ?? []).map((r) => r.membership_id);
   const { data: liens } = await supabase
@@ -102,12 +117,19 @@ export default async function StructuresPage() {
     ),
   );
   const membresDe = (id: string) => (adhesions ?? []).filter((a) => a.group_id === id).length;
-  const enGroupes = (lignes: { id: string; name: string }[] | null): Groupe[] =>
+  const whatsappDe = new Map(
+    (liensWhatsapp ?? []).map((l) => [l.tribe_id, l.whatsapp_url] as const),
+  );
+  const enGroupes = (
+    lignes: { id: string; name: string; icon?: string | null }[] | null,
+  ): Groupe[] =>
     (lignes ?? []).map((g) => ({
       id: g.id,
       name: g.name,
       responsable: responsableDe.get(g.id) ?? null,
       membres: membresDe(g.id),
+      icon: g.icon ?? null,
+      whatsapp: whatsappDe.get(g.id) ?? null,
     }));
 
   const messages = (succes: string) => ({
@@ -168,6 +190,66 @@ export default async function StructuresPage() {
                           {t("champNom")}
                           <Input name="name" defaultValue={g.name} required maxLength={80} />
                         </label>
+                      </FormulaireAdmin>
+                    </div>
+                  </details>
+                  {/* Socle de la planche : l'icône d'un département, le lien WhatsApp d'une tribu */}
+                  <details>
+                    <summary
+                      aria-label={
+                        type === "department"
+                          ? t("iconeNom", { nom: g.name })
+                          : t("whatsappNom", { nom: g.name })
+                      }
+                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-background px-3 text-small font-medium text-foreground hover:bg-muted"
+                    >
+                      <Icon
+                        name={
+                          type === "department" ? ((g.icon as IconName | null) ?? "layers") : "chat"
+                        }
+                        className="size-4"
+                      />
+                      {type === "department" ? t("icone") : t("whatsapp")}
+                    </summary>
+                    <div className="mt-2">
+                      <FormulaireAdmin
+                        action={changerPresentation}
+                        bouton={t("enregistrer")}
+                        reinitialiser={false}
+                        messages={messages(t("succes"))}
+                        enLigne
+                      >
+                        <input type="hidden" name="type" value={type} />
+                        <input type="hidden" name="groupId" value={g.id} />
+                        {type === "department" ? (
+                          <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+                            {t("champIcone")}
+                            <select
+                              name="icon"
+                              defaultValue={g.icon ?? ""}
+                              className="h-button rounded-field border border-input bg-background px-2 text-small text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            >
+                              <option value="">{t("iconeAucune")}</option>
+                              {DEPARTMENT_ICONS.map((i) => (
+                                <option key={i} value={i}>
+                                  {t(`icones.${i}`)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        ) : (
+                          <label className="flex min-w-64 flex-col gap-1 text-small font-semibold text-foreground">
+                            {t("champWhatsapp")}
+                            <Input
+                              name="whatsapp"
+                              type="url"
+                              inputMode="url"
+                              defaultValue={g.whatsapp ?? ""}
+                              placeholder={t("exempleWhatsapp")}
+                              maxLength={80}
+                            />
+                          </label>
+                        )}
                       </FormulaireAdmin>
                     </div>
                   </details>

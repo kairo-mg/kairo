@@ -41,3 +41,41 @@ export const departmentDecisionSchema = z.object({
   requestId: z.uuid(),
   decision: z.enum(["accepter", "refuser"]),
 });
+
+// Socle de la planche (3 décembre 2026) · L'icône d'un département : un mot d'une LISTE FERMÉE (comme les polices du
+// thème), que l'interface traduit en une icône de @kairo/ui. La même liste est dans la base (departments_icon_valid,
+// migration planche_socle) : si l'une change, on change les deux.
+export const DEPARTMENT_ICONS = [
+  "music",
+  "door",
+  "smile",
+  "camera",
+  "heart",
+  "users",
+  "megaphone",
+  "chat",
+  "home",
+  "lamp",
+] as const;
+export type DepartmentIcon = (typeof DEPARTMENT_ICONS)[number];
+
+// Le lien d'invitation d'un groupe WhatsApp de tribu : seulement https://chat.whatsapp.com/<code>. Jamais une autre
+// adresse : le bouton « Rejoindre le groupe WhatsApp » ne doit mener nulle part ailleurs. Vide : le lien est retiré.
+export const WHATSAPP_GROUP_LINK = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}$/;
+export const groupPresentationSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("department"),
+    groupId: z.uuid(),
+    icon: z.enum(DEPARTMENT_ICONS).nullable(),
+  }),
+  z.object({
+    type: z.literal("tribe"),
+    groupId: z.uuid(),
+    whatsapp: z
+      .string()
+      .trim()
+      .transform((v) => (v === "" ? null : v))
+      .pipe(z.string().regex(WHATSAPP_GROUP_LINK).nullable()),
+  }),
+]);
+export type GroupPresentation = z.infer<typeof groupPresentationSchema>;

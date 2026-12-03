@@ -13,7 +13,7 @@ import { getServerSupabase } from "../../../../lib/supabase/server";
 // admin, module Dons ; le donateur seulement si le rôle le permet) d'une période, en Excel. Chaque export est journalisé
 // par la base (qui, quoi, quand, filtres) ; la page montre les derniers (le super admin et le pasteur principal voient
 // ceux de l'église, chacun les siens). Les notes pastorales ne sont jamais exportées.
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 const CHAMP = "flex flex-col gap-1 text-small font-semibold text-foreground";
 
 export async function generateMetadata(): Promise<Metadata> {

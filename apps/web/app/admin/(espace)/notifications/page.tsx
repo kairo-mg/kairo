@@ -10,7 +10,7 @@ import { ToutLu } from "./tout-lu";
 
 // Lot G1 · « Tout voir » de la cloche : les notifications de la personne dans l'église ACTIVE, filtrables par sorte
 // (?type=). La base décide de ce que chacun voit (admin_notifications) ; un clic mène à l'écran où l'élément se décide.
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 // La clé de traduction de chaque rôle proposé (camelCase, convention des messages)
 const ROLES = { pastor: "pastor", treasurer: "treasurer", tribe_leader: "tribeLeader" } as const;
 

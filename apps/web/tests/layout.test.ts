@@ -10,7 +10,10 @@ const { getCurrentCommunity, getLocale } = vi.hoisted(() => ({
 vi.mock("../lib/community", () => ({ getCurrentCommunity }));
 vi.mock("next-intl/server", () => ({ getLocale }));
 vi.mock("next-intl", () => ({ NextIntlClientProvider: "fournisseur-de-test" }));
-vi.mock("../app/fonts", () => ({ montserrat: { variable: "police-test" } }));
+vi.mock("../app/fonts", () => ({
+  montserrat: { variable: "police-test" },
+  sourceSerif: { variable: "police-citation" },
+}));
 vi.mock("../app/globals.css", () => ({}));
 
 import RootLayout, { generateMetadata, generateViewport } from "../app/layout";
@@ -102,7 +105,7 @@ describe("layout racine", () => {
         };
       };
     };
-    expect(html.props.className).toBe("police-test");
+    expect(html.props.className).toBe("police-test police-citation");
     const [fournisseur, serviceWorker] = html.props.children.props.children;
     expect(fournisseur.type).toBe("fournisseur-de-test");
     // V06-17 · L'enregistrement du service worker, sur toutes les pages

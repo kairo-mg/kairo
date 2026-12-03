@@ -32,6 +32,11 @@
   --accent-4: var(--color-teal-500);
   --accent-5: var(--color-orange-500);
   --accent-6: var(--color-lime-500);
+  /* Socle de la planche (décision 31) : le fond de la page, les lignes, le contour des cartes. Par défaut : comme
+     avant (fond blanc, lignes et cartes de la couleur des fonds de blocs). */
+  --surface-page: var(--surface);
+  --line: var(--surface-muted);
+  --card-line: var(--line);
 
   /* ----------------------------------------------------------------------------------------------------------
      Les variables de shadcn/ui (V01-20), RELIÉES à nos rôles : aucune valeur ici, seulement des renvois.
@@ -39,7 +44,7 @@
      Contrastes vérifiés avec la charte de Vases d'honneur (docs/design/CHARTE-VASES-D-HONNEUR.md) et par le test
      d'intégration du thème (packages/core/src/community.integration.test.ts).
      ---------------------------------------------------------------------------------------------------------- */
-  --background: var(--surface);
+  --background: var(--surface-page);
   /* Texte principal : text-strong (noir doux), pas le gris de la charte. Lisibilité des aînés (cahier 6.5) ;
      le gris reste disponible pour le texte courant (text-body). */
   --foreground: var(--text-strong);
@@ -59,7 +64,7 @@
   --accent-foreground: var(--text-strong);
   --destructive: var(--danger);
   /* Bordure décorative (séparateurs, cartes) : elle n'a pas besoin de contraste */
-  --border: var(--surface-muted);
+  --border: var(--line);
   /* Contour d'un champ de formulaire : il doit se voir, au moins 3 : 1 (WCAG 1.4.11) */
   --input: var(--text-body);
   --ring: var(--brand-primary);
@@ -78,6 +83,10 @@
   --color-brand-secondary: var(--brand-secondary);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-page: var(--surface-page);
+  --color-line: var(--line);
+  /* Le contour des cartes (border-card-line) : blanc sur blanc quand le thème veut des cartes sans bordure */
+  --color-card-line: var(--card-line);
   --color-body: var(--text-body);
   --color-strong: var(--text-strong);
   --color-success: var(--success);
@@ -189,6 +198,8 @@
   --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-body);
+  /* Les citations bibliques (verset du jour) : la police à empattements de la planche, Source Serif 4 (app/fonts.ts) */
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
 }
 
 @layer base {

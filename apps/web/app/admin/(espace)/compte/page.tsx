@@ -16,7 +16,7 @@ import { CodesDeSecours } from "./codes-de-secours";
 // Lot G2 · « Mon compte » (le menu du rond aux initiales) : le profil, la sécurité (mot de passe et codes de secours,
 // après le code de l'application ; connexions récentes), mes accès et mes données (rôles, journal de mes consultations
 // sensibles, téléchargement). Chaque lecture passe par la base, qui ne rend que ce qui est à la personne connectée.
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-6";
+const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-6";
 const ETIQUETTE = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
 const ROLES: Record<string, string> = {
   pastor: "pastor",

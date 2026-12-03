@@ -124,7 +124,7 @@ export function Cloche({
           id={panneauId}
           role="region"
           aria-label={t("titre")}
-          className="absolute right-0 z-40 mt-2 flex w-96 max-w-screen flex-col overflow-hidden rounded-card border border-border bg-card text-foreground shadow-lg"
+          className="absolute right-0 z-40 mt-2 flex w-96 max-w-screen flex-col overflow-hidden rounded-card border border-card-line bg-card text-foreground shadow-lg"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             <h2 className="text-item font-bold">{t("titre")}</h2>

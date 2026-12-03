@@ -109,7 +109,7 @@ export default async function SuiviPage({ searchParams }: Props) {
 
       <section
         aria-labelledby="suivi-liste"
-        className="rounded-card border border-border bg-card p-4"
+        className="rounded-card border border-card-line bg-card p-4"
       >
         <h2 id="suivi-liste" className="sr-only">
           {t("title")}

@@ -16,7 +16,7 @@ import { FormulaireMessage, type Groupe } from "./formulaire-message";
 // l'envoi (règle 2). Écart voulu avec la planche : pas de « Date affichée » (absente du modèle de données) ; elle
 // viendra, si l'église la demande, avec l'affichage sur l'accueil (V06-09).
 
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [community, t] = await Promise.all([

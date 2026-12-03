@@ -71,7 +71,7 @@ export default async function ConnexionPage({
         {compte === "supprime" && (
           <p
             role="status"
-            className="rounded-card border border-border bg-card p-4 text-copy text-foreground"
+            className="rounded-card border border-card-line bg-card p-4 text-copy text-foreground"
           >
             {t("compteSupprime", { eglise: community.name })}
           </p>

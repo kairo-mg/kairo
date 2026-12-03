@@ -15,7 +15,7 @@ import { arreterDirect, enregistrerPlateforme, lancerDirect, retirerPlateforme }
 // Écart voulu avec la planche : les plateformes se gèrent ici, avec le bouton, pour que l'équipe média (qui n'a pas
 // accès aux paramètres de l'église) puisse corriger un lien un dimanche matin.
 
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5";
+const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 const CHAMP = "flex min-w-0 flex-1 flex-col gap-1 text-small font-semibold text-foreground";
 
 export async function generateMetadata(): Promise<Metadata> {

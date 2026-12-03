@@ -199,7 +199,7 @@ export async function ContenuFideles({
       </form>
       <p className="text-small text-muted-foreground">{t("archivees")}</p>
 
-      <section className="overflow-x-auto rounded-card border border-border bg-card p-4">
+      <section className="overflow-x-auto rounded-card border border-card-line bg-card p-4">
         {affichees.length === 0 ? (
           <p className="p-2 text-item text-muted-foreground">{t("aucune")}</p>
         ) : (

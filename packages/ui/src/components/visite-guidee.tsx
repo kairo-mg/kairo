@@ -164,7 +164,7 @@ export function VisiteGuidee({
         aria-labelledby={titreId}
         aria-describedby={texteId}
         tabIndex={-1}
-        className="pointer-events-auto my-4 flex w-full max-w-md flex-col gap-3 rounded-card border border-border bg-card p-5 text-foreground shadow-lg focus-visible:outline-none"
+        className="pointer-events-auto my-4 flex w-full max-w-md flex-col gap-3 rounded-card border border-card-line bg-card p-5 text-foreground shadow-lg focus-visible:outline-none"
       >
         <span className="text-meta font-semibold text-muted-foreground">
           {libelles.progression(position, montrables.length)}

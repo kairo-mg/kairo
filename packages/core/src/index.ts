@@ -108,8 +108,11 @@ export {
   groupCreateSchema,
   groupNameSchema,
   groupRenameSchema,
+  DEPARTMENT_ICONS,
+  WHATSAPP_GROUP_LINK,
+  groupPresentationSchema,
 } from "./groups";
-export type { ChurchSettingsForm, GroupType } from "./groups";
+export type { ChurchSettingsForm, DepartmentIcon, GroupPresentation, GroupType } from "./groups";
 export { MODULE_DEPENDENCIES, MODULE_KEYS, hasModule, moduleToggleSchema } from "./modules";
 export type { ModuleKey } from "./modules";
 export { PERMISSION_MATRIX, PERMISSION_ROLES } from "./permissions";

@@ -39,7 +39,7 @@ export default async function InviteMemberPage() {
     <>
       <h1 className="text-display font-semibold">{t("title")}</h1>
       <p className="text-item text-muted-foreground">{t("intro")}</p>
-      <section className="max-w-xl rounded-card border border-border bg-card p-6">
+      <section className="max-w-xl rounded-card border border-card-line bg-card p-6">
         <FormulaireAdmin action={inviteMember} bouton={t("send")} messages={messages}>
           <label className="flex flex-col gap-1 text-small font-semibold">
             {t("email")}
@@ -65,7 +65,7 @@ export default async function InviteMemberPage() {
         {(invitations ?? []).map((i) => (
           <li
             key={i.id}
-            className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+            className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
           >
             <p className="break-all font-semibold">{i.email}</p>
             {i.membership_id && (

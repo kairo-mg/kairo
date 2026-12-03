@@ -137,12 +137,12 @@ export async function ContenuAgenda({
     );
   };
   const carte = (liste: ProgrammeAffiche[], avecDate: boolean) => (
-    <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+    <ul className="flex flex-col divide-y divide-border rounded-card border border-card-line bg-card">
       {liste.map((p) => ligne(p, avecDate))}
     </ul>
   );
   const vide = (texte: string) => (
-    <p className="rounded-card border border-border bg-card px-4 py-5 text-center text-small text-muted-foreground">
+    <p className="rounded-card border border-card-line bg-card px-4 py-5 text-center text-small text-muted-foreground">
       {texte}
     </p>
   );
@@ -250,7 +250,7 @@ export async function ContenuAgenda({
         ) : (
           <section
             aria-label={t("calendrierDe", { mois: nomDuMois(mois) })}
-            className="flex flex-col gap-2 rounded-card border border-border bg-card px-3 pt-3.5 pb-2"
+            className="flex flex-col gap-2 rounded-card border border-card-line bg-card px-3 pt-3.5 pb-2"
           >
             <div className="flex items-center justify-between">
               {mois > moisCourant ? (

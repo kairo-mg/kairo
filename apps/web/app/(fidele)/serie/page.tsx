@@ -134,7 +134,7 @@ export default async function SeriePage() {
 
         <section
           aria-labelledby="serie-semaines"
-          className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+          className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
         >
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="serie-semaines" className="text-title font-bold text-foreground">
@@ -179,7 +179,7 @@ export default async function SeriePage() {
         {serie.excused_keeps && (
           <section
             aria-labelledby="serie-pause"
-            className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+            className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
           >
             <div className="flex items-center gap-3">
               <span

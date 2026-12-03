@@ -225,7 +225,7 @@ export async function ContenuAccueil({
         {prochain !== null && (
           <section
             aria-labelledby="prochain-programme"
-            className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+            className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <h2
@@ -329,7 +329,7 @@ export async function ContenuAccueil({
                 {t("annonces.pourVous", { count: annonces.length })}
               </span>
             </div>
-            <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+            <ul className="flex flex-col divide-y divide-border rounded-card border border-card-line bg-card">
               {annonces.map((m) => (
                 <li key={m.id}>
                   <Link

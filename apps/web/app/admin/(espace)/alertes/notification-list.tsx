@@ -16,7 +16,7 @@ export function NotificationList({ rows }: { rows: Row[] }) {
   return (
     <section
       aria-labelledby="absence-alerts-title"
-      className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-5"
+      className="flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5"
     >
       <h2 id="absence-alerts-title" className="text-title font-bold">
         {t("listTitle")}

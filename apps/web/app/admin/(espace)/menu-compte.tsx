@@ -73,7 +73,7 @@ export function MenuCompte({
           id={menuId}
           role="region"
           aria-label={t("compte")}
-          className="absolute right-0 z-40 mt-2 flex w-72 max-w-screen flex-col overflow-hidden rounded-card border border-border bg-card text-foreground shadow-lg"
+          className="absolute right-0 z-40 mt-2 flex w-72 max-w-screen flex-col overflow-hidden rounded-card border border-card-line bg-card text-foreground shadow-lg"
         >
           <div className="flex flex-col gap-0.5 border-b border-border px-4 py-3">
             <span className="text-item font-bold">{nom}</span>

@@ -51,29 +51,44 @@ export async function ContenuEglise({
 
   return (
     <>
-      {/* Lot D2b · La carte « Ma tribu » (planche « Mon église ») ; le groupe WhatsApp est une décision à venir */}
+      {/* Lot D2b · La carte « Ma tribu » (planche « Mon église ») ; socle de la planche : « Rejoindre le groupe
+          WhatsApp » quand le responsable a enregistré le lien (la base ne le donne qu'aux membres de la tribu) */}
       {tribu !== null && (
         <section
           aria-labelledby="ma-tribu"
-          className="flex items-center gap-3 rounded-card border border-border bg-card p-4"
+          className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
         >
-          <span
-            aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-dark text-brand-foreground"
-          >
-            <Icon name="users" className="size-6" />
-          </span>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <h2 id="ma-tribu" className="text-meta text-muted-foreground">
-              {te("maTribu")}
-            </h2>
-            <p className="text-title font-bold text-foreground">{tribu.name}</p>
-            {details(tribu.leader, tribu.members, false) && (
-              <p className="text-meta text-muted-foreground">
-                {details(tribu.leader, tribu.members, false)}
-              </p>
-            )}
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-dark text-brand-foreground"
+            >
+              <Icon name="users" className="size-6" />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <h2 id="ma-tribu" className="text-meta text-muted-foreground">
+                {te("maTribu")}
+              </h2>
+              <p className="text-title font-bold text-foreground">{tribu.name}</p>
+              {details(tribu.leader, tribu.members, false) && (
+                <p className="text-meta text-muted-foreground">
+                  {details(tribu.leader, tribu.members, false)}
+                </p>
+              )}
+            </div>
           </div>
+          {tribu.whatsapp && (
+            <a
+              href={tribu.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={te("whatsappNom", { tribu: tribu.name })}
+              className="flex min-h-button items-center justify-center gap-2 rounded-button border border-input bg-card px-4 text-small font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <Icon name="chat" aria-hidden="true" className="size-4.5" />
+              {te("whatsapp")}
+            </a>
+          )}
         </section>
       )}
       <section aria-labelledby="accueil-departements" className="flex flex-col gap-3">
@@ -95,7 +110,7 @@ export async function ContenuEglise({
               return (
                 <li
                   key={d.id}
-                  className="flex flex-col gap-2 rounded-card border border-border bg-card px-4 py-3.5"
+                  className="flex flex-col gap-2 rounded-card border border-card-line bg-card px-4 py-3.5"
                 >
                   {/* Lot D2 · La carte de la planche (« Mon église ») : l'icône, le nom, puis « Rejoindre » en contour à
                     droite, ou la pastille « Membre » / « En attente » */}
@@ -104,7 +119,7 @@ export async function ContenuEglise({
                       aria-hidden="true"
                       className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-brand-dark"
                     >
-                      <Icon name="layers" className="size-5.5" />
+                      <Icon name={d.icon ?? "layers"} className="size-5.5" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-item font-semibold text-foreground">{d.name}</span>

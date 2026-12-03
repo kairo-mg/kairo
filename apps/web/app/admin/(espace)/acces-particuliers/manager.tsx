@@ -82,7 +82,7 @@ export function SensitiveAccessManager({
     <div className="flex min-w-0 flex-col gap-5">
       <section
         aria-labelledby="grant-title"
-        className="flex flex-col gap-3 rounded-card border border-border bg-card p-5"
+        className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5"
       >
         <h2 id="grant-title" className="text-title font-bold">
           {t("grantTitle")}
@@ -160,7 +160,7 @@ export function SensitiveAccessManager({
       )}
       <section
         aria-labelledby="effective-title"
-        className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-5"
+        className="flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5"
       >
         <h2 id="effective-title" className="text-title font-bold">
           {t("effectiveTitle")}

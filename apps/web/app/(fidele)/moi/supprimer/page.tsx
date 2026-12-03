@@ -60,7 +60,7 @@ export default async function SupprimerPage({
 
         <section
           aria-labelledby="supprimer-quoi"
-          className="flex flex-col gap-2 rounded-card border border-border bg-card p-4"
+          className="flex flex-col gap-2 rounded-card border border-card-line bg-card p-4"
         >
           <h2 id="supprimer-quoi" className="text-title font-bold text-foreground">
             {t("quoi")}
@@ -83,7 +83,7 @@ export default async function SupprimerPage({
         {bloque !== null ? (
           <p
             role="status"
-            className="rounded-card border border-border bg-card p-4 text-copy text-foreground"
+            className="rounded-card border border-card-line bg-card p-4 text-copy text-foreground"
           >
             {t(`bloque.${bloque}`, { eglise: community.name })}
           </p>

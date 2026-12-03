@@ -431,7 +431,9 @@
       "responsable": "Responsable : {nom}",
       "responsableCourt": "Resp. : {nom}",
       "membres": "{count, plural, one {# membre} other {# membres}}",
-      "titre": "Mon église"
+      "titre": "Mon église",
+      "whatsapp": "Rejoindre le groupe WhatsApp",
+      "whatsappNom": "Rejoindre le groupe WhatsApp de {tribu} (s'ouvre dans WhatsApp)"
     },
     "moi": {
       "titreOnglet": "Moi · {eglise}",
@@ -1176,7 +1178,27 @@
         "lien": "Voir les groupes archivés",
         "retour": "Retour aux tribus et départements",
         "aucun": "Aucun groupe archivé."
-      }
+      },
+      "icone": "Icône",
+      "iconeNom": "Choisir l'icône de {nom}",
+      "champIcone": "Icône du département",
+      "iconeAucune": "Aucune (icône par défaut)",
+      "icones": {
+        "music": "Musique",
+        "door": "Porte",
+        "smile": "Sourire",
+        "camera": "Caméra",
+        "heart": "Cœur",
+        "users": "Personnes",
+        "megaphone": "Porte-voix",
+        "chat": "Bulle",
+        "home": "Maison",
+        "lamp": "Lampe"
+      },
+      "whatsapp": "WhatsApp",
+      "whatsappNom": "Lien du groupe WhatsApp de {nom}",
+      "champWhatsapp": "Lien d'invitation du groupe WhatsApp (laisser vide pour le retirer)",
+      "exempleWhatsapp": "https://chat.whatsapp.com/…"
     },
     "parametres": {
       "titreOnglet": "Paramètres · {eglise}",

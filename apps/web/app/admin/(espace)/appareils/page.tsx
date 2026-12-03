@@ -47,7 +47,7 @@ export default async function AppareilsPage() {
       <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
       <section
         aria-labelledby="appareils-liste"
-        className="flex flex-col gap-4 rounded-card border border-border bg-card p-6"
+        className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-6"
       >
         <h2 id="appareils-liste" className="text-title font-bold text-foreground">
           {t("titreListe")}

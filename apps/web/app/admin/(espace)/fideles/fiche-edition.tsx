@@ -68,7 +68,7 @@ export async function ModifierFiche({
   if (donnees === null || !donnees.can_edit) return null;
   const { person: p, can_edit_private: prive } = donnees;
   return (
-    <details className="group rounded-card border border-border bg-card">
+    <details className="group rounded-card border border-card-line bg-card">
       <summary className="flex min-h-button cursor-pointer items-center gap-2 px-5 py-3 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
         <Icon name="edit" className="size-4" />
         {t("ouvrir")}

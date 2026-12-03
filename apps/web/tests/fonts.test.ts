@@ -25,6 +25,16 @@ describe("polices", () => {
     expect(readFileSync(fichier).subarray(0, 4).toString("latin1")).toBe("wOF2"); // signature d'un fichier woff2
   });
 
+  // Socle de la planche (décision 31) : Source Serif 4, pour les citations bibliques
+  it("le fichier Source Serif 4 est dans le dépôt, en woff2, avec sa licence", () => {
+    const dossier = join(RACINE, "app", "fonts", "source-serif-4");
+    const fichier = join(dossier, "source-serif-4-latin-wght-normal.woff2");
+    expect(readFileSync(fichier).subarray(0, 4).toString("latin1")).toBe("wOF2");
+    expect(readFileSync(join(dossier, "OFL.txt"), "utf8")).toContain(
+      "SIL OPEN FONT LICENSE Version 1.1",
+    );
+  });
+
   it("sa licence (SIL Open Font License 1.1) l'accompagne", () => {
     const licence = readFileSync(join(DOSSIER_POLICE, "OFL.txt"), "utf8");
     expect(licence).toContain("SIL OPEN FONT LICENSE Version 1.1");

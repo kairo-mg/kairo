@@ -53,16 +53,16 @@
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 63116,
-      "sha256": "a2a3bc3820f5e2cf3a11c03fd99697aa96d170db536310b446e2bed267b1af1b"
+      "octets": 66125,
+      "sha256": "5848bf8fda3ea7319c2a231a8dfee750f54ba3c97bc5ede1e603d4228b58d844"
     },
     {
       "id": "login-admin",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 60900,
-      "sha256": "d534f10847188417b649a93be530b0acca7121428261e0952b05298f554ca465"
+      "octets": 63931,
+      "sha256": "cf3d217eb6b7fead47a13efd3011b4237156eb39381b925424f532c025c9416f"
     },
     {
       "id": "inscription",
@@ -77,32 +77,32 @@
       "appareil": "phone",
       "largeur": 402,
       "hauteur": 874,
-      "octets": 80752,
-      "sha256": "8377e3ee00043ad5fd0af51748cd89dde1d75e34ff895540a0615dad409950c6"
+      "octets": 79769,
+      "sha256": "087ea6843caf2d1433655713e2628eca951c771cfc262d3a4f3ca65b3e870ac7"
     },
     {
       "id": "agenda",
       "appareil": "phone",
       "largeur": 402,
       "hauteur": 874,
-      "octets": 70479,
-      "sha256": "0c50de0ecc0f231fab9990d2be3b813f54485f7cb99bbda43c6cd7f1853cb42f"
+      "octets": 66111,
+      "sha256": "6adf55da704a09bb467f23d3aa7ff6327bcaf30f2d098de1234dec92c3d6e35b"
     },
     {
       "id": "presence",
       "appareil": "phone",
       "largeur": 402,
       "hauteur": 874,
-      "octets": 46940,
-      "sha256": "dce2de0fcbddb09682d1fc2d860074bf0b84fd172658f5b5e5e69e536138f7b4"
+      "octets": 41070,
+      "sha256": "94157d140d92fa4a5272393f1759afbceb7d55d2c487569ecaccb2b98012f52a"
     },
     {
       "id": "eglise",
       "appareil": "phone",
       "largeur": 402,
       "hauteur": 874,
-      "octets": 69053,
-      "sha256": "a756a863320a80568d9bb965b8ea5aa619cd334d22e061531e03c00faae1e862"
+      "octets": 68657,
+      "sha256": "4b3ff00cf3b2cc621e211cf38a8c49384cd27c1e665da0f8eb3a8218a5cbaf2b"
     },
     {
       "id": "direct",
@@ -117,16 +117,16 @@
       "appareil": "phone",
       "largeur": 402,
       "hauteur": 874,
-      "octets": 116954,
-      "sha256": "f9df126c951daa8b7db50d8b067d233c899d24cf64d35f08a3f6017c5af560a5"
+      "octets": 115558,
+      "sha256": "96edd9afcfe955cc453ef710477fda71145abe638e5ba1ad1e0b0271cfe63b97"
     },
     {
       "id": "moi-web",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1174,
-      "octets": 217740,
-      "sha256": "c5b01937de784e504e19d92d134a3f3614299582d779d5d50c8ddda705388cac"
+      "hauteur": 1005,
+      "octets": 204158,
+      "sha256": "915e65fa28052d580fa16b79a1d26dd257ee0c27b540ecc22a86eb30038a4ac5"
     },
     {
       "id": "vertumetre",
@@ -141,8 +141,8 @@
       "appareil": "phone",
       "largeur": 402,
       "hauteur": 874,
-      "octets": 128016,
-      "sha256": "9c15b660648566187a3761a4f97c5ed810afa24413f851cbfdc348bad058d0c6"
+      "octets": 129269,
+      "sha256": "bad46ebf038e5786f61d579f1ea9b12538717ce8f4b0d730e25d7d0eb18ff735"
     },
     {
       "id": "serie",
@@ -197,16 +197,16 @@
       "appareil": "phone",
       "largeur": 402,
       "hauteur": 874,
-      "octets": 64404,
-      "sha256": "5554f8b7b66322f3164c6cf5616a52668e204c86e1fbc3badb7631df592263e0"
+      "octets": 63737,
+      "sha256": "c8697d56891484e0ea87c4740f34eaa57743771b6bfc0e4b9c8d0dd167f86298"
     },
     {
       "id": "pointage",
       "appareil": "tablet",
       "largeur": 1058,
       "hauteur": 738,
-      "octets": 124108,
-      "sha256": "c08f328cf76a09f59b6fded1b1cc14ec84565789fbdeae24e0567ea679e8c8e6"
+      "octets": 134241,
+      "sha256": "f404088444a68b410602e65998c17d76161f25f4bbafebaf096df2e20b537383"
     },
     {
       "id": "media",
@@ -221,16 +221,16 @@
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 1538,
-      "octets": 216373,
-      "sha256": "88900560ffc691e94d7c057289039d3fa767a83a04d0ccbaa80f274459947c75"
+      "octets": 216620,
+      "sha256": "b6e1e15f2bb2ee75884809caee7f2f332206f3c73e03e90b89336f31a5127c52"
     },
     {
       "id": "fideles",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1687,
-      "octets": 203989,
-      "sha256": "eaeb58f3a60ff2aaafb710d5fe8ba27ed0c8c3161ea27441049393352954751a"
+      "hauteur": 1846,
+      "octets": 219974,
+      "sha256": "54912079bf56d790ce00d2ef51ba6a50109e747dac12824cb055b55d7a1566f7"
     },
     {
       "id": "fiche-admin",
@@ -244,9 +244,9 @@
       "id": "presences-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1113,
-      "octets": 160704,
-      "sha256": "bef16402d9fa76d2a9bd83e6e6211f2ce5758c3795944cad3897e698275c9e60"
+      "hauteur": 1237,
+      "octets": 177301,
+      "sha256": "e93ef78131754c8951f481eaac6814997ea8134fb9a7d22a119263a45731b38e"
     },
     {
       "id": "suivi-admin",
@@ -261,8 +261,8 @@
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 105936,
-      "sha256": "55f59fb76762cb7d16b6bb0cfc5b8efaf3803e07c86896d1cf7a86d5bb353adc"
+      "octets": 104870,
+      "sha256": "9cd2bd24fea23e3b6964a38b3cee7fe0d09e7582ca3d824c9acb84dd5bc164fe"
     },
     {
       "id": "agenda-admin",
@@ -349,8 +349,8 @@
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 844,
-      "octets": 92750,
-      "sha256": "45353aa33449ddc6e0c5eb6a163ad461d6b394bb5450a573164d7f44255e22f7"
+      "octets": 92656,
+      "sha256": "3305bd6e41acfdcb4ae50e0fa376402a15d957237bcb51b9eb34ea2caeb8a84c"
     },
     {
       "id": "facturation-admin",
@@ -381,72 +381,72 @@
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 50683,
-      "sha256": "fdb5a414f80e87fcbbe1c23f2231347ef76ddea0028f82db66e5478fcdc3b94f"
+      "octets": 53157,
+      "sha256": "addb5e7aef186d7cf2145835372da28b00eea6de277fcda2491abc238416f3fa"
     },
     {
       "id": "console-communautes",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 51275,
-      "sha256": "e92382092eafccee2fb0f383e9de55a5c8363fe7f6ac68f0934069a15e3d75c1"
+      "octets": 53716,
+      "sha256": "014f59ce5faa45000d8e4bb7971522965b1ab277fdbf9e76910ec66c2b5890a3"
     },
     {
       "id": "console-nouvelle",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 50683,
-      "sha256": "fdb5a414f80e87fcbbe1c23f2231347ef76ddea0028f82db66e5478fcdc3b94f"
+      "octets": 53157,
+      "sha256": "addb5e7aef186d7cf2145835372da28b00eea6de277fcda2491abc238416f3fa"
     },
     {
       "id": "console-communaute",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 50683,
-      "sha256": "fdb5a414f80e87fcbbe1c23f2231347ef76ddea0028f82db66e5478fcdc3b94f"
+      "octets": 53157,
+      "sha256": "addb5e7aef186d7cf2145835372da28b00eea6de277fcda2491abc238416f3fa"
     },
     {
       "id": "console-acces",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 50683,
-      "sha256": "fdb5a414f80e87fcbbe1c23f2231347ef76ddea0028f82db66e5478fcdc3b94f"
+      "octets": 53157,
+      "sha256": "addb5e7aef186d7cf2145835372da28b00eea6de277fcda2491abc238416f3fa"
     },
     {
       "id": "console-modules",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 50683,
-      "sha256": "fdb5a414f80e87fcbbe1c23f2231347ef76ddea0028f82db66e5478fcdc3b94f"
+      "octets": 53157,
+      "sha256": "addb5e7aef186d7cf2145835372da28b00eea6de277fcda2491abc238416f3fa"
     },
     {
       "id": "console-infra",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 50683,
-      "sha256": "fdb5a414f80e87fcbbe1c23f2231347ef76ddea0028f82db66e5478fcdc3b94f"
+      "octets": 53157,
+      "sha256": "addb5e7aef186d7cf2145835372da28b00eea6de277fcda2491abc238416f3fa"
     },
     {
       "id": "console-facturation",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 51275,
-      "sha256": "e92382092eafccee2fb0f383e9de55a5c8363fe7f6ac68f0934069a15e3d75c1"
+      "octets": 53716,
+      "sha256": "014f59ce5faa45000d8e4bb7971522965b1ab277fdbf9e76910ec66c2b5890a3"
     },
     {
       "id": "console-journal",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 682,
-      "octets": 50600,
-      "sha256": "ca8140c70ff192a67fea901e887e7b564764ab42df62fb616417321956b18143"
+      "octets": 53038,
+      "sha256": "c1c6e20048b4bd05bc3c6b80f1cd8f46541d923face0ce9f58d1d0e305ce25ee"
     },
     {
       "id": "sup",

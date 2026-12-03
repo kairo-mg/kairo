@@ -34,7 +34,7 @@ export function ConfirmerAdresse({ aConfirmer }: { aConfirmer: boolean }) {
   return (
     <section
       aria-labelledby="confirmer-adresse"
-      className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+      className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
     >
       <h2 id="confirmer-adresse" className="text-item font-semibold text-foreground">
         {t("titre")}

@@ -104,7 +104,7 @@ export function EtapeFoyer({
         continuer();
       }}
     >
-      <div className="flex items-center gap-3 rounded-card border border-border bg-card px-4 py-3">
+      <div className="flex items-center gap-3 rounded-card border border-card-line bg-card px-4 py-3">
         <span className="flex flex-1 flex-col gap-0.5">
           <span id="foyer-interrupteur" className="text-item font-semibold text-foreground">
             {t("foyer.interrupteur")}
@@ -137,7 +137,7 @@ export function EtapeFoyer({
             return (
               <fieldset
                 key={enfant.cle}
-                className="flex flex-col gap-2 rounded-card border border-border bg-card p-3"
+                className="flex flex-col gap-2 rounded-card border border-card-line bg-card p-3"
               >
                 <legend className="sr-only">{t("foyer.enfant", { n: i + 1 })}</legend>
                 <div className="flex items-end gap-2">

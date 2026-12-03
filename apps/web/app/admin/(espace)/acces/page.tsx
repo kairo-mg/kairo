@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const CARTE = "flex flex-col gap-4 rounded-card border border-border bg-card p-6";
+const CARTE = "flex flex-col gap-4 rounded-card border border-card-line bg-card p-6";
 // La clé de traduction d'un module (camelCase dans fr.json)
 const CLE_MODULE = {
   presences: "presences",

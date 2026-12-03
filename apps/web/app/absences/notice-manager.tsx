@@ -32,7 +32,7 @@ export function NoticeManager({ churches, notices }: { churches: Church[]; notic
     <div className="flex min-w-0 flex-col gap-5">
       <section
         aria-labelledby="absence-form-title"
-        className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-5"
+        className="flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5"
       >
         <h2 id="absence-form-title" className="text-title font-bold">
           {t("formTitle")}
@@ -99,7 +99,7 @@ export function NoticeManager({ churches, notices }: { churches: Church[]; notic
       )}
       <section
         aria-labelledby="absence-history-title"
-        className="flex flex-col gap-3 rounded-card border border-border bg-card p-5"
+        className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5"
       >
         <h2 id="absence-history-title" className="text-title font-bold">
           {t("history")}
