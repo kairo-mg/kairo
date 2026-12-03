@@ -39,6 +39,19 @@ const BASE = "http://planche.localhost:3000";
 const COMPTES = { fidele: "grace-planche@test.local", admin: "admin-planche@test.local" };
 const MOT_DE_PASSE_TEST = "mot-de-passe-de-test-local";
 const CLE_TOTP_TEST = "KAIROTESTLOCALKAIROTESTLOCALKAIR";
+// Connexion « qr » : le scan du QR de l'entrée de l'église de démonstration. Le jeton se calcule comme dans
+// packages/core/src/qr.ts (HMAC-SHA-256 en base64url, 32 caractères, fenêtre de 30 s), avec la clé de TEST locale de
+// scripts/with-supabase-env.mjs : jamais une clé de préproduction ou de production.
+const CLE_QR_TEST = "kairo-local-qr-secret-de-test-0123456789";
+const QR_PLANCHE = {
+  communaute: "0a0f1a00-0000-4000-8000-000000000001",
+  eglise: "saint-hyacinthe-planche",
+};
+const jetonQr = () =>
+  createHmac("sha256", CLE_QR_TEST)
+    .update(`qr:${QR_PLANCHE.communaute}:${QR_PLANCHE.eglise}:${Math.floor(Date.now() / 30000)}`)
+    .digest("base64url")
+    .slice(0, 32);
 // Barre de fenêtre (40 px) et contour (1 px) d'un écran d'ordinateur dans la planche (.win, .winbar)
 const FENETRE = { haut: 41, cote: 1, bas: 1 };
 // Zones sûres simulées sur téléphone (cadre de la planche : barre d'état de 54 px, indicateur du bas)
@@ -160,6 +173,9 @@ try {
     await page.getByLabel("Code", { exact: true }).fill(codeTotp(CLE_TOTP_TEST));
     await page.getByRole("button", { name: "Vérifier" }).click();
     await page.waitForURL(`${BASE}/admin`);
+  } else if (config.connexion === "qr") {
+    await page.goto(`${BASE}/c/${QR_PLANCHE.eglise}?t=${jetonQr()}`);
+    await page.waitForURL(`${BASE}/entree`);
   }
 
   await page.goto(`${BASE}${config.route}`, { waitUntil: "networkidle" });
