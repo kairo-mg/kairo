@@ -348,9 +348,9 @@
       "id": "demarrage",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 865,
-      "octets": 86065,
-      "sha256": "1fdf1e08485d44905a00bf6417a46761fb5d665bd2a60626b8b3d86fb40016fd"
+      "hauteur": 872,
+      "octets": 88658,
+      "sha256": "96cadf79bf3b4402ce5c732cfd74c560eaed5babaec2546ffbd649ead39e24c2"
     },
     {
       "id": "facturation-admin",

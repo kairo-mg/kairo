@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const CARTE = "flex flex-col gap-4 rounded-card border border-card-line bg-card p-6";
+const CARTE = "flex flex-col gap-1.5 rounded-card border border-card-line bg-card px-5 py-4.5";
 
 export default async function DemarragePage() {
   const autorite = await getActiveChurchAuthority();
@@ -36,7 +36,7 @@ export default async function DemarragePage() {
   const entete = (
     <div className="flex flex-col gap-1">
       <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
-      <p className="text-item text-muted-foreground">{t("intro")}</p>
+      <p className="text-copy text-muted-foreground">{t("intro")}</p>
     </div>
   );
   if (!autorite.isSuperAdmin) {
@@ -98,7 +98,7 @@ export default async function DemarragePage() {
           <h2 id="demarrage-eglise" className="text-title font-semibold text-foreground">
             {eglise.name}
           </h2>
-          <span className="text-small text-muted-foreground">
+          <span className="text-meta text-muted-foreground">
             {t("progression", { fait: faites, total: etapes.length })}
           </span>
         </div>
@@ -116,7 +116,7 @@ export default async function DemarragePage() {
             <span
               key={e.cle}
               aria-hidden="true"
-              className={cn("h-2 flex-1 rounded-full", i < faites ? "bg-primary" : "bg-muted")}
+              className={cn("h-1.5 flex-1 rounded-full", i < faites ? "bg-primary" : "bg-border")}
             />
           ))}
         </div>
@@ -126,26 +126,22 @@ export default async function DemarragePage() {
             return (
               <li
                 key={e.cle}
-                className="flex flex-wrap items-center gap-3 border-b border-border py-3 last:border-b-0"
+                className="flex flex-wrap items-center gap-2.5 border-b border-border/60 py-2.5 last:border-b-0"
               >
-                {e.fait ? (
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-success text-white">
-                    <Icon name="check" className="size-4" />
-                  </span>
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="size-7 shrink-0 rounded-full border-2 border-border"
-                  />
-                )}
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span aria-hidden="true" className="text-item font-semibold text-foreground">
+                {/* La planche : KX_OK (vert) et KX_TODO (cercle pointillé gris) */}
+                <Icon
+                  name={e.fait ? "check-circle" : "circle-dashed"}
+                  strokeWidth={e.fait ? 2.4 : 2}
+                  className={cn("size-4 shrink-0", e.fait ? "text-success" : "text-gray-400")}
+                />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span aria-hidden="true" className="text-small font-medium text-foreground">
                     {titre}
                   </span>
                   <span className="sr-only">
                     {t("titreEtat", { titre, etat: e.fait ? t("fait") : t("aFaire") })}
                   </span>
-                  <span className="text-small text-muted-foreground">{detail(e)}</span>
+                  <span className="text-meta text-muted-foreground">{detail(e)}</span>
                 </span>
                 {!e.fait && e.action !== null && (
                   <Link

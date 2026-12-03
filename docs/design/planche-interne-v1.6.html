@@ -636,6 +636,13 @@ const MEMBERS0 = [
 // l'application les compte (seeds/planche-fidele.sql reprend exactement ces personnes)
 TRIBES0.forEach(t => { t.count = MEMBERS0.filter(m => m.tribu === t.id).length; });
 DEPTS0.forEach(d => { d.count = MEMBERS0.filter(m => m.depts.includes(d.id)).length; });
+// Lot V2 : qui vient quels dimanches (k = semaines avant le 25 octobre, de 0 à 11), la MÊME règle que les données de
+// démonstration (supabase/seeds/planche-admin.sql) : [arrivée, dernière présence] ; Grâce manque les 25 et 11 octobre
+const PRES_K = { marc: [11, 2], jean: [11, 3], aicha: [0, 0], daniel: [1, 0], fatou: [2, 0], josue: [11, 1], noah: [11, 1],
+  lea: [11, 1], ethan: [11, 1], joel: [0, 0], mireille: [7, 7] };
+const attendsK = (m, k) => m.id === 'grace' ? (k >= 1 && k <= 10 && k !== 2) : (([a, d]) => k >= d && k <= a)(PRES_K[m.id] || [11, 0]);
+const presentsK = k => MEMBERS0.filter(m => attendsK(m, k)).length;
+const totalPresences = () => [0,1,2,3,4,5,6,7,8,9,10,11].reduce((t, k) => t + presentsK(k), 0);
 const BASE_VISITORS = 5;
 const BASE_PRESENT = 196;
 const EVENTS0 = [
@@ -2008,23 +2015,24 @@ function todoCard() {
     ${it.map(t => `<div class="kx-line">${t.done ? KX_OK : KX_TODO}<span class="col f1"><span style="font-weight:500;${t.done ? 'color:var(--k-muted);text-decoration:line-through' : ''}">${esc(t.t)}</span><span class="t12m">${esc(t.d)}</span></span>${t.done ? '' : t.go ? `<button type="button" class="btn btn-g btn-sm" data-go="${t.go}">${t.b}</button>` : `<button type="button" class="btn btn-g btn-sm" data-act="${t.act}">${t.b}</button>`}</div>`).join('')}</section>`;
 }
 function onbItems() {
+  // Lot V2 : les étapes de l'application (V07-11), cochées d'après les données de la démonstration
   return [
-    ['Nom, logo et couleurs', 'Viennent de la communauté Vases d\'honneur', true, null],
-    ['Cultes réguliers', 'Dimanche 10 h, jeudi 19 h', true, 'parametres'],
-    ['Catégories de dons', donCatNames().length + ' catégories actives', donCatNames().length > 0, 'parametres'],
+    ['Nom, logo et couleurs', 'Posés par Kaïro pour la communauté', true, null],
+    ['Cultes réguliers', 'Aucun culte régulier', false, 'agenda-admin'],
+    ['Catégories de dons', donCatNames().length + ' catégories actives', donCatNames().length > 0, 'dons'],
     ['Tribus et départements', S.tribes.filter(t => !t.archived).length + ' tribus, ' + S.depts.filter(d => !d.archived).length + ' départements', S.tribes.length > 0 && S.depts.length > 0, 'structures'],
-    ['Responsables invités', S.onb.resp ? '6 sur 6 ont activé leur compte' : '4 sur 6 ont activé leur compte', !!S.onb.resp, 'onb-resp'],
-    ["Affiche QR imprimée pour l'entrée", 'Format lettre, avec le code de l\'église', !!S.onb.qr, 'onb-qr'],
+    ['Responsables invités', 'Aucune invitation envoyée', !!S.onb.resp, 'onb-resp'],
+    ["QR de l'entrée essayé", "Aucune présence par le QR de l'entrée", !!S.onb.qr, 'onb-qr'],
     ["Équipe d'accueil formée", 'Un essai complet en mode formation', !!S.onb.form, 'onb-form'],
-    ['Premier culte pointé', presentCount() + ' présences enregistrées', presentCount() > 0, null]
+    ['Premier culte pointé', totalPresences() + ' présences enregistrées', totalPresences() > 0, null]
   ];
 }
 function scrDemarrage() {
   const it = onbItems(), done = it.filter(x => x[2]).length;
-  const label = { parametres: 'Ouvrir', structures: 'Ouvrir', 'onb-resp': 'Relancer les invitations', 'onb-qr': "Télécharger l'affiche", 'onb-form': 'Ouvrir le mode formation' };
-  return desktop('demarrage', `${pageHead("Démarrage de l'église", "La liste à suivre pour chaque nouvelle église : elle sert de guide au super admin et à l'équipe Kaïro.")}
-  <section class="card col kx-pad" style="gap:6px"><div class="row between"><h2 class="h2">Saint-Hyacinthe</h2><span class="t12m">${done} sur ${it.length}</span></div>
-    <div class="kx-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${it.length}" aria-valuenow="${done}" aria-label="Démarrage de l'église"><i style="width:${Math.round(done / it.length * 100)}%"></i></div>
+  const label = { 'agenda-admin': 'Ouvrir', dons: 'Ouvrir', structures: 'Ouvrir', 'onb-resp': 'Inviter un responsable', 'onb-qr': "Ouvrir le QR de l'entrée", 'onb-form': 'Ouvrir le mode formation' };
+  return desktop('demarrage', `${pageHead("Démarrage de l'église", "La liste à suivre pour chaque nouvelle église, du logo au premier culte pointé. Elle se coche toute seule, au fil de la configuration.")}
+  <section class="card col kx-pad" style="gap:6px"><div class="row between"><h2 class="h2">Vases d'honneur Saint-Hyacinthe</h2><span class="t12m">${done} sur ${it.length}</span></div>
+    <div class="row" style="gap:4px;margin:4px 0 6px" role="progressbar" aria-valuemin="0" aria-valuemax="${it.length}" aria-valuenow="${done}" aria-label="Démarrage de l'église">${it.map((x, i) => `<i style="flex:1;height:6px;border-radius:3px;background:${i < done ? 'var(--k-pri)' : 'var(--k-line2)'}"></i>`).join('')}</div>
     ${it.map(([t, d, ok, a]) => `<div class="kx-line">${ok ? KX_OK : KX_TODO}<span class="col f1"><span style="font-weight:500">${esc(t)}</span><span class="t12m">${esc(d)}</span></span>${!ok && a ? (a.startsWith('onb-') ? `<button type="button" class="btn btn-g btn-sm" data-act="${a}">${label[a]}</button>` : `<button type="button" class="btn btn-g btn-sm" data-go="${a}">${label[a]}</button>`) : ''}</div>`).join('')}
     ${done === it.length ? `<div role="status" class="kx-contrast ok">${KX_OK}<span>L'église est prête. Montréal suivra exactement la même liste.</span></div>` : ''}</section>`, WHO);
 }

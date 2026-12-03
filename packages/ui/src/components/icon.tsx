@@ -273,6 +273,14 @@ const PATHS = {
       <path d="M8.5 14.5a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01" />
     </>
   ),
+  // Lot V2 · l'état d'une étape de l'administration (planche : KX_OK, KX_TODO) : faite, à faire
+  "check-circle": (
+    <>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="m8 12.5 2.6 2.6L16 9.6" />
+    </>
+  ),
+  "circle-dashed": <circle cx="12" cy="12" r="9.5" strokeDasharray="3 3" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;
