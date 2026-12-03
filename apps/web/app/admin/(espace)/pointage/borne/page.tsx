@@ -50,8 +50,10 @@ export default async function BornePage({
   if (!culte) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <h1 className="text-display font-medium text-foreground">{t("titreOnglet")}</h1>
-        <p className="text-item text-muted-foreground">{t("aucunCulte")}</p>
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-display font-medium text-foreground">{t("titreOnglet")}</h1>
+          <p className="text-copy text-muted-foreground">{t("aucunCulte")}</p>
+        </div>
         <Link
           prefetch={false}
           href="/admin/pointage"

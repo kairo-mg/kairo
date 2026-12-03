@@ -92,8 +92,10 @@ export default async function ParametresPage({
   return (
     <>
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
-        <p className="text-copy text-muted-foreground">{t("texte")}</p>
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
+          <p className="text-copy text-muted-foreground">{t("texte")}</p>
+        </div>
       </div>
 
       <FormulaireAdmin

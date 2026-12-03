@@ -58,8 +58,10 @@ export default async function ArchivesGroupesPage() {
       >
         {t("retour")}
       </Link>
-      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
-      <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
+        <p className="text-copy text-muted-foreground">{t("texte")}</p>
+      </div>
       <section aria-labelledby="groupes-archives" className={CARTE}>
         <h2 id="groupes-archives" className="sr-only">
           {t("titre")}

@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const CARTE = "flex flex-col gap-4 rounded-card border border-card-line bg-card p-6";
+const CARTE = "flex flex-col gap-3 rounded-card border border-card-line bg-card p-5";
 
 type Groupe = {
   id: string;
@@ -301,8 +301,10 @@ export default async function StructuresPage() {
 
   return (
     <>
-      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
-      <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
+        <p className="text-copy text-muted-foreground">{t("texte")}</p>
+      </div>
       <div className="grid gap-5 lg:grid-cols-2">
         {carte("tribe", t("tribus"), t("nouvelleTribu"), enGroupes(tribus))}
         {carte("department", t("departements"), t("nouveauDepartement"), enGroupes(departements))}

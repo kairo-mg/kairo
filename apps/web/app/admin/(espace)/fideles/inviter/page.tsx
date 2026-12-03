@@ -39,7 +39,7 @@ export default async function InviteMemberPage() {
     <>
       <h1 className="text-display font-medium">{t("title")}</h1>
       <p className="text-item text-muted-foreground">{t("intro")}</p>
-      <section className="max-w-xl rounded-card border border-card-line bg-card p-6">
+      <section className="max-w-xl rounded-card border border-card-line bg-card p-5">
         <FormulaireAdmin action={inviteMember} bouton={t("send")} messages={messages}>
           <label className="flex flex-col gap-1 text-small font-semibold">
             {t("email")}

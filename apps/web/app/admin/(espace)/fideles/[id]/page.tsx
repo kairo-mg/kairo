@@ -81,7 +81,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const CARTE = "flex flex-col gap-3 rounded-card border border-card-line bg-card p-6";
+const CARTE = "flex flex-col gap-3 rounded-card border border-card-line bg-card p-5";
 const LIGNE =
   "flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-2.5 last:border-b-0";
 

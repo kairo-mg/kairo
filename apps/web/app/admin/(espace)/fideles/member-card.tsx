@@ -38,7 +38,7 @@ export function MemberCard({
       </>
     ) : null;
   return (
-    <section className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-6">
+    <section className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5">
       <h2 className="text-title font-semibold">{t("title")}</h2>
       <p className="text-small text-muted-foreground">{t("help")}</p>
       <form action={submit}>

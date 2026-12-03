@@ -356,9 +356,9 @@
       "id": "acces",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1730,
-      "octets": 195940,
-      "sha256": "cd079c3705e29838a6ee17a9908ef17d73e74f237bbfa871700544d8e1fd5be9"
+      "hauteur": 1686,
+      "octets": 197843,
+      "sha256": "83aecc73ab4250adea795f804b71110d3a959457ec5aa543d0e9d408db39dae9"
     },
     {
       "id": "journal",

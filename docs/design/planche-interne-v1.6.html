@@ -1351,24 +1351,38 @@ function scrAnnonces() {
   </div>`, WHO);
 }
 const MODS = [['presences','Présences par QR','QR tournant, carte personnelle et pointage par l\'accueil.'],['suivi','Suivi pastoral',"Alertes d'absence, notes confidentielles et visites."],['dons','Registre des dons','Saisie des quêtes et des dons nominatifs.'],['direct','Direct','Bouton « On est en direct » et notifications.'],['annonces','Annonces ciblées',"Toute l'église, une tribu ou un département."],['agenda','Agenda','Programmes, vue mois et synchronisation du calendrier.'],['anniversaires','Anniversaires','Rappel hebdomadaire aux responsables de tribu et de département.']];
+// Lot V2 : le tableau des permissions de l'application (packages/core/src/permissions.ts), en lecture seule
+const PRECIS = { saTribu: 'sa tribu', sonDepartement: 'son département', nomEtContact: 'nom et contact', saFiche: 'sa fiche', laSienne: 'la sienne', lesSiens: 'les siens', touteEglise: "toute l'église", principal: 'pasteur principal' };
+const P_OUI = 'O', P_NON = 'N', P_VER = 'L', P_SANS = 'S';
+const PERM_APP = [
+  ['Fiches des fidèles', [['Voir les fiches', [P_OUI, P_NON, 'oui:saTribu', 'oui:sonDepartement', 'oui:nomEtContact', P_NON, 'soi:saFiche']], ['Modifier les fiches', [P_OUI, P_NON, 'oui:saTribu', P_NON, P_NON, P_NON, 'soi:saFiche']]]],
+  ['Suivi pastoral', [['Lire les notes confidentielles', ['oui:principal', P_VER, 'oui:saTribu', P_VER, P_VER, P_VER, P_VER]], ['Noter une visite', [P_OUI, P_NON, 'oui:saTribu', P_NON, P_NON, P_NON, P_SANS]]]],
+  ['Présences', [['Pointer les présences', [P_OUI, P_NON, 'oui:saTribu', P_NON, P_OUI, P_NON, 'soi:laSienne']]]],
+  ['Dons', [['Saisir un don', [P_NON, P_OUI, P_VER, P_VER, P_VER, P_VER, P_VER]], ['Voir les dons nominatifs', [P_NON, P_OUI, P_VER, P_VER, P_VER, P_VER, 'soi:lesSiens']]]],
+  ['Communication', [['Envoyer une annonce', ['oui:touteEglise', P_NON, 'oui:saTribu', 'oui:sonDepartement', P_NON, P_NON, P_SANS]], ['Lancer le direct', [P_OUI, P_NON, P_NON, P_NON, P_NON, P_OUI, P_SANS]], ["Gérer l'agenda", [P_OUI, P_NON, P_NON, P_NON, P_NON, P_NON, P_SANS]]]],
+  ['Administration', [['Gérer tribus, départements et réglages', ['oui:principal', P_NON, P_NON, P_NON, P_NON, P_NON, P_SANS]]]]
+];
+const permCase = v => {
+  if (v === P_VER) return `<span class="row g6">${ic('lock', 14)}Protégé</span>`;
+  if (v === P_NON) return 'Non';
+  if (v === P_SANS) return 'Sans objet';
+  if (v === P_OUI) return `<span class="row g6" style="color:var(--k-ink)">${ic('check', 14)}Oui</span>`;
+  const [k, pr] = v.split(':');
+  return k === 'soi' ? PRECIS[pr] : `<span class="row g6">${ic('check', 14)}Oui · ${PRECIS[pr]}</span>`;
+};
 function scrAcces() {
-  return desktop('acces', `${pageHead('Accès et modules', "Choisissez ce que l'église utilise et qui peut faire quoi. Chaque changement est journalisé et notifié au pasteur.", `<button type="button" class="btn btn-g" data-go="journal">Voir le journal</button>`)}
+  // Lot V2 : les modules de l'application (état écrit en clair et bouton « Activer » ou « Désactiver », sans JavaScript),
+  // « Série de présences » compris ; sans les modules prévus en 2027, le journal ni la création de rôles (non construits)
+  const MODS_APP = [...MODS, ['streak', 'Série de présences', 'Les dimanches de suite, sans classement. Demande le module des présences.']];
+  return desktop('acces', `${pageHead('Accès et modules', "Choisissez ce que l'église utilise. Chaque changement est journalisé.")}
   <section class="col g10" aria-labelledby="t-mod"><div class="row between wrapr"><h2 class="h2" id="t-mod">Modules de l'église</h2><span class="t13m">Un module désactivé disparaît pour tout le monde ; ses données sont conservées.</span></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">
-      ${MODS.map(([k, l, d]) => `<div class="card col" style="padding:16px;gap:10px"><div class="row between"><span class="t15">${l}</span><button type="button" class="sw" role="switch" aria-checked="${S.modules[k]}" aria-label="${l}" data-act="mod" data-v="${k}"><span></span></button></div><span class="t13m" style="line-height:1.45">${d}</span></div>`).join('')}
-      ${[['Stock du matériel','Sono, instruments et chaises avec étiquettes QR.'],['Boutique de livres','Livres papier et numériques, retrait à l\'église le dimanche.'],['Commentaires encadrés','Réactions et commentaires modérés sous les annonces.']].map(([l, d]) => `<div class="card col" style="padding:16px;gap:10px;border:1px dashed var(--a-line)"><div class="row between"><span class="t15 muted">${l}</span><span class="chip c-gold">2027</span></div><span class="t13m">${d}</span></div>`).join('')}
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+      ${MODS_APP.map(([k, l, d]) => { const on = k === 'streak' ? true : S.modules[k]; return `<div class="card col" style="padding:20px;gap:12px"><div class="row between" style="align-items:flex-start;gap:8px"><span style="font-size:15px;font-weight:700">${l}</span><span class="chip ${on ? '' : 'c-grey'}" style="${on ? 'background:var(--k-pri);color:#fff' : ''}">${on ? 'Activé' : 'Désactivé'}</span></div><span class="t13m" style="line-height:1.45">${d}</span><div><button type="button" class="btn btn-g" data-act="mod" data-v="${k}">${on ? 'Désactiver' : 'Activer'}</button></div></div>`; }).join('')}
     </div></section>
-  <section class="card col" style="padding:20px;gap:14px" aria-labelledby="t-roles"><div class="row between wrapr"><div class="col g6"><h2 class="h2" id="t-roles">Rôles et permissions</h2><span class="t13m">Cochez ce que chaque rôle peut faire. Le cadenas protège les données sensibles.</span></div><button type="button" class="btn btn-o" data-act="toast" data-msg="La création de rôles personnalisés est prévue en 2027.">Créer un rôle <span class="chip c-gold">2027</span></button></div>
-    <div class="tblw"><table class="tbl mtx" style="min-width:880px"><thead><tr><th style="width:240px">Permission</th>${ROLES.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody>
-    ${PERM_ROWS.map(r => (r.g ? `<tr class="grp"><td colspan="8">${r.g}</td></tr>` : '') + `<tr><td>${r.label}</td>${r.def.map((v, i) => {
-      if (v === 'L') return `<td><span class="lockico" role="img" aria-label="Verrouillé">${ic('lock', 18)}</span></td>`;
-      if (typeof v === 'string') return `<td class="t12m">${v}</td>`;
-      const on = S.perms[r.id + '|' + i], sc = r.scope && r.scope[i];
-      const box = `<input type="checkbox" data-act="perm" data-v="${r.id}|${i}" ${on ? 'checked' : ''} ${sc ? '' : `aria-label="${ROLES[i]} : ${r.label}"`}>`;
-      return `<td>${sc ? `<label>${box}${sc}</label>` : box}</td>`;
-    }).join('')}</tr>`).join('')}
-    </tbody></table></div>
-    <p class="notice" style="margin:0">${ic('lock', 16)}Seul le super admin modifie cette page. Les notes confidentielles et les dons nominatifs ne peuvent jamais être ouverts aux rôles marqués d'un cadenas.</p></section>`, 'Super admin');
+  <section class="card col" style="padding:20px;gap:14px" aria-labelledby="t-roles"><div class="col g6"><h2 class="h2" id="t-roles">Rôles et permissions</h2><span class="t13m">Ce que chaque rôle peut faire. Le cadenas protège les données sensibles : elles ne s'ouvrent jamais à ce rôle sans une délégation du pasteur principal. Ce tableau se lit ; il ne se modifie pas.</span></div>
+    <div class="tblw"><table class="tbl mtx" style="min-width:880px"><thead><tr><th>Permission</th>${ROLES.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody>
+    ${PERM_APP.map(([g, lignes]) => `<tr class="grp"><td colspan="8">${g}</td></tr>` + lignes.map(([l, cases]) => `<tr><td>${l}</td>${cases.map(v => `<td>${permCase(v)}</td>`).join('')}</tr>`).join('')).join('')}
+    </tbody></table></div></section>`, WHO);
 }
 function scrJournal() {
   return desktop('journal', `${pageHead("Journal d'audit", 'Chaque création, modification ou archivage. Non modifiable, même par le super admin.', `<button type="button" class="btn btn-g" data-act="export">${ic('download', 18)}Exporter</button>`)}

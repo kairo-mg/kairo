@@ -92,8 +92,10 @@ export default async function DonsPage({
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-display font-medium text-foreground">{t("title")}</h1>
-        <p className="text-small text-muted-foreground">{t("intro")}</p>
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-display font-medium text-foreground">{t("title")}</h1>
+          <p className="text-copy text-muted-foreground">{t("intro")}</p>
+        </div>
       </div>
       {tresorier && (
         <Suspense
