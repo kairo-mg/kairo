@@ -236,9 +236,9 @@
       "id": "fiche-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 814,
-      "octets": 74322,
-      "sha256": "da26f0e8979e314756ec6b7e523293a8134b145cf4d8235b415942059537e182"
+      "hauteur": 1146,
+      "octets": 111361,
+      "sha256": "602fb71548fd59d32538365c0e22de87394f7cc9631ec4e098eaa32ab467bc2a"
     },
     {
       "id": "suivi-admin",
