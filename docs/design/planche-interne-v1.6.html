@@ -502,6 +502,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .k-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--a-muted);font-weight:500}
 .kx:not(.ka){--k-pri:#0E1A2B}.kx:not(.ka) .btn-p:hover{background:#1C2B42}
 .k-auth .btn-p{background:#0E1A2B}.k-auth .btn-p:hover{background:#1C2B42}.k-auth .link{color:#8F5600}
+/* Lot V2 : l'administration sur téléphone (écran « media »), comme l'application à 402 px */
+.ka-phone{display:flex;flex-direction:column}.ka-phone .kx-body{min-height:0;flex:1}
+.ka-phone .kx-main{padding:32px 20px 40px;align-items:stretch}
+.ka-phone .ka-church{max-width:96px;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.ka-phone .btn-live{height:44px;font-size:16px;font-weight:600}
+.ka-phone fieldset legend{padding-top:0}
+.ka-phone h2{margin:0}
 </style>
 </head>
 <body>
@@ -1176,15 +1183,27 @@ function scrDept() {
   <h2 class="h2">Annonce au département</h2>
   <form class="card col" style="padding:16px;gap:12px" data-form="dept-ann"><label class="field" for="da-title">Titre<input id="da-title" value="Répétition prolongée jeudi" required></label><label class="field" for="da-msg">Message<textarea id="da-msg" required>Nous préparons la veillée de Noël : prévoyez de rester jusqu'à 21 h 30.</textarea></label><button type="submit" class="btn btn-p">${ic('mega', 18)}Envoyer aux ${d.count} membres</button></form>`);
 }
+// Lot V2 : l'administration sur téléphone, comme l'application (barre du haut, rail d'icônes, contenu) : le gabarit
+// de desktop() sans la fenêtre du navigateur, dans l'écran d'un téléphone (sans barre d'état : c'est une page web)
+function phoneAdmin(active, inner) {
+  const corps = desktop(active, inner, WHO).replace(/^<div class="win app kx ka"><div class="winbar">[\s\S]*?<\/span><\/div>/, '');
+  return `<div class="phone-outer app" data-fit="436"><div class="phone"><div class="screen kx ka ka-phone">${corps}</div></div>`;
+}
 function scrMedia() {
-  const pf = [['facebook','Facebook'],['youtube','YouTube'],['tiktok','TikTok'],['instagram','Instagram']];
-  return phone('fiche', `
-  <header class="col g6"><span class="chip c-teal" style="align-self:flex-start">Équipe média · David L.</span><h1 class="h1">Lancer le direct</h1><span class="t13m">Cochez les plateformes où le culte est diffusé.</span></header>
+  // Lot V2 : « Lancer le direct » de l'application (/admin/direct) : la carte du direct (plateformes cochées, bouton,
+  // aperçu de la notification) puis les plateformes du direct, gérées ici par l'équipe média
+  const pf = [['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']];
+  return phoneAdmin('media', `<div class="col" style="gap:6px"><h1 class="h1">Lancer le direct</h1><span style="font-size:14px;color:var(--k-muted)">Cochez les plateformes où le culte est diffusé, puis appuyez sur « On est en direct » : chaque fidèle reçoit une notification et la page Direct de l'application montre les liens.</span></div>
   ${!S.modules.direct ? `<div class="card empty">Le module Direct est désactivé dans « Accès et modules ».</div>` : `
-  <div class="card list">${pf.map(([k, l]) => `<label class="li check" for="pf-${k}" style="align-items:center;min-height:52px"><input type="checkbox" id="pf-${k}" data-act="pf" data-v="${k}" ${S.livePf[k] ? 'checked' : ''}><span class="f1 t15" style="font-weight:500">${l}</span><span class="t12m">lien enregistré</span></label>`).join('')}</div>
-  ${S.live ? `<button type="button" class="btn btn-g wide" style="height:56px" data-act="live-off">Arrêter le direct</button><div role="status" class="notice" style="background:var(--a-red-l);color:var(--a-red)">${ic('live', 16)}En direct depuis 10 h 02 · notification envoyée aux membres</div>`
-    : `<button type="button" class="btn btn-live wide" style="height:56px;font-size:16px" data-act="live-on"><span style="width:10px;height:10px;border-radius:5px;background:var(--a-white)"></span>On est en direct</button>`}
-  <div class="col g8"><span class="lbl">Aperçu de la notification</span><div class="card row" style="padding:12px 14px"><span class="appicon" style="width:36px;height:36px;border-radius:9px"><img src="${LOGO}" alt=""></span><span class="col f1"><span style="font-size:14px;font-weight:600">Vases d'honneur</span><span class="t13m">Le culte est en direct sur ${livePfList()}.</span></span><span class="t12m">maintenant</span></div></div>`}`);
+  <section class="card col" style="padding:20px;gap:16px" aria-labelledby="md-lancer"><h2 id="md-lancer" style="font-size:15px;font-weight:600">Le direct</h2>
+    ${S.live ? `<p role="status" class="row g8" style="margin:0;padding:10px 12px;border-radius:6px;background:var(--a-red-l);color:var(--a-red);font-size:13px;font-weight:600"><span style="width:8px;height:8px;border-radius:4px;background:var(--a-red);flex-shrink:0"></span>En direct depuis 10 h 02 sur ${livePfList()} · notification envoyée aux fidèles</p><button type="button" class="btn btn-g wide" data-act="live-off">Arrêter le direct</button>`
+    : `<fieldset class="col" style="border:0;margin:0;padding:0;gap:4px"><legend style="padding-bottom:8px;font-size:13px;color:var(--k-muted)">Plateformes où le culte est diffusé</legend>${pf.map(([k, l], i) => `<label class="row g12" for="pf-${k}" style="min-height:44px;font-size:15px;${i < pf.length - 1 ? 'border-bottom:1px solid var(--k-line)' : ''}"><input type="checkbox" id="pf-${k}" checked style="width:20px;height:20px;accent-color:var(--k-pri)"><span class="f1" style="font-weight:500">${l}</span></label>`).join('')}</fieldset>
+    <button type="button" class="btn btn-live wide" data-act="live-on">On est en direct</button>`}
+    <div class="col g8"><span class="lbl" style="font-size:12px">Aperçu de la notification</span><div class="col" style="gap:2px;padding:12px 14px;border:1px solid var(--k-line);border-radius:6px"><span style="font-size:13px;font-weight:600">Vases d'honneur</span><span style="font-size:13px;color:var(--k-muted)">Le culte est en direct sur Facebook, YouTube, TikTok et Instagram.</span></div></div>
+  </section>
+  <section class="card col" style="padding:20px;gap:16px" aria-labelledby="md-pf"><h2 id="md-pf" style="font-size:15px;font-weight:600">Plateformes du direct</h2>
+    <ul class="col" style="margin:0;padding:0;list-style:none">${pf.map(([k, l], i) => `<li class="col g8" style="padding:12px 0;${i ? 'border-top:1px solid var(--k-line)' : ''}"><span class="row g12 wrapr"><span style="font-size:16px;font-weight:600">${l}</span><span style="flex:1;min-width:0;font:13px ui-monospace,monospace;color:var(--k-muted);word-break:break-all">https://example.org/${k}</span></span><button type="button" class="link" style="align-self:flex-start;min-height:44px" data-act="toast" data-msg="Modifier le nom ou le lien de ${l}.">Modifier ${l}</button></li>`).join('')}</ul>
+  </section>`}`);
 }
 function scrPointage() {
   // Lot V2 : la borne d'accueil de l'application (/admin/pointage/borne) : logo, titre, église et heure du culte,
