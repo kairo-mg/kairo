@@ -14,6 +14,7 @@ import type { IconName } from "@kairo/ui/components/icon";
 // Les libellés sont des clés de admin.gabarit dans fr.json (règle 14)
 export type AdminMenuLabel =
   | "tableauDeBord"
+  | "inscriptions"
   | "invitations"
   | "roles"
   | "structures"
@@ -80,6 +81,8 @@ export function adminMenu(church: {
   // V03-01 : le QR de l'entrée, pour qui l'affiche (accueil, pasteur, super admin)
   if (church.isSuperAdmin || ["pastor", "welcome"].some((r) => roles.includes(r))) {
     principal.push({ href: "/admin/qr", label: "qr", icon: "qr" });
+    // Décision 36 : les demandes d'inscription du QR imprimé, que l'accueil valide
+    principal.push({ href: "/admin/inscriptions", label: "inscriptions", icon: "door" });
   }
   // V03-11 : les demandes d'adhésion aux départements, pour qui en décide
   if (church.isSuperAdmin || roles.includes("dept_leader") || roles.includes("pastor")) {

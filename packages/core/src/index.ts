@@ -166,6 +166,12 @@ export {
 } from "./inscription";
 export type { Inscription } from "./inscription";
 export { welcomeMembershipSchema } from "./welcome";
+export {
+  PRINTED_CODE_LENGTH,
+  generatePrintedCode,
+  printedCodeSchema,
+  registrationRequestReviewSchema,
+} from "./printed-code";
 export { memberInvitationSchema, memberInvitationReviewSchema } from "./member-invitations";
 export {
   pointageBorneSchema,

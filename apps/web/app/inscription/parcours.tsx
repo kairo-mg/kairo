@@ -67,10 +67,13 @@ export function Parcours({
   eglise,
   invitedEmail,
   serviceEntry = false,
+  retour = "/entree",
 }: {
   eglise: string;
   invitedEmail?: string;
   serviceEntry?: boolean;
+  // Décision 36 · Par le QR imprimé, le retour mène à la page du code
+  retour?: string;
 }) {
   const t = useTranslations("fidele.inscription");
   const [etape, setEtape] = useState<"fiche" | "foyer" | "donnees">("fiche");
@@ -202,6 +205,27 @@ export function Parcours({
       </div>
     );
   }
+  // Décision 36 · Par le QR imprimé : la demande attend l'accueil
+  if (etat.etat === "demande") {
+    return (
+      <div role="status" className="flex flex-col gap-4.5 pt-16">
+        <span className="flex size-20 items-center justify-center self-center rounded-full bg-primary text-primary-foreground">
+          <Icon name="check" className="size-10" />
+        </span>
+        <h1
+          ref={titre}
+          tabIndex={-1}
+          className="text-center text-display font-extrabold break-words text-foreground outline-none"
+        >
+          {t("fin.titreDemande", { prenom: saisie.prenom.trim() })}
+        </h1>
+        <p className="text-center text-item leading-normal text-muted-foreground">
+          {t("fin.texteDemande", { eglise })}{" "}
+          {etat.avecCourriel ? t("fin.suiteDemandeCourriel") : t("fin.suiteDemandeTelephone")}
+        </p>
+      </div>
+    );
+  }
   if (etat.etat === "sansCourriel") {
     return (
       <div className="flex flex-col gap-4.5 pt-16">
@@ -228,7 +252,7 @@ export function Parcours({
   const enTete = (
     <div className="flex items-center justify-between">
       {etape === "fiche" ? (
-        <Link href="/entree" aria-label={t("retour")} className={BOUTON_ICONE}>
+        <Link href={retour} aria-label={t("retour")} className={BOUTON_ICONE}>
           <Icon name="chevron-left" className="size-5" />
         </Link>
       ) : (

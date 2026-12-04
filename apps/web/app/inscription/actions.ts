@@ -9,6 +9,7 @@ import {
   isAttendanceProofFresh,
   adresseInterne,
   motDePasseProvisoire,
+  type Inscription,
 } from "@kairo/core";
 import { cookies, headers } from "next/headers";
 import { getCurrentCommunity } from "../../lib/community";
@@ -27,6 +28,7 @@ import {
   activateMemberInvitation,
   readMemberInvitation,
 } from "../../lib/member-invitations";
+import { COOKIE_DEMANDE, lirePagePublique } from "../../lib/printed-code";
 import { createAdminClient } from "../../lib/supabase/admin";
 import { getServerSupabase } from "../../lib/supabase/server";
 
@@ -51,6 +53,8 @@ export type EtatInscription =
   // Décision 35 · Ce numéro a déjà un compte : se connecter avec son mot de passe, ou voir l'accueil (rien n'est écrit)
   | { etat: "telephoneConnu" }
   | { etat: "validation" }
+  // Décision 36 · Par le QR IMPRIMÉ : une demande, que l'accueil validera (rien n'est créé avant)
+  | { etat: "demande"; avecCourriel: boolean }
   // Lot E2 · Une NOUVELLE adresse : la session est ouverte tout de suite, la personne arrive dans son espace
   | { etat: "connecte" };
 
@@ -120,7 +124,7 @@ export async function inscrire(
     jar.get(COOKIE_INSCRIPTION)?.value,
     community.id,
   );
-  if (entree === null) return { etat: "saisie", erreur: "entree" };
+  if (entree === null) return deposerDemande(fiche, community, jar, entetes);
 
   let etape = "cle_secrete";
   try {
@@ -253,6 +257,26 @@ export async function inscrire(
           return { etat: "saisie", erreur: "technique" };
         }
         utilisateur = cree.data.user?.id ?? null;
+      }
+
+      // Décision 36 · Une demande validée par l'accueil (QR imprimé, sans courriel) a créé une fiche à ce numéro, sans
+      // compte : la personne la RETROUVE ici, sur place, au lieu d'en créer une deuxième (risque accepté par Melki le
+      // 4 déc. 2026 : quelqu'un qui tape ce numéro sur place prendrait cette fiche).
+      if (utilisateur !== null) {
+        etape = "reprise_fiche";
+        const { data: reprise, error: erreurReprise } = await admin.rpc("claim_phone_person", {
+          p_church: eglise,
+          p_phone: fiche.telephone as string,
+          p_user: utilisateur,
+        });
+        if (erreurReprise !== null)
+          journaliserErreur("inscription.reprise_refusee", erreurReprise, etape);
+        if (typeof reprise === "string") {
+          consommerEntree(jar, entetes);
+          journaliser("inscription.fiche_reprise");
+          if (await ouvrirSessionDirecte(interne, motDePasse)) return { etat: "connecte" };
+          return { etat: "sansCourriel" };
+        }
       }
 
       etape = "fiche_sans_courriel";
@@ -414,4 +438,48 @@ async function envoyerCodeDeConfirmation(email: string, origine: string | null):
   } catch {
     journaliser("inscription.envoi_code_confirmation", "exception");
   }
+}
+
+// Décision 36 · Sans scan du QR tournant : une DEMANDE par le code imprimé (cookie de la page /q/<code>). Le code est
+// revérifié (actif, de CETTE communauté) ; la base refuse un code révoqué et limite les demandes par jour. Aucune fiche,
+// aucun compte, aucune présence avant la validation de l'accueil. Clé secrète : submit_registration_request n'est
+// permise qu'au serveur, après la validation Zod (règle 4).
+async function deposerDemande(
+  fiche: Inscription,
+  community: NonNullable<Awaited<ReturnType<typeof getCurrentCommunity>>>,
+  jar: Awaited<ReturnType<typeof cookies>>,
+  entetes: Awaited<ReturnType<typeof headers>>,
+): Promise<EtatInscription> {
+  if (jar.get(MEMBER_INVITATION_COOKIE)?.value) return { etat: "saisie", erreur: "entree" };
+  const page = await lirePagePublique(community.id, jar.get(COOKIE_DEMANDE)?.value);
+  if (page === null) return { etat: "saisie", erreur: "entree" };
+  try {
+    const admin = createAdminClient(community.cell);
+    const { error } = await admin.rpc("submit_registration_request", {
+      p_community: community.id,
+      p_code: page.code,
+      p_first_name: fiche.prenom,
+      p_last_name: fiche.nom,
+      p_sex: fiche.sexe as string,
+      p_email: fiche.email as string,
+      p_phone: fiche.telephone as string,
+      p_birth_date: fiche.naissance as string,
+      p_heard_from: fiche.connu,
+      p_status: fiche.statut,
+      p_consent_version: fiche.consentVersion,
+      p_children: fiche.enfants.map((e) => ({ first_name: e.prenom, birth_date: e.naissance })),
+    });
+    if (error !== null) {
+      journaliserErreur("inscription.demande_refusee", error, "submit_registration_request");
+      return { etat: "saisie", erreur: error.code === "42501" ? "entree" : "technique" };
+    }
+  } catch (erreur) {
+    journaliserException("inscription.demande_exception", erreur, "submit_registration_request");
+    return { etat: "saisie", erreur: "technique" };
+  }
+  journaliser("inscription.demande_deposee");
+  // Une demande par passage : le cookie du code part, et la marque « utilisée » garde la page ouverte pour la fin
+  jar.delete(COOKIE_DEMANDE);
+  consommerEntree(jar, entetes);
+  return { etat: "demande", avecCourriel: fiche.email !== null };
 }

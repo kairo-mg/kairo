@@ -27,6 +27,8 @@ const AUTORISES = [
   "lib/attendance-scan.ts",
   "lib/member-invitations.ts",
   "lib/push/lancer.ts",
+  // Décision 36 : relier le compte d'une demande validée par l'accueil (QR imprimé) et lui envoyer son code
+  "lib/registration-requests.ts",
   "lib/securite/blocage.ts",
   "lib/securite/double-authentification.ts",
 ];

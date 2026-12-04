@@ -270,6 +270,6 @@ it("chaque entrée du menu a sa propre icône, quel que soit le rôle", () => {
   const icones = menu.flatMap((groupe) => groupe.items.map((item) => item.icon));
   // Le pied du menu (layout.tsx) : « Votre avis » et « Mes appareils »
   const toutes = [...icones, "chat", "device"];
-  expect(icones).toHaveLength(22);
+  expect(icones).toHaveLength(23);
   expect(new Set(toutes).size).toBe(toutes.length);
 });

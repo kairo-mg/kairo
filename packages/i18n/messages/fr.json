@@ -308,7 +308,11 @@
         "texteSansCourriel": "Votre fiche est créée. L'accueil de l'église vous aidera à ouvrir votre espace dans l'application.",
         "titreTelephoneConnu": "Ce numéro a déjà une fiche",
         "texteTelephoneConnu": "Connectez-vous avec votre numéro et votre mot de passe. Pas de mot de passe, ou oublié ? L'accueil de l'église vous aidera.",
-        "seConnecter": "Me connecter"
+        "seConnecter": "Me connecter",
+        "titreDemande": "Merci, {prenom} !",
+        "texteDemande": "Votre demande est envoyée à l'accueil de {eglise}.",
+        "suiteDemandeCourriel": "Dès qu'elle est validée, vous recevez un courriel pour ouvrir votre espace.",
+        "suiteDemandeTelephone": "Une fois validée, à votre prochaine visite, scannez le code de l'entrée et inscrivez-vous avec le même numéro : vous retrouverez votre fiche."
       },
       "foyer": {
         "titre": "Votre foyer",
@@ -949,6 +953,19 @@
       "erreurFormulaire": "Écrivez un message de 2 000 caractères au plus.",
       "erreur": "Le message n'a pas pu être envoyé. Réessayez.",
       "trop": "Vous avez envoyé beaucoup de messages aujourd'hui. Réessayez demain."
+    },
+    "codeImprime": {
+      "titreOnglet": "Bienvenue · {eglise}",
+      "logo": "Logo de {eglise}",
+      "titre": "Bienvenue à {eglise}",
+      "programmes": "Cultes et programmes",
+      "aucunProgramme": "Aucun programme annoncé pour le moment.",
+      "enCours": "En ce moment",
+      "prochain": "Prochainement",
+      "nouveau": "Je suis nouveau : faire une demande",
+      "connexion": "Me connecter",
+      "monEspace": "Ouvrir mon espace",
+      "validation": "L'accueil de l'église valide chaque demande avant d'ouvrir votre espace."
     }
   },
   "admin": {
@@ -1043,6 +1060,7 @@
       "demandes": "Demandes d'adhésion",
       "fideles": "Fidèles",
       "qr": "QR de l'entrée",
+      "inscriptions": "Demandes d'inscription",
       "cultes": "Cultes",
       "pointage": "Pointage accueil",
       "sensitiveAccess": "Accès particuliers",
@@ -1571,7 +1589,20 @@
       "fullscreen": "Afficher en plein écran",
       "exitFullscreen": "Quitter le plein écran",
       "fullscreenUnavailable": "Le plein écran est indisponible dans ce navigateur. Vous pouvez agrandir la fenêtre.",
-      "refreshUnavailable": "Le code ne peut pas être renouvelé. Nouvelle tentative en cours…"
+      "refreshUnavailable": "Le code ne peut pas être renouvelé. Nouvelle tentative en cours…",
+      "imprime": {
+        "titre": "Code à imprimer",
+        "texte": "Un code fixe pour l'affiche, le bulletin ou le site de l'église. Il montre les cultes ouverts à toute l'église et permet de faire une demande d'inscription, que l'accueil valide. Il n'enregistre jamais de présence.",
+        "image": "Code QR à imprimer de {eglise}",
+        "fichier": "code-qr-eglise.svg",
+        "telecharger": "Télécharger l'image",
+        "aucun": "Aucun code à imprimer pour le moment.",
+        "creer": "Créer le code à imprimer",
+        "regenerer": "Régénérer le code",
+        "avertissement": "Régénérer rend l'ancien code inutilisable : il faudra réimprimer les affiches.",
+        "reserve": "Seuls le pasteur et le super admin créent ou régénèrent ce code.",
+        "succes": "C'est fait. Le nouveau code est prêt."
+      }
     },
     "appareils": {
       "titreOnglet": "Mes appareils · {eglise}",
@@ -2641,6 +2672,21 @@
         }
       },
       "titreEtat": "{titre} : {etat}"
+    },
+    "inscriptions": {
+      "titreOnglet": "Demandes d'inscription · {eglise}",
+      "titre": "Demandes d'inscription",
+      "texte": "Les personnes qui ont scanné le code imprimé de l'église. Aucune fiche n'existe avant votre validation. Avec un courriel, la personne reçoit aussitôt un courriel pour ouvrir son espace ; sans courriel, elle retrouvera sa fiche à sa prochaine visite, avec le code de l'entrée et le même numéro.",
+      "aucune": "Aucune demande en attente.",
+      "nouveau": "Nouveau venu",
+      "visiteur": "De passage",
+      "valider": "Valider",
+      "refuser": "Refuser",
+      "validerNom": "Valider la demande de {nom}",
+      "refuserNom": "Refuser la demande de {nom}",
+      "succes": "C'est fait.",
+      "deja": "Cette demande a déjà été traitée.",
+      "details": "{statut}{n, plural, =0 {} one { · # enfant} other { · # enfants}} · demandée le {date}"
     }
   },
   "legal": {

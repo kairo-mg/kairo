@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getActiveChurchAuthority } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { qrDeLEntree } from "./actions";
+import { CodeImprime } from "./code-imprime";
 import { QrTournant } from "./qr-tournant";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 
@@ -65,6 +66,13 @@ export default async function QrPage({
           </p>
         )}
       </section>
+      {!culte && (
+        <CodeImprime
+          churchId={autorite.eglise.id}
+          church={autorite.eglise.name}
+          peutRegenerer={autorite.isSuperAdmin || autorite.roles.includes("pastor")}
+        />
+      )}
     </>
   );
 }

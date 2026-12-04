@@ -25,6 +25,9 @@ vi.mock("../lib/qr", () => ({
   getQrSecret: () => "un-secret-fictif-au-moins-trente-deux-caracteres",
 }));
 vi.mock("next/headers", () => ({ cookies, headers }));
+// Décision 36 · Le code du QR imprimé (cookie de la page /q/<code>), revérifié dans la base
+const { lirePagePublique } = vi.hoisted(() => ({ lirePagePublique: vi.fn() }));
+vi.mock("../lib/printed-code", () => ({ COOKIE_DEMANDE: "kairo-demande", lirePagePublique }));
 
 const invitationHelpers = vi.hoisted(() => ({
   readMemberInvitation: vi.fn(),
@@ -83,6 +86,9 @@ function base(reponses: Partial<Record<string, { data: unknown; error: unknown }
         register_newcomer: { data: "a0000000-0000-4000-8000-0000000000ff", error: null },
         // Décision 35 : le numéro normalisé selon le pays de l'église, et aucun compte ne le porte encore
         phone_account_for_church: { data: [{ phone: "14505550142", user_id: null }], error: null },
+        // Décision 36 : aucune fiche validée sans compte n'attend ce numéro
+        claim_phone_person: { data: null, error: null },
+        submit_registration_request: { data: "d0000000-0000-4000-8000-000000000001", error: null },
       }[fonction],
   );
 }
@@ -91,6 +97,7 @@ const appels = (fonction: string) => admin.rpc.mock.calls.filter(([f]) => f === 
 let journal: { mock: { calls: unknown[][] } };
 beforeEach(() => {
   vi.clearAllMocks();
+  lirePagePublique.mockResolvedValue(null);
   journal = vi.spyOn(console, "warn").mockImplementation(() => {});
   getServerSupabase.mockResolvedValue(session);
   getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
@@ -394,6 +401,83 @@ describe("refus : rien n'est écrit", () => {
     expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "saisie", erreur: "technique" });
     expect(admin.auth.admin.deleteUser).toHaveBeenCalledWith(NOUVEAU);
     expect(jar.set).not.toHaveBeenCalled();
+  });
+});
+
+describe("décision 36 : le QR imprimé", () => {
+  const PAGE = {
+    code: "CodeImprimeFictif12345",
+    churchId: EGLISE,
+    slug: "saint-hyacinthe",
+    name: "Église fictive",
+    city: null,
+    timezone: "America/Toronto",
+    agenda: true,
+  };
+
+  it("sans scan mais avec le code imprimé : une DEMANDE, ni compte, ni fiche, ni code", async () => {
+    lireEntree.mockResolvedValue(null);
+    lirePagePublique.mockResolvedValue(PAGE);
+    base();
+    expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "demande", avecCourriel: true });
+    expect(appels("submit_registration_request")[0]?.[1]).toMatchObject({
+      p_community: COMMUNAUTE.id,
+      p_code: PAGE.code,
+      p_first_name: "Grâce",
+      p_email: "grace.k@exemple.test",
+      p_phone: null,
+      p_consent_version: CONSENT_VERSION,
+    });
+    expect(appels("register_newcomer")).toHaveLength(0);
+    expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+    expect(session.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(session.auth.signInWithPassword).not.toHaveBeenCalled();
+    // Une demande par passage : le cookie du code part
+    expect(jar.delete).toHaveBeenCalledWith("kairo-demande");
+  });
+
+  it("téléphone seulement : la demande, et la suite sans courriel", async () => {
+    lireEntree.mockResolvedValue(null);
+    lirePagePublique.mockResolvedValue(PAGE);
+    base();
+    expect(await inscrire(SAISIE, formulaire({ contact: "450 555-0142" }))).toEqual({
+      etat: "demande",
+      avecCourriel: false,
+    });
+    expect(appels("submit_registration_request")[0]?.[1]).toMatchObject({
+      p_email: null,
+      p_phone: "450 555-0142",
+    });
+  });
+
+  it("un code régénéré ou faux : rien n'est écrit", async () => {
+    lireEntree.mockResolvedValue(null);
+    lirePagePublique.mockResolvedValue(null);
+    expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "saisie", erreur: "entree" });
+    expect(createAdminClient).not.toHaveBeenCalled();
+  });
+
+  it("la base refuse (code révoqué entre-temps, limite du jour) : erreur, le cookie reste", async () => {
+    lireEntree.mockResolvedValue(null);
+    lirePagePublique.mockResolvedValue(PAGE);
+    base({ submit_registration_request: { data: null, error: { code: "54000", message: "x" } } });
+    expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "saisie", erreur: "technique" });
+    expect(jar.delete).not.toHaveBeenCalledWith("kairo-demande");
+  });
+
+  it("au prochain scan du QR tournant, le même numéro reprend la fiche validée : aucune deuxième fiche", async () => {
+    session.auth.signInWithPassword.mockResolvedValue({ error: null });
+    base({ claim_phone_person: { data: "a0000000-0000-4000-8000-0000000000aa", error: null } });
+    expect(await inscrire(SAISIE, formulaire({ contact: "450 555-0142" }))).toEqual({
+      etat: "connecte",
+    });
+    expect(appels("claim_phone_person")[0]?.[1]).toEqual({
+      p_church: EGLISE,
+      p_phone: "450 555-0142",
+      p_user: NOUVEAU,
+    });
+    expect(appels("register_newcomer")).toHaveLength(0);
+    expect(jar.set).toHaveBeenCalledWith("kairo-entree", "utilisee", expect.anything());
   });
 });
 
