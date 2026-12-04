@@ -96,12 +96,18 @@ test.describe("décision 19 : la connexion ne dit rien de l'église au-delà de 
       .filter(Boolean);
     expect(visible).toEqual([
       "Se connecter",
-      "Utilisez le compte créé dans votre église Vases d'honneur. Nous vous envoyons un code de connexion par courriel.",
+      "Utilisez le compte créé dans votre église Vases d'honneur.",
+      "Nous vous envoyons un code de connexion par courriel.",
       "Courriel",
       "Recevoir mon code",
       "Pour protéger chacun, l'application n'indique jamais si un courriel est déjà inscrit.",
       // Lot E4 · le mot de passe facultatif (rien sur l'église ; autorisé par Melki le 1er décembre 2026)
       "Me connecter avec mon mot de passe",
+      // Pages de connexion (4 déc. 2026) · rien sur l'église : comment s'inscrire, et le pied de page légal
+      "Pas encore inscrit ? Scannez le code affiché à l'entrée de l'église.",
+      "Confidentialité",
+      "Conditions d'utilisation",
+      "Propulsé par Kaïro",
     ]);
     // Une seule image : le logo
     await expect(page.getByRole("img")).toHaveCount(1);

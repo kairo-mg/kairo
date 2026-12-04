@@ -1,5 +1,6 @@
 import { getPublicStorageUrl } from "@kairo/core";
 import type { Metadata } from "next";
+import { PiedLegal } from "../../pied-legal";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { estRefusInattendu, verifierAccesAdmin } from "../../../lib/admin/acces";
@@ -83,8 +84,8 @@ export default async function ConnexionAdminPage({ searchParams }: Props) {
 
   return (
     <main className="flex min-h-dvh flex-col md:flex-row">
-      <div className="flex grow basis-95 items-center justify-center bg-background px-5 py-10">
-        <div className="flex w-full max-w-105 flex-col gap-4.5 rounded-card border border-card-line bg-card p-7">
+      <div className="flex grow basis-95 flex-col items-center justify-center gap-4 bg-background px-5 py-10">
+        <div className="flex w-full max-w-105 min-w-0 flex-col gap-4.5 rounded-card border border-card-line bg-card p-7">
           <FormulaireConnexionAdmin
             eglise={community.name}
             etatInitial={etatInitial}
@@ -92,6 +93,7 @@ export default async function ConnexionAdminPage({ searchParams }: Props) {
           />
           <p className="text-meta text-muted-foreground">{t("pasDeCompte")}</p>
         </div>
+        <PiedLegal className="flex flex-col gap-1" />
       </div>
       <div className="flex grow basis-80 flex-col justify-center gap-4 bg-brand-night px-10 py-12 text-brand-foreground">
         {logo !== null && (

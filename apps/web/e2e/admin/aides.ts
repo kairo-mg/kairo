@@ -31,7 +31,7 @@ export async function etapeMotDePasse(page: Page, email: string, motDePasse = MO
     await expect(page.locator('form[data-pret="oui"]')).toBeVisible({ timeout: 10_000 });
   }
   await page.getByLabel("Courriel").fill(email);
-  await page.getByLabel("Mot de passe").fill(motDePasse);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(motDePasse);
   await page.getByRole("button", { name: "Se connecter" }).click();
 }
 

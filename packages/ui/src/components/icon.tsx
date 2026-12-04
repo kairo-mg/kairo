@@ -252,6 +252,14 @@ const PATHS = {
       <circle cx="12" cy="12" r="3" />
     </>
   ),
+  // Absente de la planche : l'œil barré (masquer un mot de passe affiché)
+  "eye-off": (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M4 4l16 16" />
+    </>
+  ),
   // Absente de la planche : une porte, et une flèche qui en sort
   "sign-out": (
     <>

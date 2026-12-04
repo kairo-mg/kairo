@@ -11,6 +11,7 @@ import {
   readRegistrationEntry,
 } from "../../lib/qr";
 import { MEMBER_INVITATION_COOKIE, readMemberInvitation } from "../../lib/member-invitations";
+import { COOKIE_DEMANDE, lirePagePublique } from "../../lib/printed-code";
 import { Parcours } from "./parcours";
 
 // V03-02, V03-03, V03-04 · L'inscription d'un nouveau venu, après le scan du QR de l'entrée (planche « inscription »,
@@ -38,12 +39,18 @@ export default async function InscriptionPage() {
     jar.get(COOKIE_INSCRIPTION)?.value,
     community.id,
   );
-  if (valeur !== ENTREE_UTILISEE && entree === null) redirect("/entree");
+  // Décision 36 · Sans scan du QR tournant, le code IMPRIMÉ ouvre le même parcours en mode DEMANDE (l'accueil valide)
+  const demande =
+    entree === null && valeur !== ENTREE_UTILISEE
+      ? await lirePagePublique(community.id, jar.get(COOKIE_DEMANDE)?.value)
+      : null;
+  if (valeur !== ENTREE_UTILISEE && entree === null && demande === null) redirect("/entree");
 
   const invitationToken = jar.get(MEMBER_INVITATION_COOKIE)?.value;
-  const invitation = invitationToken
-    ? await readMemberInvitation(community.cell, community.id, invitationToken)
-    : null;
+  const invitation =
+    invitationToken && demande === null
+      ? await readMemberInvitation(community.cell, community.id, invitationToken)
+      : null;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-safe pb-safe">
       <div className="flex flex-col gap-4.5 py-6">
@@ -51,6 +58,7 @@ export default async function InscriptionPage() {
           eglise={community.name}
           invitedEmail={invitation?.email}
           serviceEntry={!!entree?.service && !invitation}
+          retour={demande ? `/q/${demande.code}` : undefined}
         />
       </div>
     </main>

@@ -6,6 +6,7 @@ import { getCurrentPerson } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
 import { cookies } from "next/headers";
 import { COOKIE_ENTREE, lireEntree } from "../../../lib/qr";
+import { PiedLegal } from "../../pied-legal";
 import { FormulaireConnexion } from "./formulaire-connexion";
 
 // V01-17 · Page de connexion des fidèles, aux couleurs de l'église.
@@ -82,6 +83,7 @@ export default async function ConnexionPage({
           erreurInitiale={erreurInitiale}
         />
       </div>
+      <PiedLegal className="mt-auto flex flex-col gap-1 pb-6" />
     </main>
   );
 }

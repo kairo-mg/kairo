@@ -2,6 +2,7 @@
 
 import { Button } from "@kairo/ui/components/button";
 import { Input } from "@kairo/ui/components/input";
+import { PasswordInput } from "@kairo/ui/components/password-input";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
@@ -69,6 +70,7 @@ export function FormulaireConnexion({
       <div className="flex flex-col gap-2">
         <form action={envoyer} className="flex flex-col gap-4" noValidate>
           <input type="hidden" name="intention" value="courriel" />
+          <p className="text-center text-small text-muted-foreground">{t("aideCourriel")}</p>
           <label
             htmlFor="connexion-courriel"
             className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
@@ -102,6 +104,7 @@ export function FormulaireConnexion({
             {t("avecMotDePasse")}
           </Button>
         </form>
+        <p className="text-center text-meta text-muted-foreground">{t("pasInscrit")}</p>
       </div>
     );
   }
@@ -121,6 +124,7 @@ export function FormulaireConnexion({
       <div className="flex flex-col gap-4">
         <form action={envoyer} className="flex flex-col gap-4" noValidate>
           <input type="hidden" name="intention" value="motDePasse" />
+          <p className="text-center text-small text-muted-foreground">{t("aideMotDePasse")}</p>
           <label
             htmlFor="connexion-courriel-mdp"
             className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
@@ -137,21 +141,24 @@ export function FormulaireConnexion({
               required
             />
           </label>
-          <label
-            htmlFor="connexion-mot-de-passe"
-            className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
-          >
-            {t("champMotDePasse")}
-            <Input
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="connexion-mot-de-passe"
+              className="text-small font-semibold text-foreground"
+            >
+              {t("champMotDePasse")}
+            </label>
+            <PasswordInput
               id="connexion-mot-de-passe"
               name="password"
-              type="password"
+              labelShow={t("afficher")}
+              labelHide={t("masquer")}
               autoComplete="current-password"
               required
               aria-invalid={erreur !== null || undefined}
               aria-describedby={erreur ? "connexion-erreur-mdp" : undefined}
             />
-          </label>
+          </div>
           {erreur && (
             <p id="connexion-erreur-mdp" role="alert" className="text-small text-destructive">
               {erreur}
@@ -167,6 +174,15 @@ export function FormulaireConnexion({
             {t("plutotUnCode")}
           </Button>
         </form>
+        {/* Oublié : un code par courriel ouvre la session, puis Réglages ; sans courriel, l'accueil (décision 35) */}
+        <details className="text-center">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-primary underline underline-offset-4">
+            {t("oublie")}
+          </summary>
+          <p className="text-left text-small leading-normal text-muted-foreground">
+            {t("oublieTexte")}
+          </p>
+        </details>
       </div>
     );
   }
