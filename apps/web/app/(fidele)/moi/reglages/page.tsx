@@ -1,4 +1,4 @@
-import { heureCourte } from "@kairo/core";
+import { estAdresseInterne, heureCourte, telephoneLisible } from "@kairo/core";
 import { Icon } from "@kairo/ui/components/icon";
 import { Switch } from "@kairo/ui/components/switch";
 import type { Metadata } from "next";
@@ -59,13 +59,17 @@ export default async function ReglagesPage() {
   ]);
   const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
   if (supabase === null || eglise === null) notFound();
-  const [{ data }, { data: sessions }, ta, format] = await Promise.all([
-    supabase.rpc("my_notification_preferences", { p_church: eglise }),
-    // Lot E4 · Ses appareils connectés (« cet appareil » d'abord)
-    supabase.rpc("my_sessions"),
-    getTranslations("admin.appareils"),
-    getFormatter(),
-  ]);
+  const [{ data }, { data: sessions }, ta, format, { data: compte }, { data: etatMotDePasse }] =
+    await Promise.all([
+      supabase.rpc("my_notification_preferences", { p_church: eglise }),
+      // Lot E4 · Ses appareils connectés (« cet appareil » d'abord)
+      supabase.rpc("my_sessions"),
+      getTranslations("admin.appareils"),
+      getFormatter(),
+      // Décision 35 · Le compte : un courriel, ou un numéro (adresse interne) ; et le mot de passe est-il choisi ?
+      supabase.auth.getUser(),
+      supabase.rpc("my_password_state"),
+    ]);
   const appareils = [...(sessions ?? [])].sort(
     (a, b) =>
       Number(b.is_current) - Number(a.is_current) ||
@@ -104,6 +108,7 @@ export default async function ReglagesPage() {
     .maybeSingle();
   const anniversaire = moi?.birthday_visibility ?? "leaders";
   const courriel = moi?.email ?? "";
+  const sansCourriel = estAdresseInterne(compte.user?.email);
   // Lot V1b · Les lignes de la planche (« rg-row ») : 56 px, une pastille d'icône, le libellé, la valeur à droite
   const groupe = "flex flex-col gap-2";
   const titreGroupe = "px-1 text-meta font-bold tracking-widest text-muted-foreground uppercase";
@@ -151,8 +156,12 @@ export default async function ReglagesPage() {
               <span aria-hidden="true" className={pastille}>
                 <Icon name="mail" className="size-5" />
               </span>
-              <span className={`flex-1 ${libelle}`}>{t("securite.courriel")}</span>
-              <span className={valeur}>{courriel}</span>
+              <span className={`flex-1 ${libelle}`}>
+                {t(sansCourriel ? "securite.telephone" : "securite.courriel")}
+              </span>
+              <span className={valeur}>
+                {sansCourriel ? telephoneLisible(compte.user?.phone) : courriel}
+              </span>
             </div>
             {/* Lot V1c (décision 34) · Confirmer son adresse : facultatif, ici seulement (plus de bandeau sur l'accueil) */}
             <ConfirmerAdresse
@@ -179,7 +188,7 @@ export default async function ReglagesPage() {
                 <Icon name="chevron-right" aria-hidden="true" className={chevron} />
               </summary>
               <div className="px-3.5 pb-3.5">
-                <MotDePasse />
+                <MotDePasse choisi={etatMotDePasse === "choisi"} avecCourriel={!sansCourriel} />
               </div>
             </details>
             <details className="group">

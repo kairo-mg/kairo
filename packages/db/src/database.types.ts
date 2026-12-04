@@ -1762,6 +1762,9 @@ isOneToOne: false
               "email": string,"first_name": string
             }[]
                            },
+"login_email_for_phone":
+{ Args: { "p_community": string,"p_phone": string }; Returns: string
+                           },
 "login_locked_until":
 { Args: { "p_email": string,"p_kind": string }; Returns: string
                            },
@@ -1878,6 +1881,9 @@ isOneToOne: false
               "birthday_on": string,"created_at": string,"first_name": string,"id": string,"kind": string,"last_name": string,"live_platforms": (string)[],"live_session_id": string,"membership_id": string,"message_id": string,"message_title": string,"notice_action": string,"notice_role": string,"notice_scope": string,"notice_subject": string,"read_at": string,"weeks_absent": number
             }[]
                            },
+"my_password_state":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "my_profile":
 { Args: { "p_church": string }; Returns: {
               "birth_date": string,"churches": Json,"departments": (string)[],"email": string,"first_name": string,"last_name": string,"phone": string,"sex": string,"tribe": string
@@ -1914,6 +1920,9 @@ isOneToOne: false
 "normalize_full_name":
 { Args: { "p_text": string }; Returns: string
                            },
+"normalize_phone":
+{ Args: { "p_country": string,"p_phone": string }; Returns: string
+                           },
 "officialize_member":
 { Args: { "p_membership": string }; Returns: undefined
                            },
@@ -1946,6 +1955,11 @@ isOneToOne: false
                            },
 "person_in_scope":
 { Args: { "p_person": string }; Returns: boolean
+                           },
+"phone_account_for_church":
+{ Args: { "p_church": string,"p_phone": string }; Returns: {
+              "phone": string,"user_id": string
+            }[]
                            },
 "promote_adults":
 { Args: { "p_as_of"?: string }; Returns: number
@@ -2171,6 +2185,9 @@ isOneToOne: false
                            },
 "update_my_profile":
 { Args: { "p_birth_date"?: string,"p_community": string,"p_first_name": string,"p_last_name": string,"p_phone"?: string,"p_sex"?: string }; Returns: undefined
+                           },
+"verify_user_password":
+{ Args: { "p_password": string,"p_user": string }; Returns: boolean
                            },
 "verse_of_the_day":
 { Args: { "p_at"?: string,"p_church": string }; Returns: {

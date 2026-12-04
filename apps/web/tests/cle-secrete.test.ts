@@ -7,9 +7,16 @@ import { describe, expect, it } from "vitest";
 const RACINE = join(import.meta.dirname, "..");
 // Chaque ajout doit être justifié dans le fichier concerné (règle 3)
 const AUTORISES = [
+  // Décision 35 : la connexion par numéro de téléphone (login_email_for_phone : clé secrète seulement, l'adresse du
+  // compte ne sort jamais du serveur)
+  "app/(auth)/connexion/actions.ts",
   // Lot E2 : retirer la marque « adresse à confirmer » (app_metadata, que la personne ne peut pas écrire elle-même),
   // une fois le code vérifié pour l'adresse du compte connecté
   "app/(fidele)/confirmer-adresse-actions.ts",
+  // Décision 35 : vérifier l'ancien mot de passe (verify_user_password) et retirer la marque « mot de passe provisoire »
+  "app/(fidele)/moi/reglages/securite-actions.ts",
+  // Décision 35 : reporter sur le compte le courriel que l'accueil ajoute à une fiche inscrite avec un téléphone seulement
+  "app/admin/(espace)/fideles/fiche-edition-actions.ts",
   // V06-07 : la file des courriels d'un message (claim_message_emails, finish_message_emails : clé secrète seulement)
   "app/admin/(espace)/messages/actions.ts",
   "app/admin/invitation/actions.ts",

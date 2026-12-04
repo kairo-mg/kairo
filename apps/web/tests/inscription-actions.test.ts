@@ -46,10 +46,12 @@ const EGLISE = "0c000000-0000-4000-8000-000000000001";
 const NOUVEAU = "ab0000ff-0000-4000-8000-000000000001";
 const SAISIE: EtatInscription = { etat: "saisie" };
 
-const session = { auth: { signInWithOtp: vi.fn(), verifyOtp: vi.fn() } };
+const session = {
+  auth: { signInWithOtp: vi.fn(), verifyOtp: vi.fn(), signInWithPassword: vi.fn() },
+};
 const admin = {
   rpc: vi.fn(),
-  auth: { admin: { createUser: vi.fn(), deleteUser: vi.fn(), generateLink: vi.fn() } },
+  auth: { admin: { createUser: vi.fn(), deleteUser: vi.fn() } },
 };
 const jar = { get: vi.fn(), set: vi.fn(), delete: vi.fn() };
 
@@ -79,6 +81,8 @@ function base(reponses: Partial<Record<string, { data: unknown; error: unknown }
         church_id_by_slug: { data: EGLISE, error: null },
         auth_user_id_by_email: { data: null, error: null },
         register_newcomer: { data: "a0000000-0000-4000-8000-0000000000ff", error: null },
+        // Décision 35 : le numéro normalisé selon le pays de l'église, et aucun compte ne le porte encore
+        phone_account_for_church: { data: [{ phone: "14505550142", user_id: null }], error: null },
       }[fonction],
   );
 }
@@ -100,8 +104,8 @@ beforeEach(() => {
   session.auth.signInWithOtp.mockResolvedValue({ error: null });
   admin.auth.admin.createUser.mockResolvedValue({ data: { user: { id: NOUVEAU } }, error: null });
   admin.auth.admin.deleteUser.mockResolvedValue({ error: null });
-  // Lot E2 · Par défaut, la connexion directe échoue (lien non préparé) : on revient au code par courriel
-  admin.auth.admin.generateLink.mockResolvedValue({ data: null, error: { code: "indisponible" } });
+  // Lot E2 · Par défaut, la connexion directe échoue : on revient au code par courriel
+  session.auth.signInWithPassword.mockResolvedValue({ error: { code: "indisponible" } });
   session.auth.verifyOtp.mockResolvedValue({ error: null });
   base();
 });
@@ -112,10 +116,12 @@ describe("une nouvelle personne, avec un courriel", () => {
       etat: "courriel",
       email: "grace.k@exemple.test",
     });
+    // Décision 35 : un mot de passe PROVISOIRE (jamais montré), marqué comme tel
     expect(admin.auth.admin.createUser).toHaveBeenCalledWith({
       email: "grace.k@exemple.test",
       email_confirm: true,
-      app_metadata: { adresse_a_confirmer: true },
+      password: expect.stringMatching(/^.{48,}$/),
+      app_metadata: { adresse_a_confirmer: true, mot_de_passe_provisoire: true },
     });
     expect(appels("church_id_by_slug")[0]?.[1]).toEqual({
       p_community: COMMUNAUTE.id,
@@ -144,31 +150,34 @@ describe("une nouvelle personne, avec un courriel", () => {
     );
   });
 
-  // Lot E2 · La connexion directe : SEULEMENT pour le compte qu'on vient de créer, sans aucun courriel envoyé
-  it("connexion directe : la session s'ouvre, aucun code n'est envoyé, l'entrée est consommée", async () => {
-    admin.auth.admin.generateLink.mockResolvedValue({
-      data: { properties: { hashed_token: "jeton-prepare" } },
-      error: null,
-    });
+  // Lot E2 · La connexion directe : SEULEMENT pour le compte qu'on vient de créer. Décision 35 : la session s'ouvre avec
+  // le mot de passe provisoire posé à la création, puis le code de confirmation part aussitôt (comme Facebook).
+  it("connexion directe : la session s'ouvre, le code de confirmation part, l'entrée est consommée", async () => {
+    session.auth.signInWithPassword.mockResolvedValue({ error: null });
     expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "connecte" });
-    expect(admin.auth.admin.generateLink).toHaveBeenCalledWith({
-      type: "magiclink",
+    const motDePasse = admin.auth.admin.createUser.mock.calls[0]?.[0].password;
+    expect(session.auth.signInWithPassword).toHaveBeenCalledWith({
       email: "grace.k@exemple.test",
+      password: motDePasse,
     });
-    expect(session.auth.verifyOtp).toHaveBeenCalledWith({
-      token_hash: "jeton-prepare",
-      type: "email",
+    expect(session.auth.signInWithOtp).toHaveBeenCalledOnce();
+    expect(session.auth.signInWithOtp).toHaveBeenCalledWith({
+      email: "grace.k@exemple.test",
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: "http://vdh.localhost:3000/auth/confirmer",
+      },
     });
-    expect(session.auth.signInWithOtp).not.toHaveBeenCalled();
     expect(jar.set).toHaveBeenCalledWith("kairo-entree", "utilisee", expect.anything());
   });
 
+  it("connexion directe : un envoi du code refusé ne bloque pas l'arrivée dans l'espace", async () => {
+    session.auth.signInWithPassword.mockResolvedValue({ error: null });
+    session.auth.signInWithOtp.mockResolvedValue({ error: { code: "over_email_send_rate_limit" } });
+    expect(await inscrire(SAISIE, formulaire())).toEqual({ etat: "connecte" });
+  });
+
   it("connexion directe refusée par Supabase : on revient au code par courriel", async () => {
-    admin.auth.admin.generateLink.mockResolvedValue({
-      data: { properties: { hashed_token: "jeton-prepare" } },
-      error: null,
-    });
-    session.auth.verifyOtp.mockResolvedValue({ error: { code: "otp_expired" } });
     expect(await inscrire(SAISIE, formulaire())).toEqual({
       etat: "courriel",
       email: "grace.k@exemple.test",
@@ -193,28 +202,22 @@ describe("V03-03 : un courriel déjà connu ne révèle jamais son existence", (
   });
 
   // Lot E2 · Sécurité : ouvrir la session d'une adresse déjà connue serait prendre le compte de quelqu'un d'autre
-  it("un compte existe : JAMAIS de connexion directe, même si le lien pouvait être préparé", async () => {
-    admin.auth.admin.generateLink.mockResolvedValue({
-      data: { properties: { hashed_token: "jeton-prepare" } },
-      error: null,
-    });
+  it("un compte existe : JAMAIS de connexion directe", async () => {
+    session.auth.signInWithPassword.mockResolvedValue({ error: null });
     base({ auth_user_id_by_email: { data: "ab000000-0000-4000-8000-000000000001", error: null } });
     expect(await inscrire(SAISIE, formulaire())).toEqual({
       etat: "courriel",
       email: "grace.k@exemple.test",
     });
-    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
+    expect(session.auth.signInWithPassword).not.toHaveBeenCalled();
     expect(session.auth.verifyOtp).not.toHaveBeenCalled();
   });
 
   it("une fiche de cette communauté a ce courriel (sans compte) : JAMAIS de connexion directe", async () => {
-    admin.auth.admin.generateLink.mockResolvedValue({
-      data: { properties: { hashed_token: "jeton-prepare" } },
-      error: null,
-    });
+    session.auth.signInWithPassword.mockResolvedValue({ error: null });
     base({ register_newcomer: { data: null, error: null } });
     expect((await inscrire(SAISIE, formulaire())).etat).toBe("courriel");
-    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
+    expect(session.auth.signInWithPassword).not.toHaveBeenCalled();
   });
 
   it("une fiche de cette communauté a ce courriel (sans compte) : le compte créé est retiré, même réponse", async () => {
@@ -282,18 +285,80 @@ describe("V03-05 : avec des enfants", () => {
   });
 });
 
-describe("téléphone seulement", () => {
-  it("la fiche sans compte, sans code", async () => {
+describe("téléphone seulement (décision 35)", () => {
+  it("un compte À SON NUMÉRO (adresse interne), la fiche, puis la session : la personne est dans son espace", async () => {
+    session.auth.signInWithPassword.mockResolvedValue({ error: null });
     expect(await inscrire(SAISIE, formulaire({ contact: "450 555-0142" }))).toEqual({
-      etat: "sansCourriel",
+      etat: "connecte",
     });
+    expect(appels("phone_account_for_church")[0]?.[1]).toEqual({
+      p_church: EGLISE,
+      p_phone: "450 555-0142",
+    });
+    const cree = admin.auth.admin.createUser.mock.calls[0]?.[0];
+    expect(cree).toMatchObject({
+      email_confirm: true,
+      phone: "14505550142",
+      phone_confirm: true,
+      app_metadata: { mot_de_passe_provisoire: true },
+    });
+    expect(cree.email).toMatch(/@sans-courriel\.invalid$/);
     expect(appels("register_newcomer")[0]?.[1]).toMatchObject({
-      p_user: null,
+      p_user: NOUVEAU,
       p_email: null,
       p_phone: "450 555-0142",
     });
-    expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+    expect(session.auth.signInWithPassword).toHaveBeenCalledWith({
+      email: cree.email,
+      password: cree.password,
+    });
+    // Aucun code : il n'y a pas de courriel, et pas de SMS
     expect(session.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(jar.set).toHaveBeenCalledWith("kairo-entree", "utilisee", expect.anything());
+  });
+
+  it("un numéro déjà lié à un compte : rien n'est écrit, « ce numéro a déjà une fiche »", async () => {
+    base({
+      phone_account_for_church: {
+        data: [{ phone: "14505550142", user_id: "ab000000-0000-4000-8000-000000000001" }],
+        error: null,
+      },
+    });
+    expect(await inscrire(SAISIE, formulaire({ contact: "450 555-0142" }))).toEqual({
+      etat: "telephoneConnu",
+    });
+    expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+    expect(appels("register_newcomer")).toHaveLength(0);
+    expect(session.auth.signInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it("compte au même numéro créé entre-temps (phone_exists) : « ce numéro a déjà une fiche »", async () => {
+    admin.auth.admin.createUser.mockResolvedValue({
+      data: { user: null },
+      error: { code: "phone_exists" },
+    });
+    expect(await inscrire(SAISIE, formulaire({ contact: "450 555-0142" }))).toEqual({
+      etat: "telephoneConnu",
+    });
+    expect(appels("register_newcomer")).toHaveLength(0);
+  });
+
+  it("un numéro que la base ne sait pas normaliser : la fiche sans compte (décision 29)", async () => {
+    base({ phone_account_for_church: { data: [{ phone: null, user_id: null }], error: null } });
+    expect(await inscrire(SAISIE, formulaire({ contact: "450 555-0142" }))).toEqual({
+      etat: "sansCourriel",
+    });
+    expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
+    expect(appels("register_newcomer")[0]?.[1]).toMatchObject({ p_user: null, p_email: null });
+  });
+
+  it("la fiche est refusée par la base : le compte créé est retiré", async () => {
+    base({ register_newcomer: { data: null, error: { code: "23514", message: "x" } } });
+    expect(await inscrire(SAISIE, formulaire({ contact: "450 555-0142" }))).toEqual({
+      etat: "saisie",
+      erreur: "technique",
+    });
+    expect(admin.auth.admin.deleteUser).toHaveBeenCalledWith(NOUVEAU);
   });
 });
 

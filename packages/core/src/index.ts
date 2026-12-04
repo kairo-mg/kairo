@@ -64,6 +64,15 @@ export {
   loginPasswordSchema,
 } from "./schemas/auth";
 export {
+  DOMAINE_SANS_COURRIEL,
+  adresseInterne,
+  estAdresseInterne,
+  identifiantConnexionSchema,
+  motDePasseProvisoire,
+  telephoneLisible,
+} from "./compte-telephone";
+export type { IdentifiantConnexion } from "./compte-telephone";
+export {
   INVITABLE_ROLES,
   generateInvitationToken,
   hashInvitationToken,

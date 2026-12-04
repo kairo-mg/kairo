@@ -8,6 +8,22 @@ const { getServerSupabase, getActiveChurchAuthority } = vi.hoisted(() => ({
 }));
 vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/auth", () => ({ getActiveChurchAuthority }));
+vi.mock("../lib/community", () => ({ getCurrentCommunity: async () => ({ cell: "ca-central" }) }));
+// Décision 35 · La clé secrète : reporter sur le compte le courriel que l'accueil ajoute
+const admin = vi.hoisted(() => ({
+  lignes: {} as Record<string, unknown>,
+  from: vi.fn(),
+  auth: { admin: { getUserById: vi.fn(), updateUserById: vi.fn() } },
+}));
+admin.from.mockImplementation((table: string) => {
+  const requete = {
+    select: () => requete,
+    eq: () => requete,
+    maybeSingle: async () => ({ data: admin.lignes[table] ?? null, error: null }),
+  };
+  return requete;
+});
+vi.mock("../lib/supabase/admin", () => ({ createAdminClient: () => admin }));
 
 import {
   ajouterEnfantAuFoyer,
@@ -139,5 +155,52 @@ describe("foyer", () => {
       p_church: EGLISE,
       p_responsible_membership: ID,
     });
+  });
+});
+
+describe("décision 35 : l'accueil ajoute un courriel à une personne inscrite avec son téléphone", () => {
+  const COMPTE = "ab000000-0000-4000-8000-0000000000aa";
+  beforeEach(() => {
+    admin.lignes = {
+      memberships: { person_id: "p1" },
+      persons: { user_id: COMPTE, email: "marie@exemple.test" },
+    };
+    admin.auth.admin.getUserById.mockResolvedValue({
+      data: { user: { email: "x@sans-courriel.invalid" } },
+    });
+    admin.auth.admin.updateUserById.mockResolvedValue({ error: null });
+  });
+
+  it("le compte à l'adresse interne reçoit ce courriel, « à confirmer » (connexion par code ensuite)", async () => {
+    expect(await modifierFicheAdmin(PRET, form({ ...fiche, email: "marie@exemple.test" }))).toEqual(
+      { etat: "fait" },
+    );
+    expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith(COMPTE, {
+      email: "marie@exemple.test",
+      email_confirm: true,
+      app_metadata: { adresse_a_confirmer: true },
+    });
+  });
+
+  it("un compte qui a déjà un vrai courriel n'est jamais touché", async () => {
+    admin.auth.admin.getUserById.mockResolvedValue({
+      data: { user: { email: "marie@exemple.test" } },
+    });
+    await modifierFicheAdmin(PRET, form({ ...fiche, email: "marie@exemple.test" }));
+    expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
+  });
+
+  it("la base a refusé la fiche : le compte n'est pas touché", async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: "23503", message: "x" } });
+    await modifierFicheAdmin(PRET, form({ ...fiche, email: "marie@exemple.test" }));
+    expect(admin.from).not.toHaveBeenCalled();
+    expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
+  });
+
+  it("ce courriel est déjà celui d'un autre compte : « déjà »", async () => {
+    admin.auth.admin.updateUserById.mockResolvedValue({ error: { code: "email_exists" } });
+    expect(await modifierFicheAdmin(PRET, form({ ...fiche, email: "marie@exemple.test" }))).toEqual(
+      { etat: "erreur", erreur: "deja" },
+    );
   });
 });

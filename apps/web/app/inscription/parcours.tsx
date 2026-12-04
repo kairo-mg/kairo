@@ -179,6 +179,29 @@ export function Parcours({
       </>
     );
   }
+  // Décision 35 · Ce numéro a déjà un compte : se connecter avec son mot de passe, ou voir l'accueil
+  if (etat.etat === "telephoneConnu") {
+    return (
+      <div className="flex flex-col gap-4.5 pt-16">
+        <h1
+          ref={titre}
+          tabIndex={-1}
+          className="text-display font-extrabold text-foreground outline-none"
+        >
+          {t("fin.titreTelephoneConnu")}
+        </h1>
+        <p className="text-item leading-normal text-muted-foreground">
+          {t("fin.texteTelephoneConnu")}
+        </p>
+        <Link
+          href="/connexion"
+          className="inline-flex h-button items-center justify-center rounded-button bg-primary px-4 text-copy font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+        >
+          {t("fin.seConnecter")}
+        </Link>
+      </div>
+    );
+  }
   if (etat.etat === "sansCourriel") {
     return (
       <div className="flex flex-col gap-4.5 pt-16">

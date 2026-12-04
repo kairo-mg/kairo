@@ -125,13 +125,15 @@ export function FormulaireConnexion({
             htmlFor="connexion-courriel-mdp"
             className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
           >
-            {t("champCourriel")}
+            {/* Décision 35 · Le courriel OU le numéro de téléphone (une personne inscrite avec son numéro) */}
+            {t("champIdentifiant")}
             <Input
               id="connexion-courriel-mdp"
-              name="email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
+              name="identifiant"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
               required
             />
           </label>

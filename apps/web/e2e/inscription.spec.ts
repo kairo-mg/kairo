@@ -130,6 +130,7 @@ test.describe("jusqu'à la connexion", () => {
     page,
   }) => {
     const adresse = `nouveau-${Date.now()}@test.local`;
+    const inscription = Date.now();
     await scanner(page);
     await page.getByRole("link", { name: "Non, créer ma fiche" }).click();
     await remplirLaFiche(page, adresse);
@@ -145,6 +146,9 @@ test.describe("jusqu'à la connexion", () => {
     expect((await page.context().cookies()).find((c) => c.name === "kairo-entree")?.value).toBe(
       "utilisee",
     );
+
+    // Décision 35 · Comme ailleurs : un code de confirmation part tout seul, à saisir plus tard (facultatif)
+    expect(await dernierCourriel(adresse, inscription), "le code part tout seul").not.toBeNull();
 
     // Lot V1c (décision 34) · Rien d'autre n'est demandé sur l'accueil : plus de bandeau de confirmation
     await expect(
@@ -171,10 +175,18 @@ test.describe("jusqu'à la connexion", () => {
     await expect(page.getByText("Confirmer mon adresse")).toHaveCount(0);
   });
 
-  test("V03-05 : un parent (téléphone seulement) et son enfant", async ({ page }) => {
+  // Décision 35 · Un téléphone seulement : son espace tout de suite ; un mot de passe dans Réglages, puis la connexion
+  // avec SON NUMÉRO et ce mot de passe ; le même numéro ne crée pas de deuxième fiche
+  test("V03-05 : un parent (téléphone seulement) et son enfant, puis la connexion par son numéro", async ({
+    page,
+    context,
+  }) => {
+    const chiffres = String(Date.now()).slice(-7);
+    const numero = `438 ${chiffres.slice(0, 3)}-${chiffres.slice(3)}`;
+    const motDePasse = `un cantique au matin ${chiffres}`;
     await scanner(page);
     await page.getByRole("link", { name: "Non, créer ma fiche" }).click();
-    await remplirLesChamps(page, "450 555-0199");
+    await remplirLesChamps(page, numero);
     await page.getByRole("button", { name: "Continuer" }).click();
     await page.getByRole("switch", { name: "Inscrire aussi mes enfants" }).click();
     await page.getByLabel("Prénom").fill("Petit");
@@ -186,7 +198,51 @@ test.describe("jusqu'à la connexion", () => {
       .getByLabel("J'accepte que Vases d'honneur conserve ma fiche", { exact: false })
       .check();
     await page.getByRole("button", { name: "Créer ma fiche" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Bienvenue, Test !" })).toBeVisible();
+
+    // Son espace, tout de suite, sans courriel
+    await expect(page).toHaveURL("http://vdh.localhost:3000/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Test");
+
+    // Réglages : le numéro de connexion, et un premier mot de passe sans code
+    await page.goto("http://vdh.localhost:3000/moi/reglages", { waitUntil: "domcontentloaded" });
+    const securite = page.getByRole("region", { name: "Compte et sécurité" });
+    await expect(securite.getByText("Téléphone de connexion")).toBeVisible();
+    await securite.getByText("Mot de passe", { exact: true }).click();
+    await securite.getByLabel("Mot de passe (12 caractères au moins)").fill(motDePasse);
+    await securite.getByLabel("Confirmer le mot de passe").fill(motDePasse);
+    await securite.getByRole("button", { name: "Enregistrer le mot de passe" }).click();
+    await expect(securite.getByRole("status")).toContainText("Mot de passe enregistré.");
+    // Sans courriel, un mot de passe oublié passe par l'accueil
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await securite.getByText("Mot de passe", { exact: true }).click();
+    await expect(
+      securite.getByText("Mot de passe oublié ? L'accueil de l'église vous aidera."),
+    ).toBeVisible();
+
+    // Un nouvel appareil : son numéro (écrit autrement) et son mot de passe
+    await context.clearCookies();
+    await page.goto("http://vdh.localhost:3000/connexion");
+    await page.getByRole("button", { name: "Me connecter avec mon mot de passe" }).click();
+    await page
+      .getByLabel("Courriel ou numéro de téléphone", { exact: true })
+      .fill(`+1 (438) ${chiffres}`);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(motDePasse);
+    await page.getByRole("button", { name: "Me connecter", exact: true }).click();
+    await expect(page).toHaveURL("http://vdh.localhost:3000/");
+
+    // Le même numéro, à un nouveau scan : pas de deuxième fiche, la connexion est proposée
+    await context.clearCookies();
+    await scanner(page);
+    await page.getByRole("link", { name: "Non, créer ma fiche" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Votre fiche" })).toBeFocused();
+    await remplirLaFiche(page, numero);
+    await page
+      .getByLabel("J'accepte que Vases d'honneur conserve ma fiche", { exact: false })
+      .check();
+    await page.getByRole("button", { name: "Créer ma fiche" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Ce numéro a déjà une fiche" }),
+    ).toBeVisible();
   });
 
   test("un courriel déjà connu : le MÊME écran, et un code de connexion", async ({ page }) => {

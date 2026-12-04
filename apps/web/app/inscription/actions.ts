@@ -7,6 +7,8 @@ import {
   originFromHost,
   hashInvitationToken,
   isAttendanceProofFresh,
+  adresseInterne,
+  motDePasseProvisoire,
 } from "@kairo/core";
 import { cookies, headers } from "next/headers";
 import { getCurrentCommunity } from "../../lib/community";
@@ -46,6 +48,8 @@ export type EtatInscription =
   | { etat: "saisie"; erreur?: "formulaire" | "mineur" | "entree" | "technique" }
   | { etat: "courriel"; email: string; presence?: "possible" | "rescan" }
   | { etat: "sansCourriel"; presence?: "recorded" | "rescan" }
+  // Décision 35 · Ce numéro a déjà un compte : se connecter avec son mot de passe, ou voir l'accueil (rien n'est écrit)
+  | { etat: "telephoneConnu" }
   | { etat: "validation" }
   // Lot E2 · Une NOUVELLE adresse : la session est ouverte tout de suite, la personne arrive dans son espace
   | { etat: "connecte" };
@@ -211,17 +215,61 @@ export async function inscrire(
         : ("rescan" as const)
       : undefined;
 
-    // Téléphone seulement : la fiche, sans compte (la connexion par texto arrive plus tard ; l'accueil aide)
+    // Téléphone seulement (décision 35) : un compte À SON NUMÉRO et la session ouverte, comme avec un courriel. Le numéro
+    // est normalisé selon le pays de l'église ; s'il ne peut pas l'être, la fiche est créée sans compte (décision 29).
     if (fiche.email === null) {
+      etape = "telephone";
+      const { data: lu, error: erreurTelephone } = await admin.rpc("phone_account_for_church", {
+        p_church: eglise,
+        p_phone: fiche.telephone as string,
+      });
+      if (erreurTelephone !== null) {
+        journaliserErreur("inscription.telephone_refuse", erreurTelephone, etape);
+        return { etat: "saisie", erreur: "technique" };
+      }
+      const numero = lu?.[0]?.phone ?? null;
+      // Un numéro déjà lié à un compte : sans SMS, aucun code ne peut prouver que c'est le sien. Rien n'est écrit ; la
+      // personne se connecte avec son mot de passe, ou l'accueil l'aide (décision 35, risque accepté : on apprend qu'un
+      // numéro est inscrit, en étant sur place avec le QR tournant).
+      if (lu?.[0]?.user_id) return { etat: "telephoneConnu" };
+
+      let utilisateur: string | null = null;
+      const motDePasse = motDePasseProvisoire();
+      const interne = adresseInterne();
+      if (numero !== null) {
+        etape = "compte_telephone";
+        const cree = await admin.auth.admin.createUser({
+          email: interne,
+          email_confirm: true,
+          phone: numero,
+          phone_confirm: true,
+          password: motDePasse,
+          app_metadata: { mot_de_passe_provisoire: true },
+        });
+        if (cree.error !== null) {
+          // phone_exists : créé entre-temps (deux essais en même temps)
+          if (cree.error.code === "phone_exists") return { etat: "telephoneConnu" };
+          journaliserErreur("inscription.compte_refuse", cree.error, etape);
+          return { etat: "saisie", erreur: "technique" };
+        }
+        utilisateur = cree.data.user?.id ?? null;
+      }
+
       etape = "fiche_sans_courriel";
-      const result = await enregistrer(null);
+      const result = await enregistrer(utilisateur);
       const { error } = result;
       if (error !== null) {
+        if (utilisateur !== null)
+          await admin.auth.admin.deleteUser(utilisateur).catch(() => undefined);
         journaliserErreur("inscription.fiche_refusee", error, etape);
         return { etat: "saisie", erreur: "technique" };
       }
       consommerEntree(jar, entetes);
       journaliser("inscription.fiche_creee");
+      if (utilisateur !== null && (await ouvrirSessionDirecte(interne, motDePasse))) {
+        journaliser("inscription.session_directe");
+        return { etat: "connecte" };
+      }
       return {
         etat: "sansCourriel",
         ...(entree.service
@@ -248,11 +296,15 @@ export async function inscrire(
     if (typeof existant !== "string") {
       etape = "creation_compte";
       // Lot E2 · « adresse à confirmer » : la session s'ouvre sans code (connexion directe) ; la personne confirme son
-      // adresse plus tard, par un code (bandeau de l'accueil). Dans app_metadata : la personne ne peut pas l'effacer.
+      // adresse plus tard, par le code envoyé aussitôt (Moi > Réglages, décision 34). Dans app_metadata : la personne ne
+      // peut pas l'effacer. Décision 35 : un mot de passe PROVISOIRE (jamais montré) ouvre la session sans toucher aux
+      // codes par courriel ; la personne choisira le sien dans Réglages.
+      const motDePasse = motDePasseProvisoire();
       const cree = await admin.auth.admin.createUser({
         email: fiche.email,
         email_confirm: true,
-        app_metadata: { adresse_a_confirmer: true },
+        password: motDePasse,
+        app_metadata: { adresse_a_confirmer: true, mot_de_passe_provisoire: true },
       });
       // email_exists : créé entre-temps (deux essais en même temps) ; on le traite comme un compte existant
       if (cree.error !== null && cree.error.code !== "email_exists") {
@@ -278,9 +330,12 @@ export async function inscrire(
           // plus bas : ouvrir sa session ici serait prendre le compte de quelqu'un d'autre. Si une étape échoue, on revient
           // au code par courriel.
           etape = "session_directe";
-          if (await ouvrirSessionDirecte(admin, fiche.email)) {
+          if (await ouvrirSessionDirecte(fiche.email, motDePasse)) {
             consommerEntree(jar, entetes);
             journaliser("inscription.session_directe");
+            // Décision 35, comme Facebook : la personne est déjà dans son espace, et le code de confirmation part
+            // aussitôt à son adresse ; elle le saisit quand elle veut (Moi > Réglages). Un envoi refusé ne bloque rien.
+            await envoyerCodeDeConfirmation(fiche.email, originFromHost(entetes.get("host")));
             return { etat: "connecte" };
           }
         }
@@ -331,22 +386,32 @@ export async function beginRegistration(): Promise<void> {
   });
 }
 
-// Lot E2 · Ouvre la session de la personne qui vient de créer son compte, sans courriel : la clé secrète prépare un
-// lien de connexion (il n'est envoyé à personne), et le serveur le vérifie aussitôt, ce qui pose les cookies de
-// session de CE navigateur. Rien n'est journalisé du courriel ni du jeton.
-async function ouvrirSessionDirecte(
-  admin: ReturnType<typeof createAdminClient>,
-  email: string,
-): Promise<boolean> {
+// Lot E2, revu par la décision 35 · Ouvre la session de la personne qui vient de créer son compte, sans code : le
+// serveur se connecte avec le mot de passe PROVISOIRE qu'il vient de poser (jamais montré, jamais journalisé), ce qui
+// pose les cookies de session de CE navigateur. Contrairement à un lien de connexion, rien ne touche aux codes par
+// courriel : le code de confirmation peut partir aussitôt.
+async function ouvrirSessionDirecte(email: string, motDePasse: string): Promise<boolean> {
   try {
-    const lien = await admin.auth.admin.generateLink({ type: "magiclink", email });
-    const jeton = lien.data?.properties?.hashed_token;
-    if (lien.error !== null || !jeton) return false;
     const session = await getServerSupabase();
     if (session === null) return false;
-    const { error } = await session.auth.verifyOtp({ token_hash: jeton, type: "email" });
+    const { error } = await session.auth.signInWithPassword({ email, password: motDePasse });
     return error === null;
   } catch {
     return false;
+  }
+}
+
+// Décision 35 · Le code de confirmation, envoyé à l'adresse du compte juste après l'inscription
+async function envoyerCodeDeConfirmation(email: string, origine: string | null): Promise<void> {
+  try {
+    const session = await getServerSupabase();
+    if (session === null || origine === null) return;
+    const { error } = await session.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: `${origine}/auth/confirmer` },
+    });
+    if (error !== null) journaliser("inscription.envoi_code_confirmation", error);
+  } catch {
+    journaliser("inscription.envoi_code_confirmation", "exception");
   }
 }

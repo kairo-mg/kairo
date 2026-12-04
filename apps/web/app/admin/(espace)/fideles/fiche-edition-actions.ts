@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  estAdresseInterne,
   departmentRemoveSchema,
   ficheEditionSchema,
   foyerEnfantSchema,
@@ -8,8 +9,10 @@ import {
   foyerRetraitSchema,
 } from "@kairo/core";
 import { getActiveChurchAuthority } from "../../../../lib/auth";
+import { getCurrentCommunity } from "../../../../lib/community";
 import { erreurDeLaBase, type EtatAction } from "../../../../lib/admin/etat-action";
-import { journaliserErreur } from "../../../../lib/journal";
+import { journaliser, journaliserErreur } from "../../../../lib/journal";
+import { createAdminClient } from "../../../../lib/supabase/admin";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 
 // Lot H1 · Corriger la fiche d'un fidèle et son foyer. Zod lit le formulaire (règle 4) ; la base décide de tout
@@ -53,7 +56,53 @@ export async function modifierFicheAdmin(
     journaliserErreur("fideles.fiche_modification_refusee", error, "admin_update_person");
     return erreurDeLaBase(error.code);
   }
+  if (f.email) return reporterCourrielSurLeCompte(f.membershipId, ctx.eglise, f.email);
   return { etat: "fait" };
+}
+
+// Décision 35 · L'accueil AJOUTE un courriel à une personne inscrite avec un téléphone seulement (mot de passe oublié,
+// ou pour recevoir les annonces). La base vient de l'accepter (admin_update_person : rôle, session, et seulement pour un
+// compte à l'adresse interne). La clé secrète (règle 3, justifiée : le courriel d'un compte ne s'écrit qu'ainsi) le
+// reporte sur le compte, « à confirmer » : la personne se connecte ensuite avec un code reçu à cette adresse. Un compte
+// qui a déjà un vrai courriel n'est jamais touché.
+async function reporterCourrielSurLeCompte(
+  membershipId: string,
+  eglise: string,
+  email: string,
+): Promise<EtatAction> {
+  try {
+    const communaute = await getCurrentCommunity();
+    if (communaute === null) return { etat: "erreur", erreur: "technique" };
+    const admin = createAdminClient(communaute.cell);
+    const { data: fiche } = await admin
+      .from("memberships")
+      .select("person_id")
+      .eq("id", membershipId)
+      .eq("church_id", eglise)
+      .maybeSingle();
+    if (!fiche) return { etat: "fait" };
+    const { data: personne } = await admin
+      .from("persons")
+      .select("user_id, email")
+      .eq("id", fiche.person_id)
+      .maybeSingle();
+    if (!personne?.user_id || personne.email !== email) return { etat: "fait" };
+    const { data: compte } = await admin.auth.admin.getUserById(personne.user_id);
+    if (!estAdresseInterne(compte.user?.email)) return { etat: "fait" };
+    const { error } = await admin.auth.admin.updateUserById(personne.user_id, {
+      email,
+      email_confirm: true,
+      app_metadata: { adresse_a_confirmer: true },
+    });
+    if (error !== null) {
+      journaliser("fideles.courriel_compte_refuse", error);
+      return { etat: "erreur", erreur: error.code === "email_exists" ? "deja" : "technique" };
+    }
+    return { etat: "fait" };
+  } catch {
+    journaliser("fideles.courriel_compte_refuse", "exception");
+    return { etat: "erreur", erreur: "technique" };
+  }
 }
 
 export async function creerFoyer(
