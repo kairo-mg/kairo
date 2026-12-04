@@ -74,7 +74,8 @@ if (!config) refuser(`« ${ecran} » n'est pas dans scripts/planche/ecrans.json`
 const reference = MANIFESTE.ecrans.find((e) => e.id === ecran);
 if (!reference)
   refuser(`« ${ecran} » n'a pas de référence dans docs/design/reference/manifeste.json`);
-const compte = lire("compte", COMPTES[config.connexion]);
+// Lot V2 : un écran peut désigner son compte (« compte » dans ecrans.json), comme le registre des dons du trésorier
+const compte = lire("compte", config.compte ?? COMPTES[config.connexion]);
 const seuil = Number(lire("seuil", "32"));
 const maximum = lire("max") === undefined ? undefined : Number(lire("max"));
 

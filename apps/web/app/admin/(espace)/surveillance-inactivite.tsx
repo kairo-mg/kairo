@@ -99,7 +99,7 @@ export function SurveillanceInactivite() {
         aria-describedby="inactivite-texte"
         className="flex w-full max-w-md flex-col gap-4 rounded-card bg-card p-6 shadow-lg"
       >
-        <h2 id="inactivite-titre" className="text-title font-bold text-foreground">
+        <h2 id="inactivite-titre" className="text-title font-semibold text-foreground">
           {t("titre")}
         </h2>
         <p id="inactivite-texte" className="text-item leading-normal text-muted-foreground">

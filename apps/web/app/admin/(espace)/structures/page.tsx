@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const CARTE = "flex flex-col gap-4 rounded-card border border-card-line bg-card p-6";
+const CARTE = "flex flex-col gap-3 rounded-card border border-card-line bg-card p-5";
 
 type Groupe = {
   id: string;
@@ -49,7 +49,7 @@ export default async function StructuresPage() {
   if (!autorite.isSuperAdmin && !autorite.isPrincipalPastor) {
     return (
       <>
-        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
         <section className={CARTE}>
           <p className="text-item text-muted-foreground">{t("reserve")}</p>
         </section>
@@ -145,7 +145,7 @@ export default async function StructuresPage() {
   const carte = (type: GroupType, titre: string, nouveau: string, groupes: Groupe[]) => (
     <section aria-labelledby={`groupes-${type}`} className={CARTE}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={`groupes-${type}`} className="text-title font-bold text-foreground">
+        <h2 id={`groupes-${type}`} className="text-title font-semibold text-foreground">
           {titre}
         </h2>
         <span className="text-meta text-muted-foreground">
@@ -171,7 +171,7 @@ export default async function StructuresPage() {
                   <details className="group/renommer">
                     <summary
                       aria-label={t("renommerNom", { nom: g.name })}
-                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-background px-3 text-small font-medium text-foreground hover:bg-muted"
+                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-card px-3 text-small font-medium text-foreground hover:bg-muted"
                     >
                       <Icon name="edit" className="size-4" />
                       {t("renommer")}
@@ -201,7 +201,7 @@ export default async function StructuresPage() {
                           ? t("iconeNom", { nom: g.name })
                           : t("whatsappNom", { nom: g.name })
                       }
-                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-background px-3 text-small font-medium text-foreground hover:bg-muted"
+                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-card px-3 text-small font-medium text-foreground hover:bg-muted"
                     >
                       <Icon
                         name={
@@ -256,7 +256,7 @@ export default async function StructuresPage() {
                   <details>
                     <summary
                       aria-label={t("archiverNom", { nom: g.name })}
-                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-destructive/40 bg-background px-3 text-small font-medium text-destructive hover:bg-destructive/10"
+                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-destructive/40 bg-card px-3 text-small font-medium text-destructive hover:bg-destructive/10"
                     >
                       <Icon name="archive" className="size-4" />
                       {t("archiver")}
@@ -281,8 +281,8 @@ export default async function StructuresPage() {
           ))}
         </ul>
       )}
-      <div className="flex flex-col gap-3 rounded-card bg-surface-muted/25 p-4">
-        <h3 className="text-item font-bold text-foreground">{nouveau}</h3>
+      <div className="flex flex-col gap-2.5 rounded-xl bg-background p-3">
+        <h3 className="text-item font-semibold text-foreground">{nouveau}</h3>
         <FormulaireAdmin
           action={creerGroupe}
           bouton={t("ajouter")}
@@ -290,7 +290,7 @@ export default async function StructuresPage() {
           enLigne
         >
           <input type="hidden" name="type" value={type} />
-          <label className="flex min-w-48 flex-1 flex-col gap-1 text-small font-semibold text-foreground">
+          <label className="flex min-w-48 flex-1 flex-col gap-1.5 text-meta font-medium text-foreground">
             {t("champNom")}
             <Input name="name" required maxLength={80} />
           </label>
@@ -301,9 +301,11 @@ export default async function StructuresPage() {
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
-      <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
+        <p className="text-copy text-muted-foreground">{t("texte")}</p>
+      </div>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         {carte("tribe", t("tribus"), t("nouvelleTribu"), enGroupes(tribus))}
         {carte("department", t("departements"), t("nouveauDepartement"), enGroupes(departements))}
       </div>

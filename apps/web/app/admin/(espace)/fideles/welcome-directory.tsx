@@ -46,7 +46,7 @@ export async function WelcomeDirectory({
   if (membershipId && !result?.error && people.length === 0) notFound();
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-display font-semibold text-foreground">
+      <h1 className="text-display font-medium text-foreground">
         {membershipId && people[0] ? `${people[0].first_name} ${people[0].last_name}` : t("titre")}
       </h1>
       {/* Lot H1 · L'accueil corrige le nom et les coordonnées (pas le sexe ni la date de naissance : la base refuse) */}

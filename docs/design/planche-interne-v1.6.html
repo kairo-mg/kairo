@@ -204,7 +204,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kx-top{height:48px;border-bottom:1px solid var(--k-line);background:var(--k-surface);display:flex;align-items:center;gap:10px;padding:0 14px}
 .kx-crumb{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;min-width:0;flex-wrap:nowrap}
 .kx-org{border:0;background:none;padding:4px 2px;font:600 13px var(--f-body);color:var(--k-ink)}
-.kx-sep{color:#D1D5DB;font-size:18px;font-weight:300;padding:0 2px}
+.kx-sep{color:#6B7280;font-size:18px;font-weight:300;padding:0 2px}
 .kx-env{font-size:10px;font-weight:600;letter-spacing:.06em;border:1px solid var(--k-line);border-radius:999px;padding:1px 7px;color:var(--k-muted);white-space:nowrap}
 .kx-sel{height:28px;border:0;background:transparent;font:500 13px var(--f-body);color:var(--k-ink);padding:0 4px;max-width:200px}
 .kx-sel.b{height:32px;border:1px dashed #D0D5DD;border-radius:6px;padding:0 8px;background:var(--k-surface)}
@@ -313,6 +313,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ka .seg{border-radius:8px}.ka .seg button{border-radius:6px;font-size:13px}
 .ka .bar{height:6px;border-radius:3px}
 .ka-todo{padding:16px 20px;gap:2px;border-left:3px solid var(--a-teal)!important}
+.ka .btn,.ka .btn-sm{height:44px}.ka .field input,.ka .field select,.ka .inp{height:44px}
+.ka-rail .kx-ri{height:44px}
+.ka .kx-ib{width:44px;height:44px;border:0;background:none}.ka .kx-av{width:32px;height:32px}
+.ka-church{font-weight:500;font-size:13.5px;white-space:nowrap}
+.ka .kx-main>*{max-width:980px}
 .ka-rl{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .ka-rail .kx-ri{position:relative}.ka-rail .kx-ri.on{color:var(--k-ink)}.ka-rail .kx-ri.on svg{color:var(--a-teal)}
 .ka-rail .kx-ri.on::before{content:'';position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--a-teal)}
@@ -497,6 +502,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .k-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--a-muted);font-weight:500}
 .kx:not(.ka){--k-pri:#0E1A2B}.kx:not(.ka) .btn-p:hover{background:#1C2B42}
 .k-auth .btn-p{background:#0E1A2B}.k-auth .btn-p:hover{background:#1C2B42}.k-auth .link{color:#8F5600}
+/* Lot V2 : l'administration sur téléphone (écran « media »), comme l'application à 402 px */
+.ka-phone{display:flex;flex-direction:column}.ka-phone .kx-body{min-height:0;flex:1}
+.ka-phone .kx-main{padding:32px 20px 40px;align-items:stretch}
+.ka-phone .ka-church{max-width:96px;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.ka-phone .btn-live{height:44px;font-size:16px;font-weight:600}
+.ka-phone fieldset legend{padding-top:0}
+.ka-phone h2{margin:0}
+/* Lot V2 : contraste AA (4,5 : 1) des petits textes posés sur un fond teinté */
+.kx .msg-count .t12m,.kx .lamp-prev .t12m,.kx .ib-it.on .t12m{color:var(--k-soft)}
+.ka .seg button:not([aria-pressed="true"]){color:var(--k-soft)}
 </style>
 </head>
 <body>
@@ -527,6 +542,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 /* ---------- Icônes ---------- */
 const IC = {
+  inbox: '<path d="M4 13 6.5 5h11L20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  award: '<circle cx="12" cy="9" r="5.5"/><path d="m8.6 13.3-1.3 7.2 4.7-2.5 4.7 2.5-1.3-7.2"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  upload: '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 19h14"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3M14 9l2 2"/>',
+  device: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  signout: '<path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="m15 8 4 4-4 4"/><path d="M19 12H9"/>',
   home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.4 4.5 4"/>',
   qr:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
@@ -623,6 +647,13 @@ const MEMBERS0 = [
 // l'application les compte (seeds/planche-fidele.sql reprend exactement ces personnes)
 TRIBES0.forEach(t => { t.count = MEMBERS0.filter(m => m.tribu === t.id).length; });
 DEPTS0.forEach(d => { d.count = MEMBERS0.filter(m => m.depts.includes(d.id)).length; });
+// Lot V2 : qui vient quels dimanches (k = semaines avant le 25 octobre, de 0 à 11), la MÊME règle que les données de
+// démonstration (supabase/seeds/planche-admin.sql) : [arrivée, dernière présence] ; Grâce manque les 25 et 11 octobre
+const PRES_K = { marc: [11, 2], jean: [11, 3], aicha: [0, 0], daniel: [1, 0], fatou: [2, 0], josue: [11, 1], noah: [11, 1],
+  lea: [11, 1], ethan: [11, 1], joel: [0, 0], mireille: [7, 7] };
+const attendsK = (m, k) => m.id === 'grace' ? (k >= 1 && k !== 2) : (([a, d]) => k >= d && k <= a)(PRES_K[m.id] || [11, 0]);
+const presentsK = k => MEMBERS0.filter(m => attendsK(m, k)).length;
+const totalPresences = () => [0,1,2,3,4,5,6,7,8,9,10,11].reduce((t, k) => t + presentsK(k), 0);
 const BASE_VISITORS = 5;
 const BASE_PRESENT = 196;
 const EVENTS0 = [
@@ -660,13 +691,17 @@ function initState() {
       {id:2,title:'Rencontre de tribu chez la famille Kouassi',msg:'Nous parlerons du projet de Noël.',cible:'tribu:est',when:'Samedi 31 octobre · 18 h 00'},
       {id:3,title:'Nouveaux micros sans fil',msg:'Formation rapide jeudi avant la répétition.',cible:'dept:media',when:'Jeudi 29 octobre'}
     ], nextAnnId: 10,
+    // Lot V2 : comme follow_up_list (l'application) : nouveaux venus de moins de 30 jours « à accueillir », absences
+    // « à appeler » ; un appel ou une visite notés changent l'état ; ceux déjà contactés en dernier, puis par date
     suivi: [
-      {id:'marc',name:'Marc Dossou',reason:'Absent 2 dimanches de suite',tribu:'est',status:'À appeler'},
-      {id:'jean',name:'Jean Bamba',reason:'Absent 3 dimanches de suite',tribu:'est',status:'Visite notée'},
-      {id:'aicha',name:'Aïcha Traoré',reason:'Nouvelle venue, à accueillir',tribu:'est',status:'À accueillir'},
-      {id:'rose',name:'Rose Mensah',reason:'Absente 2 dimanches de suite',tribu:'nord',status:'À appeler'},
-      {id:'kevin',name:'Kevin Lafleur',reason:'Absent 2 dimanches de suite',tribu:'ouest',status:'Appel fait'},
-      {id:'olivier',name:'Olivier Gagnon',reason:'Absent 2 dimanches de suite',tribu:'centre',status:'À appeler'}
+      {id:'fatou',name:'Fatou Diallo',reason:'Nouveau venu depuis le 11 octobre 2026',tribu:'sud',status:'À accueillir',close:false},
+      {id:'daniel',name:'Daniel Roy',reason:'Nouveau venu depuis le 18 octobre 2026',tribu:'ouest',status:'À accueillir',close:false},
+      {id:'marc',name:'Marc Dossou',reason:'Absent 2 dimanches de suite',tribu:'est',status:'À appeler',close:true},
+      {id:'rose',name:'Rose Mensah',reason:'Absent 2 dimanches de suite',tribu:'nord',status:'À appeler',close:true},
+      {id:'olivier',name:'Olivier Gagnon',reason:'Absent 2 dimanches de suite',tribu:'centre',status:'À appeler',close:true},
+      {id:'aicha',name:'Aïcha Traoré',reason:'Nouveau venu depuis le 25 octobre 2026',tribu:'est',status:'À accueillir',close:false},
+      {id:'jean',name:'Jean Bamba',reason:'Absent 3 dimanches de suite',tribu:'est',status:'Visite notée',close:true,contact:'20 octobre 2026'},
+      {id:'kevin',name:'Kevin Lafleur',reason:'Absent 2 dimanches de suite',tribu:'ouest',status:'Appel fait',close:true,contact:'24 octobre 2026'}
     ],
     visits: [ {name:'Jean Bamba',date:'20 oct.',by:'Paul K.',note:'Visite à domicile. Période difficile au travail ; prière ensemble. Prévoir un appel dans deux semaines.'} ],
     visitOpen: null, callShown: null,
@@ -690,8 +725,8 @@ function initState() {
     clock: 6, selMember: 'grace', search: '', tribuFilter: 'toutes', ptSearch: '',
     inv: { mode: 'home', code: 'VDH-7Q2K', err: '' }, consQ: '', comFilter: 'tous', moiTab: 'parcours', moiNextDone: false,
     vert: { on: false, done: false, edit: false, v: { physique: 7, pro: 6, famille: 8, spirituel: 7 }, note: '', share: 'prive', contact: false }, photo: null, card: { photo: true, serie: true, badges: true },
-    delPanel: false, parc: { deptJoin: 'tous', retention: '7', steps: { integ: true, bapteme: true, engagement: false, tribu: true } },
-    msgF: { cible: 'eglise', statut: 'tous', sexe: 'tous', age: 'tous', home: true, title: "Collecte de vêtements d'hiver", msg: "Déposez vos dons à l'accueil jusqu'au 15 novembre.", when: 'Jusqu\'au 15 novembre' },
+    delPanel: false, parc: { deptJoin: 'tous', retention: '7', steps: { integ: true, bapteme: false, engagement: false, tribu: false } },
+    msgF: { cible: 'eglise', statut: 'tous', sexe: 'tous', age: 'tous', home: false, title: '', msg: '', when: '' },
     ecr: { to: 'tribu', sujet: 'priere', msg: "Pouvez-vous prier pour mon entretien d'embauche jeudi ? Merci !", share: false, sent: false, sentMsg: '', replies: [] }, inboxSel: 'grace',
     gam: { on: true, scope: 'tous', protect: true, pause: 4, other: true }, seriePause: false, badgeForm: false, badgeNew: null, bf: { type: 'auto', icon: 'award', cond: 'serie' },
     badges: [
@@ -815,27 +850,33 @@ function phone(tab, inner, noTab) {
     </div></div></div>`;
 }
 function tablet(inner) { return `<div class="app" data-fit="1100"><div class="tablet"><div class="tscreen">${inner}</div></div></div>`; }
+// Lot V2 (décision 31) : le menu de l'APPLICATION (apps/web/lib/admin/menu.ts), tel que le voit le super admin et
+// pasteur principal ; sans ce qui n'est pas construit pour le pilote (messages reçus, boutique, badges, Vertumètre,
+// facturation, journal d'audit). go : l'écran de la planche, s'il existe.
 const SIDE = [
   {id:'tableau',label:'Tableau de bord',icon:'grid'},
+  {id:'agenda-admin',label:'Cultes',icon:'cal',mod:'agenda'},
+  {id:'pointage',label:'Pointage accueil',icon:'check',mod:'presences'},
   {id:'fideles',label:'Fidèles',icon:'user'},
-  {id:'presences-admin',label:'Présences',icon:'qr',mod:'presences'},
+  {id:'qr-entree',label:"QR de l'entrée",icon:'qr',go:false},
+  {id:'requests',label:"Demandes d'adhésion",icon:'inbox'},
   {id:'suivi-admin',label:'Suivi pastoral',icon:'heart',mod:'suivi'},
-  {id:'structures',label:'Tribus et départements',icon:'users'},
-  {id:'agenda-admin',label:'Agenda',icon:'cal',mod:'agenda'},
-  {id:'dons',label:'Dons',icon:'coin',mod:'dons'},
+  {id:'alertes',label:'Alertes d’absence',icon:'bell',mod:'suivi',go:false},
   {id:'annonces',label:'Messages et annonces',icon:'mega',mod:'annonces'},
-  {id:'messages-recus',label:'Messages reçus · 2027',icon:'chat'},
-  {id:'rapports',label:'Rapports et exports',icon:'chart'},
-  {id:'boutique',label:'Boutique · 2027',icon:'save'},
+  {id:'media',label:'Lancer le direct',icon:'live',mod:'direct'},
+  {id:'dons',label:'Dons',icon:'coin',mod:'dons'},
+  {id:'rapports',label:'Exports',icon:'download'},
+  {id:'notes-conf',label:'Notes confidentielles',icon:'lock',mod:'suivi',go:false},
   {sec:'ADMINISTRATION'},
-  {id:'parametres',label:'Paramètres',icon:'sliders'},
-  {id:'badges-admin',label:'Badges et série',icon:'award'},
-  {id:'statuts',label:'Statuts et parcours',icon:'users'},
-  {id:'vertumetre-admin',label:'Vertumètre · 2027',icon:'chart'},
-  {id:'demarrage',label:"Démarrage de l'église",icon:'check'},
-  {id:'facturation-admin',label:'Abonnement et facturation',icon:'coin'},
-  {id:'acces',label:'Accès et modules',icon:'shield'},
-  {id:'journal',label:"Journal d'audit",icon:'file'}
+  {id:'acces-part',label:'Accès particuliers',icon:'eye',go:false},
+  {id:'demarrage',label:"Démarrage de l'église",icon:'award'},
+  {id:'invitations',label:'Invitations',icon:'mail',go:false},
+  {id:'import',label:'Importer des membres',icon:'upload',go:false},
+  {id:'statuts',label:'Statuts et parcours',icon:'flag'},
+  {id:'roles',label:'Rôles',icon:'key',go:false},
+  {id:'structures',label:'Tribus et départements',icon:'users'},
+  {id:'parametres',label:"Paramètres de l'église",icon:'sliders'},
+  {id:'acces',label:'Accès et modules',icon:'shield'}
 ];
 function desktopV1(active, inner, who) {
   const items = SIDE.map(s => {
@@ -851,7 +892,7 @@ function desktopV1(active, inner, who) {
       <button type="button" class="navi" style="margin-top:auto;border:1px solid var(--a-line);min-height:52px" data-act="switch-space">${ic('home')}<span class="col" style="gap:0"><span class="t12m">Espace actif · changer</span><span style="font-weight:600;color:var(--a-ink)">${S.formation ? 'Mode formation' : 'Saint-Hyacinthe'}</span></span></button><div class="row g10" style="padding:12px 8px 0;border-top:1px solid var(--a-line2)"><span class="av" style="width:36px;height:36px;font-size:13px">${initials(who)}</span><div class="col"><span style="font-size:14px;font-weight:600">${esc(who)}</span><span class="t12m">Connecté · démo · propulsé par Kaïro</span></div></div>
     </aside><main class="mainp">${S.formation ? FORMATION_BANNER : ''}${inner}</main></div></div>`;
 }
-const pageHead = (title, sub, actions = '') => `<header class="row between wrapr" style="align-items:flex-end;gap:16px"><div class="col g6"><div class="row g10 wrapr"><h1 class="h1 s30">${title}</h1><span class="chip c-gold">Données fictives</span></div><span class="t13m" style="font-size:14px">${sub}</span></div><div class="row g10 wrapr">${actions}</div></header>`;
+const pageHead = (title, sub, actions = '') => `<header class="row between wrapr" style="align-items:flex-end;gap:16px"><div class="col g6"><div class="row g10 wrapr"><h1 class="h1 s30">${title}</h1></div><span class="t13m" style="font-size:14px">${sub}</span></div><div class="row g10 wrapr">${actions}</div></header>`;
 
 /* ---------- Écrans fidèle ---------- */
 function scrInscription() {
@@ -1145,89 +1186,122 @@ function scrDept() {
   <h2 class="h2">Annonce au département</h2>
   <form class="card col" style="padding:16px;gap:12px" data-form="dept-ann"><label class="field" for="da-title">Titre<input id="da-title" value="Répétition prolongée jeudi" required></label><label class="field" for="da-msg">Message<textarea id="da-msg" required>Nous préparons la veillée de Noël : prévoyez de rester jusqu'à 21 h 30.</textarea></label><button type="submit" class="btn btn-p">${ic('mega', 18)}Envoyer aux ${d.count} membres</button></form>`);
 }
+// Lot V2 : l'administration sur téléphone, comme l'application (barre du haut, rail d'icônes, contenu) : le gabarit
+// de desktop() sans la fenêtre du navigateur, dans l'écran d'un téléphone (sans barre d'état : c'est une page web)
+function phoneAdmin(active, inner) {
+  const corps = desktop(active, inner, WHO).replace(/^<div class="win app kx ka"><div class="winbar">[\s\S]*?<\/span><\/div>/, '');
+  return `<div class="phone-outer app" data-fit="436"><div class="phone"><div class="screen kx ka ka-phone">${corps}</div></div>`;
+}
 function scrMedia() {
-  const pf = [['facebook','Facebook'],['youtube','YouTube'],['tiktok','TikTok'],['instagram','Instagram']];
-  return phone('fiche', `
-  <header class="col g6"><span class="chip c-teal" style="align-self:flex-start">Équipe média · David L.</span><h1 class="h1">Lancer le direct</h1><span class="t13m">Cochez les plateformes où le culte est diffusé.</span></header>
+  // Lot V2 : « Lancer le direct » de l'application (/admin/direct) : la carte du direct (plateformes cochées, bouton,
+  // aperçu de la notification) puis les plateformes du direct, gérées ici par l'équipe média
+  const pf = [['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']];
+  return phoneAdmin('media', `<div class="col" style="gap:6px"><h1 class="h1">Lancer le direct</h1><span style="font-size:14px;color:var(--k-muted)">Cochez les plateformes où le culte est diffusé, puis appuyez sur « On est en direct » : chaque fidèle reçoit une notification et la page Direct de l'application montre les liens.</span></div>
   ${!S.modules.direct ? `<div class="card empty">Le module Direct est désactivé dans « Accès et modules ».</div>` : `
-  <div class="card list">${pf.map(([k, l]) => `<label class="li check" for="pf-${k}" style="align-items:center;min-height:52px"><input type="checkbox" id="pf-${k}" data-act="pf" data-v="${k}" ${S.livePf[k] ? 'checked' : ''}><span class="f1 t15" style="font-weight:500">${l}</span><span class="t12m">lien enregistré</span></label>`).join('')}</div>
-  ${S.live ? `<button type="button" class="btn btn-g wide" style="height:56px" data-act="live-off">Arrêter le direct</button><div role="status" class="notice" style="background:var(--a-red-l);color:var(--a-red)">${ic('live', 16)}En direct depuis 10 h 02 · notification envoyée aux membres</div>`
-    : `<button type="button" class="btn btn-live wide" style="height:56px;font-size:16px" data-act="live-on"><span style="width:10px;height:10px;border-radius:5px;background:var(--a-white)"></span>On est en direct</button>`}
-  <div class="col g8"><span class="lbl">Aperçu de la notification</span><div class="card row" style="padding:12px 14px"><span class="appicon" style="width:36px;height:36px;border-radius:9px"><img src="${LOGO}" alt=""></span><span class="col f1"><span style="font-size:14px;font-weight:600">Vases d'honneur</span><span class="t13m">Le culte est en direct sur ${livePfList()}.</span></span><span class="t12m">maintenant</span></div></div>`}`);
+  <section class="card col" style="padding:20px;gap:16px" aria-labelledby="md-lancer"><h2 id="md-lancer" style="font-size:15px;font-weight:600">Le direct</h2>
+    ${S.live ? `<p role="status" class="row g8" style="margin:0;padding:10px 12px;border-radius:6px;background:var(--a-red-l);color:var(--a-red);font-size:13px;font-weight:600"><span style="width:8px;height:8px;border-radius:4px;background:var(--a-red);flex-shrink:0"></span>En direct depuis 10 h 02 sur ${livePfList()} · notification envoyée aux fidèles</p><button type="button" class="btn btn-g wide" data-act="live-off">Arrêter le direct</button>`
+    : `<fieldset class="col" style="border:0;margin:0;padding:0;gap:4px"><legend style="padding-bottom:8px;font-size:13px;color:var(--k-muted)">Plateformes où le culte est diffusé</legend>${pf.map(([k, l], i) => `<label class="row g12" for="pf-${k}" style="min-height:44px;font-size:15px;${i < pf.length - 1 ? 'border-bottom:1px solid var(--k-line)' : ''}"><input type="checkbox" id="pf-${k}" checked style="width:20px;height:20px;accent-color:var(--k-pri)"><span class="f1" style="font-weight:500">${l}</span></label>`).join('')}</fieldset>
+    <button type="button" class="btn btn-live wide" data-act="live-on">On est en direct</button>`}
+    <div class="col g8"><span class="lbl" style="font-size:12px">Aperçu de la notification</span><div class="col" style="gap:2px;padding:12px 14px;border:1px solid var(--k-line);border-radius:6px"><span style="font-size:13px;font-weight:600">Vases d'honneur</span><span style="font-size:13px;color:var(--k-muted)">Le culte est en direct sur Facebook, YouTube, TikTok et Instagram.</span></div></div>
+  </section>
+  <section class="card col" style="padding:20px;gap:16px" aria-labelledby="md-pf"><h2 id="md-pf" style="font-size:15px;font-weight:600">Plateformes du direct</h2>
+    <ul class="col" style="margin:0;padding:0;list-style:none">${pf.map(([k, l], i) => `<li class="col g8" style="padding:12px 0;${i ? 'border-top:1px solid var(--k-line)' : ''}"><span class="row g12 wrapr"><span style="font-size:16px;font-weight:600">${l}</span><span style="flex:1;min-width:0;font:13px ui-monospace,monospace;color:var(--k-muted);word-break:break-all">https://example.org/${k}</span></span><button type="button" class="link" style="align-self:flex-start;min-height:44px" data-act="toast" data-msg="Modifier le nom ou le lien de ${l}.">Modifier ${l}</button></li>`).join('')}</ul>
+  </section>`}`);
 }
 function scrPointage() {
+  // Lot V2 : la borne d'accueil de l'application (/admin/pointage/borne) : logo, titre, église et heure du culte,
+  // compteur avec visiteurs et enfants, QR d'entrée, « Quitter la borne » ; recherche ; une grille de cartes au nom
+  // seul, triée par nom de famille ; un toucher pointe (le retrait passe par « Corriger une présence »).
   const q = S.ptSearch.toLowerCase();
-  const list = S.members.filter(m => (m.p + ' ' + m.n).toLowerCase().includes(q));
-  const nb = presentCount();
-  const sub = m => m.statut === 'visiteur' ? `<span class="chip" style="background:var(--a-white);border:1px solid var(--a-field);color:var(--a-soft)">Visiteur · ${esc(m.origine.replace("Vases d'honneur ", ''))}</span>`
-    : m.enfant ? `<span class="t12m">${2026 - m.an >= 12 ? 'Jeunesse' : 'Enfant'} · foyer Koffi</span>` : m.ailleurs && !m.present ? `<span class="t12m">${esc(tribeName(m.tribu))} · présent à Montréal</span>` : `<span class="t12m">${esc(tribeName(m.tribu))}${m.id === 'grace' ? ' · foyer de 3' : ''}</span>`;
-  return tablet(`<div class="thead"><div class="row g12"><span class="appicon s44"><img src="${LOGO}" alt=""></span><div class="col"><span style="font:800 22px var(--f-display)">Pointage · Culte de célébration</span><span class="t13m">Dimanche 25 octobre 2026 · Saint-Hyacinthe, entrée principale</span></div></div>
-    <div class="row g16"><div class="col" style="align-items:flex-end"><span class="t12m">Présents</span><span id="pt-total" style="font:700 32px var(--f-body);font-variant-numeric:tabular-nums;color:var(--a-teal-d)">${nb}</span><span class="t12m">dont ${visitorsCount()} visiteurs · ${kidsCount()} enfants</span></div><button type="button" class="btn btn-p" data-act="toast" data-msg="Le code QR tournant de Saint-Hyacinthe est affiché sur l'écran de l'entrée.">${ic('qr', 18)}Afficher le QR d'entrée</button></div></div>
+  const tous = [...S.members].sort((a, b) => (a.n + ' ' + a.p).localeCompare(b.n + ' ' + b.p, 'fr'));
+  const list = tous.filter(m => (m.p + ' ' + m.n).toLowerCase().includes(q));
+  const pres = S.members.filter(m => m.present);
+  const nv = pres.filter(m => m.statut === 'visiteur').length, ne = pres.filter(m => m.enfant).length;
+  const pl = (n, un, plus, zero) => n === 0 ? zero : `${n} ${n === 1 ? un : plus}`;
+  return tablet(`<div class="thead"><div class="row g12"><span class="appicon s44"><img src="${LOGO}" alt=""></span><div class="col"><span style="font:700 22px/1.25 var(--f-body)">Pointage · Culte de célébration</span><span class="t13m">Vases d'honneur Saint-Hyacinthe · dimanche 25 octobre à 10 h 00</span></div></div>
+    <div class="row g16"><div class="col" style="align-items:flex-end"><span class="t12m">Présents</span><span id="pt-total" style="font:500 22px/1.25 var(--f-body);font-variant-numeric:tabular-nums;color:var(--a-teal-d)">${pres.length}</span><span class="t12m">dont ${pl(nv, 'visiteur', 'visiteurs', 'aucun visiteur')} · ${pl(ne, 'enfant', 'enfants', 'aucun enfant')}</span></div><button type="button" class="btn btn-p" data-act="toast" data-msg="Le code QR tournant de Saint-Hyacinthe est affiché sur l'écran de l'entrée.">${ic('qr', 18)}Afficher le QR d'entrée</button><button type="button" class="btn btn-o" style="border-color:var(--a-line);color:var(--a-ink)" data-act="toast" data-msg="Retour au pointage de l'administration.">${ic('x', 18)}Quitter la borne</button></div></div>
   <div class="tbody">
-    <div class="row g10 wrapr"><label class="f1" for="pt-search" style="position:relative;min-width:240px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rechercher un fidèle</span><span style="position:absolute;left:12px;top:12px;color:var(--a-muted)">${ic('search')}</span><input id="pt-search" class="inp" style="padding-left:40px" placeholder="Rechercher un nom" value="${esc(S.ptSearch)}" data-input="ptSearch"></label>
-      <button type="button" class="btn btn-o" data-act="toast" data-msg="Inscription rapide d'un nouveau venu : même formulaire que sur téléphone.">${ic('plus', 18)}Nouveau venu</button>
-      <button type="button" class="btn btn-g" data-act="toast" data-msg="Recherche du visiteur dans toute la communauté par son code de carte ; il est compté comme visiteur.">${ic('globe', 18)}Visiteur d'une autre église</button></div>
-    <div class="ptgrid">${list.map(m => `<button type="button" class="ptcard" data-act="pt" data-v="${m.id}" aria-pressed="${m.present}"><span class="av ${m.statut === 'visiteur' || m.enfant ? 'g' : ''}">${initials(m.p + ' ' + m.n)}</span><span class="col" style="gap:3px"><span class="t15">${esc(m.p)} ${esc(m.n)}</span>${sub(m)}</span><span class="ck">${m.present ? ic('check', 16, 3) : ''}</span></button>`).join('') || '<div class="card empty">Aucun nom ne correspond.</div>'}</div>
-    <p class="t13m" style="margin:0">Touchez une carte pour pointer ou retirer une présence. Le pointage fonctionne aussi hors ligne et se synchronise dès que la connexion revient.</p>
+    <div class="row g10 wrapr"><label class="f1" for="pt-search" style="position:relative;min-width:240px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rechercher un nom</span><span style="position:absolute;left:12px;top:12px;color:var(--a-muted)">${ic('search')}</span><input id="pt-search" class="inp" style="padding-left:40px" placeholder="Rechercher un nom" value="${esc(S.ptSearch)}" data-input="ptSearch"></label>
+      <button type="button" class="btn btn-o" data-act="toast" data-msg="Inscription rapide d'un nouveau venu : même formulaire que sur téléphone.">${ic('plus', 18)}Nouveau venu</button></div>
+    <p class="t13m" role="status" style="margin:0;min-height:18px"></p>
+    <div class="ptgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${list.map(m => `<button type="button" class="ptcard" data-act="pt" data-v="${m.id}" aria-pressed="${m.present}"><span class="av">${initials(m.p + ' ' + m.n)}</span><span class="t15" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.p)} ${esc(m.n)}</span><span class="ck">${m.present ? ic('check', 16, 3) : ''}</span></button>`).join('') || '<div class="card empty">Aucun nom ne correspond.</div>'}</div>
+    <p class="t13m" style="margin:0">Touchez une carte pour pointer une présence. Pour retirer une présence, passez par « Corriger une présence » dans le pointage.</p>
   </div>`);
 }
 
 /* ---------- Administration ---------- */
 const WHO = 'Pasteur principal';
+// Lot V2 : un petit graphique comme ceux de l'application (axes discrets, couleur de l'église)
+function miniGraph(vals, labels, max, kind) {
+  const W = 440, H = 120, X0 = 18, Y0 = 8, w = W - X0 - 6, h = H - 22;
+  const x = i => X0 + (vals.length === 1 ? w / 2 : i * w / (vals.length - 1)), y = v => Y0 + h - (v / max) * h;
+  const grid = [0, max / 2, max].map(v => `<line x1="${X0}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="#E8EEEC"/><text x="${X0 - 4}" y="${y(v) + 3}" font-size="8" fill="#566462" text-anchor="end">${String(v).replace('.', ',')}</text>`).join('');
+  const marks = kind === 'line'
+    ? `<polyline points="${vals.map((v, i) => x(i) + ',' + y(v)).join(' ')}" fill="none" stroke="var(--k-pri)" stroke-width="2"/>${vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="var(--k-pri)"/>`).join('')}`
+    : vals.map((v, i) => `<rect x="${x(i) - 9}" y="${y(v)}" width="18" height="${Y0 + h - y(v)}" fill="var(--k-pri)" rx="1"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H + 14}" width="100%" role="img" aria-hidden="true" style="display:block">${grid}${marks}${labels.map(([i, l]) => `<text x="${x(i)}" y="${H + 10}" font-size="8" fill="#566462" text-anchor="middle">${l}</text>`).join('')}</svg>`;
+}
 function scrTableau() {
-  const tot = donTotals(), sum = Object.values(tot).reduce((a, b) => a + b, 0);
-  const pres = presentCount();
-  const series = [186,192,190,197,195,201,199,203,204,198,208,pres];
-  const labels = ['9 août','16 août','23 août','30 août','6 sept.','13 sept.','20 sept.','27 sept.','4 oct.','11 oct.','18 oct.','25 oct.'];
-  const lo = 160, hi = 230, X = i => 48 + i * (652 / 11), Y = v => 220 - (v - lo) * 200 / (hi - lo);
-  const avg4 = Math.round(series.slice(8).reduce((a, b) => a + b, 0) / 4);
-  const pts = series.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
-  const toFollow = S.suivi.filter(s => s.status === 'À appeler').length;
-  const cats = donCatNames();
-  const tribesP = [['ouest',34,41],['sud',30,39],['nord',27,36],['est',estPresent(),28],['centre',18,22]];
+  // Lot V2 : le tableau de bord de l'application (filtres, « À faire », cinq indicateurs, trois graphiques, présence par
+  // tribu et dons par catégorie), avec les nombres de la planche calculés sur sa liste (attendsK) et ses dons d'octobre
+  const pres = presentsK(0), moy4 = Math.round([0, 1, 2, 3].reduce((t, k) => t + presentsK(k), 0) / 4);
+  const visiteurs = MEMBERS0.filter(m => m.statut === 'visiteur' && attendsK(m, 0)).length, enfants = MEMBERS0.filter(m => m.enfant && attendsK(m, 0)).length;
+  const nouveaux = MEMBERS0.filter(m => m.statut === 'nouveau').length;
+  const cats = donCatNames(), tot = {}; cats.forEach(c => { tot[c] = 0; }); S.dons.forEach(d => { tot[d.cat] = (tot[d.cat] || 0) + d.amount; });
+  const somme = cats.reduce((a, c) => a + tot[c], 0), maxCat = Math.max(...cats.map(c => tot[c]));
+  const aAppeler = S.suivi.filter(x => x.status === 'À appeler').length;
+  // Comme l'application : les visiteurs pointés et les nouveaux venus inscrits ces 7 derniers jours
+  const aAccueillir = MEMBERS0.filter(m => (m.statut === 'visiteur' && attendsK(m, 0)) || (m.statut === 'nouveau' && (PRES_K[m.id] || [11])[0] === 0)).length;
+  const todo = [[`${aAppeler} personnes à appeler`, 'Absences de plusieurs dimanches et nouveaux venus', 'suivi-admin', 'Ouvrir le suivi'], [`${aAccueillir} visiteurs et nouveaux venus à accueillir`, 'Pointés ou inscrits ces 7 derniers jours', 'fideles', 'Voir les fidèles'], ['Aucune invitation expirée', "Des responsables n'ont pas activé leur compte à temps", null, null]];
+  const tribus = S.tribes.filter(t => !t.archived).sort((a, b) => a.name.localeCompare(b.name, 'fr')).map(t => [t.name, MEMBERS0.filter(m => m.tribu === t.id && attendsK(m, 0)).length, MEMBERS0.filter(m => m.tribu === t.id).length]);
+  const semaines = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(k => presentsK(k));
+  const kpi = (label, v, a, b, warn) => `<div class="kpi" style="${warn ? 'border-color:#EBD58A' : ''}"><span class="t13m">${label}</span><span class="kv">${v}</span>${a ? `<span style="font-size:13px;font-weight:600;color:var(--a-teal-d)">${a}</span>` : ''}${b ? `<span class="t12m">${b}</span>` : ''}</div>`;
+  const barre = (l, v, t, txt) => `<div class="col g6"><div class="row between" style="font-size:14px"><span>${esc(l)}</span><span style="font-weight:600">${txt}</span></div><div class="bar"><i style="width:${t ? Math.round(v / t * 100) : 0}%"></i></div></div>`;
+  const carteGraphe = (titre, sous, svg, legende) => `<section class="card col" style="padding:20px;gap:10px"><div class="row between"><h2 class="h2">${titre}</h2><span class="t13m">${sous}</span></div>${svg}<span class="t12m">${legende}</span></section>`;
   return desktop('tableau', `
-  ${pageHead('Tableau de bord', 'Dernier culte : dimanche 25 octobre 2026 · Culte de célébration', `<div class="seg" role="group" aria-label="Période" style="padding:3px"><button type="button" aria-pressed="true" style="height:36px;padding:0 14px">Mois</button><button type="button" style="height:36px;padding:0 14px" data-act="toast" data-msg="Vue trimestre : disponible dans le pilote.">Trimestre</button><button type="button" style="height:36px;padding:0 14px" data-act="toast" data-msg="Vue année : disponible dans le pilote.">Année</button></div><button type="button" class="btn btn-g" data-act="export">${ic('download', 18)}Exporter en Excel</button>`)}
-  ${todoCard()}
-  <section class="kgrid" aria-label="Indicateurs clés">
-    <div class="kpi"><span class="t13m">Présents au culte</span><span class="kv">${pres}</span><span style="font-size:13px;font-weight:500;color:var(--a-teal-d)">${pres - avg4 >= 0 ? '+' : ''}${pres - avg4} par rapport à la moyenne</span><span class="t12m">dont ${visitorsCount()} visiteurs et ${kidsCount()} enfants</span></div>
-    <div class="kpi"><span class="t13m">Moyenne sur 4 semaines</span><span class="kv">${avg4}</span><span class="t13m">Septembre : 200</span></div>
-    <div class="kpi"><span class="t13m">Nouveaux venus en octobre</span><span class="kv">8</span><span style="font-size:13px;font-weight:500;color:var(--a-teal-d)">+3 par rapport à septembre</span></div>
-    ${S.modules.dons ? `<div class="kpi"><span class="t13m">Dons d'octobre</span><span class="kv">${money0(sum)}</span><span class="t13m">${cats.length} catégories</span></div>` : ''}
-    <div class="kpi warn"><span class="t13m">Fidèles à suivre</span><span class="kv" style="color:#8A3606">${S.suivi.length}</span><span class="t13m">${toFollow} à appeler</span></div>
+  ${pageHead('Tableau de bord', 'Dernier culte : dimanche 25 octobre 2026 · Culte de célébration', `<div class="seg" role="group" aria-label="Période" style="padding:3px"><button type="button" aria-pressed="true" style="height:44px;padding:0 16px">Mois</button><button type="button" style="height:44px;padding:0 16px">Trimestre</button><button type="button" style="height:44px;padding:0 16px">Année</button></div><button type="button" class="btn btn-g" data-act="export">${ic('download', 18)}Exporter en Excel</button>`)}
+  <div class="row g10 wrapr" style="align-items:flex-end"><label class="field" for="tb-tribu">Tribu<select id="tb-tribu" style="width:192px"><option>Toutes les tribus</option></select></label><label class="field" for="tb-type">Type de culte<select id="tb-type" style="width:192px"><option>Tous les cultes</option></select></label><button type="button" class="btn btn-p">Appliquer</button></div>
+  <section class="card col ka-todo" aria-label="À faire cette semaine"><div class="row between"><h2 class="h2">À faire cette semaine</h2><span class="t12m">${todo.filter(t => t[2]).length} sur ${todo.length}</span></div>
+    ${todo.map(([t, d, go, b]) => `<div class="kx-line">${go ? KX_TODO : KX_OK}<span class="col f1"><span style="font-weight:600;${go ? '' : 'color:var(--k-muted);text-decoration:line-through'}">${esc(t)}</span><span class="t12m">${esc(d)}</span></span>${go ? `<button type="button" class="btn btn-g" data-go="${go}">${b}</button>` : ''}</div>`).join('')}</section>
+  <section class="kgrid" aria-label="Indicateurs clés" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+    ${kpi('Présents au dernier culte', pres, `${pres - moy4 >= 0 ? '+' : ''}${pres - moy4} par rapport à la moyenne`, `dont ${visiteurs} visiteur${visiteurs > 1 ? 's' : ''} et ${enfants ? enfants + ' enfants' : 'aucun enfant'}`)}
+    ${kpi('Moyenne des 4 derniers cultes', moy4, '', `Mois : ${moy4} en moyenne`)}
+    ${kpi('Nouveaux venus sur la période', nouveaux, '+1 par rapport à la période précédente', '')}
+    ${S.modules.dons ? kpi('Dons de la période', money0(somme), '', `${cats.length} catégories`) : ''}
+    ${kpi('Fidèles à suivre', S.suivi.length, '', `${aAppeler} à appeler`, true)}
   </section>
-  <div class="flexw">
-    <section class="card fa col" style="padding:20px 20px 12px;gap:8px"><div class="row between wrapr"><h2 class="h2" style="font-size:17px">Présences au culte du dimanche</h2><span class="t13m">12 derniers dimanches</span></div>
-      <svg viewBox="0 0 720 260" width="100%" role="img" aria-label="Présences : de 186 le 9 août à ${pres} le 25 octobre" style="display:block">
-        ${[160,180,200,220].map(v => `<line x1="48" x2="712" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 160 ? '#C3CECB' : '#E8EEEC'}"/><text x="38" y="${Y(v) + 4}" font-size="11.5" fill="#566462" text-anchor="end">${v}</text>`).join('')}
-        <line x1="48" x2="712" y1="${Y(avg4)}" y2="${Y(avg4)}" stroke="#8A9795" stroke-width="1.25" stroke-dasharray="5 5"/><text x="56" y="${Y(avg4) - 8}" font-size="11.5" fill="#566462">Moyenne sur 4 semaines : ${avg4}</text>
-        <path d="M48 220L${pts.replace(/ /g, 'L')}L700 220Z" fill="#00726B" fill-opacity="0.08"/>
-        <polyline points="${pts}" fill="none" stroke="#00726B" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-        <circle cx="700" cy="${Y(pres)}" r="5.5" fill="#00726B" stroke="#FFFFFF" stroke-width="2"/><text x="690" y="${Y(pres) - 12}" font-size="13" font-weight="600" fill="#14201F" text-anchor="end">${pres}</text>
-        ${labels.map((l, i) => `<text x="${i === 11 ? 696 : X(i)}" y="246" font-size="11.5" fill="${i === 11 ? '#14201F' : '#566462'}" font-weight="${i === 11 ? 600 : 400}" text-anchor="middle">${l}</text>`).join('')}
-      </svg></section>
-    ${S.modules.dons ? `<section class="card fb col" style="padding:20px;gap:14px"><div class="row between"><h2 class="h2" style="font-size:17px">Dons d'octobre</h2><button type="button" class="link" data-go="dons">Voir le registre</button></div><span style="font-size:28px;font-weight:700">${money0(sum)}</span>
-      ${cats.map(c => `<div class="col g6"><div class="row between" style="font-size:14px"><span>${c}</span><span style="font-weight:600">${money0(tot[c] || 0)}</span></div><div class="bar"><i style="width:${sum ? Math.round((tot[c] || 0) / sum * 100) : 0}%"></i></div></div>`).join('')}</section>` : ''}
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start">
+    ${carteGraphe('Présences par semaine', '12 dernières semaines', miniGraph(semaines, [[0, '9 août'], [4, '6 sept.'], [8, '4 oct.'], [11, '25 oct.']], 25, 'line'), "Trait plein : cette année. Pointillés : la même semaine l'an passé. Une semaine sans culte n'a pas de point.")}
+    ${carteGraphe('Nouveaux venus par mois', '12 derniers mois', miniGraph([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, nouveaux, 0], [[0, 'nov.'], [3, 'févr.'], [6, 'mai'], [9, 'août'], [11, 'oct.']], 25, 'bar'), "Barres : cette année. Trait : le même mois l'an passé.")}
+    ${S.modules.dons ? carteGraphe('Dons par mois', '12 derniers mois', miniGraph([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, Math.round(somme / 1000)], [[0, 'nov.'], [3, 'févr.'], [6, 'mai'], [9, 'août'], [11, 'oct.']], 10, 'bar'), "Barres : cette année. Trait : le même mois l'an passé.") : ''}
   </div>
-  <div class="flexw">
-    <section class="card fb col" style="padding:20px;gap:14px"><div class="row between"><h2 class="h2" style="font-size:17px">Présence par tribu</h2><span class="t13m">dim. 25 oct.</span></div>
-      ${tribesP.map(([id, p, t]) => `<div class="col g6"><div class="row between" style="font-size:14px"><span class="row g8">${esc(tribeName(id))}${id === 'est' ? '<span class="chip c-orange">−15 % vs sept.</span>' : ''}</span><span><b>${p}</b><span class="muted"> / ${t}</span></span></div><div class="bar"><i style="width:${Math.round(p / t * 100)}%"></i></div></div>`).join('')}</section>
-    ${S.modules.suivi ? `<section class="card fb col" style="padding:20px;gap:4px"><div class="row between" style="padding-bottom:8px"><h2 class="h2" style="font-size:17px">Fidèles à suivre</h2><span class="t13m">${S.suivi.length}</span></div>
-      <div class="list">${S.suivi.slice(0, 5).map(s => `<div class="li row" style="padding:10px 0"><span class="col f1"><span style="font-size:14px;font-weight:600">${esc(s.name)}</span><span class="t13m">${esc(s.reason)} · ${esc(tribeName(s.tribu))}</span></span>${statusChip(s.status)}</div>`).join('')}</div></section>` : ''}
-    <section class="card fb col" style="padding:20px;gap:4px"><div class="row between" style="padding-bottom:8px"><h2 class="h2" style="font-size:17px">Nouveaux venus</h2><button type="button" class="link" data-go="fideles">Voir les fidèles</button></div>
-      <div class="list">${[['Aïcha Traoré','25 oct. · invitée par une amie'],['Daniel Roy','18 oct. · Facebook'],['Fatou Diallo',"11 oct. · passage devant l'église"]].map(([n, d]) => `<div class="li row" style="padding:10px 0"><span class="av g" style="width:36px;height:36px;font-size:13px">${initials(n)}</span><span class="col f1"><span style="font-size:14px;font-weight:600">${n}</span><span class="t13m">${d}</span></span></div>`).join('')}</div></section>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start">
+    <section class="card col" style="padding:20px;gap:14px"><h2 class="h2">Présence par tribu au dernier culte</h2>${tribus.map(([n, p, t]) => barre(n, p, t, `${p} / ${t}`)).join('')}</section>
+    ${S.modules.dons ? `<section class="card col" style="padding:20px;gap:14px"><div class="row between"><h2 class="h2">Dons par catégorie</h2><button type="button" class="link" data-go="dons">Voir le registre</button></div>${cats.map(c => barre(c, tot[c], maxCat, money0(tot[c]))).join('')}</section>` : ''}
   </div>`, WHO);
 }
+// Lot V2 : la dernière présence de chacun dans CETTE église (attendsK), en « 25 oct. 2026 » comme l'application
+const dernierePresence = m => { for (let k = 0; k <= 11; k++) if (attendsK(m, k)) { const d = new Date(2026, 9, 25 - 7 * k); return `${d.getDate()} ${['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.getMonth()]} 2026`; } return '—'; };
+// Les trois comptes de l'équipe sont aussi des fiches (membres, sans tribu ni présence)
+const EQUIPE = [{ id: 'pp', p: 'Pasteur', n: 'principal', s: '', statut: 'membre', tribu: '', depts: [], staff: true },
+  { id: 'rk', p: 'R.', n: 'Kouadio', s: '', statut: 'membre', tribu: '', depts: [], staff: true },
+  { id: 'am', p: 'A.', n: 'Mensah', s: '', statut: 'membre', tribu: '', depts: [], staff: true }];
 function scrFideles() {
+  // Lot V2 : l'écran de l'application : triées par nom de famille, l'équipe comprise ; ajouter ou inviter ; filtres
+  // envoyés par « Filtrer » (sans JavaScript) ; chaque nom ouvre la fiche (lien de 44 px)
   const q = S.search.toLowerCase();
   const f = S.memFilter;
-  const list = S.members.filter(m => (m.p + ' ' + m.n).toLowerCase().includes(q) && (S.tribuFilter === 'toutes' || m.tribu === S.tribuFilter) && (f === 'tous' || m.statut === f));
-  return desktop('fideles', `
-  ${pageHead('Fidèles', `${S.members.length} fiches affichées sur 214 · cliquez une ligne pour ouvrir la fiche`, `<button type="button" class="btn btn-g" data-act="toast" data-msg="La fusion de deux fiches d'une même personne arrive en 2027.">Fusionner des doublons <span class="chip c-gold">2027</span></button><button type="button" class="btn btn-g" data-act="export">${ic('download', 18)}Exporter en Excel</button><button type="button" class="btn btn-p" data-act="toast" data-msg="Ajout d'une fiche : même formulaire que l'inscription, rempli par l'accueil.">${ic('plus', 18)}Ajouter une fiche</button>`)}
-  <div class="row g10 wrapr"><label for="f-search" class="f1" style="position:relative;min-width:220px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rechercher</span><span style="position:absolute;left:12px;top:12px;color:var(--a-muted)">${ic('search')}</span><input id="f-search" class="inp" style="padding-left:40px" placeholder="Rechercher un nom" value="${esc(S.search)}" data-input="search"></label>
-    <label class="field" for="f-tribu" style="flex-direction:row;align-items:center;gap:8px">Tribu<select id="f-tribu" data-act="tribufilter" style="width:auto"><option value="toutes">Toutes</option>${S.tribes.filter(t => !t.archived).map(t => `<option value="${t.id}" ${S.tribuFilter === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
-    <label class="field" for="f-statut" style="flex-direction:row;align-items:center;gap:8px">Appartenance<select id="f-statut" data-act="memfilter" style="width:auto">${[['tous','Tous'],['membre','Membres'],['assemblee','Assemblée'],['nouveau','Nouveaux venus'],['visiteur','Visiteurs'],['enfant','Enfants']].map(([v, l]) => `<option value="${v}" ${f === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+  const tous = [...S.members, ...EQUIPE];
+  const list = tous.filter(m => (m.p + ' ' + m.n).toLowerCase().includes(q) && (S.tribuFilter === 'toutes' || m.tribu === S.tribuFilter) && (f === 'tous' || m.statut === f))
+    .sort((a, b) => (a.n + ' ' + a.p).localeCompare(b.n + ' ' + b.p, 'fr'));
+  const chipStatut = m => m.statut === 'visiteur' ? '<span class="chip" style="background:var(--a-white);border:1px solid var(--a-field);color:var(--a-soft)">Visiteur</span>' : statutChip(m);
+  return desktop('fideles', `${pageHead('Fidèles', `${list.length} fiches affichées sur ${tous.length} · ouvrez une fiche par son nom`, `<button type="button" class="btn btn-g" data-act="toast" data-msg="Ajout d'une fiche : même formulaire que l'inscription, rempli par l'accueil.">Ajouter une fiche</button><button type="button" class="btn btn-g" data-act="toast" data-msg="Inviter un fidèle par un lien personnel.">Inviter un fidèle</button>`)}
+  <div class="row g10 wrapr" style="align-items:flex-end"><label for="f-search" class="field f1" style="min-width:220px">Rechercher un nom<input id="f-search" value="${esc(S.search)}" data-input="search"></label>
+    <label class="field" for="f-tribu">Tribu<select id="f-tribu" data-act="tribufilter" style="width:auto;min-width:140px"><option value="toutes">Toutes</option>${S.tribes.filter(t => !t.archived).map(t => `<option value="${t.id}" ${S.tribuFilter === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+    <label class="field" for="f-statut">Appartenance<select id="f-statut" data-act="memfilter" style="width:auto;min-width:156px">${[['tous', 'Tous'], ['membre', 'Membres'], ['assemblee', 'Assemblée'], ['nouveau', 'Nouveaux venus'], ['visiteur', 'Visiteurs'], ['enfant', 'Enfants']].map(([v, l]) => `<option value="${v}" ${f === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><button type="button" class="btn btn-g">Filtrer</button></div>
+  <span class="t12m">Les fiches archivées apparaissent avec le filtre « Parti ».</span>
   <section class="card" style="padding:8px 16px"><div class="tblw"><table class="tbl" style="min-width:820px"><thead><tr><th>Nom</th><th>Sexe</th><th>Appartenance</th><th>Tribu</th><th>Départements</th><th>Dernière présence</th><th>Suivi</th></tr></thead><tbody>
-    ${list.map(m => { const s = S.suivi.find(x => x.id === m.id); return `<tr class="click" data-act="open-member" data-v="${m.id}" tabindex="0"><td><span class="row g10"><span class="av" style="width:32px;height:32px;font-size:12px">${initials(m.p + ' ' + m.n)}</span><span style="font-weight:600">${esc(m.p)} ${esc(m.n)}</span></span></td><td>${m.s === 'H' ? 'H' : 'F'}</td><td>${statutChip(m)}</td><td>${esc(tribeName(m.tribu))}</td><td class="muted">${m.depts.map(deptName).join(', ') || '—'}</td><td>${m.present ? '25 oct.' : m.ailleurs ? '25 oct. à Montréal' : esc(m.last)}</td><td>${s ? statusChip(s.status) : '<span class="t13m">—</span>'}</td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">Aucune fiche ne correspond.</td></tr>'}
+    ${list.map(m => { const s = S.suivi.find(x => x.id === m.id); return `<tr><td><span class="row g10" style="min-height:44px"><span class="av" style="width:32px;height:32px;font-size:12px">${initials(m.p + ' ' + m.n)}</span><span style="font-weight:600">${esc(m.p)} ${esc(m.n)}</span></span></td><td>${m.s === 'H' ? 'H' : m.s === 'F' ? 'F' : '—'}</td><td>${chipStatut(m)}</td><td>${esc(tribeName(m.tribu))}</td><td class="muted">${m.depts.map(deptName).join(', ') || '—'}</td><td class="muted">${m.staff ? '—' : dernierePresence(m)}</td><td>${s ? statusChip(s.status) : '<span class="t13m">—</span>'}</td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">Aucune fiche ne correspond.</td></tr>'}
   </tbody></table></div></section>`, WHO);
 }
 
@@ -1237,11 +1311,23 @@ function scrFicheAdmin() {
   const vis = S.visits.filter(v => v.name === name);
   const s = S.suivi.find(x => x.id === m.id);
   const appart = m.statut === 'visiteur' ? 'De passage · église d\'origine : ' + m.origine : m.enfant ? 'Enfant · foyer de Grâce Koffi' : m.statut === 'nouveau' ? 'Nouveau venu · Saint-Hyacinthe' : m.statut === 'assemblee' ? 'Assemblée (pas encore membre) · Saint-Hyacinthe' : 'Membre' + (m.since ? ' depuis le ' + m.since : '') + ' · Saint-Hyacinthe';
+  // Lot V2 : le haut de la fiche de l'application : nom et groupes ; « Modifier la fiche » et « Archiver ou supprimer »
+  // en panneaux dépliables ; l'identité, puis la tribu et les départements (assigner la tribu, retirer d'un département)
+  const tel = m.id === 'grace' ? 'Non renseigné' : '(450) 555-0142';
   return desktop('fiche-admin', `
-  <button type="button" class="link" data-go="fideles" style="align-self:flex-start;display:flex;align-items:center;gap:4px">${ic('chevl', 16, 2)}Retour aux fidèles</button>
-  ${pageHead(esc(name), `${m.tribu ? esc(tribeName(m.tribu)) : 'Sans tribu'} · ${m.depts.map(deptName).join(', ') || 'aucun département'} · dernière présence ${m.present ? '25 oct.' : esc(m.last)}`, `<button type="button" class="btn btn-g" data-act="toast" data-msg="Modification enregistrée au journal d'audit (simulation).">${ic('edit', 18)}Modifier</button>${m.statut === 'assemblee' ? `<button type="button" class="btn btn-p" data-act="officialize" data-v="${m.id}">${ic('check', 18)}Officialiser comme membre</button>` : ''}<button type="button" class="btn btn-d" data-act="del-panel">${ic('archive', 18)}Archiver ou supprimer</button>`)}
-  ${delPanel(m)}
-  ${m.statut === 'visiteur' ? `<div class="notice" style="background:var(--a-gold-l);color:var(--a-gold-d)">${ic('globe', 16)}<span>Visiteur : Saint-Hyacinthe ne voit que ses présences ici. Ses notes et ses dons restent dans son église d'origine.</span></div>` : ''}
+  <button type="button" class="link" data-go="fideles" style="align-self:flex-start;display:flex;align-items:center;gap:4px;min-height:44px">${ic('chevl', 16, 2)}Retour aux fidèles</button>
+  ${pageHead(esc(name), `${m.tribu ? esc(tribeName(m.tribu)) : 'Sans tribu'} · ${m.depts.map(deptName).join(', ') || 'aucun département'}`, m.statut === 'assemblee' && false ? '' : '')}
+  <details class="card" style="padding:0 20px"><summary class="link row g6" style="min-height:44px">${ic('edit', 16)}Modifier la fiche</summary></details>
+  <details class="card" style="padding:0 20px"><summary class="link row g6" style="min-height:44px;color:var(--a-red)">${ic('archive', 16)}Archiver ou supprimer</summary></details>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start">
+    <section class="card col" style="padding:20px;gap:4px"><h2 class="h2" style="padding-bottom:8px">Identité et coordonnées</h2><div class="list">${[['Sexe', m.s === 'H' ? 'Homme' : 'Femme'], ['Appartenance', (m.statut === 'assemblee' ? 'Assemblée' : m.statut === 'nouveau' ? 'Nouveau venu' : m.enfant ? 'Enfant' : 'Membre') + " · Vases d'honneur Saint-Hyacinthe"], ['Téléphone', tel], ['Courriel', m.id === 'grace' ? 'grace-planche@test.local' : '—'], ['Consentement', m.id === 'grace' ? 'Pas encore donné' : 'Donné à l\'inscription']].map(([k, v]) => `<div class="li row between" style="padding:10px 0;gap:12px;flex-wrap:wrap"><span class="muted">${k}</span><span style="text-align:right">${esc(v)}</span></div>`).join('')}</div></section>
+    <section class="card col" style="padding:20px;gap:12px"><h2 class="h2">Tribu et départements</h2>
+      ${[['Tribu', m.tribu ? tribeName(m.tribu) : 'Sans tribu'], ['Départements', m.depts.map(deptName).join(', ') || 'Aucun']].map(([k, v]) => `<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--k-line2)"><span class="muted">${k}</span><span>${esc(v)}</span></div>`).join('')}
+      <label class="field" for="fa-tribu">Tribu<select id="fa-tribu">${S.tribes.map(t => `<option ${t.id === m.tribu ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+      <span class="t12m">La personne entre dans cette tribu ; son responsable voit alors sa fiche.</span>
+      <div><button type="button" class="btn btn-p">Assigner la tribu</button></div>
+      <button type="button" class="link row g6" style="min-height:44px;border-top:1px solid var(--k-line2)">${ic('users', 16)}Retirer d'un département</button></section>
+  </div>
   <div class="flexw">
     <section class="card fb col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Identité et coordonnées</h2><div class="list">${[['Sexe', m.s === 'H' ? 'Homme' : 'Femme'],['Appartenance', appart],['Téléphone','(450) 555-0142'],['Courriel', m.id === 'grace' ? S.reg.contact : m.p.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + '@exemple.com'],['Consentement', m.enfant ? 'Donné par le parent' : m.id === 'grace' && !S.consentOn ? 'Retiré' : 'Donné à l\'inscription']].map(([k, v]) => `<div class="li row between" style="padding:10px 0;gap:16px"><span class="t13m" style="font-size:14px">${k}</span><span style="font-weight:500;text-align:right">${esc(v)}</span></div>`).join('')}</div></section>
     <section class="card fb col" style="padding:20px;gap:12px"><h2 class="h2" style="font-size:17px">Présences</h2><div class="row g6">${[1,1,1,1,1,1,1,1,1,0,m.id === 'grace' ? 1 : 0,m.present ? 1 : 0].map(p => `<span style="flex:1;height:24px;border-radius:6px;${p ? 'background:var(--a-teal)' : 'border:2px solid var(--a-field)'}"></span>`).join('')}</div><div class="row between t12m"><span>9 août</span><span>25 oct.</span></div>${m.ailleurs ? `<span class="t13m">25 oct. : présent à ${esc(m.ailleurs)}, pas d'alerte d'absence.</span>` : ''}${s ? `<div class="row g8">${statusChip(s.status)}<span class="t13m">${esc(s.reason)}</span></div>` : ''}</section>
@@ -1252,57 +1338,84 @@ function scrFicheAdmin() {
 }
 
 function scrStructures() {
+  // Lot V2 : comme l'application : ordre alphabétique, nom complet du responsable, « WhatsApp » (tribu) ou « Icône »
+  // (département) entre « Renommer » et « Archiver », création par le nom seul (le responsable se nomme dans « Rôles »),
+  // les archivés sur leur propre page
+  const RESP = { est: 'Paul Kouamé', ouest: 'Isaac Danso', nord: 'Rebecca Amoah', sud: 'Samuel Adjoumani', centre: 'Hélène Gagné', louange: 'Ruth Mensah', accueil: 'Samuel Adjoumani', enfants: "Esther N'Dri", media: 'David Lefebvre', intercession: 'Marthe Bonsu' };
   const block = (kind, items) => {
-    const act = items.filter(i => !i.archived), arc = items.filter(i => i.archived);
+    const act = items.filter(i => !i.archived).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     const title = kind === 'tribe' ? 'Tribus' : 'Départements';
-    return `<section class="card fb col" style="padding:20px;gap:12px"><div class="row between"><h2 class="h2" style="font-size:17px">${title}</h2><span class="t13m">${act.length} actifs</span></div>
-      <div class="list">${act.map(i => `<div class="li row" style="padding:10px 0">${S.editId === kind + i.id ? `<form class="row g8 f1" data-form="rename" data-v="${kind}:${i.id}"><label class="f1" for="rn-${i.id}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nouveau nom</span><input id="rn-${i.id}" class="inp" value="${esc(i.name)}" required></label><button type="submit" class="btn btn-p btn-sm">Enregistrer</button><button type="button" class="btn btn-g btn-sm" data-act="edit-cancel">Annuler</button></form>`
-        : `<span class="col f1"><span style="font-size:15px;font-weight:600">${esc(i.name)}</span><span class="t13m">Resp. : ${esc(i.resp)} · ${i.count} membres</span></span><button type="button" class="btn btn-g btn-sm" data-act="edit" data-v="${kind}:${i.id}">${ic('edit', 16)}Renommer</button><button type="button" class="btn btn-d btn-sm" data-act="archive" data-v="${kind}:${i.id}">${ic('archive', 16)}Archiver</button>`}</div>`).join('')}</div>
-      <form class="inline-form" data-form="add-${kind}"><span class="t15">${kind === 'tribe' ? 'Nouvelle tribu' : 'Nouveau département'}</span><div class="row g8 wrapr"><label class="field f1" for="add-${kind}-name" style="min-width:160px">Nom<input id="add-${kind}-name" required placeholder="${kind === 'tribe' ? 'Tribu Sud-Ouest' : 'Protocole'}"></label><label class="field f1" for="add-${kind}-resp" style="min-width:160px">Responsable<input id="add-${kind}-resp" required placeholder="Nom du responsable"></label></div><button type="submit" class="btn btn-p" style="align-self:flex-start">${ic('plus', 18)}Ajouter</button></form>
-      ${arc.length ? `<div class="col g6"><span class="lbl">Archivés</span>${arc.map(i => `<div class="row" style="padding:6px 0"><span class="f1 muted">${esc(i.name)}</span><button type="button" class="btn btn-g btn-sm" data-act="restore" data-v="${kind}:${i.id}">${ic('sync', 16)}Restaurer</button></div>`).join('')}</div>` : ''}</section>`;
+    return `<section class="card col" style="padding:20px;gap:12px"><div class="row between"><h2 class="h2">${title}</h2><span class="t12m">${act.length} actifs</span></div>
+      <div class="list">${act.map(i => `<div class="li" style="padding:12px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start"><span class="col" style="gap:2px"><span style="font-size:15px;font-weight:600">${esc(i.name)}</span><span class="t13m">Resp. : ${esc(RESP[i.id] || i.resp)} · ${i.count} membre${i.count > 1 ? 's' : ''}</span></span><span class="row g8 wrapr"><button type="button" class="btn btn-g" data-act="edit" data-v="${kind}:${i.id}">${ic('edit', 16)}Renommer</button>${kind === 'tribe' ? `<button type="button" class="btn btn-g" data-act="toast" data-msg="Lien du groupe WhatsApp de la tribu.">${ic('chat', 16)}WhatsApp</button>` : `<button type="button" class="btn btn-g" data-act="toast" data-msg="Icône du département.">${ic(i.icon || 'users', 16)}Icône</button>`}<button type="button" class="btn btn-d" data-act="archive" data-v="${kind}:${i.id}">${ic('archive', 16)}Archiver</button></span></div>`).join('')}</div>
+      <form class="inline-form" data-form="add-${kind}"><span class="t15">${kind === 'tribe' ? 'Nouvelle tribu' : 'Nouveau département'}</span><div class="row g8 wrapr" style="align-items:flex-end"><label class="field f1" for="add-${kind}-name" style="min-width:192px">Nom<input id="add-${kind}-name" required></label><button type="submit" class="btn btn-p">Ajouter</button></div></form></section>`;
   };
   return desktop('structures', `${pageHead('Tribus et départements', "Ajoutez, renommez ou archivez sans toucher au code. L'historique d'un élément archivé est conservé.")}
-  <div class="flexw">${block('tribe', S.tribes)}${block('dept', S.depts)}</div>`, WHO);
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start">${block('tribe', S.tribes)}${block('dept', S.depts)}</div>
+  <span class="t13m">Les responsables se nomment dans « Rôles » : celui d'une tribu, par le pasteur principal seulement.</span>
+  <div><button type="button" class="link" style="text-decoration:underline">Voir les groupes archivés</button></div>`, WHO);
 }
 function pubOptions(sel) {
   const opts = [['eglise', "Toute l'église"], ['responsables', 'Responsables']].concat(S.tribes.filter(t => !t.archived).map(t => ['tribu:' + t.id, t.name]), S.depts.filter(d => !d.archived).map(d => ['dept:' + d.id, d.name]));
   return opts.map(([v, l]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
 }
 function scrAgendaAdmin() {
-  const list = S.events.filter(e => !e.archived && e.date >= TODAY).sort(sortEv);
-  return desktop('agenda-admin', `${pageHead('Agenda', "Les programmes apparaissent dans l'application et dans le calendrier des fidèles abonnés.")}
-  <div class="flexw">
-    <form class="card fb col" style="padding:20px;gap:14px" data-form="event"><h2 class="h2" style="font-size:17px">Nouveau programme</h2>
-      <label class="field" for="ev-title">Titre<input id="ev-title" required value="Soirée de louange"></label>
-      <div class="row g10"><label class="field f1" for="ev-date">Date<input id="ev-date" type="date" required value="2026-10-27" min="2026-10-25" max="2026-12-31"></label><label class="field f1" for="ev-time">Heure<input id="ev-time" type="time" required value="19:30"></label></div>
-      <label class="field" for="ev-lieu">Lieu<input id="ev-lieu" required value="Salle principale"></label>
-      <label class="field" for="ev-pub">Qui le voit<select id="ev-pub">${pubOptions('eglise')}</select></label>
-      <label class="field" for="ev-rep">Répétition<select id="ev-rep"><option>Aucune</option><option>Chaque semaine</option><option>Chaque mois</option></select></label>
-      <label class="check" for="ev-rappel"><input type="checkbox" id="ev-rappel" checked>Rappel aux personnes concernées la veille</label>
-      <button type="submit" class="btn btn-p">${ic('plus', 18)}Publier le programme</button>
-      <span class="t12m">Essayez : publiez-le, puis ouvrez « Accueil » et « Agenda » côté fidèle.</span></form>
-    <section class="card fa" style="padding:8px 16px"><div class="tblw"><table class="tbl" style="min-width:620px"><thead><tr><th>Date</th><th>Programme</th><th>Qui le voit</th><th>Lieu</th><th></th></tr></thead><tbody>
-      ${list.map(e => `<tr><td style="white-space:nowrap">${shortDate(e.date)} · ${hm(e.time)}</td><td style="font-weight:600">${esc(e.title)}${e.repeat !== 'Aucune' ? ` <span class="chip c-grey">${esc(e.repeat)}</span>` : ''}</td><td>${e.pub === 'eglise' ? "Toute l'église" : pubChip(e.pub)}</td><td class="muted">${esc(e.lieu)}</td><td style="text-align:right"><button type="button" class="btn btn-d btn-sm" data-act="ev-del" data-v="${e.id}" aria-label="Retirer ${esc(e.title)}">${ic('archive', 16)}Retirer</button></td></tr>`).join('')}
-    </tbody></table></div></section>
+  // Lot V2 : l'écran « Cultes et événements » de l'application : nouveau culte (type, date et heure, durée, fuseau de
+  // l'église, lieu, public, répétition), puis les cultes en cours et à venir avec « QR du culte », « Modifier » et
+  // « Archiver ». La « Formation des responsables » n'est pas reprise (pas de public « responsables » dans l'application).
+  const pub = e => e.pub === 'eglise' ? "Toute l'église" : e.pub.startsWith('tribu:') ? tribeName(e.pub.slice(6)) : deptName(e.pub.slice(5));
+  const quand = e => { const [y, m, d] = e.date.split('-').map(Number); return `${d} ${['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][m - 1]} ${y}, ${e.time.replace(':', ' h ')}`; };
+  const champ = (id, label, ctrl) => `<label class="field" for="${id}">${label}${ctrl}</label>`;
+  const liste = S.events.filter(e => !e.archived && e.pub !== 'responsables').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  return desktop('agenda-admin', `${pageHead('Cultes et événements', 'Préparez les huit prochaines semaines, dans le fuseau de votre église.')}
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:16px;align-items:start">
+    <form class="card col" style="padding:20px;gap:14px" data-form="event"><h2 class="h2">Nouveau culte</h2>
+      ${champ('ev-title', 'Titre', '<input id="ev-title" required>')}
+      ${champ('ev-type', 'Type de culte', '<select id="ev-type"><option>Culte</option><option>Prière</option><option>Rencontre</option></select>')}
+      ${champ('ev-date', 'Date et heure', '<input id="ev-date" type="datetime-local">')}
+      ${champ('ev-duree', 'Durée (minutes)', '<input id="ev-duree" inputmode="numeric" value="90">')}
+      <span class="t13m">Heure de l’église : America/Toronto</span>
+      ${champ('ev-lieu', 'Lieu', '<input id="ev-lieu">')}
+      ${champ('ev-pub', 'Qui le voit', '<select id="ev-pub"><option>Toute l’église</option><option>Une tribu</option><option>Un département</option></select>')}
+      ${champ('ev-rep', 'Répétition', '<select id="ev-rep"><option>Aucune</option><option>Chaque semaine</option><option>Chaque mois</option></select>')}
+      <div><button type="submit" class="btn btn-p">Publier le culte</button></div></form>
+    <section class="card col" style="padding:20px;gap:4px"><h2 class="h2" style="padding-bottom:8px">Cultes en cours et à venir</h2><div class="list">
+      ${liste.map(e => `<div class="li" style="padding:12px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center"><span class="col" style="gap:2px"><span style="font-size:15px;font-weight:600">${esc(e.title)}</span><span class="t13m">${quand(e)}</span><span class="t13m">${esc(e.lieu)} · ${esc(pub(e))}</span></span><span class="row g8"><button type="button" class="btn btn-g" style="color:var(--a-teal-d);text-decoration:underline" data-act="toast" data-msg="QR du culte.">QR du culte</button><button type="button" class="btn btn-g" data-act="toast" data-msg="Modifier le culte.">Modifier</button><button type="button" class="btn btn-d" data-act="toast" data-msg="Archiver le culte.">Archiver</button></span></div>`).join('')}</div></section>
   </div>`, WHO);
 }
+// Lot V2 : le menu du trésorier dans l'application (tableau de bord, dons, exports), sans cloche
+const SIDE_TRESORIER = SIDE.filter(x => ['tableau', 'dons', 'rapports'].includes(x.id));
+const dateLongue = d => { const [y, m, j] = d.split('-').map(Number); return `${j === 1 ? '1er' : j} ${['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][m - 1]} ${y}`; };
 function scrDons() {
-  const tot = donTotals(), sum = Object.values(tot).reduce((a, b) => a + b, 0);
-  if (!S.modules.dons) return desktop('dons', disabledModule('Registre des dons'), 'R. Kouadio');
-  return desktop('dons', `${pageHead('Registre des dons', 'Octobre 2026 · visible par le trésorier et le pasteur', `<button type="button" class="btn btn-g" data-act="export">${ic('download', 18)}Exporter en Excel</button>`)}
-  <section class="kgrid" aria-label="Totaux d'octobre"><div class="kpi" style="border:1.5px solid var(--a-teal)"><span class="t13m">Total du mois</span><span class="kv" style="color:var(--a-teal-d)">${money0(sum)}</span></div>${donCatNames().map(c => `<div class="kpi"><span class="t13m">${c}</span><span class="kv" style="font-size:24px">${money0(tot[c] || 0)}</span></div>`).join('')}</section>
-  <div class="flexw">
-    <form class="card fb col" style="padding:20px;gap:14px" data-form="don"><h2 class="h2" style="font-size:17px">Saisir un don</h2>
-      <div class="seg" role="group" aria-label="Type de don"><button type="button" data-act="dontype" data-v="quete" aria-pressed="${S.donType === 'quete'}">Quête du culte</button><button type="button" data-act="dontype" data-v="nominatif" aria-pressed="${S.donType === 'nominatif'}">Don nominatif</button></div>
-      ${S.donType === 'nominatif' ? `<label class="field" for="don-from">Fidèle<select id="don-from">${S.members.map(m => `<option>${esc(m.p)} ${esc(m.n)}</option>`).join('')}</select></label>` : `<label class="field" for="don-culte">Culte<select id="don-culte"><option>Dimanche 25 octobre · Culte de célébration</option></select></label>`}
-      <div class="row g10"><label class="field f1" for="don-cat">Catégorie<select id="don-cat">${donCatNames().map(c => `<option>${esc(c)}</option>`).join('')}</select></label><label class="field f1" for="don-mode">Mode<select id="don-mode"><option>Espèces</option><option>Chèque</option><option>Interac</option></select></label></div>
-      <label class="field" for="don-amount">Montant ($)<input id="don-amount" inputmode="decimal" required value="250,00"></label>
-      <button type="submit" class="btn btn-p">Enregistrer</button>
-      <p class="t13m row g8" style="margin:0;align-items:flex-start">${ic('lock', 16)}Chaque saisie est inscrite au journal d'audit. Double validation et clôture mensuelle : début 2027.</p></form>
-    <section class="card fa col" style="padding:20px;gap:12px"><div class="row between wrapr"><h2 class="h2" style="font-size:17px">Saisies récentes</h2><span class="t13m">${S.dons.length} sur ${18 + S.dons.length} · du plus récent au plus ancien</span></div>
-      <div class="tblw"><table class="tbl" style="min-width:620px"><thead><tr><th>Date</th><th>Catégorie</th><th>Provenance</th><th>Mode</th><th style="text-align:right">Montant</th><th>Saisi par</th></tr></thead><tbody>
-      ${S.dons.slice(0, 8).map(d => `<tr><td>${shortDate(d.date)}</td><td>${esc(d.cat)}</td><td class="${d.from === 'Quête du culte' ? 'muted' : ''}">${esc(d.from)}</td><td>${esc(d.mode)}</td><td class="num">${money(d.amount)}</td><td class="muted">${esc(d.by)}</td></tr>`).join('')}</tbody></table></div></section>
-  </div>`, 'R. Kouadio');
+  // Lot V2 : l'écran « Dons » de l'application, vu par le trésorier : saisie des quêtes d'un culte par catégorie, don
+  // nominatif (recherche du donateur), puis registre et totaux d'une période (du 25 septembre au 25 octobre)
+  if (!S.modules.dons) return desktop('dons', disabledModule('Registre des dons'), 'R. Kouadio', { side: SIDE_TRESORIER, bell: false });
+  const cats = donCatNames();
+  const tot = {}; cats.forEach(c => { tot[c] = { q: 0, n: 0 }; });
+  S.dons.forEach(d => { const t = tot[d.cat] || (tot[d.cat] = { q: 0, n: 0 }); if (d.from === 'Quête du culte') t.q += d.amount; else t.n += d.amount; });
+  const somme = c => tot[c].q + tot[c].n, total = cats.reduce((a, c) => a + somme(c), 0);
+  const kpi = (label, v, fort) => `<div class="kpi" style="${fort ? 'border:1.5px solid var(--a-teal)' : ''}"><span class="t13m">${label}</span><span style="font-weight:700;${fort ? 'color:var(--a-teal-d)' : ''}">${money(v)}</span></div>`;
+  return desktop('dons', `${pageHead('Dons', "Les quêtes et les dons de l'église, leurs totaux, les catégories et les modes de paiement.")}
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start">
+    <form class="card col" style="padding:20px;gap:14px" data-form="don"><h2 class="h2">Quêtes d'un culte</h2>
+      <label class="field" for="don-culte">Culte<select id="don-culte"><option>Culte de célébration · dimanche 25 octobre à 10 h 06</option></select></label>
+      <label class="field" for="don-mode">Mode de paiement<select id="don-mode"><option>Espèces</option><option>Interac</option><option>Chèque</option></select></label>
+      <span class="field" style="margin-bottom:-6px">Montant par catégorie</span>
+      ${cats.map((c, i) => `<label class="row between" for="don-c${i}" style="font-size:14px">${esc(c)}<input id="don-c${i}" class="inp" inputmode="decimal" placeholder="0,00" style="width:160px;text-align:right"></label>`).join('')}
+      <span class="t12m">Laissez vide une catégorie sans quête. Par exemple : 1 234,56</span>
+      <div><button type="submit" class="btn btn-p">Enregistrer les quêtes</button></div></form>
+    <section class="card col" style="padding:20px;gap:12px"><h2 class="h2">Don nominatif</h2><span class="t13m">Cherchez le donateur par son nom (deux lettres au moins). Seul le trésorier voit les dons nominatifs.</span>
+      <div class="row g10" style="align-items:flex-end"><label class="field f1" for="don-nom">Nom du donateur<input id="don-nom"></label><button type="button" class="btn btn-g" data-act="toast" data-msg="Recherche du donateur.">Chercher</button></div></section>
+  </div>
+  <section class="card col" style="padding:20px;gap:14px"><h2 class="h2">Registre et totaux</h2>
+    <div class="row g10 wrapr" style="align-items:flex-end"><label class="field" for="reg-du">Du<input id="reg-du" type="date" value="2026-09-25" style="width:136px"></label><label class="field" for="reg-au">Au<input id="reg-au" type="date" value="2026-10-25" style="width:136px"></label><button type="button" class="btn btn-g">Afficher</button></div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">${kpi('Total de la période', total, true)}${cats.map(c => kpi(c, somme(c))).join('')}</div>
+    <h3 class="h2">Totaux par catégorie</h3>
+    <div class="tblw"><table class="tbl"><thead><tr><th>Catégorie</th><th style="text-align:right">Quêtes</th><th style="text-align:right">Dons nominatifs</th><th style="text-align:right">Total</th></tr></thead><tbody>
+      ${cats.map(c => `<tr><td style="font-weight:600">${esc(c)}</td><td class="num">${money(tot[c].q)}</td><td class="num">${money(tot[c].n)}</td><td class="num" style="font-weight:700">${money(somme(c))}</td></tr>`).join('')}</tbody></table></div>
+    <h3 class="h2">Détail</h3>
+    <div class="tblw"><table class="tbl"><thead><tr><th>Date</th><th>Catégorie</th><th>Mode</th><th>Donateur ou culte</th><th style="text-align:right">Montant</th><th>Actions</th></tr></thead><tbody>
+      ${S.dons.map(d => `<tr><td>${dateLongue(d.date)}</td><td>${esc(d.cat)}</td><td>${esc(d.mode)}</td><td>${d.from === 'Quête du culte' ? 'Culte de célébration' : esc(d.from)}</td><td class="num">${money(d.amount)}</td><td><button type="button" class="link" data-act="toast" data-msg="Corriger le don.">Corriger</button></td></tr>`).join('')}</tbody></table></div>
+  </section>`, 'R. Kouadio', { side: SIDE_TRESORIER, bell: false });
 }
 function scrAnnonces() {
   if (!S.modules.annonces) return desktop('annonces', disabledModule('Annonces'), WHO);
@@ -1320,24 +1433,38 @@ function scrAnnonces() {
   </div>`, WHO);
 }
 const MODS = [['presences','Présences par QR','QR tournant, carte personnelle et pointage par l\'accueil.'],['suivi','Suivi pastoral',"Alertes d'absence, notes confidentielles et visites."],['dons','Registre des dons','Saisie des quêtes et des dons nominatifs.'],['direct','Direct','Bouton « On est en direct » et notifications.'],['annonces','Annonces ciblées',"Toute l'église, une tribu ou un département."],['agenda','Agenda','Programmes, vue mois et synchronisation du calendrier.'],['anniversaires','Anniversaires','Rappel hebdomadaire aux responsables de tribu et de département.']];
+// Lot V2 : le tableau des permissions de l'application (packages/core/src/permissions.ts), en lecture seule
+const PRECIS = { saTribu: 'sa tribu', sonDepartement: 'son département', nomEtContact: 'nom et contact', saFiche: 'sa fiche', laSienne: 'la sienne', lesSiens: 'les siens', touteEglise: "toute l'église", principal: 'pasteur principal' };
+const P_OUI = 'O', P_NON = 'N', P_VER = 'L', P_SANS = 'S';
+const PERM_APP = [
+  ['Fiches des fidèles', [['Voir les fiches', [P_OUI, P_NON, 'oui:saTribu', 'oui:sonDepartement', 'oui:nomEtContact', P_NON, 'soi:saFiche']], ['Modifier les fiches', [P_OUI, P_NON, 'oui:saTribu', P_NON, P_NON, P_NON, 'soi:saFiche']]]],
+  ['Suivi pastoral', [['Lire les notes confidentielles', ['oui:principal', P_VER, 'oui:saTribu', P_VER, P_VER, P_VER, P_VER]], ['Noter une visite', [P_OUI, P_NON, 'oui:saTribu', P_NON, P_NON, P_NON, P_SANS]]]],
+  ['Présences', [['Pointer les présences', [P_OUI, P_NON, 'oui:saTribu', P_NON, P_OUI, P_NON, 'soi:laSienne']]]],
+  ['Dons', [['Saisir un don', [P_NON, P_OUI, P_VER, P_VER, P_VER, P_VER, P_VER]], ['Voir les dons nominatifs', [P_NON, P_OUI, P_VER, P_VER, P_VER, P_VER, 'soi:lesSiens']]]],
+  ['Communication', [['Envoyer une annonce', ['oui:touteEglise', P_NON, 'oui:saTribu', 'oui:sonDepartement', P_NON, P_NON, P_SANS]], ['Lancer le direct', [P_OUI, P_NON, P_NON, P_NON, P_NON, P_OUI, P_SANS]], ["Gérer l'agenda", [P_OUI, P_NON, P_NON, P_NON, P_NON, P_NON, P_SANS]]]],
+  ['Administration', [['Gérer tribus, départements et réglages', ['oui:principal', P_NON, P_NON, P_NON, P_NON, P_NON, P_SANS]]]]
+];
+const permCase = v => {
+  if (v === P_VER) return `<span class="row g6">${ic('lock', 14)}Protégé</span>`;
+  if (v === P_NON) return 'Non';
+  if (v === P_SANS) return 'Sans objet';
+  if (v === P_OUI) return `<span class="row g6" style="color:var(--k-ink)">${ic('check', 14)}Oui</span>`;
+  const [k, pr] = v.split(':');
+  return k === 'soi' ? PRECIS[pr] : `<span class="row g6">${ic('check', 14)}Oui · ${PRECIS[pr]}</span>`;
+};
 function scrAcces() {
-  return desktop('acces', `${pageHead('Accès et modules', "Choisissez ce que l'église utilise et qui peut faire quoi. Chaque changement est journalisé et notifié au pasteur.", `<button type="button" class="btn btn-g" data-go="journal">Voir le journal</button>`)}
+  // Lot V2 : les modules de l'application (état écrit en clair et bouton « Activer » ou « Désactiver », sans JavaScript),
+  // « Série de présences » compris ; sans les modules prévus en 2027, le journal ni la création de rôles (non construits)
+  const MODS_APP = [...MODS, ['streak', 'Série de présences', 'Les dimanches de suite, sans classement. Demande le module des présences.']];
+  return desktop('acces', `${pageHead('Accès et modules', "Choisissez ce que l'église utilise. Chaque changement est journalisé.")}
   <section class="col g10" aria-labelledby="t-mod"><div class="row between wrapr"><h2 class="h2" id="t-mod">Modules de l'église</h2><span class="t13m">Un module désactivé disparaît pour tout le monde ; ses données sont conservées.</span></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">
-      ${MODS.map(([k, l, d]) => `<div class="card col" style="padding:16px;gap:10px"><div class="row between"><span class="t15">${l}</span><button type="button" class="sw" role="switch" aria-checked="${S.modules[k]}" aria-label="${l}" data-act="mod" data-v="${k}"><span></span></button></div><span class="t13m" style="line-height:1.45">${d}</span></div>`).join('')}
-      ${[['Stock du matériel','Sono, instruments et chaises avec étiquettes QR.'],['Boutique de livres','Livres papier et numériques, retrait à l\'église le dimanche.'],['Commentaires encadrés','Réactions et commentaires modérés sous les annonces.']].map(([l, d]) => `<div class="card col" style="padding:16px;gap:10px;border:1px dashed var(--a-line)"><div class="row between"><span class="t15 muted">${l}</span><span class="chip c-gold">2027</span></div><span class="t13m">${d}</span></div>`).join('')}
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+      ${MODS_APP.map(([k, l, d]) => { const on = k === 'streak' ? true : S.modules[k]; return `<div class="card col" style="padding:20px;gap:12px"><div class="row between" style="align-items:flex-start;gap:8px"><span style="font-size:15px;font-weight:700">${l}</span><span class="chip ${on ? '' : 'c-grey'}" style="${on ? 'background:var(--k-pri);color:#fff' : ''}">${on ? 'Activé' : 'Désactivé'}</span></div><span class="t13m" style="line-height:1.45">${d}</span><div><button type="button" class="btn btn-g" data-act="mod" data-v="${k}">${on ? 'Désactiver' : 'Activer'}</button></div></div>`; }).join('')}
     </div></section>
-  <section class="card col" style="padding:20px;gap:14px" aria-labelledby="t-roles"><div class="row between wrapr"><div class="col g6"><h2 class="h2" id="t-roles">Rôles et permissions</h2><span class="t13m">Cochez ce que chaque rôle peut faire. Le cadenas protège les données sensibles.</span></div><button type="button" class="btn btn-o" data-act="toast" data-msg="La création de rôles personnalisés est prévue en 2027.">Créer un rôle <span class="chip c-gold">2027</span></button></div>
-    <div class="tblw"><table class="tbl mtx" style="min-width:880px"><thead><tr><th style="width:240px">Permission</th>${ROLES.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody>
-    ${PERM_ROWS.map(r => (r.g ? `<tr class="grp"><td colspan="8">${r.g}</td></tr>` : '') + `<tr><td>${r.label}</td>${r.def.map((v, i) => {
-      if (v === 'L') return `<td><span class="lockico" role="img" aria-label="Verrouillé">${ic('lock', 18)}</span></td>`;
-      if (typeof v === 'string') return `<td class="t12m">${v}</td>`;
-      const on = S.perms[r.id + '|' + i], sc = r.scope && r.scope[i];
-      const box = `<input type="checkbox" data-act="perm" data-v="${r.id}|${i}" ${on ? 'checked' : ''} ${sc ? '' : `aria-label="${ROLES[i]} : ${r.label}"`}>`;
-      return `<td>${sc ? `<label>${box}${sc}</label>` : box}</td>`;
-    }).join('')}</tr>`).join('')}
-    </tbody></table></div>
-    <p class="notice" style="margin:0">${ic('lock', 16)}Seul le super admin modifie cette page. Les notes confidentielles et les dons nominatifs ne peuvent jamais être ouverts aux rôles marqués d'un cadenas.</p></section>`, 'Super admin');
+  <section class="card col" style="padding:20px;gap:14px" aria-labelledby="t-roles"><div class="col g6"><h2 class="h2" id="t-roles">Rôles et permissions</h2><span class="t13m">Ce que chaque rôle peut faire. Le cadenas protège les données sensibles : elles ne s'ouvrent jamais à ce rôle sans une délégation du pasteur principal. Ce tableau se lit ; il ne se modifie pas.</span></div>
+    <div class="tblw"><table class="tbl mtx" style="min-width:880px"><thead><tr><th>Permission</th>${ROLES.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody>
+    ${PERM_APP.map(([g, lignes]) => `<tr class="grp"><td colspan="8">${g}</td></tr>` + lignes.map(([l, cases]) => `<tr><td>${l}</td>${cases.map(v => `<td>${permCase(v)}</td>`).join('')}</tr>`).join('')).join('')}
+    </tbody></table></div></section>`, WHO);
 }
 function scrJournal() {
   return desktop('journal', `${pageHead("Journal d'audit", 'Chaque création, modification ou archivage. Non modifiable, même par le super admin.', `<button type="button" class="btn btn-g" data-act="export">${ic('download', 18)}Exporter</button>`)}
@@ -1618,50 +1745,41 @@ function scrSuiviAdmin() {
   if (!S.modules.suivi) return desktop('suivi-admin', disabledModule('Suivi pastoral'), WHO);
   const f = S.suiviFilter;
   const list = S.suivi.filter(s => f === 'tous' || s.status === f);
-  const opts = ['À appeler', 'À accueillir', 'Appel fait', 'Visite notée', 'Clos'];
+  const opts = ['À appeler', 'À accueillir', 'Appel fait', 'Visite notée'];
   return desktop('suivi-admin', `${pageHead('Suivi pastoral', `Alerte automatique après ${S.seuil} dimanches d'absence (réglable dans Paramètres) · visible par le pasteur et les responsables de tribu`)}
-  <div class="row g10 wrapr"><span class="chip c-grey">${ic('lock', 12, 2)}Confidentiel</span><label class="field" for="sv-filter" style="flex-direction:row;align-items:center;gap:8px">Statut<select id="sv-filter" data-act="suivi-filter" style="width:auto"><option value="tous">Tous</option>${opts.map(o => `<option ${f === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label></div>
-  <section class="card" style="padding:8px 16px"><div class="tblw"><table class="tbl" style="min-width:720px"><thead><tr><th>Personne</th><th>Tribu</th><th>Motif</th><th>Statut</th></tr></thead><tbody>
-    ${list.map(s => `<tr><td style="font-weight:600">${esc(s.name)}</td><td>${esc(tribeName(s.tribu))}</td><td class="muted">${esc(s.reason)}</td><td><label for="sv-${s.id}" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Statut de ${esc(s.name)}</label><select id="sv-${s.id}" class="inp" style="width:auto;height:38px" data-act="suivi-status" data-v="${s.id}">${opts.map(o => `<option ${s.status === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Aucune personne avec ce statut.</td></tr>'}
-  </tbody></table></div></section>
-  <section class="card col" style="padding:20px;gap:10px"><h2 class="h2" style="font-size:17px">Visites et appels récents</h2>
-    ${S.visits.map(v => `<div class="col g6" style="padding:12px;border-radius:12px;background:var(--a-bg)"><span class="t13m">${esc(v.date)} · ${esc(v.by)} · ${esc(v.name)}</span><span style="font-size:14px;line-height:1.5">${esc(v.note)}</span></div>`).join('')}
-    <span class="t12m">Chaque lecture de ces notes est inscrite au journal d'audit.</span></section>`, WHO);
+  <div class="row g10 wrapr"><span class="chip c-grey">${ic('lock', 12, 2)}Confidentiel</span><label class="field" for="sv-filter" style="flex-direction:row;align-items:center;gap:8px">Statut<select id="sv-filter" style="width:auto"><option value="tous">Tous</option>${opts.map(o => `<option ${f === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label><button type="button" class="btn btn-g" data-act="suivi-filter-go">Filtrer</button></div>
+  <section class="card" style="padding:8px 16px"><div class="tblw"><table class="tbl" style="min-width:720px"><thead><tr><th>Personne</th><th>Tribu</th><th>Motif</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+    ${list.map(s => `<tr><td style="font-weight:600"><span style="display:inline-flex;align-items:center;min-height:44px">${esc(s.name)}</span></td><td>${esc(tribeName(s.tribu))}</td><td class="muted">${esc(s.reason)}</td><td>${statusChip(s.status)}${s.contact ? `<span class="t12m" style="display:block;padding-top:4px">Dernier contact : ${esc(s.contact)}</span>` : ''}</td><td>${s.close ? `<button type="button" class="btn btn-g" data-act="toast" data-msg="Suivi clos.">Clore le suivi</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Personne dans cet état.</td></tr>'}
+  </tbody></table></div></section>`, WHO);
 }
 const EXPORTS = [['presences', 'Présences du mois', 'Excel', 'Pasteur, accueil'], ['dons', 'Dons du mois par catégorie', 'Excel', 'Trésorier, pasteur'], ['fideles', 'Liste des fidèles', 'Excel', 'Pasteur'], ['audit', "Journal d'audit", 'Excel', 'Super admin']];
 function scrRapports() {
-  const tot = donTotals(), sum = Object.values(tot).reduce((a, b) => a + b, 0);
-  return desktop('rapports', `${pageHead('Rapports et exports', "Chaque fichier généré indique qui l'a demandé et quand.")}
+  // Lot V2 : l'écran « Exports » de l'application (présences et dons d'une période, journalisés) ; sans le journal
+  // d'audit ni le rapport mensuel, qui ne sont pas construits pour le pilote
+  const periode = (id) => `<div class="row g10 wrapr" style="align-items:flex-end"><label class="field" for="${id}-du">Du<input id="${id}-du" type="date" value="2026-09-25" style="width:136px"></label><label class="field" for="${id}-au">Au<input id="${id}-au" type="date" value="2026-10-25" style="width:136px"></label>`;
+  return desktop('rapports', `${pageHead('Exports', "Les présences et les dons d'une période, en fichier Excel. Chaque export est journalisé : qui, quand, quelle période.")}
   <div class="flexw">
-    <section class="card fa" style="padding:8px 16px"><div class="tblw"><table class="tbl" style="min-width:560px"><thead><tr><th>Rapport</th><th>Format</th><th>Accès</th><th></th></tr></thead><tbody>
-      ${EXPORTS.map(([k, n, f, who]) => `<tr><td style="font-weight:600">${n}</td><td>${f}</td><td class="muted">${who}</td><td style="text-align:right"><button type="button" class="btn btn-g btn-sm" data-act="gen" data-v="${k}">${ic('download', 16)}Générer</button></td></tr>`).join('')}
-      <tr><td style="font-weight:600">Rapport mensuel complet</td><td>PDF</td><td class="muted">Pasteur</td><td style="text-align:right"><span class="chip c-gold">2027</span></td></tr>
-    </tbody></table></div></section>
-    <section class="card fb col" style="padding:20px;gap:12px"><div class="row between"><h2 class="h2" style="font-size:17px">Rapport d'octobre</h2><span class="chip c-grey">Brouillon</span></div>
-      ${[['Présence moyenne par dimanche', '206'], ['Nouveaux venus', '8'], ['Visiteurs d\'autres églises', String(visitorsCount())], ['Dons du mois', money0(sum)]].map(([k, v]) => `<div class="row between" style="font-size:14px;padding:6px 0;border-bottom:1px solid var(--a-line2)"><span class="muted">${k}</span><span style="font-weight:700">${v}</span></div>`).join('')}
-      <button type="button" class="btn btn-o" data-act="toast" data-msg="La validation du rapport mensuel et son envoi aux niveaux supérieurs arrivent avec la supervision (2027).">Valider et clôturer <span class="chip c-gold">2027</span></button></section>
+    <section class="card fb col" style="padding:20px;gap:12px;flex:1 1 400px"><h2 class="h2">Présences</h2><span class="t13m">Date, culte, personne, façon de pointer, statut. Un an au plus.</span>${periode('ex-pr')}<button type="button" class="btn btn-p" data-act="gen" data-v="presences">Exporter les présences</button></div></section>
+    <section class="card fb col" style="padding:20px;gap:12px;flex:1 1 400px"><h2 class="h2">Dons</h2><span class="t13m">Date, catégorie, mode, montant ; le donateur seulement si votre rôle le permet. Un an au plus.</span>${periode('ex-do')}<button type="button" class="btn btn-p" data-act="gen" data-v="dons">Exporter les dons</button></div></section>
   </div>
-  <section class="card col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Fichiers générés</h2>
-    <div class="list">${S.exports.map(e => `<div class="li row" style="padding:10px 0">${ic('file', 18)}<span class="col f1"><span style="font-weight:600">${esc(e.name)}</span><span class="t13m">${esc(e.t)} · ${esc(e.who)}</span></span><span class="t12m">${e.size}</span></div>`).join('') || '<div class="empty">Aucun fichier généré pour le moment.</div>'}</div></section>`, WHO);
+  <section class="card col" style="padding:20px;gap:8px"><h2 class="h2">Derniers exports</h2>
+    <div class="list">${S.exports.map(e => `<div class="li row" style="padding:10px 0">${ic('file', 18)}<span class="col f1"><span style="font-weight:600">${esc(e.name)}</span><span class="t13m">${esc(e.t)} · ${esc(e.who)}</span></span><span class="t12m">${e.size}</span></div>`).join('') || '<span class="t13m">Aucun export pour l\'instant.</span>'}</div></section>`, WHO);
 }
 function scrParametres() {
-  const cats = S.donCats;
+  // Lot V2 : les réglages de l'application sur cet écran (seuil d'absence, adhésion aux départements, conservation des
+  // notes), en grille, enregistrés ensemble. Les catégories de dons, les plateformes du direct et les cultes réguliers
+  // se règlent sur leur propre écran (Dons, Lancer le direct, Cultes) ; le nom et la ville de l'église sont posés par Kaïro.
+  const carte = (titre, corps) => `<section class="card col" style="padding:20px;gap:12px"><h2 class="h2">${titre}</h2>${corps}</section>`;
+  const choix = (id, label, opts, val) => `<label class="field" for="${id}">${label}<select id="${id}">${opts.map(([v, l]) => `<option value="${v}" ${v === val ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
   return desktop('parametres', `${pageHead("Paramètres de l'église", 'Tout se règle ici, sans toucher au code. Chaque modification est journalisée.')}
-  <div class="flexw">
-    <section class="card fb col" style="padding:20px;gap:12px"><h2 class="h2" style="font-size:17px">Église</h2>
-      ${[['Nom', "Vases d'honneur Saint-Hyacinthe"], ['Ville', 'Saint-Hyacinthe (Québec)'], ['Fuseau horaire', 'Heure de l\'Est (Toronto)'], ['Langue par défaut', 'Français'], ['Monnaie', 'Dollar canadien (CAD)']].map(([k, v]) => `<div class="row between" style="font-size:14px;padding:6px 0;border-bottom:1px solid var(--a-line2)"><span class="muted">${k}</span><span style="font-weight:600;text-align:right">${esc(v)}</span></div>`).join('')}
-      <button type="button" class="btn btn-g" data-act="toast" data-msg="Modification des informations de l'église (formulaire du pilote).">${ic('edit', 18)}Modifier</button></section>
-    <section class="card fb col" style="padding:20px;gap:12px"><h2 class="h2" style="font-size:17px">Catégories de dons</h2>
-      <div class="list">${cats.map((c, i) => `<div class="li row" style="padding:8px 0"><span class="f1 ${c.archived ? 'muted' : ''}" style="font-weight:600">${esc(c.name)}${c.archived ? ' · archivée' : ''}</span>${c.archived ? `<button type="button" class="btn btn-g btn-sm" data-act="cat-toggle" data-v="${i}">Restaurer</button>` : `<button type="button" class="btn btn-d btn-sm" data-act="cat-toggle" data-v="${i}">Archiver</button>`}</div>`).join('')}</div>
-      <form class="row g8" data-form="cat-add"><label class="f1" for="cat-name"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nouvelle catégorie</span><input id="cat-name" class="inp" placeholder="Nouvelle catégorie" value="Jeunesse" required></label><button type="submit" class="btn btn-p">${ic('plus', 18)}Ajouter</button></form></section>
-    <section class="card fb col" style="padding:20px;gap:12px"><h2 class="h2" style="font-size:17px">Suivi pastoral</h2>
-      <label class="field" for="seuil">Alerter le responsable de tribu après<select id="seuil" data-act="seuil">${[2, 3, 4].map(n => `<option value="${n}" ${S.seuil === n ? 'selected' : ''}>${n} dimanches d'absence de suite</option>`).join('')}</select></label>
-      <span class="t12m">Une présence dans une autre église Vases d'honneur ne compte jamais comme une absence.</span></section>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start">
+    ${carte('Église', [['Nom', "Vases d'honneur Saint-Hyacinthe"], ['Fuseau horaire', 'America/Toronto']].map(([k, v]) => `<div class="row between" style="font-size:14px;padding:6px 0;border-bottom:1px solid var(--k-line2)"><span class="muted">${k}</span><span style="font-weight:600;text-align:right">${esc(v)}</span></div>`).join(''))}
+    ${carte('Suivi pastoral', choix('seuil', 'Alerter le responsable de tribu après', [1, 2, 3, 4].map(n => [n, n === 1 ? '1 dimanche d\'absence' : `${n} dimanches d'absence de suite`]), S.seuil) + '<span class="t12m">Une présence dans une autre église de la communauté ne compte jamais comme une absence.</span>')}
+    ${carte('Adhésion aux départements', choix('adhesion', 'Qui peut demander à entrer dans un département', [['tous', 'Tout le monde, visiteurs compris'], ['assemblee', "L'assemblée et les membres"], ['membres', 'Les membres seulement']], S.parc.deptJoin))}
+    ${carte('Conservation des notes pastorales', choix('retention', "Durée de conservation après l'archivage d'une fiche", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [String(n), n === 1 ? '1 an' : `${n} ans`]), '5') + '<span class="t12m">Seul le pasteur principal la modifie. La nouvelle durée ne vaut que pour les fiches archivées ensuite.</span>')}
   </div>
-  <div class="flexw">
-    <section class="card fb col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Plateformes du direct</h2><div class="list">${[['Facebook', 'facebook.com/vasesdhonneur.sth'], ['YouTube', 'youtube.com/@vasesdhonneur'], ['TikTok', 'tiktok.com/@vasesdhonneur'], ['Instagram', 'instagram.com/vasesdhonneur']].map(([n, u]) => `<div class="li row" style="padding:10px 0"><span style="font-weight:600;width:90px">${n}</span><span class="f1 t13m" style="font-family:var(--f-mono)">${u}</span><button type="button" class="btn btn-g btn-sm" data-act="toast" data-msg="Modification du lien ${n} (exemple fictif).">Modifier</button></div>`).join('')}</div></section>
-    <section class="card fb col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Cultes réguliers</h2><div class="list">${[['Culte de célébration', 'Dimanche · 10 h 00'], ['Soirée de prière', 'Mercredi · 19 h 00']].map(([n, w]) => `<div class="li row" style="padding:10px 0"><span class="f1" style="font-weight:600">${n}</span><span class="t13m">${w}</span></div>`).join('')}</div><button type="button" class="link" data-go="agenda-admin" style="align-self:flex-start">Gérer dans l'agenda</button></section>
-  </div>`, WHO);
+  <div><button type="button" class="btn btn-p" data-act="toast" data-msg="Paramètres enregistrés.">Enregistrer les paramètres</button></div>
+  ${S.formation ? '' : `<section class="card col" style="padding:20px;gap:12px"><h2 class="h2">Mode formation</h2><span style="font-size:14px;color:var(--k-muted)">Une église aux données fictives pour apprendre et tester sans risque. Rien n’en part : ni courriel, ni notification, ni invitation. Vous y entrez d’abord, puis vous y ajoutez votre équipe.</span><div><button type="button" class="btn btn-g" data-act="formation-on">Ouvrir le mode formation</button></div></section>`}`, WHO);
 }
 function scrBoutique() {
   const books = [['Choisis pour servir', 'Pasteur principal', 'Papier', '24,95 $', 18], ['Trente jours de méditation', 'Collectif de l\'église', 'Papier', '14,95 $', 4], ['Prier en famille', 'Esther N\'Dri', 'Numérique', '9,99 $', null]];
@@ -1962,26 +2080,27 @@ function todoItems() {
     { id: 'rap', done: !!S.todo.rap, t: "Rapport d'octobre à valider", d: 'Envoyé ensuite aux responsables du territoire (2027)', act: 'todo-rap', b: 'Valider' }
   ];
 }
-function desktop(active, inner, who) {
+function desktop(active, inner, who, opts = {}) {
   const isSup = active === 'sup';
   const ri = (on, attrs, icon, label, extra = '') => `<button type="button" class="kx-ri ${on ? 'on' : ''}" ${attrs} aria-label="${label}" ${on ? 'aria-current="page"' : ''}>${ic(icon, 18)}<span class="ka-rl">${label}${extra}</span></button>`;
   const items = isSup
     ? SUP_SIDE.map(([id, l, i]) => ri(active === id, id === 'sup' ? 'data-go="sup"' : `data-act="toast" data-msg="${l} : phase de supervision, 2027."`, i, l)).join('')
-    : SIDE.map(s => {
+    : (opts.side || SIDE).map(s => {
       if (s.sec) return `<div class="ka-sep"><span>${s.sec.charAt(0) + s.sec.slice(1).toLowerCase()}</span></div>`;
       if (s.mod && !S.modules[s.mod]) return '';
       const on = active === s.id || (active === 'fiche-admin' && s.id === 'fideles');
       const n = s.id === 'tableau' ? todoCount() : 0;
-      return ri(on, `data-go="${s.id}"`, s.icon, s.label.replace(' · 2027', ''), (s.id === 'boutique' ? '<span class="chip c-gold">2027</span>' : '') + (n ? `<span class="ka-badge" aria-label="${n} à faire">${n}</span>` : '')).replace('</svg>', n ? '</svg><i class="ka-dot"></i>' : '</svg>');
+      return ri(on, s.go === false ? `data-act="toast" data-msg="${s.label} : écran de l'application, pas dans cette planche."` : `data-go="${s.id}"`, s.icon, s.label.replace(' · 2027', ''), (s.id === 'boutique' ? '<span class="chip c-gold">2027</span>' : '') + (n ? `<span class="ka-badge" aria-label="${n} à faire">${n}</span>` : '')).replace('</svg>', n ? '</svg><i class="ka-dot"></i>' : '</svg>');
     }).join('');
   const crumb = isSup
     ? `<span class="kx-sep" aria-hidden="true">/</span><span class="ka-lab">Supervision</span><span class="kx-sep" aria-hidden="true">/</span><select class="kx-sel" data-act="terr-sel" aria-label="Changer de territoire">${terrOrder().map(id => `<option value="${id}" ${S.terr === id ? 'selected' : ''}>${'  '.repeat(terrDepth(id))}${esc(TERR[id].name)}</option>`).join('')}</select><span class="kx-env">2027</span>`
+    : !S.formation ? `<span class="kx-sep" aria-hidden="true">/</span><span class="ka-church">Vases d'honneur Saint-Hyacinthe</span>`
     : `<span class="kx-sep" aria-hidden="true">/</span><select class="kx-sel" data-act="space-sel" aria-label="Changer d'espace"><option value="sth" ${S.formation ? '' : 'selected'}>Saint-Hyacinthe</option><option value="formation" ${S.formation ? 'selected' : ''}>Mode formation (données fictives)</option><option value="mtl" disabled>Montréal · après le pilote</option></select><span class="kx-env ${S.formation ? 'gold' : ''}">${S.formation ? 'FORMATION' : 'ÉGLISE RÉELLE'}</span>`;
   return `<div class="win app kx ka"><div class="winbar"><i style="background:var(--dot-r)"></i><i style="background:var(--dot-y)"></i><i style="background:var(--dot-g)"></i><span class="wt">app.vasesdhonneur.org · ${isSup ? 'Supervision' : 'Administration'}</span></div>
     <div class="kx-top"><div class="kx-crumb"><span class="kx-logo" style="width:26px;height:26px;border-radius:7px"><img src="${LOGO}" alt=""></span><span class="ka-org">Vases d'honneur</span>${crumb}</div>
-      <button type="button" class="kx-search ka-search" data-act="toast" data-msg="Recherche rapide (⌘K) : trouver un fidèle ou lancer une action. Prévue après le pilote.">${ic('search', 15)}<span>${isSup ? 'Rechercher une église, un territoire…' : 'Rechercher un fidèle, une action…'}</span><span class="kx-kbd">⌘K</span></button>
-      <button type="button" class="kx-ib ka-bell" data-go="tableau" aria-label="À faire : ${todoCount()}">${ic('bell', 16)}${!isSup && todoCount() ? '<i></i>' : ''}</button><span class="kx-av ka-av" title="${esc(who)}">${esc(initials(who))}</span></div>
-    <div class="kx-body"><nav class="kx-rail ka-rail ${S.railPin ? 'pinned' : ''}" aria-label="${isSup ? 'Supervision' : 'Administration'}"><div class="kx-railin">${items}<div class="col" style="margin-top:auto;gap:4px"><button type="button" class="kx-ri" data-act="rail-pin" aria-pressed="${!!S.railPin}" aria-label="${S.railPin ? 'Replier le menu' : 'Garder le menu ouvert'}">${ic(S.railPin ? 'chevl' : 'chev', 18)}<span class="ka-rl">${S.railPin ? 'Replier le menu' : 'Garder le menu ouvert'}</span></button><div class="ka-who"><span class="ka-rl t12m ka-whot">${esc(who)}</span></div></div></div></nav>
+      <span style="margin-left:auto"></span>
+      ${opts.bell === false ? '' : `<button type="button" class="kx-ib ka-bell" data-go="tableau" aria-label="À faire : ${todoCount()}">${ic('bell', 16)}${!isSup && todoCount() ? '<i></i>' : ''}</button>`}<span class="kx-av ka-av" title="${esc(who)}">${esc(initials(who))}</span></div>
+    <div class="kx-body"><nav class="kx-rail ka-rail ${S.railPin ? 'pinned' : ''}" aria-label="${isSup ? 'Supervision' : 'Administration'}"><div class="kx-railin">${items}<div class="col" style="margin-top:auto;gap:4px">${isSup ? '' : `<button type="button" class="kx-ri" data-act="toast" data-msg="Donner mon avis." aria-label="Donner mon avis">${ic('chat', 18)}<span class="ka-rl">Donner mon avis</span></button><button type="button" class="kx-ri" data-act="toast" data-msg="Mes appareils." aria-label="Mes appareils">${ic('device', 18)}<span class="ka-rl">Mes appareils</span></button>`}<button type="button" class="kx-ri" data-act="rail-pin" aria-pressed="${!!S.railPin}" aria-label="${S.railPin ? 'Replier le menu' : 'Garder le menu ouvert'}">${ic(S.railPin ? 'chevl' : 'chev', 18)}<span class="ka-rl">${S.railPin ? 'Replier le menu' : 'Garder le menu ouvert'}</span></button><button type="button" class="kx-ri" data-act="toast" data-msg="Se déconnecter." aria-label="Se déconnecter">${ic('signout', 18)}<span class="ka-rl">Se déconnecter</span></button><div class="ka-who"><span class="ka-rl t12m ka-whot">${esc(who)}</span></div></div></div></nav>
       <main class="kx-main">${!isSup && S.formation ? FORMATION_BANNER : ''}${inner}</main></div></div>`;
 }
 function todoCard() {
@@ -1990,23 +2109,24 @@ function todoCard() {
     ${it.map(t => `<div class="kx-line">${t.done ? KX_OK : KX_TODO}<span class="col f1"><span style="font-weight:500;${t.done ? 'color:var(--k-muted);text-decoration:line-through' : ''}">${esc(t.t)}</span><span class="t12m">${esc(t.d)}</span></span>${t.done ? '' : t.go ? `<button type="button" class="btn btn-g btn-sm" data-go="${t.go}">${t.b}</button>` : `<button type="button" class="btn btn-g btn-sm" data-act="${t.act}">${t.b}</button>`}</div>`).join('')}</section>`;
 }
 function onbItems() {
+  // Lot V2 : les étapes de l'application (V07-11), cochées d'après les données de la démonstration
   return [
-    ['Nom, logo et couleurs', 'Viennent de la communauté Vases d\'honneur', true, null],
-    ['Cultes réguliers', 'Dimanche 10 h, jeudi 19 h', true, 'parametres'],
-    ['Catégories de dons', donCatNames().length + ' catégories actives', donCatNames().length > 0, 'parametres'],
+    ['Nom, logo et couleurs', 'Posés par Kaïro pour la communauté', true, null],
+    ['Cultes réguliers', 'Aucun culte régulier', false, 'agenda-admin'],
+    ['Catégories de dons', donCatNames().length + ' catégories actives', donCatNames().length > 0, 'dons'],
     ['Tribus et départements', S.tribes.filter(t => !t.archived).length + ' tribus, ' + S.depts.filter(d => !d.archived).length + ' départements', S.tribes.length > 0 && S.depts.length > 0, 'structures'],
-    ['Responsables invités', S.onb.resp ? '6 sur 6 ont activé leur compte' : '4 sur 6 ont activé leur compte', !!S.onb.resp, 'onb-resp'],
-    ["Affiche QR imprimée pour l'entrée", 'Format lettre, avec le code de l\'église', !!S.onb.qr, 'onb-qr'],
+    ['Responsables invités', 'Aucune invitation envoyée', !!S.onb.resp, 'onb-resp'],
+    ["QR de l'entrée essayé", "Aucune présence par le QR de l'entrée", !!S.onb.qr, 'onb-qr'],
     ["Équipe d'accueil formée", 'Un essai complet en mode formation', !!S.onb.form, 'onb-form'],
-    ['Premier culte pointé', presentCount() + ' présences enregistrées', presentCount() > 0, null]
+    ['Premier culte pointé', totalPresences() + ' présences enregistrées', totalPresences() > 0, null]
   ];
 }
 function scrDemarrage() {
   const it = onbItems(), done = it.filter(x => x[2]).length;
-  const label = { parametres: 'Ouvrir', structures: 'Ouvrir', 'onb-resp': 'Relancer les invitations', 'onb-qr': "Télécharger l'affiche", 'onb-form': 'Ouvrir le mode formation' };
-  return desktop('demarrage', `${pageHead("Démarrage de l'église", "La liste à suivre pour chaque nouvelle église : elle sert de guide au super admin et à l'équipe Kaïro.")}
-  <section class="card col kx-pad" style="gap:6px"><div class="row between"><h2 class="h2">Saint-Hyacinthe</h2><span class="t12m">${done} sur ${it.length}</span></div>
-    <div class="kx-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${it.length}" aria-valuenow="${done}" aria-label="Démarrage de l'église"><i style="width:${Math.round(done / it.length * 100)}%"></i></div>
+  const label = { 'agenda-admin': 'Ouvrir', dons: 'Ouvrir', structures: 'Ouvrir', 'onb-resp': 'Inviter un responsable', 'onb-qr': "Ouvrir le QR de l'entrée", 'onb-form': 'Ouvrir le mode formation' };
+  return desktop('demarrage', `${pageHead("Démarrage de l'église", "La liste à suivre pour chaque nouvelle église, du logo au premier culte pointé. Elle se coche toute seule, au fil de la configuration.")}
+  <section class="card col kx-pad" style="gap:6px"><div class="row between"><h2 class="h2">Vases d'honneur Saint-Hyacinthe</h2><span class="t12m">${done} sur ${it.length}</span></div>
+    <div class="row" style="gap:4px;margin:4px 0 6px" role="progressbar" aria-valuemin="0" aria-valuemax="${it.length}" aria-valuenow="${done}" aria-label="Démarrage de l'église">${it.map((x, i) => `<i style="flex:1;height:6px;border-radius:3px;background:${i < done ? 'var(--k-pri)' : 'var(--k-line2)'}"></i>`).join('')}</div>
     ${it.map(([t, d, ok, a]) => `<div class="kx-line">${ok ? KX_OK : KX_TODO}<span class="col f1"><span style="font-weight:500">${esc(t)}</span><span class="t12m">${esc(d)}</span></span>${!ok && a ? (a.startsWith('onb-') ? `<button type="button" class="btn btn-g btn-sm" data-act="${a}">${label[a]}</button>` : `<button type="button" class="btn btn-g btn-sm" data-go="${a}">${label[a]}</button>`) : ''}</div>`).join('')}
     ${done === it.length ? `<div role="status" class="kx-contrast ok">${KX_OK}<span>L'église est prête. Montréal suivra exactement la même liste.</span></div>` : ''}</section>`, WHO);
 }
@@ -2406,21 +2526,26 @@ function scrPartage() {
 
 /* Statuts et parcours */
 function scrStatuts() {
+  // Lot V2 : les textes, les étapes et les nombres de l'application. Les nombres comptent la liste de la planche (les
+  // trois comptes de l'équipe, pasteur et trésoriers, sont membres) ; « qui peut rejoindre un département » se règle
+  // dans les paramètres de l'église (un seul endroit) ; les étapes s'enregistrent ensemble.
   const P = S.parc;
-  const counts = { visiteur: 9, nouveau: 21, assemblee: 46, membre: 126, enfant: 38 };
-  const rows = [['visiteur', 'Visiteur', 'Membre d\'une autre église Vases d\'honneur, de passage', 'Inscription en indiquant son église'], ['nouveau', 'Nouveau venu', 'Ses trois premiers mois', 'Première inscription'], ['assemblee', 'Assemblée', 'Fréquente l\'église, sans être membre officiel', 'Automatique après trois mois de présence'], ['membre', 'Membre', 'Membre officiel de l\'église', 'Officialisé par le pasteur, après les étapes ci-dessous'], ['enfant', 'Enfant', 'Moins de 14 ans, rattaché à un foyer', 'Inscrit par un parent']];
+  const STAFF = 3;
+  const counts = { visiteur: 0, nouveau: 0, assemblee: 0, membre: STAFF, enfant: 0 };
+  MEMBERS0.forEach(m => { counts[m.statut] += 1; });
+  const rows = [['visiteur', 'Visiteur', "Membre d'une autre église de la communauté, de passage", 'Inscription en indiquant son église'], ['nouveau', 'Nouveau venu', 'Ses trois premiers mois', 'Première inscription'], ['assemblee', 'Assemblée', "Fréquente l'église, sans être membre officiel", 'Automatique après trois mois et une présence'], ['membre', 'Membre', "Membre officiel de l'église", 'Officialisé par le pasteur principal, après les étapes ci-dessous'], ['enfant', 'Enfant', 'Moins de 14 ans, rattaché à un foyer', 'Inscrit par un parent']];
   const sw = (on, act, v, label) => `<button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${label}" data-act="${act}" data-v="${v}"><span></span></button>`;
   return desktop('statuts', `${pageHead('Statuts et parcours', "Distinguer l'assemblée des membres officiels, et définir les étapes pour le devenir. À valider avec le pasteur avant le lancement.")}
   <section class="card" style="padding:6px 16px"><div class="tblw"><table class="tbl" style="min-width:720px"><thead><tr><th>Statut</th><th>Qui</th><th>Comment on y entre</th><th style="text-align:right">Personnes</th></tr></thead><tbody>
     ${rows.map(([k, l, d, e]) => `<tr><td>${statutChip({ statut: k, origine: "Vases d'honneur Québec" }).replace('Visiteur · Québec', 'Visiteur')}</td><td class="muted">${d}</td><td class="muted">${e}</td><td class="num">${counts[k]}</td></tr>`).join('')}
   </tbody></table></div></section>
-  <div class="flexw">
-    <section class="card fb col kx-pad" style="gap:4px"><h2 class="h2">Devenir membre</h2><span class="t13m" style="margin-bottom:6px">Les étapes cochées sont exigées avant que le pasteur puisse officialiser un membre.</span>
-      ${[['integ', "Parcours d'intégration suivi", 'Rencontres avec le responsable de tribu'], ['bapteme', 'Baptême', 'Date et lieu notés sur la fiche'], ['engagement', "Engagement d'adhésion", 'Signé avec le pasteur'], ['tribu', 'Membre d\'une tribu', 'Rattaché à une tribu']].map(([k, l, d]) => `<div class="kx-line"><span class="col f1" style="gap:2px"><span style="font-weight:500">${l}</span><span class="t12m">${d}</span></span>${sw(P.steps[k], 'parc-step', k, l)}</div>`).join('')}
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start">
+    <section class="card col kx-pad" style="gap:4px"><h2 class="h2">Devenir membre</h2><span class="t13m" style="margin-bottom:6px">Les étapes activées sont exigées avant que le pasteur principal puisse officialiser un membre.</span>
+      ${[['integ', "Parcours d'intégration suivi", 'Rencontres avec le responsable de tribu'], ['bapteme', 'Baptême', 'Noté sur la fiche'], ['engagement', "Engagement d'adhésion", 'Signé avec le pasteur'], ['tribu', "Membre d'une tribu", 'Rattaché à une tribu (constaté automatiquement)']].map(([k, l, d]) => `<div class="kx-line"><span class="col f1" style="gap:2px"><span style="font-weight:500">${l}</span><span class="t12m">${d}</span></span>${sw(P.steps[k], 'parc-step', k, l)}</div>`).join('')}
+      <div style="margin-top:8px"><button type="button" class="btn btn-p" data-act="toast" data-msg="Étapes enregistrées.">Enregistrer les étapes</button></div>
       <span class="t12m" style="margin-top:8px">Officialisation : pasteur principal, depuis la fiche du fidèle. L'action est journalisée.</span></section>
-    <section class="card fa col kx-pad" style="gap:10px"><h2 class="h2">Rejoindre un département</h2><span class="t13m">Le bouton « Rejoindre » apparaît dans « Mon église » pour :</span>
-      <div class="seg" role="group" aria-label="Qui peut demander à rejoindre un département">${[['tous', 'Tout le monde'], ['assemblee', 'Assemblée et membres'], ['membres', 'Membres seulement']].map(([k, l]) => `<button type="button" aria-pressed="${P.deptJoin === k}" data-act="parc-join" data-v="${k}">${l}</button>`).join('')}</div>
-      <span class="t12m">Chaque demande est validée par le responsable du département. Dans « Moi », la prochaine étape suggérée suit le statut : rejoindre une tribu, devenir membre, puis servir dans un département.</span></section>
+    <section class="card col kx-pad" style="gap:10px"><h2 class="h2">Rejoindre un département</h2><span class="t13m">Qui peut demander à rejoindre un département : réglé dans les paramètres de l'église.</span>
+      <button type="button" class="link" data-go="parametres" style="align-self:flex-start">Ouvrir les paramètres</button></section>
   </div>`, WHO);
 }
 function moiNext() {
@@ -2448,34 +2573,36 @@ function delPanel(m) {
 
 /* Messages et annonces : destinataires filtrés */
 function msgCount() {
+  // Lot V2 : compté sur la liste de la planche (et les trois comptes de l'équipe), comme l'application ; deux personnes
+  // ont l'application (Grâce et le pasteur), aucune n'a accepté les courriels dans la démonstration
   const f = S.msgF, c = f.cible;
-  let base = c === 'eglise' ? 176 : c === 'responsables' ? 18 : c.startsWith('tribu:') ? (S.tribes.find(t => 'tribu:' + t.id === c) || { count: 0 }).count : (S.depts.find(d => 'dept:' + d.id === c) || { count: 0 }).count;
-  const st = { tous: 1, membre: .62, assemblee: .24, nouveau: .1, visiteur: .04 }[f.statut];
-  const sx = { tous: 1, H: .45, F: .55 }[f.sexe];
-  const ag = { tous: 1, '18-35': .38, '36-59': .44, '60+': .18 }[f.age];
-  const n = Math.max(f.statut === 'tous' && f.sexe === 'tous' && f.age === 'tous' ? base : 1, Math.round(base * st * sx * ag));
-  return { n, notif: Math.round(n * .88), mail: Math.round(n * .74) };
+  const statuts = { membre: 'membre', assemblee: 'assemblee', nouveau: 'nouveau', visiteur: 'visiteur' };
+  let gens = c === 'eglise' ? MEMBERS0 : c.startsWith('tribu:') ? MEMBERS0.filter(m => 'tribu:' + m.tribu === c) : MEMBERS0.filter(m => m.depts.some(d => 'dept:' + d === c));
+  gens = gens.filter(m => (f.statut === 'tous' || m.statut === statuts[f.statut]) && (f.sexe === 'tous' || m.s === f.sexe) && f.age === 'tous');
+  const n = gens.length + (c === 'eglise' && f.statut !== 'nouveau' && f.statut !== 'visiteur' && f.statut !== 'assemblee' && f.age === 'tous' ? 3 : 0);
+  return { n, notif: gens.filter(m => m.id === 'grace').length + (c === 'eglise' ? 1 : 0), mail: 0 };
 }
 function scrAnnonces() {
   if (!S.modules.annonces) return desktop('annonces', disabledModule('Annonces'), WHO);
   const f = S.msgF, k = msgCount();
   const sel = (id, act, opts, cur, label) => `<label class="field" for="${id}">${label}<select id="${id}" data-act="${act}">${opts.map(([v, l]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
-  return desktop('annonces', `${pageHead('Messages et annonces', "Écrivez à toute l'église ou à un groupe précis. Le message part en notification et par courriel, selon les choix de chacun, et peut s'afficher sur l'accueil.")}
-  <div class="flexw">
-    <form class="card fb col" style="padding:20px;gap:14px" data-form="annonce"><h2 class="h2" style="font-size:17px">Nouveau message</h2>
+  return desktop('annonces', `${pageHead('Messages et annonces', "Écrivez à toute l'église ou à un groupe précis. Le message part en notification, et par courriel aux personnes qui l'acceptent ; il peut aussi s'afficher sur l'accueil.")}
+  <div style="display:grid;grid-template-columns:2fr 3fr;gap:20px;align-items:start">
+    <form class="card col" style="padding:20px;gap:14px" data-form="annonce"><h2 class="h2" style="font-size:17px">Nouveau message</h2>
       <label class="field" for="an-title">Titre<input id="an-title" required data-bind="msgF.title" value="${esc(f.title)}"></label>
-      <label class="field" for="an-msg">Message<textarea id="an-msg" required data-bind="msgF.msg">${esc(f.msg)}</textarea></label>
+      <label class="field" for="an-msg">Message<textarea id="an-msg" rows="5" required data-bind="msgF.msg">${esc(f.msg)}</textarea></label>
       <fieldset class="msg-aud"><legend>Destinataires</legend>
         <label class="field" for="an-cible">Groupe<select id="an-cible" data-act="msg-f" data-v="cible">${pubOptions(f.cible)}</select></label>
         <div class="msg-g">${sel('an-st', 'msg-f" data-v="statut', [['tous', 'Tous'], ['membre', 'Membres'], ['assemblee', 'Assemblée'], ['nouveau', 'Nouveaux venus'], ['visiteur', 'Visiteurs']], f.statut, 'Statut')}
         ${sel('an-sx', 'msg-f" data-v="sexe', [['tous', 'Tous'], ['F', 'Femmes'], ['H', 'Hommes']], f.sexe, 'Sexe')}
         ${sel('an-age', 'msg-f" data-v="age', [['tous', 'Tous'], ['18-35', '18 à 35 ans'], ['36-59', '36 à 59 ans'], ['60+', '60 ans et plus']], f.age, 'Âge')}</div>
-        <div class="msg-count"><b>${k.n} personne${k.n > 1 ? 's' : ''}</b><span class="t12m">${k.notif} par notification · ${k.mail} par courriel (celles qui l'acceptent)</span></div></fieldset>
-      <div class="row g16 wrapr"><label class="check" for="an-home"><input type="checkbox" id="an-home" data-act="msg-home" ${f.home ? 'checked' : ''}>Afficher aussi sur l'accueil</label><label class="field" for="an-when" style="flex:1;min-width:180px">Date affichée<input id="an-when" required data-bind="msgF.when" value="${esc(f.when)}"></label></div>
-      <button type="submit" class="btn btn-p">${ic('mega', 18)}Envoyer à ${k.n} personne${k.n > 1 ? 's' : ''}</button>
-      <span class="t12m">Les fidèles ne répondent pas ici : ils écrivent à l'église depuis « Moi ». La discussion de groupe fait partie de la vision (étape 2027).</span></form>
-    <section class="card fa col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Messages envoyés</h2><div class="list">
-      ${S.annonces.map(a => `<div class="li row" style="padding:12px 0"><span class="col f1"><span style="font-size:15px;font-weight:600">${esc(a.title)}</span><span class="t13m">${esc(a.msg)}</span>${a.aud ? `<span class="t12m">${esc(a.aud)}</span>` : ''}</span><span class="col" style="align-items:flex-end;gap:4px">${a.cible === 'eglise' ? `<span class="chip c-red">Toute l'église</span>` : pubChip(a.cible)}<span class="t12m">${esc(a.when)}</span></span></div>`).join('')}</div></section>
+        <div class="msg-count"><b>${k.n === 0 ? 'Personne ne recevra ce message' : k.n === 1 ? '1 personne recevra ce message' : k.n + ' personnes recevront ce message'}</b><span class="t12m">${k.notif} par notification · ${k.mail} par courriel (celles qui l'acceptent)</span></div>
+        <span class="t12m">Un filtre d'âge ne retient que les personnes dont la date de naissance est connue ; un filtre d'adultes n'atteint jamais un enfant.</span></fieldset>
+      <div class="row g16 wrapr"><label class="check" for="an-home"><input type="checkbox" id="an-home" data-act="msg-home" ${f.home ? 'checked' : ''}>Afficher aussi sur l'accueil</label>${f.home ? `<label class="field" for="an-when" style="flex:1;min-width:180px">Date affichée<input id="an-when" required data-bind="msgF.when" value="${esc(f.when)}"></label>` : ''}</div>
+      <button type="submit" class="btn btn-p">${ic('mail', 18)}Envoyer à ${k.n} personne${k.n > 1 ? 's' : ''}</button>
+      <span class="t12m">Les fidèles ne répondent pas ici : ils écrivent à l'église depuis « Moi » (prévu en 2027).</span></form>
+    <section class="card col" style="padding:20px;gap:4px"><h2 class="h2" style="font-size:17px;padding-bottom:8px">Messages envoyés</h2><div class="list">
+      ${S.annonces.map(a => `<div class="li col" style="padding:12px 0;gap:4px"><span class="row between wrapr" style="gap:8px"><span style="font-size:15px;font-weight:600">${esc(a.title)}</span>${a.cible === 'eglise' ? `<span class="chip c-red">Toute l'église</span>` : pubChip(a.cible)}</span><span class="t13m">${esc(a.msg)}</span><span class="t13m">25 octobre 2026 · aucun destinataire · aucun courriel</span><span class="row g16"><button type="button" class="link row g6" style="min-height:44px" data-act="toast" data-msg="Corriger le titre ou le texte.">${ic('edit', 16)}Corriger</button><button type="button" class="link row g6" style="min-height:44px;color:var(--a-red)" data-act="toast" data-msg="Retirer l'annonce.">${ic('archive', 16)}Retirer</button></span></div>`).join('')}</div></section>
   </div>`, WHO);
 }
 
@@ -2555,7 +2682,6 @@ const SCREENS = [
   {id:'tableau',g:'admin',label:'Tableau de bord',r:scrTableau,dev:'desktop',who:'Pasteur',why:'Présences, tendance, dons, tribus et fidèles à suivre, sur fond blanc.',tryit:['Les chiffres suivent le pointage, les dons et le suivi pastoral.']},
   {id:'fideles',g:'admin',label:'Fidèles',r:scrFideles,dev:'desktop',who:'Pasteur, accueil',why:'Toutes les fiches, avec recherche et filtre par tribu.',tryit:['Cherchez « Bam », puis ouvrez la fiche de Jean Bamba.']},
   {id:'fiche-admin',g:'admin',label:"Fiche d'un fidèle",r:scrFicheAdmin,dev:'desktop',who:'Pasteur',why:'Coordonnées, présences et suivi pastoral confidentiel.',tryit:['Ouvrez une fiche depuis « Fidèles ».']},
-  {id:'presences-admin',g:'admin',label:'Présences',r:scrPresencesAdmin,dev:'desktop',who:'Pasteur, accueil',why:'Les présences de chaque culte : membres, visiteurs, enfants, nouveaux venus et méthode de pointage.',tryit:['Pointez quelqu\'un dans « Pointage accueil », puis revenez ici.','Changez de culte avec le sélecteur.']},
   {id:'suivi-admin',g:'admin',label:'Suivi pastoral',r:scrSuiviAdmin,dev:'desktop',who:'Pasteur',why:"Toutes les personnes à suivre, leur statut et les visites, avec l'alerte d'absence réglable.",tryit:['Passez Rose Mensah à « Appel fait », puis ouvrez le tableau de bord.']},
   {id:'structures',g:'admin',label:'Tribus et départements',r:scrStructures,dev:'desktop',who:'Super admin, pasteur',why:'Tout se gère sans code : ajouter, renommer, archiver, restaurer.',tryit:["Ajoutez un département « Protocole » : il apparaît dans « Mon église » côté fidèle."]},
   {id:'agenda-admin',g:'admin',label:'Agenda',r:scrAgendaAdmin,dev:'desktop',who:'Pasteur, administration',why:'Créer les programmes, choisir qui les voit et la répétition.',tryit:["Publiez « Soirée de louange » le 27 octobre : elle devient le prochain programme sur l'accueil."]},
@@ -2695,7 +2821,7 @@ const A = {
   'act-finish': () => { S.act.step = 5; log('R. Kouadio', 'Compte activé', 'Trésorier · mot de passe et double authentification configurés'); },
   'act-restart': () => { S.act = { step: 1, err: '', saved: false }; },
   'pres-culte': el => { S.presCulte = el.value; },
-  'suivi-filter': el => { S.suiviFilter = el.value; },
+  'suivi-filter-go': () => { const el = document.getElementById('sv-filter'); if (el) S.suiviFilter = el.value; },
   'suivi-status': el => { const x = S.suivi.find(y => y.id === el.dataset.v); x.status = el.value; log(WHO, 'Suivi pastoral', x.name + ' : ' + el.value); },
   gen: el => { const e = EXPORTS.find(x => x[0] === el.dataset.v); S.clock += 1; S.exports.unshift({ name: e[1] + ' · octobre 2026.xlsx', t: clockStr(), who: WHO, size: ['48 Ko', '22 Ko', '31 Ko', '64 Ko'][EXPORTS.indexOf(e)] }); log(WHO, 'Export généré', e[1]); toast('« ' + e[1] + ' » généré (maquette : aucun fichier réel).'); },
   'cat-toggle': el => { const c = S.donCats[Number(el.dataset.v)]; c.archived = !c.archived; log(WHO, c.archived ? 'Catégorie archivée' : 'Catégorie restaurée', c.name); },
@@ -2758,6 +2884,7 @@ const A = {
   'onb-qr': () => { S.onb.qr = true; log(WHO, 'Affiche QR téléchargée', "Entrée principale"); toast("Affiche QR téléchargée (maquette : aucun fichier réel)."); },
   'onb-form': () => { S.onb.form = true; S.formation = true; log(WHO, 'Mode formation ouvert', "Essai de l'équipe d'accueil"); toast('Mode formation : données fictives.'); },
   'formation-off': () => { S.formation = false; toast("Retour à l'église réelle : Saint-Hyacinthe."); },
+  'formation-on': () => { S.formation = true; toast('Mode formation : données fictives.'); },
   'cons-logout': () => { S.cons.auth = false; S.cons.step = 1; consLog('Déconnexion', 'Console technique'); },
   'err-fix': el => { const e = S.cons.errors.splice(Number(el.dataset.v), 1)[0]; consLog('Erreur résolue', e.msg); },
   'ch-toggle': el => { const ch = S.cons.churches[Number(el.dataset.v)]; ch.statut = ch.statut === 'Suspendue' ? 'En préparation' : 'Suspendue'; consLog(ch.statut === 'Suspendue' ? 'Église suspendue' : 'Église réactivée', ch.name); },

@@ -77,7 +77,7 @@ export async function ModifierFiche({
         aria-labelledby="fiche-edition"
         className="flex flex-col gap-4 border-t border-border p-5"
       >
-        <h2 id="fiche-edition" className="text-title font-bold text-foreground">
+        <h2 id="fiche-edition" className="text-title font-semibold text-foreground">
           {t("titre", { nom })}
         </h2>
         <FormulaireAdmin

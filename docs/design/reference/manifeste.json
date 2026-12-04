@@ -189,8 +189,8 @@
       "appareil": "phone",
       "largeur": 402,
       "hauteur": 874,
-      "octets": 70180,
-      "sha256": "feb9026d55e50c248fb3e38b98370b1d664f921c4a3aadf68471028ca172374a"
+      "octets": 71520,
+      "sha256": "1413718f9a63a96b1e58587b65211ab2f30dc12deb01f99aa9de2bc90ee4990d"
     },
     {
       "id": "dept",
@@ -205,176 +205,168 @@
       "appareil": "tablet",
       "largeur": 1058,
       "hauteur": 738,
-      "octets": 134241,
-      "sha256": "f404088444a68b410602e65998c17d76161f25f4bbafebaf096df2e20b537383"
+      "octets": 89612,
+      "sha256": "ea6849bd6cd0ea45381cc34e911a04cd2edd19c7e22e76cb1de823fe449f6812"
     },
     {
       "id": "media",
       "appareil": "phone",
       "largeur": 402,
       "hauteur": 874,
-      "octets": 51864,
-      "sha256": "6f504caedf99c7f5a6caa7123c38ec6c2cdd1c9085e669d3ead1fe5ec34ad198"
+      "octets": 65273,
+      "sha256": "e3f50629ba6713ee95a38d5f8ab8917dc7e992e5d69cca25400a9d2d11351dcf"
     },
     {
       "id": "tableau",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1538,
-      "octets": 216620,
-      "sha256": "b6e1e15f2bb2ee75884809caee7f2f332206f3c73e03e90b89336f31a5127c52"
+      "hauteur": 1608,
+      "octets": 159806,
+      "sha256": "ab33d9c97ec165bca21e7b2c7b22b74533478ddc008ff0aa2103c560ac63f52f"
     },
     {
       "id": "fideles",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1846,
-      "octets": 219974,
-      "sha256": "54912079bf56d790ce00d2ef51ba6a50109e747dac12824cb055b55d7a1566f7"
+      "hauteur": 2446,
+      "octets": 248925,
+      "sha256": "628f6e3c3822cf5b5f1f3c6e81f0d8fe9b0e8641d418ca0bd1c24a8e28009bd4"
     },
     {
       "id": "fiche-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 814,
-      "octets": 81553,
-      "sha256": "48a92296c607840a0d53c644a1477cc22048f210569b33bac3dd8bee4ee5a205"
-    },
-    {
-      "id": "presences-admin",
-      "appareil": "desktop",
-      "largeur": 1320,
-      "hauteur": 1237,
-      "octets": 177301,
-      "sha256": "e93ef78131754c8951f481eaac6814997ea8134fb9a7d22a119263a45731b38e"
+      "hauteur": 1146,
+      "octets": 111363,
+      "sha256": "d6a364a7a523902b89ec07b97313285fa2504fbd7ecd033f5ce81efdd0fdefd0"
     },
     {
       "id": "suivi-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 902,
-      "octets": 104670,
-      "sha256": "60f18d31b1c5782a253c2bfa276ae7e2a994ff106854d473b899146f7f86cb15"
+      "hauteur": 892,
+      "octets": 107764,
+      "sha256": "2bf087a71d9e7c7443ee1dade36b29399530e971ba2b9ed749775d4c5c381fd9"
     },
     {
       "id": "structures",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 814,
-      "octets": 104870,
-      "sha256": "9cd2bd24fea23e3b6964a38b3cee7fe0d09e7582ca3d824c9acb84dd5bc164fe"
+      "hauteur": 1141,
+      "octets": 127123,
+      "sha256": "14295a2af08e8dc19aee0c409329b97c600213509395f3271819d497a961defe"
     },
     {
       "id": "agenda-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1068,
-      "octets": 181209,
-      "sha256": "e2e2bf07d5adaa0eb7391ba8a9e8446c5bfb6acf059975c742cc90947160d131"
+      "hauteur": 1536,
+      "octets": 213862,
+      "sha256": "32bc968e2543a6435eb3300043a0def817edf8d4c2db6e11bfb040310529bfba"
     },
     {
       "id": "dons",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 814,
-      "octets": 124031,
-      "sha256": "15fda8610c5497d043cf0d2440011748ac0557caac080d898872abee92f5a9ec"
+      "hauteur": 1784,
+      "octets": 162605,
+      "sha256": "587053d108d3f9010c0d544d7f993ea7034f476c7bd14d37a7ce18eb1e6411e9"
     },
     {
       "id": "annonces",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 997,
-      "octets": 126235,
-      "sha256": "371eb95370438a342c0ddf187bb796511bdfcbc2fdef9f5567b42b99bcab3295"
+      "hauteur": 1075,
+      "octets": 129573,
+      "sha256": "7620dd49f063a6bde2f895cfd7f98b37a86dd71bf5a417ca3acc07e561ce6447"
     },
     {
       "id": "messages-recus",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 90089,
-      "sha256": "e5a994c97a04ec30650e2b45ce50dcab05912df58523182f3f7352bd25a2de51"
+      "octets": 83295,
+      "sha256": "f133a9ac95b57a0acc1f2123aa0328109c9515c7769c7bd963b9434fb3a35b14"
     },
     {
       "id": "rapports",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 91733,
-      "sha256": "40ebd4f91c55f56b0f16d5999e63b147c5d3cddcd6e5a95a42f2ff97bfa78b9e"
+      "octets": 63091,
+      "sha256": "cd4e5e939ccdf55c0dd2022174cf3b085fb8f7f878c7100b4b2eb5b3664410b1"
     },
     {
       "id": "parametres",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 869,
-      "octets": 125751,
-      "sha256": "25f3d45e32ae1eb2e19a4180bc9cc31964d889c63aa051f3f740c2e540fae949"
+      "hauteur": 942,
+      "octets": 106683,
+      "sha256": "0ddfb35254d01e75a1b8861ba00b273d5cdb24c22dbaa2e4c16e1ea19dc3f318"
     },
     {
       "id": "badges-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1497,
-      "octets": 224441,
-      "sha256": "dc0453ad68e44bc8bf90442046ebafbf879df3d95b7db86ddeaa1ed1b0c81456"
+      "hauteur": 1533,
+      "octets": 219620,
+      "sha256": "21890ce505c97e466acd78cf4f2920677e31488716973534b8518e8c232c3282"
     },
     {
       "id": "statuts",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 929,
-      "octets": 138961,
-      "sha256": "bee477877cfc141df52fc106836370ad7f5e9d7f594841a57763764909fe8098"
+      "hauteur": 1016,
+      "octets": 126845,
+      "sha256": "8bfaa7384fcb021c2835023917be1d35b72ab2b36f99c1787bd9458a5f9dc04d"
     },
     {
       "id": "vertumetre-admin",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 827,
-      "octets": 127660,
-      "sha256": "2512b79c91a732a2636aa57506a8769810893a01675b9efe8fcaf2c71057a383"
+      "hauteur": 859,
+      "octets": 121885,
+      "sha256": "6981b6823010e30920e00135d535d02349ccd379ed99309137d818acdf1e6632"
     },
     {
       "id": "boutique",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 94440,
-      "sha256": "ac19adbe70b30a4823becab4e96b1083bc1c32c226f76bc11149935a84d155af"
+      "octets": 87561,
+      "sha256": "772efc887cf860324dd61a4ba99010c216ad32fc5470749bc132258bfe90bf20"
     },
     {
       "id": "demarrage",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 844,
-      "octets": 92656,
-      "sha256": "3305bd6e41acfdcb4ae50e0fa376402a15d957237bcb51b9eb34ea2caeb8a84c"
+      "hauteur": 872,
+      "octets": 88525,
+      "sha256": "5f9fb9ce4eeef5350a6619f15485ad8d532ec988de75fc631c0b91ddb60f57f5"
     },
     {
       "id": "facturation-admin",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 122198,
-      "sha256": "2b7eb8d6ab305beafe9d8ef1406dc777ff19c6172965f9377fff74f9c1037165"
+      "octets": 115350,
+      "sha256": "09a7403393b6ef1d708fa4d8553fa1c2299d4af4d2e57bc2744147df45bcf5c4"
     },
     {
       "id": "acces",
       "appareil": "desktop",
       "largeur": 1320,
-      "hauteur": 1592,
-      "octets": 194693,
-      "sha256": "1d3e0e7033d3c428413f759ffe77c33c3f56ae03d037b5242ff4ef52802038e6"
+      "hauteur": 1686,
+      "octets": 197838,
+      "sha256": "ee0f68e8a4a0ef44a7851bfe27abe71bd4864fb8fadbd103c94bd8b13a1cda0c"
     },
     {
       "id": "journal",
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 79542,
-      "sha256": "9670c292ca3b33458c1793b14dc50eaa58e51f26f86b0fa35f46f0fb06f0984b"
+      "octets": 72060,
+      "sha256": "a151d5ae36dbf33c6de07d7d87dbdb3acd897f19109747f39d3bf5a8372868c6"
     },
     {
       "id": "console",
@@ -453,8 +445,8 @@
       "appareil": "desktop",
       "largeur": 1320,
       "hauteur": 814,
-      "octets": 98601,
-      "sha256": "82776e8d2db335105a5a3e08c5e2ce844ee64952946bb497f293989d56d78949"
+      "octets": 93674,
+      "sha256": "d4dc25f1b67d4f8594657a5c41c6455f2323688b11969195705f29788aa1730e"
     }
   ]
 }

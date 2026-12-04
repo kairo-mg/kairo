@@ -84,7 +84,7 @@ export function SensitiveAccessManager({
         aria-labelledby="grant-title"
         className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5"
       >
-        <h2 id="grant-title" className="text-title font-bold">
+        <h2 id="grant-title" className="text-title font-semibold">
           {t("grantTitle")}
         </h2>
         <p className="text-small text-muted-foreground">{t("grantHelp")}</p>
@@ -162,7 +162,7 @@ export function SensitiveAccessManager({
         aria-labelledby="effective-title"
         className="flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5"
       >
-        <h2 id="effective-title" className="text-title font-bold">
+        <h2 id="effective-title" className="text-title font-semibold">
           {t("effectiveTitle")}
         </h2>
         <p className="text-small text-muted-foreground">{t("roleHelp")}</p>

@@ -43,13 +43,15 @@ export default async function AppareilsPage() {
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
-      <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
+        <p className="text-copy text-muted-foreground">{t("texte")}</p>
+      </div>
       <section
         aria-labelledby="appareils-liste"
-        className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-6"
+        className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5"
       >
-        <h2 id="appareils-liste" className="text-title font-bold text-foreground">
+        <h2 id="appareils-liste" className="text-title font-semibold text-foreground">
           {t("titreListe")}
         </h2>
         <ul className="flex flex-col divide-y divide-border">

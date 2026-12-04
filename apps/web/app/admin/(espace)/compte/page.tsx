@@ -16,7 +16,7 @@ import { CodesDeSecours } from "./codes-de-secours";
 // Lot G2 · « Mon compte » (le menu du rond aux initiales) : le profil, la sécurité (mot de passe et codes de secours,
 // après le code de l'application ; connexions récentes), mes accès et mes données (rôles, journal de mes consultations
 // sensibles, téléchargement). Chaque lecture passe par la base, qui ne rend que ce qui est à la personne connectée.
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-6";
+const CARTE = "flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5";
 const ETIQUETTE = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
 const ROLES: Record<string, string> = {
   pastor: "pastor",
@@ -92,10 +92,10 @@ export default async function ComptePage() {
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+      <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
       <div className="grid gap-5 lg:grid-cols-2">
         <section aria-labelledby="compte-profil" className={CARTE}>
-          <h2 id="compte-profil" className="text-title font-bold text-foreground">
+          <h2 id="compte-profil" className="text-title font-semibold text-foreground">
             {t("profil.titre")}
           </h2>
           <FormulaireAdmin
@@ -143,7 +143,7 @@ export default async function ComptePage() {
         </section>
 
         <section aria-labelledby="compte-securite" className={CARTE}>
-          <h2 id="compte-securite" className="text-title font-bold text-foreground">
+          <h2 id="compte-securite" className="text-title font-semibold text-foreground">
             {t("securite.titre")}
           </h2>
           <h3 className="text-item font-bold text-foreground">{t("securite.motDePasse")}</h3>
@@ -195,7 +195,7 @@ export default async function ComptePage() {
         </section>
 
         <section aria-labelledby="compte-connexions" className={CARTE}>
-          <h2 id="compte-connexions" className="text-title font-bold text-foreground">
+          <h2 id="compte-connexions" className="text-title font-semibold text-foreground">
             {t("connexions.titre")}
           </h2>
           <ul className="flex flex-col divide-y divide-border">
@@ -231,7 +231,7 @@ export default async function ComptePage() {
         </section>
 
         <section aria-labelledby="compte-acces" className={CARTE}>
-          <h2 id="compte-acces" className="text-title font-bold text-foreground">
+          <h2 id="compte-acces" className="text-title font-semibold text-foreground">
             {t("acces.titre")}
           </h2>
           <p className="text-small text-foreground">

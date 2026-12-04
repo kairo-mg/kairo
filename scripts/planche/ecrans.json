@@ -39,5 +39,66 @@
   "inscription": {
     "route": "/entree",
     "connexion": "qr"
+  },
+  "tableau": {
+    "route": "/admin",
+    "connexion": "admin"
+  },
+  "fideles": {
+    "route": "/admin/fideles",
+    "connexion": "admin"
+  },
+  "fiche-admin": {
+    "route": "/admin/fideles/ae0f1a00-0000-4000-8000-000000000001",
+    "connexion": "admin"
+  },
+  "suivi-admin": {
+    "route": "/admin/suivi",
+    "connexion": "admin"
+  },
+  "structures": {
+    "route": "/admin/structures",
+    "connexion": "admin"
+  },
+  "agenda-admin": {
+    "route": "/admin/cultes",
+    "connexion": "admin"
+  },
+  "dons": {
+    "route": "/admin/dons",
+    "connexion": "admin",
+    "compte": "tresorier-planche@test.local"
+  },
+  "annonces": {
+    "route": "/admin/messages",
+    "connexion": "admin"
+  },
+  "rapports": {
+    "route": "/admin/exports",
+    "connexion": "admin"
+  },
+  "parametres": {
+    "route": "/admin/parametres",
+    "connexion": "admin"
+  },
+  "statuts": {
+    "route": "/admin/statuts",
+    "connexion": "admin"
+  },
+  "acces": {
+    "route": "/admin/acces",
+    "connexion": "admin"
+  },
+  "demarrage": {
+    "route": "/admin/demarrage",
+    "connexion": "admin"
+  },
+  "pointage": {
+    "route": "/admin/pointage/borne",
+    "connexion": "admin"
+  },
+  "media": {
+    "route": "/admin/direct",
+    "connexion": "admin"
   }
 }

@@ -18,7 +18,7 @@ export function NotificationList({ rows }: { rows: Row[] }) {
       aria-labelledby="absence-alerts-title"
       className="flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5"
     >
-      <h2 id="absence-alerts-title" className="text-title font-bold">
+      <h2 id="absence-alerts-title" className="text-title font-semibold">
         {t("listTitle")}
       </h2>
       {!rows.length && <p className="text-item text-muted-foreground">{t("empty")}</p>}

@@ -13,8 +13,9 @@ import { getServerSupabase } from "../../../../lib/supabase/server";
 // admin, module Dons ; le donateur seulement si le rôle le permet) d'une période, en Excel. Chaque export est journalisé
 // par la base (qui, quoi, quand, filtres) ; la page montre les derniers (le super admin et le pasteur principal voient
 // ceux de l'église, chacun les siens). Les notes pastorales ne sont jamais exportées.
-const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
-const CHAMP = "flex flex-col gap-1 text-small font-semibold text-foreground";
+const CARTE = "flex min-w-0 flex-col gap-3 rounded-card border border-card-line bg-card p-5";
+// La planche (.kx .field) : libellé de 12 px, graisse 500, au-dessus du champ
+const CHAMP = "flex flex-col gap-1.5 text-meta font-medium text-foreground";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [community, t] = await Promise.all([
@@ -57,22 +58,36 @@ export default async function ExportsPage() {
   const debut = ajouterJours(aujourdhui, -30);
   const formulaire = (type: "presences" | "dons") => (
     <section className={CARTE} aria-labelledby={`export-${type}`}>
-      <h2 id={`export-${type}`} className="text-item font-semibold text-foreground">
+      <h2 id={`export-${type}`} className="text-title font-semibold text-foreground">
         {t(`${type}.titre`)}
       </h2>
       <p className="text-small text-muted-foreground">{t(`${type}.texte`)}</p>
       <form
         action={`/admin/exports/${type}`}
         method="post"
-        className="flex flex-wrap items-end gap-3"
+        className="flex flex-wrap items-end gap-2.5"
       >
         <label className={CHAMP}>
           {t("du")}
-          <Input type="date" name="du" defaultValue={debut} max={aujourdhui} required />
+          <Input
+            type="date"
+            name="du"
+            defaultValue={debut}
+            max={aujourdhui}
+            required
+            className="w-34"
+          />
         </label>
         <label className={CHAMP}>
           {t("au")}
-          <Input type="date" name="au" defaultValue={aujourdhui} max={aujourdhui} required />
+          <Input
+            type="date"
+            name="au"
+            defaultValue={aujourdhui}
+            max={aujourdhui}
+            required
+            className="w-34"
+          />
         </label>
         <Button type="submit">{t(`${type}.bouton`)}</Button>
       </form>
@@ -81,16 +96,18 @@ export default async function ExportsPage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-display font-semibold text-foreground">{t("title")}</h1>
-        <p className="text-small text-muted-foreground">{t("intro")}</p>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-display font-medium text-foreground">{t("title")}</h1>
+          <p className="text-copy text-muted-foreground">{t("intro")}</p>
+        </div>
       </div>
-      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
+      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
         {presences && formulaire("presences")}
         {dons && formulaire("dons")}
       </div>
       <section className={CARTE} aria-labelledby="export-journal">
-        <h2 id="export-journal" className="text-item font-semibold text-foreground">
+        <h2 id="export-journal" className="text-title font-semibold text-foreground">
           {t("journal")}
         </h2>
         {(journal ?? []).length === 0 ? (

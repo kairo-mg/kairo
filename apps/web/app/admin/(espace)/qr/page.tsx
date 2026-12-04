@@ -45,9 +45,11 @@ export default async function QrPage({
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
-      <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
-      <section className="flex flex-col items-center gap-4 rounded-card border border-card-line bg-card p-6">
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
+        <p className="text-copy text-muted-foreground">{t("texte")}</p>
+      </div>
+      <section className="flex flex-col items-center gap-3 rounded-card border border-card-line bg-card p-5">
         {qr.etat === "pret" ? (
           <QrTournant
             initial={qr}

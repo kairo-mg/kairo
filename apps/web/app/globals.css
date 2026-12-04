@@ -158,6 +158,8 @@
   /* le texte du verset du jour : .verse p, 23 px, interligne 1,38 (V06-03) */
   --text-verse: 23px;
   --text-verse--line-height: 1.38;
+  /* étiquette de l'administration : .kx .chip, 11 px, ligne 242 (lot V2) */
+  --text-tag: 11px;
   /* Lot V1b · titres d'écran de l'espace fidèle : .moi-title, ligne 330 (32 px pour « Moi », 28 px pour ses sous-pages) */
   --text-headline: 32px;
   --text-headline--line-height: 1.1;
@@ -334,4 +336,30 @@ body:has(
 }
 [data-visite-actif="statique"] {
   position: relative;
+}
+
+/* Lot V2 (décision 31) · L'ADMINISTRATION suit la palette de son gabarit dans la planche (classes .kx et .ka, lignes
+   203 et suivantes) : sobre, la même que la future console Kaïro, avec les couleurs de l'église sur les boutons et les
+   repères. Ce sont des couleurs de la PLATEFORME (comme les valeurs par défaut plus haut), pas d'une église : elles
+   viennent de l'échelle de Tailwind. Posées sur le gabarit (AdminShell, data-espace="admin") : l'espace fidèle ne
+   change pas.
+     --k-bg #FAFAFA (neutral-50) : fond de page        --k-line #E4E7EB (gray-200) : lignes, contour des cartes
+     --k-ink #171717 (neutral-900) : texte              --k-muted #6B7280 (gray-500) : texte secondaire
+     .kx .card : coins de 8 px, contour d'un pixel      .kx .h1 : 22 px, graisse 500
+     .kx .btn, .kx .inp : coins de 6 px (la hauteur reste de 44 px, règle 15 ; la planche est corrigée) */
+[data-espace="admin"] {
+  --background: var(--color-neutral-50);
+  --border: var(--color-gray-200);
+  --card-line: var(--color-gray-200);
+  --foreground: var(--color-neutral-900);
+  --card-foreground: var(--color-neutral-900);
+  --muted-foreground: var(--color-gray-500);
+  --radius-card: 8px;
+  /* .kx .btn et .kx .field input : coins de 6 px */
+  --radius-button: 6px;
+  --radius-field: 6px;
+  --text-display: 22px;
+  --text-display--line-height: 1.25;
+  /* .kx .h2 : les titres de section et de carte font 14 px, graisse 600 */
+  --text-title: 14px;
 }

@@ -9,7 +9,7 @@ import { enregistrerDonNominatif, enregistrerQuetes } from "./actions";
 // (le donateur trouvé par son nom : donor_directory, noms seulement). Montants saisis « 1 234,56 », convertis en
 // cents par le serveur (Zod) ; la base revérifie tout et décide (trésorier seul).
 const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
-const CHAMP = "flex min-w-0 flex-1 flex-col gap-1 text-small font-semibold text-foreground";
+const CHAMP = "flex min-w-0 flex-1 flex-col gap-1.5 text-meta font-medium text-foreground";
 const SELECT =
   "h-button rounded-lg border border-input bg-card px-3 text-copy font-normal text-foreground";
 type Option = { id: string; name: string };
@@ -105,7 +105,7 @@ export async function SaisieDons({
               </select>
             </label>
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-small font-semibold text-foreground">{t("montants")}</legend>
+              <legend className="text-meta font-medium text-foreground">{t("montants")}</legend>
               {categories.map((c) => (
                 <label
                   key={c.id}

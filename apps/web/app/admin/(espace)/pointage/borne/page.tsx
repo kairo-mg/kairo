@@ -1,4 +1,9 @@
-import { attendanceSummarySchema, hasModule, serviceIdSchema } from "@kairo/core";
+import {
+  attendanceSummarySchema,
+  getPublicStorageUrl,
+  hasModule,
+  serviceIdSchema,
+} from "@kairo/core";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -24,11 +29,12 @@ export default async function BornePage({
 }: {
   searchParams: Promise<{ culte?: string }>;
 }) {
-  const [autorite, contexte, db, params] = await Promise.all([
+  const [autorite, contexte, db, params, community] = await Promise.all([
     getActiveChurchAuthority(),
     getAdminContext(),
     getServerSupabase(),
     searchParams,
+    getCurrentCommunity(),
   ]);
   if (!autorite || !contexte || !db) redirect("/admin/connexion");
   if (
@@ -50,8 +56,10 @@ export default async function BornePage({
   if (!culte) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <h1 className="text-display font-semibold text-foreground">{t("titreOnglet")}</h1>
-        <p className="text-item text-muted-foreground">{t("aucunCulte")}</p>
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-display font-medium text-foreground">{t("titreOnglet")}</h1>
+          <p className="text-copy text-muted-foreground">{t("aucunCulte")}</p>
+        </div>
         <Link
           prefetch={false}
           href="/admin/pointage"
@@ -78,6 +86,12 @@ export default async function BornePage({
     );
   const resumeLu = attendanceSummarySchema.safeParse(resume);
   const presents = resumeLu.success ? resumeLu.data.total : liste.filter((p) => p.present).length;
+  // Planche : « dont 6 visiteurs · 14 enfants » sous le compteur, quand le résumé est lu
+  const detail = resumeLu.success
+    ? t("detail", { visiteurs: resumeLu.data.visitors, enfants: resumeLu.data.children })
+    : null;
+  // Règle 9 : l'adresse du logo se construit par packages/core ; jamais en dur
+  const logo = community?.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
   const quand = format.dateTime(new Date(culte.starts_at), {
     weekday: "long",
     day: "numeric",
@@ -95,6 +109,8 @@ export default async function BornePage({
       sousTitre={`${autorite.eglise.name} · ${quand}`}
       personnes={liste}
       presents={presents}
+      detail={detail}
+      logo={logo}
     />
   );
 }

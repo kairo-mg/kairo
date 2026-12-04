@@ -61,7 +61,7 @@ export async function ContenuPointage({
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-display font-semibold">{t("title")}</h1>
+          <h1 className="text-display font-medium">{t("title")}</h1>
           <p className="text-small text-muted-foreground">
             {church.name}
             {service ? ` · ${service.title}` : ""}
@@ -132,7 +132,7 @@ export async function ContenuPointage({
           )}
           {service.is_open && <CardScanner key={service.id} serviceId={service.id} />}
           <section className="flex flex-col gap-3">
-            <h2 className="text-title font-bold">{t("manualTitle")}</h2>
+            <h2 className="text-title font-semibold">{t("manualTitle")}</h2>
             <p className="text-small text-muted-foreground">{t("manualHelp")}</p>
             {family && fiche && (
               <FamilyForm

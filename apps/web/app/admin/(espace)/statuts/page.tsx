@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const STATUTS = ["visitor", "newcomer", "assembly", "member", "child"] as const;
-const CARTE = "flex flex-col gap-3 rounded-card border border-card-line bg-card p-6";
+const CARTE = "flex flex-col gap-3 rounded-card border border-card-line bg-card px-5 py-4.5";
 
 export default async function StatutsPage() {
   const [autorite, supabase] = await Promise.all([getActiveChurchAuthority(), getServerSupabase()]);
@@ -64,7 +64,7 @@ export default async function StatutsPage() {
           className="flex min-h-button items-center gap-3 border-b border-border py-2 last:border-b-0"
         >
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-item font-medium text-foreground">{t(`etapes.${cle}.nom`)}</span>
+            <span className="text-copy font-medium text-foreground">{t(`etapes.${cle}.nom`)}</span>
             <span className="text-meta text-muted-foreground">{t(`etapes.${cle}.aide`)}</span>
           </span>
           <Switch name="etapes" value={cle} defaultChecked={exigees.has(cle)} />
@@ -76,52 +76,58 @@ export default async function StatutsPage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
-        <p className="text-item text-muted-foreground">{t("texte")}</p>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
+          <p className="text-copy text-muted-foreground">{t("texte")}</p>
+        </div>
       </div>
 
       <section
         aria-labelledby="statuts-liste"
-        className="rounded-card border border-card-line bg-card p-4"
+        className="rounded-card border border-card-line bg-card px-4 py-1.5"
       >
         <h2 id="statuts-liste" className="sr-only">
           {t("titre")}
         </h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-xl text-left text-item">
+          <table className="w-full min-w-180 text-left text-small">
             <thead>
-              <tr className="border-b border-border text-small text-muted-foreground">
-                <th scope="col" className="py-2 pr-3 font-semibold">
+              <tr className="border-b border-border text-meta text-muted-foreground">
+                <th scope="col" className="px-2.5 py-2.25 font-medium">
                   {t("colonnes.statut")}
                 </th>
-                <th scope="col" className="py-2 pr-3 font-semibold">
+                <th scope="col" className="px-2.5 py-2.25 font-medium">
                   {t("colonnes.qui")}
                 </th>
-                <th scope="col" className="py-2 pr-3 font-semibold">
+                <th scope="col" className="px-2.5 py-2.25 font-medium">
                   {t("colonnes.entree")}
                 </th>
-                <th scope="col" className="py-2 text-right font-semibold">
+                <th scope="col" className="px-2.5 py-2.25 text-right font-medium">
                   {t("colonnes.personnes")}
                 </th>
               </tr>
             </thead>
             <tbody>
               {STATUTS.map((statut) => (
-                <tr key={statut} className="border-b border-border last:border-b-0">
-                  <td className="py-3 pr-3">
+                <tr key={statut} className="border-b border-border/60 last:border-b-0">
+                  <td className="px-2.5 py-2.5">
                     {/* Lot D3 · Le statut en pastille, comme dans la liste des fidèles (planche « statuts ») */}
                     <span
-                      className={`rounded-chip px-2 py-0.5 text-meta font-semibold whitespace-nowrap ${PASTILLE_STATUT[statut] ?? ""}`}
+                      className={`rounded-sm px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${PASTILLE_STATUT[statut] ?? ""}`}
                     >
                       {tStatuts(statut)}
                     </span>
                   </td>
-                  <td className="py-3 pr-3 text-muted-foreground">{t(`lignes.${statut}.qui`)}</td>
-                  <td className="py-3 pr-3 text-muted-foreground">
+                  <td className="px-2.5 py-2.5 text-muted-foreground">
+                    {t(`lignes.${statut}.qui`)}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-muted-foreground">
                     {t(`lignes.${statut}.entree`)}
                   </td>
-                  <td className="py-3 text-right font-semibold tabular-nums">{total(statut)}</td>
+                  <td className="px-2.5 py-2.5 text-right font-semibold tabular-nums">
+                    {total(statut)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -129,9 +135,9 @@ export default async function StatutsPage() {
         </div>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <section aria-labelledby="statuts-devenir" className={CARTE}>
-          <h2 id="statuts-devenir" className="text-title font-bold text-foreground">
+          <h2 id="statuts-devenir" className="text-title font-semibold text-foreground">
             {t("devenirMembre")}
           </h2>
           <p className="text-small text-muted-foreground">{t("devenirMembreTexte")}</p>
@@ -162,7 +168,7 @@ export default async function StatutsPage() {
         </section>
 
         <section aria-labelledby="statuts-departements" className={CARTE}>
-          <h2 id="statuts-departements" className="text-title font-bold text-foreground">
+          <h2 id="statuts-departements" className="text-title font-semibold text-foreground">
             {t("rejoindreDepartement")}
           </h2>
           <p className="text-small text-muted-foreground">{t("departements")}</p>

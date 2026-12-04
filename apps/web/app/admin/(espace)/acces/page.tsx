@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const CARTE = "flex flex-col gap-4 rounded-card border border-card-line bg-card p-6";
+const CARTE = "flex flex-col gap-3 rounded-card border border-card-line bg-card p-5";
 // La clé de traduction d'un module (camelCase dans fr.json)
 const CLE_MODULE = {
   presences: "presences",
@@ -61,7 +61,7 @@ export default async function AccesPage() {
   if (!autorite.isSuperAdmin && !autorite.isPrincipalPastor) {
     return (
       <>
-        <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
         <section className={CARTE}>
           <p className="text-item text-muted-foreground">{t("reserve")}</p>
         </section>
@@ -89,12 +89,14 @@ export default async function AccesPage() {
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
-      <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
+        <p className="text-copy text-muted-foreground">{t("texte")}</p>
+      </div>
 
       <section aria-labelledby="acces-modules" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="acces-modules" className="text-title font-bold text-foreground">
+          <h2 id="acces-modules" className="text-title font-semibold text-foreground">
             {t("titreModules")}
           </h2>
           <p className="text-small text-muted-foreground">{t("texteModules")}</p>
@@ -146,7 +148,7 @@ export default async function AccesPage() {
       </section>
 
       <section aria-labelledby="acces-permissions" className={CARTE}>
-        <h2 id="acces-permissions" className="text-title font-bold text-foreground">
+        <h2 id="acces-permissions" className="text-title font-semibold text-foreground">
           {t("titrePermissions")}
         </h2>
         <p className="text-small leading-normal text-muted-foreground">{t("textePermissions")}</p>
@@ -154,14 +156,17 @@ export default async function AccesPage() {
           <table className="w-full min-w-3xl border-collapse text-left text-small">
             <thead>
               <tr className="border-b border-border">
-                <th scope="col" className="py-2 pr-3 font-semibold text-muted-foreground">
+                <th
+                  scope="col"
+                  className="py-2.25 pr-3 text-meta font-medium whitespace-nowrap text-muted-foreground"
+                >
                   {t("colonnePermission")}
                 </th>
                 {PERMISSION_ROLES.map((role) => (
                   <th
                     key={role}
                     scope="col"
-                    className="px-2 py-2 font-semibold text-muted-foreground"
+                    className="px-2 py-2.25 text-meta font-medium whitespace-nowrap text-muted-foreground"
                   >
                     {t(`roles.${CLE_ROLE[role]}`)}
                   </th>

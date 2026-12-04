@@ -70,9 +70,11 @@ export default async function DemandesPage() {
 
   return (
     <>
-      <h1 className="text-display font-semibold text-foreground">{t("titre")}</h1>
-      <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
-      <section className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-6">
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
+        <p className="text-copy text-muted-foreground">{t("texte")}</p>
+      </div>
+      <section className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5">
         {(demandes ?? []).length === 0 ? (
           <p className="text-item text-muted-foreground">{t("aucune")}</p>
         ) : (

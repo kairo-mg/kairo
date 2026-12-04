@@ -24,7 +24,7 @@ import { SaisieDons } from "./saisie";
 // un aller-retour de moins), le 404 reste vrai ; puis la page, où la saisie et le registre, qui lisent la base,
 // arrivent chacun sous <Suspense> avec leur squelette.
 const CARTE = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
-const CHAMP = "flex min-w-0 flex-1 flex-col gap-1 text-small font-semibold text-foreground";
+const CHAMP = "flex min-w-0 flex-1 flex-col gap-1.5 text-meta font-medium text-foreground";
 const TYPES = [
   { kind: "category", table: "donation_categories" },
   { kind: "method", table: "payment_methods" },
@@ -91,9 +91,11 @@ export default async function DonsPage({
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-display font-semibold text-foreground">{t("title")}</h1>
-        <p className="text-small text-muted-foreground">{t("intro")}</p>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-display font-medium text-foreground">{t("title")}</h1>
+          <p className="text-copy text-muted-foreground">{t("intro")}</p>
+        </div>
       </div>
       {tresorier && (
         <Suspense
