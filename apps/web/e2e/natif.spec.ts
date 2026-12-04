@@ -1,13 +1,15 @@
 import { connecterFidele } from "./connexion-fidele";
 import { expect, test } from "./fixtures";
 
-// Lot P4 · La sensation d'application native sur téléphone : champs à 16 px (pas de zoom de Safari), page sans rebond,
+// Lot P4 · La sensation d'application native sur téléphone : champs à 16 px (pas de zoom de Safari), rebond vertical du téléphone (lot V1c), pas de rebond de côté,
 // passage d'un écran à l'autre (template.tsx) qui ne recrée pas l'écran pour un simple changement d'onglet de « Moi »,
 // barre d'onglets effacée quand le clavier est ouvert, position de défilement retrouvée au retour. Compte à part
 // (seed.sql, lot P4) : natif-fidele@ (Montréal).
 const BASE = "http://vdh.localhost:3000";
 
-test("champs à 16 px au moins et page sans rebond, sans connexion", async ({ page }, info) => {
+test("champs à 16 px au moins, rebond vertical natif, aucun rebond de côté, sans connexion", async ({
+  page,
+}, info) => {
   test.skip(
     info.project.name !== "iphone" && info.project.name !== "android",
     "téléphones seulement",
@@ -18,9 +20,12 @@ test("champs à 16 px au moins et page sans rebond, sans connexion", async ({ pa
   expect(
     await champ.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
   ).toBeGreaterThanOrEqual(16);
-  expect(
-    await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY),
-  ).toBe("none");
+  // Lot V1c · Le rebond vertical est celui du téléphone (comme une application native) ; la page ne glisse pas de côté
+  const rebond = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    return { x: style.overscrollBehaviorX, y: style.overscrollBehaviorY };
+  });
+  expect(rebond).toEqual({ x: "none", y: "auto" });
 });
 
 test("transitions, clavier et défilement de l'espace fidèle", async ({ page }, info) => {

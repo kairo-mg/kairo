@@ -11,10 +11,14 @@ import "./globals.css";
 
 // viewport-fit=cover : sans lui, les zones sûres d'un téléphone (encoche, barre du bas) valent toujours zéro, et
 // l'utilitaire « pb-safe » du thème ne sert à rien.
-// V06-17 · La couleur de la barre du téléphone : la couleur principale de l'église (la base), sinon celle du navigateur
+// V06-17 · La couleur de la barre du téléphone (heure, batterie) : le FOND DE LA PAGE de l'église (surface-page, sinon
+// surface), comme sur la planche et dans les applications natives : la barre se fond dans l'écran au lieu d'en être
+// séparée par un bandeau de la couleur principale. Sans thème, celle du navigateur.
 export async function generateViewport(): Promise<Viewport> {
   const community = await getCurrentCommunity();
-  const couleur = hexColorSchema.safeParse(community?.primaryColor);
+  const couleur = hexColorSchema.safeParse(
+    community?.theme["surface-page"] ?? community?.theme.surface,
+  );
   return {
     width: "device-width",
     initialScale: 1,

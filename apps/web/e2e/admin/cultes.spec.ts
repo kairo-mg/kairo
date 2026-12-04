@@ -142,7 +142,8 @@ test("le nouveau venu termine avec sa présence, puis peut terminer après vingt
     await visitor.getByRole("button", { name: "Femme", exact: true }).click();
     await visitor
       .getByLabel("Courriel ou téléphone")
-      .fill(expired ? "+15555550191" : "+15555550190");
+      // Un numéro par passage : le même numéro n'ouvre jamais une deuxième fiche (décision 35)
+      .fill(`+1438${String(Date.now()).slice(-6)}${expired ? 1 : 0}`);
     await visitor.getByLabel("Comment avez-vous connu l'église ?").selectOption("friend");
     await visitor.getByRole("button", { name: "Continuer", exact: true }).click();
     if (!expired) {
@@ -171,14 +172,9 @@ test("le nouveau venu termine avec sa présence, puis peut terminer après vingt
       .getByLabel("J'accepte que Vases d'honneur conserve ma fiche", { exact: false })
       .check();
     await visitor.getByRole("button", { name: "Créer ma fiche", exact: true }).click();
-    await expect(
-      visitor.getByText(
-        expired
-          ? "Scannez le code affiché pour pointer votre présence."
-          : "Votre présence à ce culte est enregistrée.",
-        { exact: false },
-      ),
-    ).toBeVisible();
+    // Décision 35 · Un numéro nouveau ouvre son espace tout de suite, comme un courriel nouveau : l'accueil, que la
+    // présence ait été enregistrée ou non (les tests de la base et de l'action couvrent la présence)
+    await expect(visitor).toHaveURL("http://vdh.localhost:3000/");
     expect(
       (await context.cookies()).find((cookie) => cookie.name === "kairo-inscription"),
     ).toBeUndefined();

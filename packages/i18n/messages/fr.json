@@ -128,7 +128,8 @@
       "champMotDePasse": "Mot de passe",
       "boutonMotDePasse": "Me connecter",
       "plutotUnCode": "Recevoir plutôt un code par courriel",
-      "erreurIdentifiants": "Ce courriel et ce mot de passe ne correspondent pas. Vous pouvez aussi recevoir un code par courriel."
+      "erreurIdentifiants": "Cet identifiant et ce mot de passe ne correspondent pas. Avec un courriel, vous pouvez aussi recevoir un code ; sinon, l'accueil de l'église vous aidera.",
+      "champIdentifiant": "Courriel ou numéro de téléphone"
     },
     "courrielConnexion": {
       "sujet": "Votre code de connexion · {eglise}",
@@ -146,7 +147,7 @@
     "accueil": {
       "confirmerAdresse": {
         "titre": "Confirmez votre adresse courriel",
-        "texte": "Vous êtes bien dans votre espace. Pour recevoir les annonces par courriel et retrouver votre compte sur un autre téléphone, confirmez votre adresse avec un code.",
+        "texte": "Pour recevoir les annonces par courriel et retrouver votre compte sur un autre téléphone, confirmez votre adresse avec un code.",
         "envoyer": "Recevoir un code",
         "envoi": "Envoi…",
         "code": "Code reçu par courriel",
@@ -297,7 +298,10 @@
         "titreConnecte": "Bienvenue, {prenom} !",
         "texteConnecte": "Votre fiche est créée : vous êtes dans l'application de {eglise}.",
         "continuer": "Ouvrir mon espace",
-        "texteSansCourriel": "Votre fiche est créée. Pour utiliser l'application, il vous faudra un courriel : l'accueil de l'église vous aidera à l'ajouter."
+        "texteSansCourriel": "Votre fiche est créée. L'accueil de l'église vous aidera à ouvrir votre espace dans l'application.",
+        "titreTelephoneConnu": "Ce numéro a déjà une fiche",
+        "texteTelephoneConnu": "Connectez-vous avec votre numéro et votre mot de passe. Pas de mot de passe, ou oublié ? L'accueil de l'église vous aidera.",
+        "seConnecter": "Me connecter"
       },
       "foyer": {
         "titre": "Votre foyer",
@@ -753,7 +757,11 @@
       "securite": {
         "titre": "Compte et sécurité",
         "motDePasse": "Mot de passe",
-        "aide": "Avec un mot de passe, vous vous connectez sans attendre de code. Pour le créer ou le changer, nous vous envoyons d'abord un code par courriel.",
+        "aide": "Avec un mot de passe, vous vous connectez sur un autre téléphone avec votre courriel ou votre numéro, sans attendre de code.",
+        "aideChanger": "Pour changer votre mot de passe, saisissez d'abord celui que vous utilisez aujourd'hui.",
+        "actuel": "Mot de passe actuel",
+        "oublieCode": "Mot de passe oublié ? Recevoir un code par courriel",
+        "oublieAccueil": "Mot de passe oublié ? L'accueil de l'église vous aidera.",
         "recevoirCode": "Recevoir un code",
         "codeEnvoye": "Un code à 6 chiffres vient d'être envoyé à votre courriel. Saisissez-le, puis choisissez votre mot de passe.",
         "code": "Code reçu par courriel",
@@ -761,9 +769,10 @@
         "confirmation": "Confirmer le mot de passe",
         "enregistrer": "Enregistrer le mot de passe",
         "enCours": "Un instant…",
-        "fait": "Mot de passe enregistré. Vous pouvez maintenant vous connecter avec lui, ou toujours avec un code.",
+        "fait": "Mot de passe enregistré. Vous pouvez maintenant vous connecter avec lui, et votre courriel ou votre numéro.",
         "erreurs": {
-          "formulaire": "Vérifiez le code (6 chiffres) et le mot de passe : 12 caractères au moins, identique dans les deux champs, sans votre courriel.",
+          "formulaire": "Vérifiez le mot de passe : 12 caractères au moins, identique dans les deux champs, sans votre courriel (et le code : 6 chiffres).",
+          "actuel": "Ce n'est pas votre mot de passe actuel.",
           "code": "Ce code n'est pas valide ou a expiré.",
           "bloque": "Trop d'essais : réessayez dans 15 minutes.",
           "technique": "Ce n'est pas passé. Réessayez dans quelques instants."
@@ -777,7 +786,10 @@
         "erreurAppareil": "Cet appareil n'a pas pu être déconnecté.",
         "enCoursAppareil": "Un instant…",
         "courriel": "Courriel de connexion",
-        "modifier": "Modifier"
+        "telephone": "Téléphone de connexion",
+        "modifier": "Modifier",
+        "confirmerAdresse": "Confirmer mon adresse",
+        "facultatif": "Facultatif"
       }
     },
     "installer": {

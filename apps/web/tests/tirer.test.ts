@@ -1,6 +1,5 @@
 import {
   DISTANCE_MAX,
-  DISTANCE_TENUE,
   SEUIL_ACTUALISER,
   distanceTiree,
   doitActualiser,
@@ -30,8 +29,6 @@ describe("distanceTiree", () => {
     expect(doitActualiser(distanceTiree(260))).toBe(true);
     expect(doitActualiser(distanceTiree(60))).toBe(false);
     expect(doitActualiser(SEUIL_ACTUALISER)).toBe(true);
-    // La roue reste visible pendant l'actualisation, sous le seuil (la page remonte un peu au relâcher)
-    expect(DISTANCE_TENUE).toBeLessThan(SEUIL_ACTUALISER);
   });
 });
 

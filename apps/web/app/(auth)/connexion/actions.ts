@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  identifiantConnexionSchema,
   loginCodeSchema,
   loginEmailSchema,
   loginPasswordSchema,
@@ -10,6 +11,7 @@ import { headers } from "next/headers";
 import { findPersonInCommunity } from "../../../lib/auth";
 import { effacerEchecs, estBloque, noterEchec } from "../../../lib/securite/blocage";
 import { getCurrentCommunity } from "../../../lib/community";
+import { createAdminClient } from "../../../lib/supabase/admin";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { journaliser } from "../../../lib/journal";
 
@@ -122,30 +124,49 @@ async function verifierCode(formulaire: FormData): Promise<EtatConnexion> {
   return { etape: "connecte" };
 }
 
-// Lot E4 · Se connecter avec son mot de passe (facultatif). 5 essais faux bloquent ce courriel 15 minutes (V02-17, sorte
-// « password », comme l'administration) ; la fiche dans CETTE communauté est exigée, comme avec le code.
+// Lot E4 · Se connecter avec son mot de passe (facultatif). 5 essais faux bloquent cet identifiant 15 minutes (V02-17,
+// sorte « password », comme l'administration) ; la fiche dans CETTE communauté est exigée, comme avec le code.
+// Décision 35 · L'identifiant est un courriel OU un numéro de téléphone. Pour un numéro, la clé secrète retrouve
+// l'adresse du compte (login_email_for_phone : le compte doit avoir une fiche dans CETTE communauté) ; elle ne sort
+// jamais du serveur. Numéro inconnu, mot de passe faux ou pas de mot de passe : la MÊME réponse (« identifiants »).
 async function connecterAvecMotDePasse(formulaire: FormData): Promise<EtatConnexion> {
-  const email = loginEmailSchema.safeParse(formulaire.get("email"));
+  const identifiant = identifiantConnexionSchema.safeParse(formulaire.get("identifiant"));
   const motDePasse = loginPasswordSchema.safeParse(formulaire.get("password"));
-  if (!email.success || !motDePasse.success) return { etape: "motDePasse", erreur: "identifiants" };
+  if (!identifiant.success || !motDePasse.success)
+    return { etape: "motDePasse", erreur: "identifiants" };
   const [supabase, community] = await Promise.all([getServerSupabase(), getCurrentCommunity()]);
   if (supabase === null || community === null) return { etape: "motDePasse", erreur: "technique" };
-
   let userId: string | undefined;
   try {
-    if (await estBloque(community.cell, email.data, "password")) {
+    // Un numéro donne d'abord le compte (côté serveur seulement) : le blocage compte alors par COMPTE, quelle que soit
+    // l'écriture du numéro (« +1 450… », « (450)… ») et même si l'on alterne avec le courriel. Un numéro inconnu compte
+    // par ses chiffres (aucun compte à protéger).
+    let email: string | null = identifiant.data.valeur;
+    if (identifiant.data.type === "telephone") {
+      const { data, error } = await createAdminClient(community.cell).rpc("login_email_for_phone", {
+        p_community: community.id,
+        p_phone: identifiant.data.valeur,
+      });
+      if (error !== null) {
+        journaliser("connexion.telephone_refuse", error);
+        return { etape: "motDePasse", erreur: "technique" };
+      }
+      email = typeof data === "string" && data !== "" ? data : null;
+    }
+    const cle = email ?? `tel:${identifiant.data.valeur.replace(/[^0-9]/g, "")}`;
+    if (await estBloque(community.cell, cle, "password")) {
       return { etape: "motDePasse", erreur: "bloque" };
     }
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.data,
-      password: motDePasse.data,
-    });
+    const { data, error } =
+      email === null
+        ? { data: null, error: { code: "telephone_inconnu" } }
+        : await supabase.auth.signInWithPassword({ email, password: motDePasse.data });
     if (error !== null) {
       journaliser("connexion.mot_de_passe_refuse", error);
-      const vientDeBloquer = await noterEchec(community.cell, email.data, "password");
+      const vientDeBloquer = await noterEchec(community.cell, cle, "password");
       return { etape: "motDePasse", erreur: vientDeBloquer ? "bloque" : "identifiants" };
     }
-    await effacerEchecs(community.cell, email.data, "password");
+    await effacerEchecs(community.cell, cle, "password");
     userId = data.user?.id;
   } catch {
     journaliser("connexion.mot_de_passe_refuse", "exception");

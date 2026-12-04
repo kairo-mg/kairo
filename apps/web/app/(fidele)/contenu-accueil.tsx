@@ -14,7 +14,6 @@ import { FUSEAU_DE_REPLI, tailleDuBonjour } from "../../lib/fidele";
 import { journaliser, journaliserErreur, journaliserException } from "../../lib/journal";
 import { BoutonEnregistrer } from "./enregistrer";
 import { BoutonPartager } from "./partager";
-import { ConfirmerAdresse } from "./confirmer-adresse";
 import { PucePublic } from "./messages/puce-public";
 import { PartagerVerset } from "./verset-du-jour";
 
@@ -41,12 +40,10 @@ export async function ContenuAccueil({
   community,
   lecture,
   prenomFiche,
-  adresseAConfirmer = false,
 }: {
   community: Community;
   lecture: Promise<LectureAccueil>;
   prenomFiche: string;
-  adresseAConfirmer?: boolean;
 }) {
   const [t, tv, te, format, lu] = await Promise.all([
     getTranslations("fidele.accueil"),
@@ -86,7 +83,6 @@ export async function ContenuAccueil({
       )
     : 0;
   const versetEnregistre = a?.saved_verse_id ?? null;
-  const programmeEnregistre = a?.saved_service_id ?? null;
   const libellesEnregistrer = {
     enregistrer: te("enregistrer"),
     enregistre: te("enregistre"),
@@ -160,9 +156,8 @@ export async function ContenuAccueil({
             )}
           </Link>
         </header>
-        {/* Toujours monté : après le code juste, la page se recharge (cookies de session) ; le composant garde alors son
-            état « confirmé » et affiche le merci, puis disparaît à la visite suivante */}
-        <ConfirmerAdresse aConfirmer={adresseAConfirmer} />
+        {/* Lot V1c · Plus de bandeau « Confirmez votre adresse » ici : après le scan et la fiche, rien d'autre n'est
+            demandé (décision 34). La confirmation, facultative, est dans Moi > Réglages. */}
 
         {seance !== null && (
           <Link
@@ -232,27 +227,18 @@ export async function ContenuAccueil({
             aria-labelledby="prochain-programme"
             className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
           >
+            {/* Lot V1c · Comme la planche : l'étiquette et le délai sur UNE ligne, jamais coupés (whitespace-nowrap) ; la
+                pastille de la planche (« chip pill » : 3 px × 8 px, 12 px, demi-gras). Pas de signet ici : la planche
+                n'en a pas, et il poussait le délai à la ligne sur un téléphone étroit. */}
             <div className="flex items-center justify-between gap-2">
               <h2
                 id="prochain-programme"
-                className="text-meta font-bold tracking-widest text-brand-secondary-dark uppercase"
+                className="min-w-0 truncate text-meta font-bold tracking-widest whitespace-nowrap text-brand-secondary-dark uppercase"
               >
                 {t("programme.titre")}
               </h2>
-              {/* Lot V1 · « Enregistrer » en icône dans l'en-tête : les actions du bas tiennent sur une ligne (planche) */}
-              <span className="flex items-center gap-1">
-                <span className="rounded-full bg-brand-secondary-light px-2.5 py-0.5 text-meta font-semibold text-brand-secondary-dark">
-                  {t("programme.dans", { count: dans })}
-                </span>
-                {eglise !== null && (
-                  <BoutonEnregistrer
-                    churchId={eglise}
-                    cible={{ kind: "service", serviceId: prochain.id }}
-                    enregistreId={programmeEnregistre}
-                    libelles={libellesEnregistrer}
-                    iconeSeule
-                  />
-                )}
+              <span className="shrink-0 rounded-full bg-brand-secondary-light px-2 py-0.75 text-meta font-semibold whitespace-nowrap text-brand-secondary-dark">
+                {t("programme.dans", { count: dans })}
               </span>
             </div>
             <div className="flex min-w-0 items-start gap-3">
