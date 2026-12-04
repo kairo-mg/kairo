@@ -129,9 +129,18 @@ describe("viewport", () => {
     expect(viewport.width).toBe("device-width");
   });
 
-  it("V06-17 : la barre du téléphone prend la couleur principale de l'église, sinon celle du navigateur", async () => {
+  it("V06-17 : la barre du téléphone prend le fond de la page de l'église, jamais sa couleur principale", async () => {
+    getCurrentCommunity.mockResolvedValue({
+      ...COMMUNAUTE,
+      theme: { surface: "#FFFFFF", "surface-page": "#F3F6F5" },
+    });
+    expect((await generateViewport()).themeColor).toBe("#F3F6F5");
+    // Sans fond de page : la surface
+    getCurrentCommunity.mockResolvedValue({ ...COMMUNAUTE, theme: { surface: "#FFFFFF" } });
+    expect((await generateViewport()).themeColor).toBe("#FFFFFF");
+    // Sans thème : celle du navigateur (la couleur principale n'est jamais prise)
     getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
-    expect((await generateViewport()).themeColor).toBe("#006C69");
+    expect((await generateViewport()).themeColor).toBeUndefined();
     getCurrentCommunity.mockResolvedValue(null);
     expect((await generateViewport()).themeColor).toBeUndefined();
   });

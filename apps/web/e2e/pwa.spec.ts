@@ -58,7 +58,9 @@ test("installable, réglages des notifications, consultation hors ligne, guide d
     name: "Vases d'honneur",
     display: "standalone",
     start_url: "/",
-    theme_color: "#006C69",
+    // La barre du téléphone : le fond de la page (seed.sql, surface-page), pas le vert de l'église
+    theme_color: "#F3F6F5",
+    background_color: "#F3F6F5",
   });
   const icone = await page.evaluate(async () => {
     const r = await fetch("/icone/192");

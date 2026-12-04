@@ -25,8 +25,9 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     display: "standalone",
     orientation: "portrait",
     lang: langue,
-    theme_color: couleur(community?.primaryColor),
-    background_color: couleur(community?.theme.surface),
+    // La barre du téléphone et l'écran de lancement : le fond de la page (comme layout.tsx), jamais un bandeau coloré
+    theme_color: couleur(community?.theme["surface-page"] ?? community?.theme.surface),
+    background_color: couleur(community?.theme["surface-page"] ?? community?.theme.surface),
     icons: [
       { src: "/icone/192", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icone/512", sizes: "512x512", type: "image/png", purpose: "any" },

@@ -2,8 +2,8 @@ import { connecterFidele } from "./connexion-fidele";
 import { expect, test } from "./fixtures";
 
 // Lot F · La fluidité de l'espace fidèle : la barre du bas reste LA MÊME d'un onglet à l'autre (elle vit dans la mise
-// en page, elle n'est pas redessinée), l'onglet actif suit, l'écran arrive avec une petite animation, et aucune
-// animation si le téléphone demande de les réduire. Compte à part (seed.sql, lot F) : fluide-fidele@ (Montréal).
+// en page, elle n'est pas redessinée), l'onglet actif suit, et l'écran arrive d'un coup, sans fondu (lot V1c : comme les
+// onglets d'une application native). Compte à part (seed.sql, lot F) : fluide-fidele@ (Montréal).
 const BASE = "http://vdh.localhost:3000";
 
 test("la barre du bas reste en place d'un onglet à l'autre ; animations réduites respectées", async ({
@@ -27,12 +27,7 @@ test("la barre du bas reste en place d'un onglet à l'autre ; animations réduit
     await expect(barre).toHaveAttribute("data-essai", "meme-barre");
   }
 
-  // L'entrée de l'écran (lot P4 : template.tsx) : une animation, sauf si l'on réduit les animations
+  // L'entrée de l'écran (template.tsx) : aucun fondu ni glissement (lot V1c, remplace l'animation du lot P4)
   const entree = page.locator("[data-ecran-fidele]");
-  expect(await entree.evaluate((el) => getComputedStyle(el).animationName)).toBe(
-    "changement-ecran",
-  );
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
   expect(await entree.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
 });

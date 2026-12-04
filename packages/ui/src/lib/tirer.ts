@@ -1,11 +1,10 @@
 // Lot F2 · Le calcul du geste « tirer pour actualiser » (composant tirer-pour-actualiser.tsx), à part pour être testé.
 //
-// La page suit le doigt avec une résistance croissante, comme le rebond d'iOS : elle avance vite au début, puis de
-// moins en moins, sans jamais dépasser DISTANCE_MAX. Au-delà de SEUIL_ACTUALISER, relâcher actualise l'écran ; pendant
-// l'actualisation, la page reste descendue de DISTANCE_TENUE (la roue reste visible). Distances en pixels CSS.
+// Le geste est mesuré avec une résistance croissante, comme le rebond d'iOS : la distance avance vite au début, puis de
+// moins en moins, sans jamais dépasser DISTANCE_MAX. Au-delà de SEUIL_ACTUALISER, relâcher actualise l'écran (en
+// silence depuis le lot V1c : c'est le téléphone qui fait rebondir la page). Distances en pixels CSS.
 export const DISTANCE_MAX = 120;
 export const SEUIL_ACTUALISER = 64;
-export const DISTANCE_TENUE = 56;
 // En deçà, on ne sait pas encore si le doigt tire vers le bas ou fait défiler de côté (un carrousel)
 export const SEUIL_DECISION = 8;
 

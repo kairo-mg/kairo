@@ -234,9 +234,11 @@
      de double-toucher sur les liens et les boutons. Le zoom manuel de la page reste possible. */
   html {
     -webkit-tap-highlight-color: transparent;
-    /* Lot P4 · La page ne « rebondit » plus quand on tire au-delà du haut ou du bas (comme une application). Les zones
-       qui défilent à l'intérieur gardent leur élan, sans entraîner la page (overscroll-contain dans les composants). */
-    overscroll-behavior: none;
+    /* Lot V1c (remplace le lot P4) · Le défilement vertical est celui du téléphone, rebond compris, comme dans les
+       applications natives : rien ne le bloque, et « tirer pour actualiser » (tirer-pour-actualiser.tsx) ne fait
+       qu'écouter. Seul le rebond de côté est retenu : la page ne glisse jamais à gauche ou à droite. Les zones qui
+       défilent à l'intérieur gardent leur élan, sans entraîner la page (overscroll-contain dans les composants). */
+    overscroll-behavior-x: none;
     /* Lot P4 · Un champ qui reçoit le focus (ou une ancre) n'est jamais amené sous la barre d'onglets du bas */
     scroll-padding-bottom: var(--tabbar-height);
   }
@@ -307,22 +309,6 @@ body:has(
   )
   [data-barre-fidele] {
   display: none;
-}
-
-/* Lot P4 · Le passage d'un écran à l'autre (app/(fidele)/template.tsx) : 120 ms, en partant d'une opacité de 0,6 (jamais
-   0 : le contenu est lisible dès la première image) et 4 px plus bas. Rien si l'on réduit les animations (motion-safe:). */
-@keyframes changement-ecran {
-  from {
-    opacity: 0.6;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@utility animate-changement-ecran {
-  animation: changement-ecran 120ms ease-out both;
 }
 
 /* Visite guidée (packages/ui/src/components/visite-guidee.tsx) · Le bouton de l'étape en cours : un anneau à la couleur
