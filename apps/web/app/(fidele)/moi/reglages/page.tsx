@@ -6,12 +6,13 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { decrireAppareil } from "../../../../lib/admin/appareils";
-import { getCurrentPerson } from "../../../../lib/auth";
+import { getAdresseAConfirmer, getCurrentPerson } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { appartenanceDuFideleConnecte, egliseDuFidele } from "../../../../lib/fidele";
 import { configurationPush } from "../../../../lib/push/config";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../../../admin/(espace)/formulaire-admin";
+import { ConfirmerAdresse } from "../../confirmer-adresse";
 import { changerAnniversaire } from "../actions";
 import { enregistrerPreferences } from "./actions";
 import { MotDePasse } from "./mot-de-passe";
@@ -49,10 +50,12 @@ export default async function ReglagesPage() {
     appartenanceDuFideleConnecte(community.id),
   ]);
   if (person === null) redirect("/connexion");
-  const [t, tv, supabase] = await Promise.all([
+  // Lot E2 · Adresse pas encore confirmée (connexion directe après l'inscription) : lu dans le jeton déjà vérifié
+  const [t, tv, supabase, aConfirmer] = await Promise.all([
     getTranslations("fidele.reglages"),
     getTranslations("neutre.visite"),
     getServerSupabase(),
+    getAdresseAConfirmer(),
   ]);
   const eglise = supabase ? await egliseDuFidele(supabase, community.id) : null;
   if (supabase === null || eglise === null) notFound();
@@ -151,6 +154,21 @@ export default async function ReglagesPage() {
               <span className={`flex-1 ${libelle}`}>{t("securite.courriel")}</span>
               <span className={valeur}>{courriel}</span>
             </div>
+            {/* Lot V1c (décision 34) · Confirmer son adresse : facultatif, ici seulement (plus de bandeau sur l'accueil) */}
+            <ConfirmerAdresse
+              aConfirmer={aConfirmer}
+              classeResume={resume}
+              resume={
+                <>
+                  <span aria-hidden="true" className={pastille}>
+                    <Icon name="check" className="size-5" />
+                  </span>
+                  <span className={`flex-1 ${libelle}`}>{t("securite.confirmerAdresse")}</span>
+                  <span className={valeur}>{t("securite.facultatif")}</span>
+                  <Icon name="chevron-right" aria-hidden="true" className={chevron} />
+                </>
+              }
+            />
             <details className="group">
               <summary className={resume}>
                 <span aria-hidden="true" className={pastille}>

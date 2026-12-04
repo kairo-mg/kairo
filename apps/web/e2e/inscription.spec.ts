@@ -146,7 +146,13 @@ test.describe("jusqu'à la connexion", () => {
       "utilisee",
     );
 
-    // Le bandeau discret : confirmer l'adresse par un code envoyé à l'adresse du compte
+    // Lot V1c (décision 34) · Rien d'autre n'est demandé sur l'accueil : plus de bandeau de confirmation
+    await expect(
+      page.getByRole("region", { name: "Confirmez votre adresse courriel" }),
+    ).toHaveCount(0);
+    // La confirmation, facultative, est dans Moi > Réglages : un code envoyé à l'adresse du compte
+    await page.goto("http://vdh.localhost:3000/moi/reglages");
+    await page.getByText("Confirmer mon adresse").click();
     const bandeau = page.getByRole("region", { name: "Confirmez votre adresse courriel" });
     await expect(bandeau).toBeVisible();
     // L'intervalle entre deux envois (config.toml, max_frequency = 1 s) : la connexion directe compte pour un
@@ -159,12 +165,10 @@ test.describe("jusqu'à la connexion", () => {
     await bandeau.getByLabel("Code reçu par courriel").fill(courriel!.code);
     await bandeau.getByRole("button", { name: "Confirmer" }).click();
     await expect(page.getByText("Merci, votre adresse est confirmée.")).toBeVisible();
-    // Confirmée pour de bon : le bandeau ne revient pas
+    // Confirmée pour de bon : la ligne ne revient pas
     await page.reload();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Test");
-    await expect(
-      page.getByRole("region", { name: "Confirmez votre adresse courriel" }),
-    ).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Réglages", level: 1 })).toBeVisible();
+    await expect(page.getByText("Confirmer mon adresse")).toHaveCount(0);
   });
 
   test("V03-05 : un parent (téléphone seulement) et son enfant", async ({ page }) => {

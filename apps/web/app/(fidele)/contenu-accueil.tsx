@@ -14,7 +14,6 @@ import { FUSEAU_DE_REPLI, tailleDuBonjour } from "../../lib/fidele";
 import { journaliser, journaliserErreur, journaliserException } from "../../lib/journal";
 import { BoutonEnregistrer } from "./enregistrer";
 import { BoutonPartager } from "./partager";
-import { ConfirmerAdresse } from "./confirmer-adresse";
 import { PucePublic } from "./messages/puce-public";
 import { PartagerVerset } from "./verset-du-jour";
 
@@ -41,12 +40,10 @@ export async function ContenuAccueil({
   community,
   lecture,
   prenomFiche,
-  adresseAConfirmer = false,
 }: {
   community: Community;
   lecture: Promise<LectureAccueil>;
   prenomFiche: string;
-  adresseAConfirmer?: boolean;
 }) {
   const [t, tv, te, format, lu] = await Promise.all([
     getTranslations("fidele.accueil"),
@@ -159,9 +156,8 @@ export async function ContenuAccueil({
             )}
           </Link>
         </header>
-        {/* Toujours monté : après le code juste, la page se recharge (cookies de session) ; le composant garde alors son
-            état « confirmé » et affiche le merci, puis disparaît à la visite suivante */}
-        <ConfirmerAdresse aConfirmer={adresseAConfirmer} />
+        {/* Lot V1c · Plus de bandeau « Confirmez votre adresse » ici : après le scan et la fiche, rien d'autre n'est
+            demandé (décision 34). La confirmation, facultative, est dans Moi > Réglages. */}
 
         {seance !== null && (
           <Link

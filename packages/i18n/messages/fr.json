@@ -146,7 +146,7 @@
     "accueil": {
       "confirmerAdresse": {
         "titre": "Confirmez votre adresse courriel",
-        "texte": "Vous êtes bien dans votre espace. Pour recevoir les annonces par courriel et retrouver votre compte sur un autre téléphone, confirmez votre adresse avec un code.",
+        "texte": "Pour recevoir les annonces par courriel et retrouver votre compte sur un autre téléphone, confirmez votre adresse avec un code.",
         "envoyer": "Recevoir un code",
         "envoi": "Envoi…",
         "code": "Code reçu par courriel",
@@ -777,7 +777,9 @@
         "erreurAppareil": "Cet appareil n'a pas pu être déconnecté.",
         "enCoursAppareil": "Un instant…",
         "courriel": "Courriel de connexion",
-        "modifier": "Modifier"
+        "modifier": "Modifier",
+        "confirmerAdresse": "Confirmer mon adresse",
+        "facultatif": "Facultatif"
       }
     },
     "installer": {
