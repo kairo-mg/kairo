@@ -18,9 +18,7 @@ test.describe("connexion des fidèles", () => {
     await expect(page).toHaveTitle("Se connecter · Vases d'honneur");
     await expect(page.getByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
     await expect(
-      page.getByText(
-        "Utilisez le compte créé dans votre église Vases d'honneur. Nous vous envoyons un code de connexion par courriel.",
-      ),
+      page.getByText("Utilisez le compte créé dans votre église Vases d'honneur.", { exact: true }),
     ).toBeVisible();
 
     // Le logo vient du stockage de la base, et il est réellement chargé (pas une image cassée)
@@ -36,9 +34,7 @@ test.describe("connexion des fidèles", () => {
   test("Église test : une autre communauté, une autre apparence, aucun logo", async ({ page }) => {
     await page.goto("http://eglise-test.localhost:3000/connexion");
     await expect(
-      page.getByText(
-        "Utilisez le compte créé dans votre église Église test. Nous vous envoyons un code de connexion par courriel.",
-      ),
+      page.getByText("Utilisez le compte créé dans votre église Église test.", { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("img")).toHaveCount(0);
     await expect(page).toHaveScreenshot("connexion-eglise-test.png");

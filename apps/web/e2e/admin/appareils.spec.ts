@@ -75,7 +75,7 @@ test("inactivité : avertissement à 25 minutes, « Rester connecté », puis ve
     "L'administration s'est verrouillée après 30 minutes sans activité. Entrez le code de votre application d'authentification pour continuer.",
   );
   await expect(page.getByRole("heading", { name: "Code de vérification" })).toBeVisible();
-  await expect(page.getByLabel("Mot de passe")).toHaveCount(0);
+  await expect(page.getByLabel("Mot de passe", { exact: true })).toHaveCount(0);
   // Le verrou tient : /admin renvoie à la connexion
   await page.goto("http://vdh.localhost:3000/admin");
   await expect(page).toHaveURL("http://vdh.localhost:3000/admin/connexion");

@@ -2,6 +2,7 @@
 
 import { Button } from "@kairo/ui/components/button";
 import { Input } from "@kairo/ui/components/input";
+import { PasswordInput } from "@kairo/ui/components/password-input";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
@@ -242,23 +243,41 @@ export function FormulaireConnexionAdmin({ eglise, etatInitial, entete }: Props)
             aria-describedby={decrit}
           />
         </label>
-        <label htmlFor="admin-mot-de-passe" className={champ}>
-          {t("champMotDePasse")}
-          <Input
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="admin-mot-de-passe" className="text-small font-semibold text-foreground">
+            {t("champMotDePasse")}
+          </label>
+          <PasswordInput
             id="admin-mot-de-passe"
             name="password"
-            type="password"
+            labelShow={t("afficher")}
+            labelHide={t("masquer")}
             autoComplete="current-password"
             required
             aria-invalid={erreur !== null || undefined}
             aria-describedby={decrit}
           />
-        </label>
+        </div>
         {alerte}
         <Button type="submit" className="w-full" disabled={enCours}>
           {enCours ? t("enCours") : t("bouton")}
         </Button>
       </form>
+      {/* Oublié : le code par courriel ouvre l'espace fidèle (aal1), puis le code seul rouvre l'administration (lot E3)
+          et « Mon compte » change le mot de passe */}
+      <details>
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-primary underline underline-offset-4">
+          {t("oublie")}
+        </summary>
+        <p className="text-small leading-normal text-muted-foreground">{t("oublieTexte")}</p>
+        <Link
+          prefetch={false}
+          href="/connexion"
+          className="inline-flex min-h-11 items-center text-small font-semibold text-primary underline underline-offset-4"
+        >
+          {t("oublieLien")}
+        </Link>
+      </details>
     </>
   );
 }

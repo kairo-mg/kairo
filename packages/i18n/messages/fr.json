@@ -103,7 +103,7 @@
     "connexion": {
       "titreOnglet": "Se connecter · {eglise}",
       "titre": "Se connecter",
-      "texte": "Utilisez le compte créé dans votre église {eglise}. Nous vous envoyons un code de connexion par courriel.",
+      "texte": "Utilisez le compte créé dans votre église {eglise}.",
       "logo": "Logo de {eglise}",
       "champCourriel": "Courriel",
       "boutonCourriel": "Recevoir mon code",
@@ -129,7 +129,14 @@
       "boutonMotDePasse": "Me connecter",
       "plutotUnCode": "Recevoir plutôt un code par courriel",
       "erreurIdentifiants": "Cet identifiant et ce mot de passe ne correspondent pas. Avec un courriel, vous pouvez aussi recevoir un code ; sinon, l'accueil de l'église vous aidera.",
-      "champIdentifiant": "Courriel ou numéro de téléphone"
+      "champIdentifiant": "Courriel ou numéro de téléphone",
+      "aideCourriel": "Nous vous envoyons un code de connexion par courriel.",
+      "aideMotDePasse": "Avec votre courriel ou votre numéro de téléphone, et le mot de passe choisi dans Moi › Réglages.",
+      "oublie": "Mot de passe oublié ?",
+      "oublieTexte": "Avec un courriel : recevez un code pour vous connecter, puis choisissez un nouveau mot de passe dans Moi › Réglages. Sans courriel : l'accueil de l'église vous aidera.",
+      "pasInscrit": "Pas encore inscrit ? Scannez le code affiché à l'entrée de l'église.",
+      "afficher": "Afficher le mot de passe",
+      "masquer": "Masquer le mot de passe"
     },
     "courrielConnexion": {
       "sujet": "Votre code de connexion · {eglise}",
@@ -984,7 +991,12 @@
       "texteCodes": "Chacun de ces codes permet une connexion si vous perdez votre téléphone. Notez-les et gardez-les en lieu sûr : ils ne seront plus jamais affichés. Les anciens codes ne servent plus.",
       "boutonFin": "J'ai noté mes codes, entrer dans l'administration",
       "inactivite": "Vous avez été déconnecté après 30 minutes sans activité. Reconnectez-vous pour continuer.",
-      "verrou": "L'administration s'est verrouillée après 30 minutes sans activité. Entrez le code de votre application d'authentification pour continuer."
+      "verrou": "L'administration s'est verrouillée après 30 minutes sans activité. Entrez le code de votre application d'authentification pour continuer.",
+      "afficher": "Afficher le mot de passe",
+      "masquer": "Masquer le mot de passe",
+      "oublie": "Mot de passe oublié ?",
+      "oublieTexte": "Connectez-vous à l'espace fidèle avec un code reçu par courriel, puis revenez ici : seul le code de votre application d'authentification sera demandé. Changez ensuite votre mot de passe dans Mon compte.",
+      "oublieLien": "Recevoir un code par courriel"
     },
     "accueil": {
       "titreOnglet": "Administration · {eglise}",
@@ -2629,6 +2641,46 @@
         }
       },
       "titreEtat": "{titre} : {etat}"
+    }
+  },
+  "legal": {
+    "pied": {
+      "navigation": "Informations légales",
+      "confidentialite": "Confidentialité",
+      "conditions": "Conditions d'utilisation",
+      "propulse": "Propulsé par Kaïro"
+    },
+    "confidentialite": {
+      "titreOnglet": "Confidentialité · {eglise}",
+      "titre": "Confidentialité",
+      "intro": "{eglise} utilise Kaïro pour tenir la fiche de ses membres et visiteurs, et pour vous informer de la vie de l'église. Voici ce que cela veut dire pour vos renseignements.",
+      "section1Titre": "Ce que nous gardons",
+      "section1Texte": "Votre nom, vos coordonnées (courriel ou téléphone), les réponses de votre fiche, les enfants que vous inscrivez, et vos présences aux cultes. Rien n'est enregistré sans votre accord, donné à l'inscription.",
+      "section2Titre": "Pourquoi",
+      "section2Texte": "Pour vous accueillir, suivre les présences, organiser la vie de l'église et vous envoyer ses nouvelles. Vos renseignements ne sont jamais vendus ni utilisés pour de la publicité.",
+      "section3Titre": "Qui les voit",
+      "section3Texte": "Seules les personnes de l'église qui en ont besoin, selon leur rôle : l'accueil voit vos noms et coordonnées ; les notes pastorales et les dons sont réservés à quelques personnes nommées. L'équipe de Kaïro ne lit pas vos renseignements.",
+      "section4Titre": "Où ils sont gardés",
+      "section4Texte": "Dans une base de données au Canada (Montréal). Quelques services techniques sont hors du Canada : l'envoi des courriels, le suivi des erreurs (sans renseignement personnel) et la mesure d'audience anonyme.",
+      "section5Titre": "Vos droits",
+      "section5Texte": "Vous pouvez voir et corriger votre fiche, télécharger vos données et supprimer votre compte dans Moi › Réglages. Pour toute question, adressez-vous à l'accueil ou au responsable de la protection des renseignements de l'église."
+    },
+    "conditions": {
+      "titreOnglet": "Conditions d'utilisation · {eglise}",
+      "titre": "Conditions d'utilisation",
+      "intro": "Cette application est celle de {eglise}, propulsée par Kaïro. En l'utilisant, vous acceptez ces quelques règles.",
+      "section1Titre": "Votre compte",
+      "section1Texte": "Il est personnel. Gardez votre mot de passe pour vous et prévenez l'accueil si quelqu'un d'autre l'utilise.",
+      "section2Titre": "Le respect de chacun",
+      "section2Texte": "N'inscrivez que vous-même et vos enfants, avec des renseignements exacts. Les renseignements des autres membres restent dans l'église.",
+      "section3Titre": "Le service",
+      "section3Texte": "L'église et Kaïro font de leur mieux pour que l'application fonctionne sans interruption, sans pouvoir le garantir. Une pause pour entretien peut arriver.",
+      "section4Titre": "Quitter",
+      "section4Texte": "Vous pouvez supprimer votre compte à tout moment dans Moi › Réglages."
+    },
+    "commun": {
+      "provisoire": "Texte provisoire : l'église le validera avant la mise en service.",
+      "retour": "Retour"
     }
   }
 }
