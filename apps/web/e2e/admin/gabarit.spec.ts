@@ -84,8 +84,13 @@ test("clavier : « Aller au contenu » d'abord ; le menu s'ouvre quand il a le f
 }, info) => {
   test.skip(info.project.name === "iphone", "WebKit ne donne pas le focus aux liens par Tab");
   await seConnecterAdmin(page, "media@test.local");
+  // La connexion rend la main dès que l'adresse est /admin, parfois avant que la page soit chargée : un Tab trop tôt
+  // partirait d'une page encore vide (cause de l'échec intermittent sous charge)
+  const evitement = page.getByRole("link", { name: "Aller au contenu" });
+  await page.waitForLoadState("load");
+  await expect(evitement).toBeAttached();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Aller au contenu" })).toBeFocused();
+  await expect(evitement).toBeFocused();
   // Lot G2 · puis le menu du compte (le rond aux initiales, en haut à droite), comme dans les grandes applications ;
   // ordre autorisé par Melki le 1er décembre 2026
   await page.keyboard.press("Tab");

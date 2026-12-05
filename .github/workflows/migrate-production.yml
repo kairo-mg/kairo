@@ -1,0 +1,69 @@
+# Migrations vers la PRODUCTION (kairo-prod) (lot 34, V08-04 à V08-07).
+# Personne ne lance « supabase db push » à la main, ni ne se connecte à la base de production pour la modifier
+# (docs/guides/ENVIRONNEMENTS.md, docs/guides/PRODUCTION.md).
+#
+# Seulement à la main, depuis main : onglet Actions -> « Migrations vers la production » -> Run workflow,
+# en tapant « production » dans la case de confirmation. Jamais automatiquement à une fusion.
+#
+# L'APPROBATION : le job tourne dans l'environnement GitHub « production » (Settings -> Environments -> production) :
+#   - « Required reviewers » : Melki et Dév B ; « Prevent self-review » coché (la personne qui lance ne s'approuve pas) ;
+#   - « Deployment branches and tags » : main seulement.
+# Le job attend l'approbation AVANT de lire le moindre secret. Sur l'offre gratuite d'un dépôt privé, GitHub n'offre pas
+# les approbateurs obligatoires (décision 23) : sans GitHub Team, la confirmation tapée reste la seule barrière.
+#
+# Secrets de l'ENVIRONNEMENT « production » (pas du dépôt), différents de ceux de la préproduction :
+#   SUPABASE_ACCESS_TOKEN  jeton personnel Supabase (Account -> Access Tokens), dédié à ce job
+#   SUPABASE_DB_PASSWORD   mot de passe de la base de kairo-prod
+#   PROD_PROJECT_REF       identifiant du projet kairo-prod (dans son adresse de tableau de bord)
+name: Migrations vers la production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Tapez « production » pour confirmer"
+        required: true
+        type: string
+
+# Une seule à la fois, jamais interrompue (ni par la préproduction : groupes distincts)
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrer:
+    name: Appliquer les migrations (production)
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROD_PROJECT_REF: ${{ secrets.PROD_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Les secrets sont là
+        run: |
+          for nom in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PROD_PROJECT_REF; do
+            if [ -z "${!nom}" ]; then echo "::error::Le secret $nom n'est pas défini dans l'environnement production."; exit 1; fi
+          done
+      - name: Relier le projet kairo-prod
+        run: pnpm supabase link --project-ref "$PROD_PROJECT_REF"
+      # Même prudence que la préproduction : la cible est nommée à chaque commande ; le coffre de la production se
+      # règle à la main (--skip-vault), jamais avec les valeurs de test de supabase/config.toml.
+      # À blanc d'abord : la liste des migrations qui seraient appliquées est dans le journal.
+      - name: Migrations à appliquer (à blanc)
+        run: pnpm supabase db push --remote="$PROD_PROJECT_REF" --dry-run --skip-vault
+      # Jamais de données de test en production : pas de --include-seed
+      - name: Appliquer
+        run: pnpm supabase db push --remote="$PROD_PROJECT_REF" --yes --skip-vault

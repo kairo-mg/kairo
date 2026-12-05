@@ -13,6 +13,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { FormulaireConnexion } from "../(auth)/connexion/formulaire-connexion";
@@ -61,6 +62,8 @@ const CLE_CONNU = {
   other: "other",
 } as const satisfies Record<(typeof HEARD_FROM)[number], string>;
 
+const sansAbonnement = () => () => {};
+
 const autreEglise = (s: Saisie) => (s.autre === "non" ? "none" : s.intention);
 
 export function Parcours({
@@ -85,6 +88,14 @@ export function Parcours({
   const [refusConsentement, setRefusConsentement] = useState(false);
   const [etat, envoyer, enCours] = useActionState(inscrire, ETAT_INITIAL);
   const titre = useRef<HTMLHeadingElement>(null);
+  // Vrai une fois React chargé. Avant, les champs de « Votre fiche » restent désactivés : sinon une saisie serait effacée
+  // à l'hydratation (champs pilotés par React), et « Continuer » enverrait le formulaire au navigateur, qui rechargerait
+  // la page avec les réponses (nom, courriel ou téléphone) dans son adresse.
+  const pret = useSyncExternalStore(
+    sansAbonnement,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     if (serviceEntry)
@@ -286,156 +297,160 @@ export function Parcours({
         {titreEtape(t("fiche.titre"))}
         <form
           noValidate
-          className="flex flex-col gap-4"
+          data-pret={pret ? "oui" : undefined}
           onSubmit={(e) => {
             e.preventDefault();
             continuer();
           }}
         >
-          <div className="flex gap-2.5">
-            <ChampTexte
-              id="prenom"
-              libelle={t("fiche.prenom")}
-              erreur={erreurs.prenom}
-              autoComplete="given-name"
-              clavier={CLAVIER_NOM}
-              valeur={saisie.prenom}
-              onChange={(v) => changer("prenom", v)}
-            />
-            <ChampTexte
-              id="nom"
-              libelle={t("fiche.nom")}
-              erreur={erreurs.nom}
-              autoComplete="family-name"
-              clavier={CLAVIER_NOM}
-              valeur={saisie.nom}
-              onChange={(v) => changer("nom", v)}
-            />
-          </div>
-          {(erreurs.prenom ?? erreurs.nom) && (
-            <Erreur id="erreur-nom">{erreurs.prenom ?? erreurs.nom}</Erreur>
-          )}
-
-          <fieldset className="flex flex-col gap-1.5" aria-describedby="aide-sexe">
-            <legend className="pb-1.5 text-small font-semibold text-foreground">
-              {t("fiche.sexe")}
-            </legend>
-            <div className="grid grid-cols-2 gap-1 rounded-button bg-secondary p-1">
-              {(["female", "male"] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={saisie.sexe === v}
-                  onClick={() => changer("sexe", v)}
-                  className={cn(
-                    "h-button rounded-button text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    saisie.sexe === v
-                      ? "bg-card text-foreground shadow-sm"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  {v === "female" ? t("fiche.femme") : t("fiche.homme")}
-                </button>
-              ))}
+          <fieldset disabled={!pret} className="flex min-w-0 flex-col gap-4">
+            <div className="flex gap-2.5">
+              <ChampTexte
+                id="prenom"
+                libelle={t("fiche.prenom")}
+                erreur={erreurs.prenom}
+                autoComplete="given-name"
+                clavier={CLAVIER_NOM}
+                valeur={saisie.prenom}
+                onChange={(v) => changer("prenom", v)}
+              />
+              <ChampTexte
+                id="nom"
+                libelle={t("fiche.nom")}
+                erreur={erreurs.nom}
+                autoComplete="family-name"
+                clavier={CLAVIER_NOM}
+                valeur={saisie.nom}
+                onChange={(v) => changer("nom", v)}
+              />
             </div>
-            <p id="aide-sexe" className="text-meta text-muted-foreground">
-              {t("fiche.sexeAide")}
-            </p>
-            {erreurs.sexe && <Erreur id="erreur-sexe">{erreurs.sexe}</Erreur>}
-          </fieldset>
+            {(erreurs.prenom ?? erreurs.nom) && (
+              <Erreur id="erreur-nom">{erreurs.prenom ?? erreurs.nom}</Erreur>
+            )}
 
-          <ChampTexte
-            id="contact"
-            libelle={t("fiche.contact")}
-            erreur={erreurs.contact}
-            aide={t("fiche.contactAide")}
-            autoComplete="email"
-            clavier={CLAVIER_CONTACT}
-            valeur={saisie.contact}
-            onChange={(v) => changer("contact", v)}
-          />
-          <ChampTexte
-            id="naissance"
-            type="date"
-            libelle={t("fiche.naissance")}
-            erreur={erreurs.naissance}
-            autoComplete="bday"
-            valeur={saisie.naissance}
-            onChange={(v) => changer("naissance", v)}
-          />
-
-          <label
-            htmlFor="connu"
-            className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
-          >
-            {t("fiche.connu")}
-            <select
-              id="connu"
-              value={saisie.connu}
-              onChange={(e) => changer("connu", e.target.value)}
-              aria-invalid={erreurs.connu !== undefined || undefined}
-              aria-describedby={erreurs.connu ? "erreur-connu" : undefined}
-              className={CHAMP_LISTE}
-            >
-              <option value="" disabled>
-                {t("fiche.choisir")}
-              </option>
-              {HEARD_FROM.map((k) => (
-                <option key={k} value={k}>
-                  {t(`fiche.connuOptions.${CLE_CONNU[k]}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {erreurs.connu && <Erreur id="erreur-connu">{erreurs.connu}</Erreur>}
-
-          <label
-            htmlFor="autre"
-            className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
-          >
-            {t("fiche.autre", { communaute: eglise })}
-            <select
-              id="autre"
-              value={saisie.autre}
-              onChange={(e) => changer("autre", e.target.value === "oui" ? "oui" : "non")}
-              className={CHAMP_LISTE}
-            >
-              <option value="non">{t("fiche.autreNon")}</option>
-              <option value="oui">{t("fiche.autreOui")}</option>
-            </select>
-          </label>
-          {saisie.autre === "oui" && (
-            <fieldset className="flex flex-col gap-2.5 rounded-card border border-border px-4 py-3.5">
-              <legend className="px-1 text-item font-semibold text-foreground">
-                {t("fiche.aujourdhui")}
+            <fieldset className="flex flex-col gap-1.5" aria-describedby="aide-sexe">
+              <legend className="pb-1.5 text-small font-semibold text-foreground">
+                {t("fiche.sexe")}
               </legend>
-              {(["passing", "joining"] as const).map((v) => (
-                <label
-                  key={v}
-                  className="flex min-h-11 items-center gap-3 text-item text-foreground"
-                >
-                  <input
-                    type="radio"
-                    name="intention"
-                    value={v}
-                    checked={saisie.intention === v}
-                    onChange={() => changer("intention", v)}
-                    className="size-5 accent-primary"
-                  />
-                  {v === "passing" ? t("fiche.passing") : t("fiche.joining")}
-                </label>
-              ))}
-              {saisie.intention !== "" && (
-                <p className="text-meta text-muted-foreground">
-                  {saisie.intention === "passing" ? t("fiche.passingAide") : t("fiche.joiningAide")}
-                </p>
-              )}
-              {erreurs.autreEglise && <Erreur id="erreur-autre">{erreurs.autreEglise}</Erreur>}
+              <div className="grid grid-cols-2 gap-1 rounded-button bg-secondary p-1">
+                {(["female", "male"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={saisie.sexe === v}
+                    onClick={() => changer("sexe", v)}
+                    className={cn(
+                      "h-button rounded-button text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      saisie.sexe === v
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground",
+                    )}
+                  >
+                    {v === "female" ? t("fiche.femme") : t("fiche.homme")}
+                  </button>
+                ))}
+              </div>
+              <p id="aide-sexe" className="text-meta text-muted-foreground">
+                {t("fiche.sexeAide")}
+              </p>
+              {erreurs.sexe && <Erreur id="erreur-sexe">{erreurs.sexe}</Erreur>}
             </fieldset>
-          )}
-          <Button type="submit" className="w-full">
-            {t("fiche.continuer")}
-          </Button>
+
+            <ChampTexte
+              id="contact"
+              libelle={t("fiche.contact")}
+              erreur={erreurs.contact}
+              aide={t("fiche.contactAide")}
+              autoComplete="email"
+              clavier={CLAVIER_CONTACT}
+              valeur={saisie.contact}
+              onChange={(v) => changer("contact", v)}
+            />
+            <ChampTexte
+              id="naissance"
+              type="date"
+              libelle={t("fiche.naissance")}
+              erreur={erreurs.naissance}
+              autoComplete="bday"
+              valeur={saisie.naissance}
+              onChange={(v) => changer("naissance", v)}
+            />
+
+            <label
+              htmlFor="connu"
+              className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
+            >
+              {t("fiche.connu")}
+              <select
+                id="connu"
+                value={saisie.connu}
+                onChange={(e) => changer("connu", e.target.value)}
+                aria-invalid={erreurs.connu !== undefined || undefined}
+                aria-describedby={erreurs.connu ? "erreur-connu" : undefined}
+                className={CHAMP_LISTE}
+              >
+                <option value="" disabled>
+                  {t("fiche.choisir")}
+                </option>
+                {HEARD_FROM.map((k) => (
+                  <option key={k} value={k}>
+                    {t(`fiche.connuOptions.${CLE_CONNU[k]}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {erreurs.connu && <Erreur id="erreur-connu">{erreurs.connu}</Erreur>}
+
+            <label
+              htmlFor="autre"
+              className="flex flex-col gap-1.5 text-small font-semibold text-foreground"
+            >
+              {t("fiche.autre", { communaute: eglise })}
+              <select
+                id="autre"
+                value={saisie.autre}
+                onChange={(e) => changer("autre", e.target.value === "oui" ? "oui" : "non")}
+                className={CHAMP_LISTE}
+              >
+                <option value="non">{t("fiche.autreNon")}</option>
+                <option value="oui">{t("fiche.autreOui")}</option>
+              </select>
+            </label>
+            {saisie.autre === "oui" && (
+              <fieldset className="flex flex-col gap-2.5 rounded-card border border-border px-4 py-3.5">
+                <legend className="px-1 text-item font-semibold text-foreground">
+                  {t("fiche.aujourdhui")}
+                </legend>
+                {(["passing", "joining"] as const).map((v) => (
+                  <label
+                    key={v}
+                    className="flex min-h-11 items-center gap-3 text-item text-foreground"
+                  >
+                    <input
+                      type="radio"
+                      name="intention"
+                      value={v}
+                      checked={saisie.intention === v}
+                      onChange={() => changer("intention", v)}
+                      className="size-5 accent-primary"
+                    />
+                    {v === "passing" ? t("fiche.passing") : t("fiche.joining")}
+                  </label>
+                ))}
+                {saisie.intention !== "" && (
+                  <p className="text-meta text-muted-foreground">
+                    {saisie.intention === "passing"
+                      ? t("fiche.passingAide")
+                      : t("fiche.joiningAide")}
+                  </p>
+                )}
+                {erreurs.autreEglise && <Erreur id="erreur-autre">{erreurs.autreEglise}</Erreur>}
+              </fieldset>
+            )}
+            <Button type="submit" className="w-full">
+              {t("fiche.continuer")}
+            </Button>
+          </fieldset>
         </form>
       </>
     );
