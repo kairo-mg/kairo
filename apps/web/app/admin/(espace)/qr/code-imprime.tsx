@@ -35,9 +35,7 @@ export async function CodeImprime({
   const origine = originFromHost(entetes.get("host"));
   const adresse = actif && origine ? `${origine}/q/${actif.code}` : null;
   const image = adresse
-    ? `data:image/svg+xml;base64,${Buffer.from(
-        await svgQrLisible(adresse, 2),
-      ).toString("base64")}`
+    ? `data:image/svg+xml;base64,${Buffer.from(await svgQrLisible(adresse, 2)).toString("base64")}`
     : null;
   const messages = {
     succes: t("succes"),
