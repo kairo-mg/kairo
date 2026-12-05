@@ -8,6 +8,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · Versionnage
 ### Corrigé
 - Inscription : le formulaire « Votre fiche » reste inactif tant que la page n'est pas prête ; un envoi trop tôt rechargeait la page et mettait les réponses dans l'adresse (test instable « Votre foyer »)
 - Pointage par carte : la lecture attend que la vidéo de la caméra connaisse sa taille ; la deuxième carte n'était parfois jamais lue (test instable du deuxième scan)
+- Cartes et QR lisibles à coup sûr par le scanner de l'application : la détection de zxing ratait environ un QR sur quinze selon son motif (le décodage seul les lit tous) ; le serveur choisit un autre masque du QR, vérifié avec le même lecteur (`lib/qr-lisible.ts`), sans changer le jeton
+- Administration : le rond « Mon compte » reste inactif tant que la page n'est pas prête ; un appui juste après la connexion n'ouvrait rien
 - Test « Aller au contenu » : la touche Tab attend la fin du chargement de la page
 
 ## [0.7.0] - 2026-12-05 · Dons et pilotage

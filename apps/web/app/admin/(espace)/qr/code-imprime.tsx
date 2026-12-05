@@ -1,7 +1,7 @@
 import { originFromHost } from "@kairo/core";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
-import QRCode from "qrcode";
+import { svgQrLisible } from "../../../../lib/qr-lisible";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { FormulaireAdmin } from "../formulaire-admin";
 import { regenererCodeImprime } from "./code-imprime-actions";
@@ -36,7 +36,7 @@ export async function CodeImprime({
   const adresse = actif && origine ? `${origine}/q/${actif.code}` : null;
   const image = adresse
     ? `data:image/svg+xml;base64,${Buffer.from(
-        await QRCode.toString(adresse, { type: "svg", margin: 2, errorCorrectionLevel: "M" }),
+        await svgQrLisible(adresse, 2),
       ).toString("base64")}`
     : null;
   const messages = {

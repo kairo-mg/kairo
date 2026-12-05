@@ -81,7 +81,9 @@ async function validerParLAccueil(browser: Browser, contact: string) {
   const ligne = page.getByRole("listitem").filter({ hasText: contact });
   await expect(ligne).toBeVisible();
   await ligne.getByRole("button", { name: /^Valider la demande de/ }).click();
-  await expect(page.getByText("C'est fait.").first()).toBeVisible();
+  // La ligne validée disparaît (la page se rafraîchit, et emporte avec elle le « C'est fait. » de la ligne : on ne
+  // l'attend donc pas, il pouvait ne jamais s'afficher) ; puis elle reste absente après rechargement
+  await expect(ligne).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("listitem").filter({ hasText: contact })).toHaveCount(0);
   await contexte.close();

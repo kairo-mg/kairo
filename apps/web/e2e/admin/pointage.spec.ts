@@ -344,9 +344,11 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
 async function activerCamera(page: Page) {
   await page.getByRole("button", { name: "Activer la caméra", exact: true }).click();
   const apercu = page.getByLabel("Aperçu de la caméra pour lire la carte");
-  // Une carte peut être lue AVANT ce contrôle (l'aperçu est alors déjà caché) : on attend l'aperçu OU la carte lue
+  // Une carte peut être lue AVANT ce contrôle (l'aperçu est alors déjà caché) : on attend l'aperçu OU la carte lue.
+  // Pas `apercu.or(lue).first()` : `first()` suit l'ordre de la page, donc désignait l'aperçu caché alors que la carte
+  // était déjà lue (vu dans la CI de #156, lecture instantanée).
   const lue = page.getByText("Carte lue. Confirmez le pointage de son titulaire.", { exact: true });
-  await expect(apercu.or(lue).first()).toBeVisible();
+  await expect.poll(async () => (await apercu.isVisible()) || (await lue.isVisible())).toBe(true);
   if (await apercu.isVisible())
     await apercu.evaluate((element) => element.scrollIntoView({ block: "center" }));
   await expect(lue).toBeVisible();
