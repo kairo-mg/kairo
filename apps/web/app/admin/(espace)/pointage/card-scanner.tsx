@@ -46,28 +46,58 @@ export function CardScanner({ serviceId }: { serviceId: string }) {
     setError(false);
     setToken("");
     setActive(true);
+    let flux: MediaStream | null = null;
+    // Arrêter la lecture ET la caméra (le voyant s'éteint), et libérer l'aperçu
+    const eteindre = (controls?: { stop(): void }) => {
+      controls?.stop();
+      flux?.getTracks().forEach((piste) => piste.stop());
+      if (video.current && video.current.srcObject === flux) video.current.srcObject = null;
+      if (stop.current === arret) stop.current = null;
+    };
+    const arret = () => eteindre();
+    stop.current = arret;
     try {
       // Chargement local à la demande. Aucune image de la caméra n'est envoyée au serveur.
       const { BrowserQRCodeReader } = await import("@zxing/browser");
-      if (!mounted.current || generation.current !== current || !video.current) return;
+      const apercu = video.current;
+      if (!mounted.current || generation.current !== current || !apercu) return;
+      flux = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: "environment" },
+      });
+      if (!mounted.current || generation.current !== current) return eteindre();
+      apercu.srcObject = flux;
+      // zxing fixe la taille de son image de travail d'après celle de la vidéo AU DÉMARRAGE de la lecture : avant que la
+      // vidéo connaisse sa taille, cette image faisait 0 × 0 et aucune carte n'était jamais lue (vu au deuxième scan,
+      // pointage.spec.ts). On attend donc la taille de la vidéo avant de lancer la lecture.
+      if (apercu.videoWidth === 0)
+        await new Promise<void>((resolve) => {
+          const pret = () => {
+            if (apercu.videoWidth > 0) {
+              apercu.removeEventListener("loadedmetadata", pret);
+              apercu.removeEventListener("resize", pret);
+              resolve();
+            }
+          };
+          apercu.addEventListener("loadedmetadata", pret);
+          apercu.addEventListener("resize", pret);
+        });
+      if (!mounted.current || generation.current !== current) return eteindre();
       const reader = new BrowserQRCodeReader();
       let found = false;
-      const controls = await reader.decodeFromConstraints(
-        { audio: false, video: { facingMode: "environment" } },
-        video.current,
-        (result, _error, controls) => {
-          if (!result || found || !mounted.current || generation.current !== current) return;
-          found = true;
-          controls.stop();
-          const parsed = cardCheckinSchema.safeParse({ serviceId, token: result.getText() });
-          setActive(false);
-          if (parsed.success) setToken(parsed.data.token);
-          else setError(true);
-        },
-      );
-      if (!mounted.current || generation.current !== current || found) controls.stop();
-      else stop.current = () => controls.stop();
+      const controls = await reader.decodeFromVideoElement(apercu, (result, _error, controls) => {
+        if (!result || found || !mounted.current || generation.current !== current) return;
+        found = true;
+        eteindre(controls);
+        const parsed = cardCheckinSchema.safeParse({ serviceId, token: result.getText() });
+        setActive(false);
+        if (parsed.success) setToken(parsed.data.token);
+        else setError(true);
+      });
+      if (!mounted.current || generation.current !== current || found) eteindre(controls);
+      else stop.current = () => eteindre(controls);
     } catch {
+      eteindre();
       if (mounted.current && generation.current === current) {
         setError(true);
         setActive(false);

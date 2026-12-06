@@ -1,6 +1,6 @@
 "use server";
 
-import QRCode from "qrcode";
+import { svgQrLisible } from "../../../lib/qr-lisible";
 import { getCurrentCommunity } from "../../../lib/community";
 import { egliseDuFidele } from "../../../lib/fidele";
 import { journaliserErreur } from "../../../lib/journal";
@@ -24,7 +24,7 @@ export async function obtenirMaCarte(): Promise<EtatCarte> {
       return { etat: "erreur" };
     }
     // Le QR encode uniquement le jeton : ni nom, ni identifiant, ni lien (comme la carte imprimée)
-    const svg = await QRCode.toString(jeton, { type: "svg", margin: 4, errorCorrectionLevel: "M" });
+    const svg = await svgQrLisible(jeton, 4);
     return {
       etat: "ok",
       image: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,

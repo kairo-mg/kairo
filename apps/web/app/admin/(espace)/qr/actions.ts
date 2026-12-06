@@ -2,7 +2,7 @@
 
 import { QR_WINDOW_SECONDS, serviceIdSchema, originFromHost, qrToken, qrWindow } from "@kairo/core";
 import { headers } from "next/headers";
-import QRCode from "qrcode";
+import { svgQrLisible } from "../../../../lib/qr-lisible";
 import { getActiveChurchAuthority } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
 import { journaliserErreur } from "../../../../lib/journal";
@@ -62,13 +62,9 @@ export async function qrDeLEntree(serviceId?: string): Promise<QrEntree> {
     { community: communaute.id, slug, service: serviceId },
     fenetre,
   );
-  const svg = await QRCode.toString(
+  const svg = await svgQrLisible(
     `${origine}/c/${slug}?t=${jeton}${serviceId ? `&service=${serviceId}` : ""}`,
-    {
-      type: "svg",
-      margin: 2,
-      errorCorrectionLevel: "M",
-    },
+    2,
   );
   return {
     etat: "pret",

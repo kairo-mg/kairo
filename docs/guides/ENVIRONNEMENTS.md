@@ -70,7 +70,7 @@ main ──► job CI « migrate-staging » ──► kairo-staging
 job CI « migrate-production » (déclenché à la main, approuvé) ──► kairo-prod
 ```
 
-Personne ne lance `supabase db push` sur la préproduction ou la production depuis son ordinateur.
+Personne ne lance `supabase db push` sur la préproduction ou la production depuis son ordinateur. Le job de production est `.github/workflows/migrate-production.yml` ; la mise en place pas à pas : [PRODUCTION.md](PRODUCTION.md) (lot 34).
 
 ## Mettre la préproduction à jour (0.2.0)
 

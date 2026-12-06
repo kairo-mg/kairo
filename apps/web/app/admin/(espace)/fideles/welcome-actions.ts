@@ -1,7 +1,7 @@
 "use server";
 
 import { membershipIdSchema, welcomeMembershipSchema } from "@kairo/core";
-import QRCode from "qrcode";
+import { svgQrLisible } from "../../../../lib/qr-lisible";
 import { getActiveChurchAuthority } from "../../../../lib/auth";
 import { getServerSupabase } from "../../../../lib/supabase/server";
 import { journaliserErreur } from "../../../../lib/journal";
@@ -52,7 +52,7 @@ export async function issueMemberCard(_: CardState, form: FormData): Promise<Car
   const { data: token, error } = await db.rpc("issue_member_card", { p_membership: parsed.data });
   if (error || typeof token !== "string") return { state: "error" };
   // Le QR encode uniquement le jeton : ni nom, ni identifiant de personne, ni lien de connexion.
-  const svg = await QRCode.toString(token, { type: "svg", margin: 4, errorCorrectionLevel: "M" });
+  const svg = await svgQrLisible(token, 4);
   return {
     state: "issued",
     image: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,

@@ -175,13 +175,7 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     });
     await welcome.getByText("Scanner une carte QR", { exact: true }).click();
     await fakeCamera(welcome, revoked!);
-    await welcome.getByRole("button", { name: "Activer la caméra", exact: true }).click();
-    // Garder la vidéo visible : Chromium peut suspendre les images d’une caméra hors écran. On attend qu'elle soit
-    // affichée avant de la faire défiler : sous charge, elle était encore cachée au moment du défilement, apparaissait
-    // ensuite hors de l'écran, et aucune image n'était décodée (test instable, corrigé après le lot P5).
-    const apercu = welcome.getByLabel("Aperçu de la caméra pour lire la carte");
-    await expect(apercu).toBeVisible();
-    await apercu.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    await activerCamera(welcome);
     await expect(
       welcome.getByText("Carte lue. Confirmez le pointage de son titulaire.", { exact: true }),
     ).toBeVisible();
@@ -195,7 +189,8 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await welcome.getByRole("button", { name: "Confirmer le pointage", exact: true }).click();
     await expect(welcome.getByRole("status")).toContainText("Pointage refusé");
     await fakeCamera(welcome, valid!);
-    await welcome.getByRole("button", { name: "Activer la caméra", exact: true }).click();
+    // Le deuxième scan : même précaution que le premier (cause de l'échec intermittent restant)
+    await activerCamera(welcome);
     await expect(
       welcome.getByRole("button", { name: "Confirmer le pointage", exact: true }),
     ).toBeVisible();
@@ -341,6 +336,23 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await typeRow.getByRole("button", { name: "Confirmer l’archivage", exact: true }).click();
   }
 });
+
+// Garder la vidéo visible : Chromium peut suspendre les images d’une caméra hors écran. On attend qu'elle soit
+// affichée avant de la faire défiler : sous charge, elle était encore cachée au moment du défilement, apparaissait
+// ensuite hors de l'écran, et aucune image n'était décodée (test instable, corrigé après le lot P5 pour le premier scan,
+// puis pour le deuxième).
+async function activerCamera(page: Page) {
+  await page.getByRole("button", { name: "Activer la caméra", exact: true }).click();
+  const apercu = page.getByLabel("Aperçu de la caméra pour lire la carte");
+  // Une carte peut être lue AVANT ce contrôle (l'aperçu est alors déjà caché) : on attend l'aperçu OU la carte lue.
+  // Pas `apercu.or(lue).first()` : `first()` suit l'ordre de la page, donc désignait l'aperçu caché alors que la carte
+  // était déjà lue (vu dans la CI de #156, lecture instantanée).
+  const lue = page.getByText("Carte lue. Confirmez le pointage de son titulaire.", { exact: true });
+  await expect.poll(async () => (await apercu.isVisible()) || (await lue.isVisible())).toBe(true);
+  if (await apercu.isVisible())
+    await apercu.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await expect(lue).toBeVisible();
+}
 
 // La caméra est simulée, mais le décodeur traite réellement les pixels du QR émis par l'application.
 async function fakeCamera(page: Page, source: string) {

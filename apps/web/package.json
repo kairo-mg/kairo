@@ -22,6 +22,7 @@
     "@tailwindcss/postcss": "^4.3.4",
     "@vercel/functions": "3.11.2",
     "@zxing/browser": "0.2.1",
+    "@zxing/library": "0.23.0",
     "exceljs": "4.4.0",
     "next": "^16.4.5",
     "next-intl": "^4.14.9",

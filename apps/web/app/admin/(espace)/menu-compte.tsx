@@ -3,7 +3,7 @@
 import { Icon } from "@kairo/ui/components/icon";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { verrouillerAdministration } from "../connexion/actions";
 
 // Lot G2 · Le rond aux initiales ouvre le menu du compte (comme les grandes applications) : qui je suis, Mon compte,
@@ -26,6 +26,13 @@ export function MenuCompte({
   const [ouvert, setOuvert] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
+  // Vrai une fois React chargé : avant, un appui sur le rond n'ouvrait rien (vu en e2e juste après la connexion,
+  // compte.spec.ts) ; le bouton reste donc désactivé jusque-là, comme « Activer la caméra » du pointage.
+  const pret = useSyncExternalStore(
+    sansAbonnement,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     if (!ouvert) return;
@@ -58,6 +65,7 @@ export function MenuCompte({
         aria-controls={menuId}
         aria-label={t("ouvrir", { nom })}
         data-visite="admin-compte"
+        disabled={!pret}
         onClick={() => setOuvert((v) => !v)}
         className="flex size-button items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
@@ -139,4 +147,9 @@ export function MenuCompte({
       )}
     </div>
   );
+}
+
+// Aucun abonnement : la valeur ne change qu'une fois, au passage du serveur au navigateur
+function sansAbonnement() {
+  return () => {};
 }
