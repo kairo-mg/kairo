@@ -123,7 +123,15 @@ Personne ne lance `supabase db push` sur la préproduction ou la production depu
 **5. Vérifier sur un aperçu**
 - [x] La page de connexion s'affiche (et non « Service indisponible ») : les migrations sont passées. *Vérifié le 18 novembre 2026 (fidèles et administration, aux couleurs d'« Église test »).*
 - [ ] Une connexion par code arrive dans une vraie boîte de courriel.
-- [x] **Premier super admin** de la communauté de test : le script `pnpm admin:invite-first` n'existe pas encore (V02-09, à faire avant la 0.8.0). En attendant, dans l'éditeur SQL de `kairo-staging` (remplacer l'adresse, le prénom, le nom et l'adresse de l'aperçu) :
+- [x] **Premier super admin** de la communauté de test. **Depuis le lot R1 (7 décembre 2026)**, par le script d'ouverture, depuis votre terminal (la clé secrète de `kairo-staging` tapée dans le terminal, jamais dans un fichier) :
+
+  ```bash
+  read -rs SUPABASE_SECRET_KEY && export SUPABASE_SECRET_KEY NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+  pnpm admin:ouvrir-eglise inviter-super-admin --eglise <uuid de l'église> --courriel <adresse> --prenom <prénom> --nom <nom> --adresse https://<adresse de la préproduction>
+  pnpm admin:ouvrir-eglise nommer-pasteur-principal --eglise <uuid de l'église> --courriel <adresse de sa fiche>
+  ```
+
+  Le script affiche la cible et demande de la retaper ; `pnpm admin:ouvrir-eglise --aide` explique tout. Avant le script, la même invitation se faisait à la main dans l'éditeur SQL de `kairo-staging` (gardé pour mémoire, ne plus l'utiliser) :
 
   ```sql
   -- Le jeton (32 octets aléatoires, base64url, 43 caractères) n'est jamais stocké : seule son empreinte l'est.
