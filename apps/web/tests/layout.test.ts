@@ -10,10 +10,14 @@ const { getCurrentCommunity, getLocale } = vi.hoisted(() => ({
 vi.mock("../lib/community", () => ({ getCurrentCommunity }));
 vi.mock("next-intl/server", () => ({ getLocale }));
 vi.mock("next-intl", () => ({ NextIntlClientProvider: "fournisseur-de-test" }));
-vi.mock("../app/fonts", () => ({ montserrat: { variable: "police-test" } }));
+vi.mock("../app/fonts", () => ({
+  montserrat: { variable: "police-test" },
+  sourceSerif: { variable: "police-citation" },
+}));
 vi.mock("../app/globals.css", () => ({}));
 
-import RootLayout, { viewport } from "../app/layout";
+import RootLayout, { generateMetadata, generateViewport } from "../app/layout";
+import { ServiceWorker } from "../app/service-worker";
 
 const COMMUNAUTE: Community = {
   id: "0a000000-0000-4000-8000-000000000001",
@@ -22,6 +26,7 @@ const COMMUNAUTE: Community = {
   logoPath: null,
   primaryColor: "#006C69",
   defaultLocale: "fr",
+  cell: "ca-central",
   theme: { "brand-secondary": "#CEAD1E", "surface-muted": "#D6D1CE" },
 };
 
@@ -95,19 +100,59 @@ describe("layout racine", () => {
     const html = (await RootLayout({ children: "contenu" })) as {
       props: {
         className: string;
-        children: { props: { children: { type: string; props: { children: string } } } };
+        children: {
+          props: { children: [{ type: string; props: { children: string } }, { type: unknown }] };
+        };
       };
     };
-    expect(html.props.className).toBe("police-test");
-    const fournisseur = html.props.children.props.children;
+    expect(html.props.className).toBe("police-test police-citation");
+    const [fournisseur, serviceWorker] = html.props.children.props.children;
     expect(fournisseur.type).toBe("fournisseur-de-test");
+    // V06-17 · L'enregistrement du service worker, sur toutes les pages
+    expect(serviceWorker.type).toBe(ServiceWorker);
     expect(fournisseur.props.children).toBe("contenu");
   });
 });
 
 describe("viewport", () => {
-  it("demande viewport-fit=cover : sans lui, les zones sûres d'un téléphone valent zéro", () => {
+  it("laisse le zoom manuel disponible : le confort de saisie ne doit pas bloquer l’accessibilité", async () => {
+    getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
+    const viewport = await generateViewport();
+    expect(viewport.userScalable).not.toBe(false);
+    expect(viewport.maximumScale).toBeUndefined();
+  });
+
+  it("demande viewport-fit=cover : sans lui, les zones sûres d'un téléphone valent zéro", async () => {
+    getCurrentCommunity.mockResolvedValue(null);
+    const viewport = await generateViewport();
     expect(viewport.viewportFit).toBe("cover");
     expect(viewport.width).toBe("device-width");
+  });
+
+  it("V06-17 : la barre du téléphone prend le fond de la page de l'église, jamais sa couleur principale", async () => {
+    getCurrentCommunity.mockResolvedValue({
+      ...COMMUNAUTE,
+      theme: { surface: "#FFFFFF", "surface-page": "#F3F6F5" },
+    });
+    expect((await generateViewport()).themeColor).toBe("#F3F6F5");
+    // Sans fond de page : la surface
+    getCurrentCommunity.mockResolvedValue({ ...COMMUNAUTE, theme: { surface: "#FFFFFF" } });
+    expect((await generateViewport()).themeColor).toBe("#FFFFFF");
+    // Sans thème : celle du navigateur (la couleur principale n'est jamais prise)
+    getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
+    expect((await generateViewport()).themeColor).toBeUndefined();
+    getCurrentCommunity.mockResolvedValue(null);
+    expect((await generateViewport()).themeColor).toBeUndefined();
+  });
+});
+
+describe("l'application installable (V06-17)", () => {
+  it("l'iPhone reçoit l'icône et le nom de l'église", async () => {
+    getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
+    const metadata = await generateMetadata();
+    expect(metadata.icons).toEqual({
+      apple: [{ url: "/icone/180", sizes: "180x180", type: "image/png" }],
+    });
+    expect(metadata.appleWebApp).toMatchObject({ capable: true, title: "Vases d'honneur" });
   });
 });

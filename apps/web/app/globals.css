@@ -32,6 +32,52 @@
   --accent-4: var(--color-teal-500);
   --accent-5: var(--color-orange-500);
   --accent-6: var(--color-lime-500);
+  /* Socle de la planche (décision 31) : le fond de la page, les lignes, le contour des cartes. Par défaut : comme
+     avant (fond blanc, lignes et cartes de la couleur des fonds de blocs). */
+  --surface-page: var(--surface);
+  --line: var(--surface-muted);
+  --card-line: var(--line);
+  /* Teintes DÉRIVÉES des couleurs de l'église (lot V1b, planche v1.6) : calculées ici, jamais saisies, donc aucune
+     nouvelle couleur en base. Doré foncé (étiquettes « Prochain programme », --a-gold-d), doré clair (pastilles,
+     --a-gold-l), vert nuit (le verset du jour, --a-teal-n), texte clair sur fond foncé (--a-on-dark).
+     Contrastes (Vases d'honneur) : doré foncé 5,8 : 1 sur blanc et 5,1 : 1 sur doré clair ; doré 5,4 : 1 sur vert nuit. */
+  --brand-secondary-dark: color-mix(in srgb, var(--brand-secondary) 58%, black);
+  --brand-secondary-light: color-mix(in srgb, var(--brand-secondary) 18%, white);
+  --brand-primary-night: color-mix(in srgb, var(--brand-primary-dark) 80%, black);
+  --on-dark: color-mix(in srgb, var(--brand-primary) 19%, white);
+
+  /* ----------------------------------------------------------------------------------------------------------
+     Les variables de shadcn/ui (V01-20), RELIÉES à nos rôles : aucune valeur ici, seulement des renvois.
+     Les composants de packages/ui (bg-primary, ring-ring, border-input...) prennent donc les couleurs de l'église.
+     Contrastes vérifiés avec la charte de Vases d'honneur (docs/design/CHARTE-VASES-D-HONNEUR.md) et par le test
+     d'intégration du thème (packages/core/src/community.integration.test.ts).
+     ---------------------------------------------------------------------------------------------------------- */
+  --background: var(--surface-page);
+  /* Texte principal : text-strong (noir doux), pas le gris de la charte. Lisibilité des aînés (cahier 6.5) ;
+     le gris reste disponible pour le texte courant (text-body). */
+  --foreground: var(--text-strong);
+  --card: var(--surface);
+  --card-foreground: var(--text-strong);
+  --popover: var(--surface);
+  --popover-foreground: var(--text-strong);
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-primary-foreground);
+  /* Sur le warm grey, du vert foncé et jamais du gris (adaptation 4 de la charte : le gris n'y atteint que 3,4 : 1) */
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--brand-primary-dark);
+  --muted: var(--surface-muted);
+  /* À poser sur fond clair (surface) seulement : sur le warm grey, il n'atteint pas 4,5 : 1 */
+  --muted-foreground: var(--text-body);
+  --accent: var(--surface-muted);
+  --accent-foreground: var(--text-strong);
+  --destructive: var(--danger);
+  /* Bordure décorative (séparateurs, cartes) : elle n'a pas besoin de contraste */
+  --border: var(--line);
+  /* Contour d'un champ de formulaire : il doit se voir, au moins 3 : 1 (WCAG 1.4.11) */
+  --input: var(--text-body);
+  --ring: var(--brand-primary);
+  /* Le jaune doré (brand-secondary) n'est relié à AUCUNE variable de shadcn/ui : jamais en texte ni en bouton à texte
+     blanc (adaptation 1 de la charte). On l'emploie à la main, avec bg-brand-secondary, sur fond vert. */
 }
 
 /* Les rôles de couleur, lus par Tailwind : bg-brand, text-brand-foreground, bg-surface-muted, text-body, text-danger...
@@ -43,8 +89,16 @@
   --color-brand-light: var(--brand-primary-light);
   --color-brand-dark: var(--brand-primary-dark);
   --color-brand-secondary: var(--brand-secondary);
+  --color-brand-secondary-dark: var(--brand-secondary-dark);
+  --color-brand-secondary-light: var(--brand-secondary-light);
+  --color-brand-night: var(--brand-primary-night);
+  --color-on-dark: var(--on-dark);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-page: var(--surface-page);
+  --color-line: var(--line);
+  /* Le contour des cartes (border-card-line) : blanc sur blanc quand le thème veut des cartes sans bordure */
+  --color-card-line: var(--card-line);
   --color-body: var(--text-body);
   --color-strong: var(--text-strong);
   --color-success: var(--success);
@@ -57,6 +111,26 @@
   --color-accent-4: var(--accent-4);
   --color-accent-5: var(--accent-5);
   --color-accent-6: var(--accent-6);
+
+  /* Les classes de shadcn/ui : bg-primary, text-primary-foreground, border-input, ring-ring, bg-destructive... */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }
 
 /* ============================================================================================================
@@ -66,17 +140,36 @@
    Chaque jeton dit à quoi il sert et d'où vient sa valeur (fichier : docs/design/planche-interne-v1.6.html).
    ============================================================================================================ */
 @theme {
-  /* Rayons : rounded-card, rounded-button, rounded-chip */
+  /* Rayons : rounded-card, rounded-button, rounded-chip, rounded-field */
   --radius-card: 18px; /* cartes : .card, planche ligne 103 */
   --radius-button: 12px; /* boutons : .btn, ligne 110 */
   --radius-chip: 6px; /* étiquettes : .chip, ligne 122 */
+  --radius-field: 10px; /* champs de formulaire : .field input, ligne 147 */
 
-  /* Tailles de texte : text-copy, text-meta, text-small, text-item, text-title */
+  /* Tailles de texte : text-copy, text-meta, text-small, text-item, text-title, text-display */
   --text-copy: 14px; /* texte courant de l'application : .app, ligne 70 */
   --text-meta: 12px; /* légendes, dates, informations secondaires : .t12m, ligne 108 */
   --text-small: 13px; /* texte secondaire : .t13m, ligne 108 */
   --text-item: 15px; /* titre d'un élément de liste : .t15, ligne 108 */
   --text-title: 17px; /* titre de section : .t17, ligne 108 */
+  /* grand titre d'un écran (connexion, inscription) : .h1, ligne 105. Approche serrée de la charte (titres) */
+  /* « Bonjour, Grâce » de l'accueil des fidèles : .acc-hi, 22 px (V06-02), réduit pour un prénom long */
+  --text-greeting: 22px;
+  /* le texte du verset du jour : .verse p, 23 px, interligne 1,38 (V06-03) */
+  --text-verse: 23px;
+  --text-verse--line-height: 1.38;
+  /* étiquette de l'administration : .kx .chip, 11 px, ligne 242 (lot V2) */
+  --text-tag: 11px;
+  /* Lot V1b · titres d'écran de l'espace fidèle : .moi-title, ligne 330 (32 px pour « Moi », 28 px pour ses sous-pages) */
+  --text-headline: 32px;
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -0.015em;
+  --text-page: 28px;
+  --text-page--line-height: 1.1;
+  --text-page--letter-spacing: -0.015em;
+  --text-display: 26px;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.01em;
 
   /* Hauteurs : h-button, min-h-button, size-button, h-tabbar (voir les utilitaires plus bas) */
   --button-height: 44px; /* boutons : .btn, ligne 110. Règle 15 : une cible tactile fait au moins 44 px */
@@ -96,6 +189,10 @@
 @utility h-tabbar {
   height: var(--tabbar-height);
 }
+/* Le bas d'une page de l'espace fidèle : la place de la barre d'onglets (V06-01) */
+@utility pb-tabbar {
+  padding-bottom: calc(var(--tabbar-height) + 1rem);
+}
 
 /* Zones sûres d'un téléphone (encoche, barre du bas) : pt-safe, pb-safe, pl-safe, pr-safe.
    Elles ne valent quelque chose que grâce à viewport-fit=cover (app/layout.tsx). */
@@ -112,8 +209,143 @@
   padding-right: env(safe-area-inset-right);
 }
 
-/* La police par défaut vient d'un fichier local (app/fonts.ts, sans Google Fonts). Plus tard, la police de la
-   communauté viendra de la base (V01-20). */
+/* LES POLICES (V01-20). Les noms sont EXACTEMENT les clés du JSON de la base (font-heading -> --font-heading) ; ce
+   sont aussi les classes Tailwind font-heading et font-body.
+   - Valeur par défaut de la PLATEFORME : Montserrat, depuis un fichier local (app/fonts.ts, sans Google Fonts).
+   - Une communauté la change dans son thème, par un mot d'une liste fermée (montserrat, system) : le layout pose alors
+     --font-heading et --font-body sur <html>, avec une pile écrite dans le code (FONT_STACKS, packages/core).
+   - font-sans (la police de toute la page) suit font-body ; les titres suivent font-heading (couche base ci-dessous). */
 @theme {
-  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  /* Les citations bibliques (verset du jour) : la police à empattements de la planche, Source Serif 4 (app/fonts.ts) */
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  /* Couleurs de la page : celles de la communauté (surface et text-strong, via shadcn/ui) */
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  /* Lot F · Comme une application : pas de rectangle gris au toucher (le retour visuel vient de active:), pas de délai
+     de double-toucher sur les liens et les boutons. Le zoom manuel de la page reste possible. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    /* Lot V1c (remplace le lot P4) · Le défilement vertical est celui du téléphone, rebond compris, comme dans les
+       applications natives : rien ne le bloque, et « tirer pour actualiser » (tirer-pour-actualiser.tsx) ne fait
+       qu'écouter. Seul le rebond de côté est retenu : la page ne glisse jamais à gauche ou à droite. Les zones qui
+       défilent à l'intérieur gardent leur élan, sans entraîner la page (overscroll-contain dans les composants). */
+    overscroll-behavior-x: none;
+    /* Lot P4 · Un champ qui reçoit le focus (ou une ancre) n'est jamais amené sous la barre d'onglets du bas */
+    scroll-padding-bottom: var(--tabbar-height);
+  }
+  a,
+  button,
+  summary,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+}
+
+/* Sur un petit écran ou un appareil tactile (y compris en paysage), les saisies ont un plancher
+   lisible. Hors couche : les variantes locales à 13–15 px ne réintroduisent pas le zoom au focus.
+   text-base suit la taille racine ; 1em conserve un parent agrandi. Le zoom manuel reste disponible. */
+@media (width < 48rem), (hover: none) and (pointer: coarse) {
+  input:not(
+    [type="hidden"],
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"]
+  ),
+  select,
+  textarea {
+    font-size: max(var(--text-base), 1em);
+  }
+}
+
+/* Format ISO/IEC 7810 ID-1 : unité physique nécessaire à l'impression, pas à un composant. */
+@media print {
+  body:has(> .member-card-print) > :not(.member-card-print) {
+    display: none;
+  }
+  .member-card-print {
+    width: 85.6mm;
+    height: 53.98mm;
+    box-sizing: border-box;
+  }
+}
+
+/* Lot P4 · Clavier ouvert : tant qu'un champ de saisie a le focus, la barre d'onglets de l'espace fidèle s'efface. Sinon,
+   sur iPhone, la barre fixe remonte au-dessus du clavier et cache le bouton « Envoyer ». Sans JavaScript (:has). */
+body:has(
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="button"],
+        [type="submit"]
+      ),
+      textarea,
+      select
+    ):focus
+  )
+  [data-barre-fidele] {
+  display: none;
+}
+
+/* Visite guidée (packages/ui/src/components/visite-guidee.tsx) · Le bouton de l'étape en cours : un anneau à la couleur
+   de mise au point du thème, et le reste de l'écran assombri par une ombre très étendue (aucun calque à ajouter : les
+   boutons restent à leur place). Un élément non placé reçoit position: relative pour passer devant ses voisins. */
+[data-visite-actif] {
+  z-index: 30;
+  box-shadow:
+    0 0 0 3px var(--ring),
+    0 0 0 100vmax color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+[data-visite-actif="statique"] {
+  position: relative;
+}
+
+/* Lot V2 (décision 31) · L'ADMINISTRATION suit la palette de son gabarit dans la planche (classes .kx et .ka, lignes
+   203 et suivantes) : sobre, la même que la future console Kaïro, avec les couleurs de l'église sur les boutons et les
+   repères. Ce sont des couleurs de la PLATEFORME (comme les valeurs par défaut plus haut), pas d'une église : elles
+   viennent de l'échelle de Tailwind. Posées sur le gabarit (AdminShell, data-espace="admin") : l'espace fidèle ne
+   change pas.
+     --k-bg #FAFAFA (neutral-50) : fond de page        --k-line #E4E7EB (gray-200) : lignes, contour des cartes
+     --k-ink #171717 (neutral-900) : texte              --k-muted #6B7280 (gray-500) : texte secondaire
+     .kx .card : coins de 8 px, contour d'un pixel      .kx .h1 : 22 px, graisse 500
+     .kx .btn, .kx .inp : coins de 6 px (la hauteur reste de 44 px, règle 15 ; la planche est corrigée) */
+[data-espace="admin"] {
+  --background: var(--color-neutral-50);
+  --border: var(--color-gray-200);
+  --card-line: var(--color-gray-200);
+  --foreground: var(--color-neutral-900);
+  --card-foreground: var(--color-neutral-900);
+  --muted-foreground: var(--color-gray-500);
+  --radius-card: 8px;
+  /* .kx .btn et .kx .field input : coins de 6 px */
+  --radius-button: 6px;
+  --radius-field: 6px;
+  --text-display: 22px;
+  --text-display--line-height: 1.25;
+  /* .kx .h2 : les titres de section et de carte font 14 px, graisse 600 */
+  --text-title: 14px;
 }

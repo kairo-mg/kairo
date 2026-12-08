@@ -12,9 +12,12 @@ Le cahier (section 3) le promet à l'église : *« Même en cas d'erreur dans l'
 2. **Une politique par action et par type de lecteur** (`select`, `insert`, `update`, `delete`), avec un nom clair.
 3. **Jamais de politique `using (true)`** sur des données personnelles.
 4. Les conditions de droits passent par les fonctions communes (`has_role`, `in_scope`, `current_person_id`) : on ne réécrit pas la logique dans chaque politique.
+   - **`has_role` est sûr par défaut** : sans `p_scope_id`, seuls les rôles sur **toute l'église** comptent. `has_role(church_id, array['tribe_leader'])` répond donc **non** à un responsable de tribu : pour sa tribu, passer le `p_scope_id` (ou `in_scope`).
+   - `in_scope(membership)` suit la ligne « Fiches de sa tribu » de la matrice ci-dessous (la partie tribu arrive en 0.3.0).
 5. Les fonctions `SECURITY DEFINER` (qui s'exécutent avec les droits de leur créateur) : `set search_path = ''`, noms de tables complets (`public.memberships`), vérification des droits **au début** de la fonction. On les utilise pour : les lectures journalisées (notes), les agrégats anonymes (Vertumètre), les lectures publiques minimales (thème par domaine).
-6. Les données les plus sensibles exigent aussi la double authentification : `(auth.jwt()->>'aal') = 'aal2'`.
-7. **La clé secrète contourne la RLS.** Son usage (tâches planifiées, crochets) est rare, côté serveur, et chaque usage est commenté.
+6. **Tout droit d'administration exige la double authentification** (V02-11) : `has_role` et `is_principal_pastor` répondent **non** sans `aal2` (`public.has_aal2()`). Une politique qui passe par elles est donc fermée à un mot de passe volé, sans rien ajouter. Une politique qui n'utilise **pas** ces fonctions pour un droit d'administration doit appeler `public.has_aal2()` elle-même. Seules les données de la personne elle-même (sa fiche, ses appartenances) restent lisibles en `aal1` (les fidèles se connectent par code).
+7. **Le `GRANT` d'abord, la RLS ensuite.** Postgres vérifie le droit sur la TABLE avant les politiques : une table sans `GRANT` répond « permission denied » (42501), même avec de bonnes politiques. Chaque migration qui crée une table écrit son `grant select … to authenticated` (si elle a des politiques de lecture) ; aucun droit par défaut n'est donné, ni en local ni sur Supabase hébergé (migration `explicit_table_grants`, trouvé en préproduction le 18 novembre 2026). Le test `supabase/tests/grants.test.sql` le vérifie.
+8. **La clé secrète contourne la RLS.** Son usage (tâches planifiées, crochets) est rare, côté serveur, et chaque usage est commenté.
 
 ## Le modèle d'une politique
 
@@ -23,15 +26,19 @@ Exemple : qui peut lire une appartenance (`memberships`) ?
 ```sql
 alter table public.memberships enable row level security;
 
+-- Le droit sur la TABLE (vérifié avant les politiques) : lecture seulement, la RLS choisit les lignes
+grant select on public.memberships to authenticated;
+
 -- La personne voit sa propre appartenance
 create policy memberships_select_self on public.memberships
   for select to authenticated
   using (person_id = public.current_person_id(community_id));
 
--- Le pasteur, le super admin et l'accueil voient toutes les appartenances de leur église
+-- Le pasteur et le super admin voient les appartenances de leur église.
+-- L'accueil utilise welcome_directory pour les noms et contacts (décision lot 9).
 create policy memberships_select_church_staff on public.memberships
   for select to authenticated
-  using (public.has_role(church_id, array['pastor','super_admin','welcome']::public.app_role[]));
+  using (public.has_role(church_id, array['pastor','super_admin']::public.app_role[]));
 
 -- Un responsable de tribu voit les appartenances de sa tribu
 create policy memberships_select_tribe_leader on public.memberships
@@ -83,7 +90,7 @@ Pour chaque table sensible, la CI doit prouver ce tableau (extrait du cahier, se
 | Données | Fidèle | Resp. tribu | Resp. département | Accueil | Trésorier | Pasteur | Super admin | Autre église |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sa propre fiche | ✅ | — | — | — | — | — | — | — |
-| Fiches de sa tribu | ❌ | ✅ | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ |
+| Fiches de sa tribu | ❌ | ✅ | ❌ | Nom et contact par RPC | ❌ | ✅ | ✅ | ❌ |
 | Notes confidentielles | ❌ | ✅ sa tribu | ❌ sauf délégation | ❌ | ❌ | ✅ principal ; adjoint ❌ sauf délégation | ❌ sauf délégation | ❌ |
 | Notes en dossier restreint | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ principal seul | ❌ | ❌ |
 | Dons nominatifs | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ sauf délégation | ❌ sauf délégation | ❌ |
@@ -102,4 +109,10 @@ Pour chaque table sensible, la CI doit prouver ce tableau (extrait du cahier, se
 | Oublier `with check` | On peut déplacer une ligne vers une autre église | `with check` sur chaque politique `insert` et `update` |
 | Fonction `SECURITY DEFINER` sans `search_path` | Détournement possible de la fonction | `set search_path = ''` |
 | Vue sans `security_invoker` | La vue contourne la RLS des tables | `create view … with (security_invoker = true)` |
+| Droits par défaut de Supabase : `TRUNCATE` (et `TRIGGER`, `REFERENCES`, `MAINTAIN`) pour `anon` et `authenticated` | **`TRUNCATE` ne passe pas par la RLS** : un compte qui ne voit aucune ligne peut vider la table | Retirés sur toutes les tables de `public` et dans les droits par défaut (V02-04) ; garde-fou `privileges.test.sql` |
+| Ouvrir l'écriture « en attendant » | Un chemin d'écriture sans les garde-fous de sa tâche (rôles sensibles, invitations) | `insert`, `update`, `delete` retirés tant que la tâche qui écrit n'est pas faite ; elle redonne le droit explicitement, avec ses tests |
 | Politique lente (sous-requête par ligne) | Tableau de bord lent | Fonctions `STABLE`, index sur les colonnes des conditions |
+
+## Accueil : projections minimales (lot 9)
+
+La RLS filtre des lignes, pas des colonnes. Pour empêcher la lecture des naissances par l’accueil, `in_scope` et la lecture des foyers ne lui ouvrent plus les lignes complètes des tiers. `welcome_directory` fournit uniquement noms et coordonnées ; `checkin_household` fournit les noms du foyer pour le pointage. Ces fonctions exigent les rôles autorisés et `aal2`, et la seconde exige le module Présences. Les droits propres à la personne et à ses autres rôles restent indépendants. L’affectation d’une tribu reste une action autorisée, sans donner accès aux adhésions personnelles.

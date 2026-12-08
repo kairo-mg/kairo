@@ -6,7 +6,7 @@ Pour la régénérer après une modification des fiches, demandez à Claude Code
 
 Priorités : **E** essentielle · **S** souhaitable · **P** préparatoire. Qui : **A** Melki · **B** l'associé · **C** équipe console.
 
-L'avancement ne se coche pas ici mais dans les fiches de version, pour n'avoir qu'un seul endroit à tenir à jour. `/etat` donne l'avancement réel à partir de Git et des tickets.
+L'avancement se tient dans les fiches de version (colonne « État ») ; il est recopié ici pour les versions commencées (dernière mise à jour : 20 novembre 2026). **Le regroupement des tâches restantes en lots** (l'ordre de travail jusqu'au pilote) est dans [`LOTS.md`](LOTS.md). `/etat` donne l'avancement réel à partir de Git.
 
 ## Résumé · Phase 1 · Pilote
 
@@ -77,61 +77,62 @@ Fiche : [`versions/v0.1.0-socle.md`](versions/v0.1.0-socle.md)
 | V01-21 | Fidélité à la maquette : références de la planche (largeur native, valeurs de la charte), skill `fidelite-maquette`, règle sur les valeurs en dur | E | A | 4 h | Fait (#40) |
 | V01-10 | Thème dynamique : logo et couleurs depuis la base, en variables CSS | E | A | 5 h | Fait (#41) |
 | V01-22 | Délai maximal sur les appels à Supabase (plan de contrôle et cellules), réglé d'après les mesures réelles | E | A | 2 h | Fait (#42) |
-| V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 3 h | En relecture (#43) |
-| V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Montserrat, titres et texte) | S | A | 1 h | En relecture (#44) |
-| V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | En relecture (#45) |
+| V01-11 | Traductions : next-intl, `fr.json`, structure `en` et `es` vides | E | A | 3 h | Fait (#43) |
+| V01-12 | Jetons de la marque Kaïro dans `packages/brand` (Montserrat, titres et texte) | S | A | 1 h | Fait (#44) |
+| V01-13 | CI GitHub Actions : installation, lint, types, tests, migrations | E | B | 3 h | Fait (#45) |
 | V01-14 | Déploiement Vercel : préproduction sur `main`, aperçu par demande de fusion | E | B | 2 h | Fait (#46, #47, #48, #49) |
-| V01-15 | Sentry dans `apps/web` | S | B | 1 h | En relecture (#51) |
-| V01-16 | Fichiers `.env.example`, `CHANGELOG.md`, gabarits GitHub | E | A | 1 h | À faire |
-| V01-17 | Page de connexion vide aux couleurs de l'église, `noindex` | E | A | 1 h | À faire |
+| V01-15 | Sentry dans `apps/web` | S | B | 1 h | Fait (#51) |
+| V01-16 | Fichiers `.env.example`, `CHANGELOG.md`, gabarits GitHub | E | A | 1 h | Fait (#55) |
+| V01-17 | Page de connexion vide aux couleurs de l'église, `noindex` | E | A | 1 h | Fait (#57) |
 | V01-18 | Relancer l'église pour les informations attendues au 1er novembre (logo, couleurs, tribus, départements, catégories de dons, liens du direct, décisions) | E | A | 30 min | Fait : décisions reçues le 6 novembre ; logo et liens du direct attendus au lancement |
-| V01-19 | Test automatique : toute réponse de `apps/web` porte `X-Robots-Tag: noindex` ; la page de connexion n'affiche aucune information sur l'église au-delà de son nom et de son logo | E | A | 30 min | À faire |
-| V01-20 | Thème de Vases d'honneur selon sa charte : planches dans `docs/design/`, rôles de couleur dans Tailwind et shadcn/ui, valeurs de la charte dans `seed.sql`, Montserrat | E | A | 3 h | À faire |
+| V01-19 | Test automatique : toute réponse de `apps/web` porte `X-Robots-Tag: noindex` ; la page de connexion n'affiche aucune information sur l'église au-delà de son nom et de son logo | E | A | 30 min | Fait (#58) |
+| V01-20 | Thème de Vases d'honneur selon sa charte : planches dans `docs/design/`, rôles de couleur dans Tailwind et shadcn/ui, valeurs de la charte dans `seed.sql`, Montserrat | E | A | 3 h | Fait (#56) |
 
 ## Version 0.2.0 · Comptes et accès
 
 Fiche : [`versions/v0.2.0-comptes-acces.md`](versions/v0.2.0-comptes-acces.md)
 
-| ID | Tâche | Prio. | Qui | Est. |
-| --- | --- | --- | --- | --- |
-| V02-01 | Supabase Auth avec `@supabase/ssr` : clients serveur, navigateur, middleware | E | A | 3 h |
-| V02-02 | Migration : `persons`, `memberships` (avec l'énumération de statuts complète), `member_roles` | E | B | 4 h |
-| V02-03 | Fonctions SQL d'autorisation : `current_person_id()`, `has_role()`, `in_scope()` | E | B | 4 h |
-| V02-04 | Politiques RLS de `persons`, `memberships`, `member_roles` | E | B | 4 h |
-| V02-05 | Tests d'isolation pgTAP : une église ne voit jamais l'autre, chaque rôle ne voit que son périmètre | E | B | 4 h |
-| V02-06 | Journal d'audit : table `audit_log`, déclencheur générique, lecture seule pour tous | E | B | 3 h |
-| V02-07 | Page de connexion des fidèles (lien magique ou code par courriel) | E | A | 2 h |
-| V02-08 | Page de connexion de l'administration (`/admin/connexion`), distincte | E | A | 2 h |
-| V02-09 | Invitations des responsables : lien personnel, usage unique, 72 h | E | A | 4 h |
-| V02-10 | Activation d'un compte invité : nom et rôle, mot de passe de 12 caractères, double authentification, codes de secours | E | A | 4 h |
-| V02-11 | Double authentification exigée (`aal2`) pour les rôles sensibles, côté serveur et RLS | E | B | 2 h |
-| V02-12 | Gabarit de l'administration : barre du haut, menu en barre d'icônes qui s'ouvre au survol, « garder le menu ouvert » | E | A | 3 h |
-| V02-13 | Choix de l'église active (sélecteur dans la barre du haut) | E | A | 2 h |
-| V02-14 | Rôles : attribution, retrait et propositions. Les rôles sensibles (`pastor`, `treasurer`, `tribe_leader`, `is_lead`) sont réservés au pasteur principal ; journalisés, notifiés | E | B | 6 h |
-| V02-15 | Courriels en local (Mailpit) ; crochet d'envoi Supabase (« Send Email Hook ») et gabarits par communauté | S | B | 3 h |
-| V02-16 | Déconnexion après inactivité (administration), liste des appareils et déconnexion à distance | S | A | 2 h |
+| ID | Tâche | Prio. | Qui | Est. | État |
+| --- | --- | --- | --- | --- | --- |
+| V02-01 | Supabase Auth avec `@supabase/ssr` : clients serveur, navigateur, middleware | E | A | 3 h | Fait (#62) |
+| V02-02 | Migration : `persons`, `memberships` (avec l'énumération de statuts complète), `member_roles` | E | B | 4 h | Fait (#64) |
+| V02-03 | Fonctions SQL d'autorisation : `current_person_id()`, `has_role()`, `in_scope()` | E | B | 4 h | Fait (#65) |
+| V02-04 | Politiques RLS de `persons`, `memberships`, `member_roles` | E | B | 4 h | Fait (#66) |
+| V02-05 | Tests d'isolation pgTAP : une église ne voit jamais l'autre, chaque rôle ne voit que son périmètre | E | B | 4 h | Fait (#67) |
+| V02-06 | Journal d'audit : table `audit_log`, déclencheur générique, lecture seule pour tous | E | B | 3 h | Fait (#68) |
+| V02-07 | Page de connexion des fidèles (lien magique ou code par courriel) | E | A | 2 h | Fait (#69) |
+| V02-08 | Page de connexion de l'administration (`/admin/connexion`), distincte | E | A | 2 h | Fait (#70) |
+| V02-09 | Invitations des responsables : lien personnel, usage unique, 72 h | E | A | 4 h | Fait (#71) |
+| V02-10 | Activation d'un compte invité : nom et rôle, mot de passe de 12 caractères, double authentification, codes de secours | E | A | 4 h | Fait (#72) |
+| V02-11 | Double authentification exigée (`aal2`) pour les rôles sensibles, côté serveur et RLS | E | B | 2 h | Fait (#75) |
+| V02-12 | Gabarit de l'administration : barre du haut, menu en barre d'icônes qui s'ouvre au survol, « garder le menu ouvert » | E | A | 3 h | Fait (#76) |
+| V02-13 | Choix de l'église active (sélecteur dans la barre du haut) | E | A | 2 h | Fait (#82) |
+| V02-14 | Rôles : attribution, retrait et propositions. Les rôles sensibles (`pastor`, `treasurer`, `tribe_leader`, `is_lead`) sont réservés au pasteur principal ; journalisés, notifiés | E | B | 6 h | Fait (#83) |
+| V02-15 | Courriels en local (Mailpit) ; crochet d'envoi Supabase (« Send Email Hook ») et gabarits par communauté | S | B | 3 h | Fait (#84) |
+| V02-16 | Déconnexion après inactivité (administration), liste des appareils et déconnexion à distance | S | A | 2 h | Fait (#84) |
+| V02-17 | Blocage après 5 essais manqués (15 minutes) par compte, alerte au super admin | E | A | 3 h | Fait (#74) |
 
 ## Version 0.3.0 · Inscription, fiches et groupes
 
 Fiche : [`versions/v0.3.0-inscription-groupes.md`](versions/v0.3.0-inscription-groupes.md)
 
-| ID | Tâche | Prio. | Qui | Est. |
-| --- | --- | --- | --- | --- |
-| V03-01 | Entrée par le QR de l'église : route `/c/[churchSlug]`, jeton tournant (30 s) ; c'est le **même QR** qui servira à la présence en 0.4.0 | E | B | 3 h |
-| V03-02 | Parcours d'inscription en étapes, bouton retour à chaque étape | E | A | 6 h |
-| V03-03 | « Avez-vous déjà un compte Vases d'honneur ? » et question « autre église » (de passage ou nouvelle église d'origine) | E | A | 2 h |
-| V03-04 | Consentement Loi 25 versionné, enregistré avec la version du texte | E | A | 2 h |
-| V03-05 | Foyers et enfants : `households`, inscription des enfants, consentement parental sous 14 ans | E | B | 4 h |
-| V03-06 | Lien d'invitation personnel envoyé par l'accueil ; validation optionnelle avant ouverture du compte | E | B | 2 h |
-| V03-07 | Fiche créée par l'accueil pour une personne sans courriel ni téléphone + carte QR imprimable | E | A | 3 h |
-| V03-08 | Liste des fidèles (administration) : recherche, filtres par statut, tribu, département | E | A | 4 h |
-| V03-09 | Fiche du fidèle (administration) : identité, statut, tribu, départements, foyer, églises | E | A | 4 h |
-| V03-10 | Tribus et départements : tables, CRUD, archivage, responsables | E | B | 4 h |
-| V03-11 | Adhésion à un département : demande, validation par le responsable, politique `dept_join_policy` | E | B | 3 h |
-| V03-12 | Assignation de la tribu par l'accueil ou le pasteur | E | A | 1 h |
-| V03-13 | Registre des modules : `hasModule()`, page « Accès et modules » (activer, désactiver ; tableau des permissions par rôle, en lecture) | E | B | 3 h |
-| V03-14 | Paramètres de l'église : écran des réglages (CRUD des listes, seuils) | E | A | 2 h |
-| V03-15 | Proposition d'ajout à l'écran d'accueil après l'inscription (avec aide iPhone) | S | A | 1 h |
+| ID | Tâche | Prio. | Qui | Est. | État |
+| --- | --- | --- | --- | --- | --- |
+| V03-01 | Entrée par le QR de l'église : route `/c/[churchSlug]`, jeton tournant (30 s) ; c'est le **même QR** qui servira à la présence en 0.4.0 | E | B | 3 h | Fait (#88) |
+| V03-02 | Parcours d'inscription en étapes, bouton retour à chaque étape | E | A | 6 h | Fait (#89) |
+| V03-03 | « Avez-vous déjà un compte Vases d'honneur ? » et question « autre église » (de passage ou nouvelle église d'origine) | E | A | 2 h | Fait (#89) |
+| V03-04 | Consentement Loi 25 versionné, enregistré avec la version du texte | E | A | 2 h | Fait (#89) |
+| V03-05 | Foyers et enfants : `households`, inscription des enfants, consentement parental sous 14 ans | E | B | 4 h | Fait (#90) |
+| V03-06 | Lien d'invitation personnel envoyé par l'accueil ; validation optionnelle avant ouverture du compte | E | B | 2 h | Fait (#92) |
+| V03-07 | Fiche créée par l'accueil pour une personne sans courriel ni téléphone + carte QR imprimable | E | A | 3 h | Fait (#92) |
+| V03-08 | Liste des fidèles (administration) : recherche, filtres par statut, tribu, département | E | A | 4 h | Fait (#87) |
+| V03-09 | Fiche du fidèle (administration) : identité, statut, tribu, départements, foyer, églises | E | A | 4 h | Fait (#87) |
+| V03-10 | Tribus et départements : tables, CRUD, archivage, responsables | E | B | 4 h | Fait (#85) |
+| V03-11 | Adhésion à un département : demande, validation par le responsable, politique `dept_join_policy` | E | B | 3 h | Fait (#86) |
+| V03-12 | Assignation de la tribu par l'accueil ou le pasteur | E | A | 1 h | Fait (#87) |
+| V03-13 | Registre des modules : `hasModule()`, page « Accès et modules » (activer, désactiver ; tableau des permissions par rôle, en lecture) | E | B | 3 h | Fait (#86) |
+| V03-14 | Paramètres de l'église : écran des réglages (CRUD des listes, seuils) | E | A | 2 h | Fait (#85) |
+| V03-15 | Proposition d'ajout à l'écran d'accueil après l'inscription (avec aide iPhone) | S | A | 1 h | Fait (#92) |
 
 ## Version 0.4.0 · Présences
 
@@ -338,6 +339,7 @@ Fiche : [`versions/v1.2.0-administration-complete.md`](versions/v1.2.0-administr
 | V12-21 | Connexion avec un compte existant d'une autre église de la communauté (« Je suis de passage » complet) | E | B | 4 h |
 | V12-22 | Tâches « S » du pilote restées reportées, s'il en reste | S | A et B | 8 h |
 | V12-23 | Mise à jour des guides d'aide et des notes de version « Quoi de neuf » | E | A | 2 h |
+| V12-24 | « Mon compte », les 4 points reportés du pilote (courriel de connexion, notifications par courriel, ville des connexions, préférences d'affichage) | S | A et B | 10 h |
 
 ## Version 1.3.0 · Console Kaïro, exploitation
 

@@ -1,6 +1,6 @@
 {
   "name": "kairo",
-  "version": "0.0.0",
+  "version": "0.7.0",
   "private": true,
   "packageManager": "pnpm@12.16.1",
   "engines": {
@@ -24,7 +24,9 @@
     "test:scripts": "vitest run --root scripts",
     "controle:style": "node scripts/controle-style.mjs",
     "capture:planche": "node scripts/run-in-playwright.mjs none scripts/capture-planche.mjs",
-    "capture:app": "node scripts/run-in-playwright.mjs host scripts/capture-app.mjs"
+    "capture:app": "node scripts/run-in-playwright.mjs host scripts/capture-app.mjs",
+    "compare:planche": "node scripts/run-in-playwright.mjs host scripts/compare-planche.mjs",
+    "test:charge:presences": "node scripts/load-attendance.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",

@@ -1,0 +1,65 @@
+import type { Page } from "@playwright/test";
+import { expect } from "../fixtures";
+import { codeTotp } from "../totp";
+
+// Aides des parcours de l'administration (V02-11 : toute l'administration exige la double authentification).
+// Comptes de test (seed.sql) : le mot de passe de test, et la clé TOTP fictive des comptes de l'administration.
+export const MOT_DE_PASSE_TEST = "mot-de-passe-de-test-local";
+export const CLE_TOTP_TEST = "KAIROTESTLOCALKAIROTESTLOCALKAIR";
+
+export async function etapeMotDePasse(page: Page, email: string, motDePasse = MOT_DE_PASSE_TEST) {
+  // « domcontentloaded » : l'attente qui compte est celle du formulaire prêt, juste en dessous. Attendre « load » (logo,
+  // police) a parfois dépassé 30 s sous WebKit, la machine chargée
+  const navigationOptions = { waitUntil: "domcontentloaded" as const, timeout: 10_000 };
+  try {
+    await page.goto("http://vdh.localhost:3000/admin/connexion", navigationOptions);
+  } catch (error) {
+    // Une connexion locale peut rester sans réponse avant même le HTML. Une seule reprise bornée
+    // évite de consommer tout le délai du test ; une erreur persistante fait toujours échouer le parcours.
+    if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
+    await page.goto("http://vdh.localhost:3000/admin/connexion", navigationOptions);
+  }
+  // Le formulaire porte data-pret une fois React chargé : sans cette attente, un clic trop tôt (machine chargée, quatre
+  // appareils en parallèle) envoie le formulaire avant que l'action soit branchée
+  try {
+    await expect(page.locator('form[data-pret="oui"]')).toBeVisible({ timeout: 15_000 });
+  } catch (error) {
+    // Un chargement de fichier JavaScript peut rester en attente dans le relais local. Une seule recharge,
+    // uniquement si le formulaire serveur est bien là ; la même exigence d'hydratation reste obligatoire.
+    if (!(await page.getByLabel("Courriel", { exact: true }).isVisible())) throw error;
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator('form[data-pret="oui"]')).toBeVisible({ timeout: 10_000 });
+  }
+  await page.getByLabel("Courriel").fill(email);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(motDePasse);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+}
+
+// Connexion complète : mot de passe, puis code de l'application d'authentification
+export async function seConnecterAdmin(
+  page: Page,
+  email: string,
+  cle = CLE_TOTP_TEST,
+  motDePasse = MOT_DE_PASSE_TEST,
+) {
+  // Jusqu'à trois essais. Quand un compte valide son code, Supabase Auth supprime ses AUTRES sessions encore en aal1
+  // (entre le mot de passe et le code) : c'est voulu. Ici, les quatre appareils de test connectent le même compte en
+  // même temps ; l'un peut couper la connexion en cours d'un autre. Une personne réelle recommencerait, comme ici.
+  for (let essai = 1; ; essai++) {
+    try {
+      await etapeMotDePasse(page, email, motDePasse);
+      await expect(page.getByRole("heading", { name: "Code de vérification" })).toBeVisible({
+        timeout: 10_000,
+      });
+      await page.getByLabel("Code", { exact: true }).fill(codeTotp(cle));
+      await page.getByRole("button", { name: "Vérifier" }).click();
+      await expect(page).toHaveURL("http://vdh.localhost:3000/admin", { timeout: 10_000 });
+      return;
+    } catch (erreur) {
+      if (essai >= 3) throw erreur;
+      // Un délai au hasard (0,3 à 1,5 s) avant de recommencer : deux tests qui se sont coupé la connexion ne
+      // recommencent pas au même instant (sinon ils se recoupent à chaque essai)
+      await page.waitForTimeout(300 + Math.floor(Math.random() * 1200));
+    }
+  }
+}

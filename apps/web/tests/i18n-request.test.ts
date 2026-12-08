@@ -6,6 +6,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { getCurrentCommunity } = vi.hoisted(() => ({ getCurrentCommunity: vi.fn() }));
 vi.mock("../lib/community", () => ({ getCurrentCommunity }));
 vi.mock("next-intl/server", () => ({ getRequestConfig: (fonction: unknown) => fonction }));
+// L'en-tête Accept-Language du navigateur (Lot V1b : la région du téléphone pour les heures et les dates)
+const entete = vi.hoisted(() => ({ langue: null as string | null }));
+vi.mock("next/headers", () => ({
+  headers: async () =>
+    new Headers(entete.langue === null ? {} : { "accept-language": entete.langue }),
+}));
 
 import { loadMessages } from "@kairo/i18n";
 import configuration from "../i18n/request";
@@ -17,6 +23,7 @@ const COMMUNAUTE: Community = {
   logoPath: null,
   primaryColor: "#006C69",
   defaultLocale: "fr",
+  cell: "ca-central",
   theme: {},
 };
 
@@ -25,6 +32,7 @@ const executer = () =>
 
 beforeEach(() => {
   getCurrentCommunity.mockReset();
+  entete.langue = null;
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
@@ -65,5 +73,19 @@ describe("i18n/request.ts", () => {
     getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
     await executer();
     expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it("un téléphone québécois : la région s'ajoute (fr-CA), les textes restent ceux du français", async () => {
+    getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
+    entete.langue = "fr-CA,fr;q=0.9,en;q=0.8";
+    const { locale, messages } = await executer();
+    expect(locale).toBe("fr-CA");
+    expect(messages).toEqual(loadMessages("fr"));
+  });
+
+  it("un téléphone en anglais ne change pas la langue de l'église", async () => {
+    getCurrentCommunity.mockResolvedValue(COMMUNAUTE);
+    entete.langue = "en-US,en;q=0.9";
+    expect((await executer()).locale).toBe("fr");
   });
 });

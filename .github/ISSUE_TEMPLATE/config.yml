@@ -1,0 +1,3 @@
+# Pas de ticket vide : chaque ticket passe par un gabarit (bogue ou tâche),
+# qui rappelle de ne jamais y mettre de donnée personnelle réelle.
+blank_issues_enabled: false

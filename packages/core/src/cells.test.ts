@@ -306,3 +306,48 @@ describe("CONTROL_PLANE_TIMEOUT_MS (V01-22)", () => {
     expect(() => getControlPlane()).toThrow(/CONTROL_PLANE_TIMEOUT_MS/);
   });
 });
+
+describe("getCellConfig (clients avec session, V02-01)", () => {
+  it("renvoie l'adresse et la clé PUBLIQUE de la cellule", () => {
+    const { getCellConfig } = createCells(ENV_PILOTE, fabrique().makeClient);
+    expect(getCellConfig("ca-central")).toEqual({
+      url: "http://127.0.0.1:54321",
+      publishableKey: "cle-publique-locale",
+    });
+  });
+
+  it("ne renvoie jamais la clé secrète, même quand elle est dans l'environnement (règle 3)", () => {
+    const { getCellConfig } = createCells(ENV_PILOTE, fabrique().makeClient);
+    expect(JSON.stringify(getCellConfig("ca-central"))).not.toContain(CLE_SECRETE);
+  });
+
+  it("une autre cellule a sa propre configuration", () => {
+    const { getCellConfig } = createCells(
+      {
+        ...ENV_PILOTE,
+        CELL_EU_WEST_URL: "https://eu.exemple.test",
+        CELL_EU_WEST_PUBLISHABLE_KEY: "cle-publique-eu",
+      },
+      fabrique().makeClient,
+    );
+    expect(getCellConfig("eu-west")).toEqual({
+      url: "https://eu.exemple.test",
+      publishableKey: "cle-publique-eu",
+    });
+  });
+
+  it("renvoie une copie : la modifier ne change pas la configuration", () => {
+    const { getCellConfig } = createCells(ENV_PILOTE, fabrique().makeClient);
+    const copie = getCellConfig("ca-central");
+    copie.url = "https://pirate.exemple.test";
+    expect(getCellConfig("ca-central").url).toBe("http://127.0.0.1:54321");
+  });
+
+  it.each(["eu-west", "CA-CENTRAL", "", "../ca-central", "ca central"])(
+    "refuse une cellule inconnue ou invalide : %j",
+    (region) => {
+      const { getCellConfig } = createCells(ENV_PILOTE, fabrique().makeClient);
+      expect(() => getCellConfig(region)).toThrow(CellsError);
+    },
+  );
+});

@@ -16,6 +16,18 @@
 -- Ordre du fichier : 1. données de test, 2. contraintes, 3. la fonction du thème,
 -- 4. le rôle anonyme (anon), 5. un fidèle connecté (authenticated).
 begin;
+
+-- Décision 24 : kairo.communities.cell_id est obligatoire, SANS valeur par défaut. Ces tests portent sur autre chose :
+-- on pose une valeur par défaut (ca-central) DANS cette transaction seulement ; le rollback final l'efface.
+-- Le refus d'une communauté sans cellule est testé dans community_cell.test.sql.
+do $$
+begin
+  execute format(
+    'alter table kairo.communities alter column cell_id set default %L::uuid',
+    (select id from kairo.cells where region = 'ca-central')
+  );
+end;
+$$;
 select plan(30);
 
 -- Données de test (créées avec le rôle propriétaire)
@@ -119,8 +131,8 @@ select is_empty($$ select * from public.get_community_theme('tests-archivee.loca
 select is_empty($$ select * from public.get_community_theme(null) $$, 'un domaine nul ne renvoie rien');
 select is(
   (select array_agg(k order by k) from (select jsonb_object_keys(to_jsonb(t)) as k from public.get_community_theme('tests-active.localhost') t) s),
-  array['default_locale', 'id', 'logo_path', 'name', 'primary_color', 'slug', 'theme'],
-  'la fonction ne renvoie que les sept colonnes prévues (pas de statut, de plan ni d''église)'
+  array['cell', 'default_locale', 'id', 'logo_path', 'name', 'primary_color', 'slug', 'theme'],
+  'la fonction ne renvoie que les huit colonnes prévues (pas de statut, de plan ni d''église ; « cell » : décision 24)'
 );
 
 -- ---------------------------------------------------------------------------

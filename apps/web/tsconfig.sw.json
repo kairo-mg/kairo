@@ -1,0 +1,10 @@
+{
+  // V06-17 · Le service worker (app/sw.ts) : les types d'un worker, sans le DOM de la page
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "WebWorker"],
+    "types": [],
+    "noEmit": true
+  },
+  "include": ["app/sw.ts"]
+}

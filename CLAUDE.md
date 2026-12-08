@@ -27,7 +27,7 @@ Trois espaces dans une seule application Next.js :
 | Entrée par QR | `/c/[churchSlug]` | Toute personne qui scanne le code à l'église |
 
 Documents de référence (la source de vérité, dans cet ordre) :
-1. `docs/ROADMAP.md` (état du projet, toutes les versions, jalons) et `docs/TACHES.md` (sommaire de toutes les tâches détaillées) et `docs/versions/vX.Y.Z-*.md` (la fiche de la version en cours : ce qu'on construit maintenant).
+1. `docs/ROADMAP.md` (état du projet, toutes les versions, jalons), `docs/LOTS.md` (l'ordre de travail : les tâches restantes regroupées en lots) et `docs/TACHES.md` (sommaire de toutes les tâches détaillées) et `docs/versions/vX.Y.Z-*.md` (la fiche de la version en cours : ce qu'on construit maintenant).
 2. Cahier des charges v1.7 (ce qui est promis au client).
 3. `docs/reference/DECISIONS.md` (résumé des 18 décisions d'architecture v2.0).
 4. `docs/reference/MODELE-DE-DONNEES.md`.
@@ -58,7 +58,7 @@ Si une commande n'existe pas encore, c'est qu'elle est créée dans une tâche d
 ## Règles non négociables
 
 ### Sécurité et données
-1. **Chaque table de données porte `community_id` et `church_id`**, et a la **RLS activée** avec des politiques qui filtrent par là. Aucune table sans RLS. Toute nouvelle table vient avec ses tests d'isolation (`supabase/tests/`).
+1. **Chaque table de données porte `community_id` et `church_id`**, et a la **RLS activée** avec des politiques qui filtrent par là. Aucune table sans RLS. Toute nouvelle table vient avec ses tests d'isolation (`supabase/tests/`) **et son `GRANT` explicite** dans sa migration : `select` pour `authenticated` si elle a des politiques de lecture, rien sinon, jamais d'écriture directe sans politique. Les droits par défaut ne sont donnés ni en local ni en préproduction (migration `explicit_table_grants`) : sans `GRANT`, la table est illisible.
 2. **La sécurité est dans la base, pas dans l'interface.** Cacher un bouton ne protège rien ; la politique RLS ou la vérification serveur, si.
 3. La clé secrète Supabase (`SUPABASE_SECRET_KEY`, ex-« service_role ») **n'est jamais** utilisée côté navigateur, ni dans un composant client, ni préfixée `NEXT_PUBLIC_`.
 4. **Toute entrée est validée avec Zod** côté serveur (Server Action ou route), même si le formulaire valide déjà.
@@ -94,6 +94,7 @@ Si une commande n'existe pas encore, c'est qu'elle est créée dans une tâche d
 18. Une Server Action ou une fonction métier = au moins un test. Une politique RLS = au moins un test « autorisé » et un test « refusé ».
 19. Commits conventionnels en français (`feat(presences): QR tournant toutes les 30 s`). Voir `docs/guides/CONVENTIONS.md`.
 20. Pas de nouvelle dépendance sans le dire et sans justifier pourquoi une solution existante ne suffit pas.
+21. **Ne jamais fusionner une demande dont la CI n'est pas verte**, et toujours le vérifier avec `gh pr checks <N>`. Fusionner uniquement par `gh pr checks <N> && gh pr merge <N> --squash --delete-branch` : si une vérification est rouge ou en cours, la fusion ne part pas. GitHub ne l'impose pas sur notre offre (décision 23) : c'est notre seule barrière.
 
 ## Structure du dépôt
 

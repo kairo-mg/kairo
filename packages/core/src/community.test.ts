@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { createCommunityResolver, type FetchTheme } from "./community";
+import {
+  createCommunityResolver,
+  sharedCommunityKey,
+  type FetchTheme,
+  type SharedCommunityCache,
+} from "./community";
 
 const VDH = {
   id: "0a000000-0000-4000-8000-000000000001",
@@ -9,6 +14,7 @@ const VDH = {
   primary_color: "#006C69",
   default_locale: "fr",
   theme: {},
+  cell: "ca-central",
 };
 
 // Un résolveur avec une fausse base et une horloge qu'on avance à la main
@@ -45,6 +51,7 @@ describe("résultat", () => {
         primaryColor: "#006C69",
         defaultLocale: "fr",
         theme: {},
+        cell: "ca-central",
       },
     });
   });
@@ -271,5 +278,308 @@ describe("réponse inattendue de la base", () => {
     expect(onError).toHaveBeenCalledTimes(1);
     await resolve("vdh.localhost");
     expect(fetchTheme).toHaveBeenCalledTimes(2);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Lot P1 · Dernière valeur connue en cas de panne, et cache partagé entre instances
+// ---------------------------------------------------------------------------
+
+// Un faux cache partagé (comme le Runtime Cache de Vercel), qui garde ce qu'on y écrit
+function fauxCachePartage() {
+  const donnees = new Map<string, unknown>();
+  const cache: SharedCommunityCache & { donnees: Map<string, unknown> } = {
+    donnees,
+    get: vi.fn(async (cle: string) => donnees.get(cle) ?? null),
+    set: vi.fn(async (cle: string, valeur: unknown) => {
+      donnees.set(cle, valeur);
+    }),
+    delete: vi.fn(async (cle: string) => {
+      donnees.delete(cle);
+    }),
+  };
+  return cache;
+}
+
+// Un résolveur avec horloge manuelle, base remplaçable à chaud et cache partagé facultatif
+function bancP1(options: { shared?: SharedCommunityCache; sharedTimeoutMs?: number } = {}) {
+  let maintenant = 1_000_000;
+  let reponse: () => Promise<unknown> = async () => [VDH];
+  const fetchTheme = vi.fn<FetchTheme>(() => reponse());
+  const onError = vi.fn();
+  const onStale = vi.fn();
+  const resolve = createCommunityResolver({
+    fetchTheme,
+    shared: options.shared,
+    sharedTimeoutMs: options.sharedTimeoutMs,
+    now: () => maintenant,
+    onError,
+    onStale,
+  });
+  return {
+    resolve,
+    fetchTheme,
+    onError,
+    onStale,
+    avancer: (ms: number) => {
+      maintenant += ms;
+    },
+    maintenant: () => maintenant,
+    base: (nouvelle: () => Promise<unknown>) => {
+      reponse = nouvelle;
+    },
+  };
+}
+
+const PANNE = async () => {
+  throw new Error("délai dépassé");
+};
+
+describe("panne de la base : dernière valeur connue (sans cache partagé)", () => {
+  it("sert la dernière communauté trouvée si la base échoue après sa fraîcheur", async () => {
+    const b = bancP1();
+    expect(await b.resolve("vdh.localhost")).toMatchObject({ status: "found" });
+    b.avancer(61_000);
+    b.base(PANNE);
+    expect(await b.resolve("vdh.localhost")).toMatchObject({
+      status: "found",
+      community: { id: VDH.id },
+    });
+    expect(b.onError).toHaveBeenCalledTimes(1);
+    expect(b.onStale).toHaveBeenCalledWith("vdh.localhost");
+  });
+
+  it("au-delà de 10 minutes de retard, la panne redevient une erreur (503)", async () => {
+    const b = bancP1();
+    await b.resolve("vdh.localhost");
+    b.avancer(60_000 + 600_000 + 1);
+    b.base(PANNE);
+    expect(await b.resolve("vdh.localhost")).toEqual({ status: "error" });
+    expect(b.onStale).not.toHaveBeenCalled();
+  });
+
+  it("une réponse « inconnu » n'est jamais servie en secours : la panne reste une erreur", async () => {
+    const b = bancP1();
+    b.base(async () => []);
+    expect(await b.resolve("inconnu.localhost")).toEqual({ status: "unknown" });
+    b.avancer(11_000);
+    b.base(PANNE);
+    expect(await b.resolve("inconnu.localhost")).toEqual({ status: "error" });
+  });
+
+  it("un domaine désactivé (la base dit « inconnu ») n'est plus jamais servi, même pendant une panne", async () => {
+    const b = bancP1();
+    await b.resolve("vdh.localhost");
+    b.avancer(61_000);
+    b.base(async () => []);
+    expect(await b.resolve("vdh.localhost")).toEqual({ status: "unknown" });
+    b.avancer(11_000);
+    b.base(PANNE);
+    expect(await b.resolve("vdh.localhost")).toEqual({ status: "error" });
+  });
+
+  it("la valeur de secours d'un domaine n'est jamais servie à un autre domaine", async () => {
+    const b = bancP1();
+    await b.resolve("vdh.localhost");
+    b.avancer(61_000);
+    b.base(PANNE);
+    expect(await b.resolve("autre-eglise.localhost")).toEqual({ status: "error" });
+  });
+
+  it("dès que la base répond de nouveau, la réponse fraîche remplace la valeur de secours", async () => {
+    const b = bancP1();
+    await b.resolve("vdh.localhost");
+    b.avancer(61_000);
+    b.base(PANNE);
+    await b.resolve("vdh.localhost");
+    b.base(async () => [{ ...VDH, name: "Nouveau nom" }]);
+    expect(await b.resolve("vdh.localhost")).toMatchObject({
+      status: "found",
+      community: { name: "Nouveau nom" },
+    });
+  });
+});
+
+describe("cache partagé entre instances", () => {
+  it("une communauté trouvée est écrite dans le cache partagé, avec son domaine, pour 11 minutes", async () => {
+    const partage = fauxCachePartage();
+    const b = bancP1({ shared: partage });
+    await b.resolve("vdh.localhost");
+    expect(partage.set).toHaveBeenCalledWith(
+      sharedCommunityKey("vdh.localhost"),
+      { v: 1, host: "vdh.localhost", row: VDH, freshUntil: b.maintenant() + 60_000 },
+      { ttl: 660 },
+    );
+  });
+
+  it("une autre instance lit le cache partagé au lieu de la base", async () => {
+    const partage = fauxCachePartage();
+    const premiere = bancP1({ shared: partage });
+    await premiere.resolve("vdh.localhost");
+    const seconde = bancP1({ shared: partage });
+    expect(await seconde.resolve("vdh.localhost")).toMatchObject({
+      status: "found",
+      community: { id: VDH.id },
+    });
+    expect(seconde.fetchTheme).not.toHaveBeenCalled();
+  });
+
+  it("« inconnu » n'est jamais écrit dans le cache partagé", async () => {
+    const partage = fauxCachePartage();
+    const b = bancP1({ shared: partage });
+    b.base(async () => []);
+    expect(await b.resolve("inconnu.localhost")).toEqual({ status: "unknown" });
+    expect(partage.set).not.toHaveBeenCalled();
+  });
+
+  it("une entrée partagée périmée sert de secours sur une instance neuve si la base échoue", async () => {
+    const partage = fauxCachePartage();
+    const premiere = bancP1({ shared: partage });
+    await premiere.resolve("vdh.localhost");
+    const neuve = bancP1({ shared: partage });
+    neuve.avancer(61_000);
+    neuve.base(PANNE);
+    expect(await neuve.resolve("vdh.localhost")).toMatchObject({
+      status: "found",
+      community: { id: VDH.id },
+    });
+    expect(neuve.onStale).toHaveBeenCalledWith("vdh.localhost");
+  });
+
+  it("une entrée partagée périmée ne remplace pas la base quand elle répond", async () => {
+    const partage = fauxCachePartage();
+    await bancP1({ shared: partage }).resolve("vdh.localhost");
+    const neuve = bancP1({ shared: partage });
+    neuve.avancer(61_000);
+    neuve.base(async () => [{ ...VDH, name: "Nouveau nom" }]);
+    expect(await neuve.resolve("vdh.localhost")).toMatchObject({
+      community: { name: "Nouveau nom" },
+    });
+    expect(neuve.fetchTheme).toHaveBeenCalledTimes(1);
+  });
+
+  it("domaine désactivé : l'entrée partagée est supprimée, puis une panne donne une erreur", async () => {
+    const partage = fauxCachePartage();
+    await bancP1({ shared: partage }).resolve("vdh.localhost");
+    const neuve = bancP1({ shared: partage });
+    neuve.avancer(61_000);
+    neuve.base(async () => []);
+    expect(await neuve.resolve("vdh.localhost")).toEqual({ status: "unknown" });
+    expect(partage.delete).toHaveBeenCalledWith(sharedCommunityKey("vdh.localhost"));
+    const autre = bancP1({ shared: partage });
+    autre.avancer(61_000);
+    autre.base(PANNE);
+    expect(await autre.resolve("vdh.localhost")).toEqual({ status: "error" });
+  });
+
+  it("une entrée partagée qui porte un AUTRE domaine est ignorée (jamais une église servie à une autre)", async () => {
+    const partage = fauxCachePartage();
+    partage.donnees.set(sharedCommunityKey("autre-eglise.localhost"), {
+      v: 1,
+      host: "vdh.localhost",
+      row: VDH,
+      freshUntil: Number.MAX_SAFE_INTEGER,
+    });
+    const b = bancP1({ shared: partage });
+    b.base(async () => []);
+    expect(await b.resolve("autre-eglise.localhost")).toEqual({ status: "unknown" });
+    expect(b.fetchTheme).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["version inconnue", { v: 2, host: "vdh.localhost", row: VDH, freshUntil: 9e15 }],
+    [
+      "ligne invalide",
+      { v: 1, host: "vdh.localhost", row: { ...VDH, primary_color: "rouge" }, freshUntil: 9e15 },
+    ],
+    [
+      "logo qui remonte dans les dossiers",
+      { v: 1, host: "vdh.localhost", row: { ...VDH, logo_path: "../x.png" }, freshUntil: 9e15 },
+    ],
+    ["pas un objet", "vdh"],
+  ])("entrée partagée invalide (%s) : ignorée, la base décide", async (_nom, entree) => {
+    const partage = fauxCachePartage();
+    partage.donnees.set(sharedCommunityKey("vdh.localhost"), entree);
+    const b = bancP1({ shared: partage });
+    b.base(async () => [{ ...VDH, name: "Depuis la base" }]);
+    expect(await b.resolve("vdh.localhost")).toMatchObject({
+      community: { name: "Depuis la base" },
+    });
+    expect(b.fetchTheme).toHaveBeenCalledTimes(1);
+  });
+
+  it("une fraîcheur aberrante dans le cache partagé est ramenée à 60 s", async () => {
+    const partage = fauxCachePartage();
+    partage.donnees.set(sharedCommunityKey("vdh.localhost"), {
+      v: 1,
+      host: "vdh.localhost",
+      row: VDH,
+      freshUntil: Number.MAX_SAFE_INTEGER,
+    });
+    const b = bancP1({ shared: partage });
+    await b.resolve("vdh.localhost");
+    partage.donnees.clear();
+    b.avancer(61_000);
+    await b.resolve("vdh.localhost");
+    expect(b.fetchTheme).toHaveBeenCalledTimes(1);
+  });
+
+  it("un cache partagé en panne ne casse rien : la base répond", async () => {
+    const partage: SharedCommunityCache = {
+      get: async () => {
+        throw new Error("cache indisponible");
+      },
+      set: async () => {
+        throw new Error("cache indisponible");
+      },
+      delete: async () => {
+        throw new Error("cache indisponible");
+      },
+    };
+    const b = bancP1({ shared: partage });
+    expect(await b.resolve("vdh.localhost")).toMatchObject({ status: "found" });
+  });
+
+  it("un cache partagé qui lève une erreur sans promesse ne casse rien non plus", async () => {
+    const partage: SharedCommunityCache = {
+      get: () => {
+        throw new Error("synchrone");
+      },
+      set: () => {
+        throw new Error("synchrone");
+      },
+      delete: () => {
+        throw new Error("synchrone");
+      },
+    };
+    const b = bancP1({ shared: partage });
+    expect(await b.resolve("vdh.localhost")).toMatchObject({ status: "found" });
+  });
+
+  it("un cache partagé qui ne répond pas est abandonné après le délai, sans bloquer la page", async () => {
+    vi.useFakeTimers();
+    try {
+      const partage: SharedCommunityCache = {
+        get: () => new Promise(() => {}),
+        set: () => new Promise(() => {}),
+        delete: () => new Promise(() => {}),
+      };
+      const b = bancP1({ shared: partage, sharedTimeoutMs: 200 });
+      const resultat = b.resolve("vdh.localhost");
+      await vi.advanceTimersByTimeAsync(200); // la lecture abandonnée
+      await vi.advanceTimersByTimeAsync(200); // l'écriture abandonnée
+      expect(await resultat).toMatchObject({ status: "found" });
+      expect(b.fetchTheme).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("une rafale de requêtes simultanées ne fait qu'une lecture partagée et une seule requête", async () => {
+    const partage = fauxCachePartage();
+    const b = bancP1({ shared: partage });
+    await Promise.all(Array.from({ length: 5 }, () => b.resolve("vdh.localhost")));
+    expect(partage.get).toHaveBeenCalledTimes(1);
+    expect(b.fetchTheme).toHaveBeenCalledTimes(1);
   });
 });

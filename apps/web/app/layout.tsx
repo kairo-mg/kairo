@@ -2,18 +2,42 @@ import { themeVariables } from "@kairo/core";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import type { CSSProperties, ReactNode } from "react";
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
+import { hexColorSchema } from "@kairo/core";
 import { getCurrentCommunity } from "../lib/community";
-import { montserrat } from "./fonts";
+import { montserrat, sourceSerif } from "./fonts";
+import { ServiceWorker } from "./service-worker";
 import "./globals.css";
 
 // viewport-fit=cover : sans lui, les zones sûres d'un téléphone (encoche, barre du bas) valent toujours zéro, et
 // l'utilitaire « pb-safe » du thème ne sert à rien.
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-};
+// V06-17 · La couleur de la barre du téléphone (heure, batterie) : le FOND DE LA PAGE de l'église (surface-page, sinon
+// surface), comme sur la planche et dans les applications natives : la barre se fond dans l'écran au lieu d'en être
+// séparée par un bandeau de la couleur principale. Sans thème, celle du navigateur.
+export async function generateViewport(): Promise<Viewport> {
+  const community = await getCurrentCommunity();
+  const couleur = hexColorSchema.safeParse(
+    community?.theme["surface-page"] ?? community?.theme.surface,
+  );
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    // Lot P4 · Android : le clavier RÉDUIT la page au lieu de la recouvrir, le bouton d'envoi reste atteignable
+    interactiveWidget: "resizes-content",
+    ...(couleur.success ? { themeColor: couleur.data } : {}),
+  };
+}
+
+// V06-17 · L'application installable : le manifeste (app/manifest.ts) est relié par Next.js ; l'iPhone, lui, lit encore
+// ses propres balises (icône de l'écran d'accueil, nom, ouverture sans barre d'adresse).
+export async function generateMetadata(): Promise<Metadata> {
+  const community = await getCurrentCommunity();
+  return {
+    icons: { apple: [{ url: "/icone/180", sizes: "180x180", type: "image/png" }] },
+    appleWebApp: { capable: true, title: community?.name, statusBarStyle: "default" },
+  };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const community = await getCurrentCommunity();
@@ -30,10 +54,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const theme = themeVariables(community) as CSSProperties;
 
   return (
-    <html lang={locale} className={montserrat.variable} style={theme}>
+    <html lang={locale} className={`${montserrat.variable} ${sourceSerif.variable}`} style={theme}>
       <body>
         {/* Les composants client reçoivent ainsi la langue et les textes (next-intl) */}
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <ServiceWorker />
       </body>
     </html>
   );

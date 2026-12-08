@@ -7,7 +7,8 @@ function formeDe(sortie) {
   return `${lignes.length} ligne(s), ${sortie.length} caractère(s), commence par « ${lignes[0]?.slice(0, 1) ?? ""} »`;
 }
 
-// Renvoie { url, cle } ou { erreur } (un texte sans secret)
+// Renvoie { url, cle, mailpit } ou { erreur } (un texte sans secret). mailpit : l'adresse de Mailpit (courriels de
+// test), si Supabase local la donne.
 export function lireStatutSupabase(sortie) {
   const candidats = [];
   const debut = sortie.indexOf("{");
@@ -21,7 +22,11 @@ export function lireStatutSupabase(sortie) {
     try {
       const json = JSON.parse(candidat);
       if (typeof json.API_URL === "string" && typeof json.PUBLISHABLE_KEY === "string") {
-        return { url: json.API_URL, cle: json.PUBLISHABLE_KEY };
+        const mailpit = typeof json.MAILPIT_URL === "string" ? json.MAILPIT_URL : undefined;
+        // La clé secrète de la base LOCALE (jetable) : pour l'activation des comptes invités en local et en CI (V02-10).
+        // Jamais affichée, jamais dans une erreur.
+        const secrete = typeof json.SECRET_KEY === "string" ? json.SECRET_KEY : undefined;
+        return { url: json.API_URL, cle: json.PUBLISHABLE_KEY, mailpit, secrete };
       }
       const champs = Object.keys(json).join(", ");
       return { erreur: `JSON lu, mais API_URL ou PUBLISHABLE_KEY absent (champs : ${champs})` };

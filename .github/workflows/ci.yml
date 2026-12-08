@@ -1,7 +1,10 @@
 # Intégration continue (V01-13) : chaque demande de fusion et chaque poussée sur main passent par ici.
 # Trois tâches indépendantes, donc en parallèle :
 #   verifications : mise en forme, lint, types, tests, règles 10 et 14, build ;
-#   base-de-donnees : Supabase local, migrations, tests RLS (pgTAP), test d'intégration ;
+#   base-de-donnees : Supabase local, migrations, tests RLS (pgTAP), test d'intégration, tests de parcours ;
+#     les tests de parcours (environ 12 minutes) ne tournent que sur les demandes de fusion : après la fusion, main
+#     contient exactement ce qui vient d'être vérifié (une branche à jour de main, une fusion par écrasement), et les
+#     minutes de GitHub Actions sont comptées (offre gratuite, 2 000 minutes par mois ; décision du 24 novembre 2026) ;
 #   captures : les références de la planche ne doivent pas changer.
 # Aucun secret n'est nécessaire ni utilisé : tout tourne contre une base locale et jetable.
 name: CI
@@ -52,7 +55,7 @@ jobs:
   base-de-donnees:
     name: Base de données
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -65,6 +68,10 @@ jobs:
         run: pnpm supabase start
       - name: Recréer la base (migrations et données de test)
         run: pnpm db:reset
+      # Les types générés (packages/db/src/database.types.ts) doivent correspondre aux migrations : le code s'appuie
+      # dessus (énumérations des rôles et des statuts, V02-02). Une migration sans « pnpm db:types » échoue ici.
+      - name: Les types de la base sont à jour
+        run: pnpm db:types && git diff --exit-code -- packages/db/src/database.types.ts
       - name: Tests RLS (pgTAP)
         run: pnpm test:db
       # CI=true : sans base joignable, le test d'intégration ÉCHOUE au lieu de s'ignorer.
@@ -73,6 +80,36 @@ jobs:
         run: pnpm test:integration
         env:
           CI: "true"
+      # Tests de parcours (V01-17) : l'application construite et lancée comme en production (next start), contre la
+      # base locale ; les tests tournent dans l'image Docker de Playwright (iPhone/WebKit, Android et ordinateur).
+      # CI=true : une capture de référence absente fait échouer le test au lieu d'être créée.
+      - name: Construire l'application
+        if: github.event_name == 'pull_request'
+        run: node scripts/with-supabase-env.mjs pnpm --filter @kairo/web build
+      - name: Lancer l'application
+        if: github.event_name == 'pull_request'
+        run: |
+          node scripts/with-supabase-env.mjs pnpm --filter @kairo/web start > next-start.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://vdh.localhost:3000/connexion && exit 0
+            sleep 2
+          done
+          cat next-start.log
+          exit 1
+      - name: Tests de parcours (Playwright)
+        if: github.event_name == 'pull_request'
+        run: pnpm test:e2e
+        env:
+          CI: "true"
+      - name: Rapport des tests de parcours (en cas d'échec)
+        if: failure() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-playwright
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
       - name: Arrêter Supabase
         if: always()
         run: pnpm supabase stop --no-backup

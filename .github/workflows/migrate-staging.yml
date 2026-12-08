@@ -56,10 +56,12 @@ jobs:
         run: pnpm supabase link --project-ref "${{ secrets.STAGING_PROJECT_REF }}"
       # --remote=<référence> : le CLI Supabase vise la base LOCALE par défaut ; on nomme la cible à chaque commande
       # d'après le secret, jamais « le projet relié » implicitement.
+      # --skip-vault : les secrets du coffre de la préproduction se règlent à la main (docs/guides/ENVIRONNEMENTS.md) ;
+      # les valeurs de TEST de supabase/config.toml ne doivent jamais les écraser.
       # D'abord à blanc : la liste des migrations qui seraient appliquées apparaît dans le journal
       - name: Migrations à appliquer (à blanc)
-        run: pnpm supabase db push --remote="${{ secrets.STAGING_PROJECT_REF }}" --dry-run
+        run: pnpm supabase db push --remote="${{ secrets.STAGING_PROJECT_REF }}" --dry-run --skip-vault
       # --yes : le CLI demande une confirmation et un serveur n'a pas de terminal pour répondre. La confirmation, c'est
       # le déclenchement à la main (ou l'interrupteur STAGING_MIGRATIONS) et la liste de l'étape précédente.
       - name: Appliquer
-        run: pnpm supabase db push --remote="${{ secrets.STAGING_PROJECT_REF }}" --yes
+        run: pnpm supabase db push --remote="${{ secrets.STAGING_PROJECT_REF }}" --yes --skip-vault

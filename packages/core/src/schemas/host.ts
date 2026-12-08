@@ -27,3 +27,24 @@ export function normalizeHost(raw: unknown): string | null {
 }
 
 export const hostSchema = z.string().max(MAX_HOST_LENGTH).regex(HOST_RE);
+
+// Vrai seulement pour une adresse de développement : localhost, *.localhost, 127.0.0.1 (avec ou sans port).
+// Sert à une seule chose : les cookies de session sont « Secure » (HTTPS) PARTOUT, sauf là (HTTP en local).
+// Une adresse inconnue ou invalide n'est PAS locale : dans le doute, le cookie reste Secure.
+export function isLocalHost(raw: unknown): boolean {
+  const host = normalizeHost(raw);
+  if (host === null) return false;
+  return host === "localhost" || host === "127.0.0.1" || host.endsWith(".localhost");
+}
+
+// L'origine (« https://vdh.kairo.app », « http://vdh.localhost:3000 ») à partir de l'en-tête host, pour construire un
+// lien qui revient sur LA même communauté (lien du courriel de connexion, V02-07). Null si l'hôte est invalide.
+// HTTPS partout, sauf en local. Le port n'est gardé qu'en local (en production, l'application est sur 443).
+// Supabase Auth refuse de toute façon une adresse de retour absente de sa liste (additional_redirect_urls).
+export function originFromHost(raw: unknown): string | null {
+  const host = normalizeHost(raw);
+  if (host === null || typeof raw !== "string") return null;
+  if (!isLocalHost(raw)) return `https://${host}`;
+  const port = /:(\d{1,5})$/.exec(raw.trim())?.[1];
+  return port === undefined ? `http://${host}` : `http://${host}:${port}`;
+}

@@ -1,6 +1,6 @@
 # Références de la planche v1.6
 
-Une capture de **chacun des 52 écrans** de la planche `docs/design/planche-interne-v1.6.html`, à sa **largeur native**, avec les couleurs et la police de la **charte** de Vases d'honneur. Elles servent à construire un écran de l'application en le **comparant à l'œil** avec sa référence (méthode : `.claude/skills/fidelite-maquette/SKILL.md`).
+Une capture de **chacun des 51 écrans** de la planche `docs/design/planche-interne-v1.6.html`, à sa **largeur native**, avec les couleurs et la police de la **charte** de Vases d'honneur. Elles servent à construire un écran de l'application en le **comparant à l'œil** avec sa référence (méthode : `.claude/skills/fidelite-maquette/SKILL.md`).
 
 > Ces images ne servent **jamais** de test automatique. `toHaveScreenshot` compare l'application à **sa propre** référence, une fois l'écran validé, jamais à la planche (décision du 7 novembre 2026).
 
@@ -62,7 +62,7 @@ Mesuré avec `pnpm capture:planche -- --contraste` (texte courant : 4,5 : 1 au m
 | **Doré sur vert `#006C69`** | 2,92 : 1 | **2,87 : 1** | **non** | **non** |
 | Doré sur blanc | 2,14 : 1 | **2,18 : 1** | non | non |
 
-**Mesure sur les 52 écrans** (2 383 textes visibles) : **27 textes sont sous le seuil AA, avant comme après le correctif, et le correctif n'en ajoute aucun.** Ces 27 viennent de la planche elle-même : 22 séparateurs « / » décoratifs à 1,47 : 1, et 5 petits textes gris entre 4 et 4,5 : 1. **L'application doit atteindre 4,5 : 1 (règle 15) même là où la planche ne l'atteint pas.**
+**Mesure sur les 51 écrans** (2 303 textes visibles, lot V2, 3 décembre 2026) : **aucun texte sous le seuil AA.** Les 27 textes relevés avant le lot V2 (22 séparateurs « / » à 1,47 : 1, 5 petits textes gris entre 4 et 4,5 : 1) ont été corrigés dans la planche : séparateur en gris `#6B7280`, petits textes sur fond teinté en gris foncé `#3F3F46`. Côté application, les écrans d'administration n'ont plus de texte sous 4,5 : 1, sauf les boutons **désactivés** « Déjà présent » du pointage (opacité 50 %), que WCAG 1.4.3 exempte. **L'application doit atteindre 4,5 : 1 (règle 15) même là où la planche ne l'atteint pas.**
 
 > **À décider avec l'église.** Le doré `#CEAD1E` sur le vert `#006C69` fait **2,87 : 1** : c'est **sous 3 : 1, même pour un grand titre ou une icône**. La charte (adaptations d'accessibilité) parle de « 2,9 : 1, acceptable pour les grands éléments » : c'est arrondi dans le bon sens, mais la norme exige 3 : 1. Sur le vert foncé de la planche (`#0B4F4A`), le doré fait 4,31 : 1 et convient aux grands textes. À retenir pour l'application : le doré sur fond **vert foncé** seulement, jamais sur le vert principal.
 
@@ -83,7 +83,7 @@ Mesuré avec `pnpm capture:planche -- --contraste` (texte courant : 4,5 : 1 au m
 
 | Commande | Effet |
 | --- | --- |
-| `pnpm capture:planche` | Refait les 52 captures et le manifeste |
+| `pnpm capture:planche` | Refait les 51 captures et le manifeste |
 | `pnpm capture:planche -- --verifier` | Refait les captures **sans rien écrire** et les compare au manifeste (déterminisme) |
 | `pnpm capture:planche -- --contraste` | Audit AA, avant et après le correctif, résultat dans `tmp/` |
 | `pnpm capture:planche -- --ecrans=accueil,tableau` | Seulement ces écrans |

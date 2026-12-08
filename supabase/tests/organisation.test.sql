@@ -13,6 +13,18 @@
 -- Ordre du fichier : 1. données et arbre, 2. églises, 3. réglages par défaut et bornes,
 -- 4. fonctions de déclencheur, 5. rôle anonyme, 6. fidèle connecté.
 begin;
+
+-- Décision 24 : kairo.communities.cell_id est obligatoire, SANS valeur par défaut. Ces tests portent sur autre chose :
+-- on pose une valeur par défaut (ca-central) DANS cette transaction seulement ; le rollback final l'efface.
+-- Le refus d'une communauté sans cellule est testé dans community_cell.test.sql.
+do $$
+begin
+  execute format(
+    'alter table kairo.communities alter column cell_id set default %L::uuid',
+    (select id from kairo.cells where region = 'ca-central')
+  );
+end;
+$$;
 select plan(38);
 
 -- ---------------------------------------------------------------------------
@@ -176,21 +188,21 @@ select throws_ok(
 );
 
 -- ---------------------------------------------------------------------------
--- 6. Un fidèle connecté : sans politique, il ne voit et n'écrit aucune ligne
+-- 6. Un fidèle connecté : aucune politique ET aucun droit sur ces tables (migration explicit_table_grants) :
+--    refusé dès la table, avant même la RLS. Seules les fonctions SECURITY DEFINER y vont.
 -- ---------------------------------------------------------------------------
 reset role;
 set local role authenticated;
 
-select is_empty($$ select * from public.territories $$, 'authenticated ne voit aucun territoire (aucune politique)');
-select is_empty($$ select * from public.church_settings $$, 'authenticated ne voit aucun réglage (aucune politique)');
+select throws_ok($$ select * from public.territories $$, '42501', null, 'authenticated ne lit pas territories (aucun droit)');
+select is_empty($$ select * from public.church_settings $$, 'church_settings : un fidèle sans rôle n''en lit aucune ligne (V03-14 : lecture réservée au pasteur et au super admin)');
 select throws_ok(
   $$ insert into public.territories (community_id, name, level) values ('00000000-0000-0000-0000-0000000000a1', 'Pirate', 'pays') $$,
-  '42501', null, 'authenticated ne peut pas créer de territoire (aucune politique)'
+  '42501', null, 'authenticated ne peut pas créer de territoire'
 );
--- Sans politique, un update ne plante pas : il ne trouve simplement aucune ligne à modifier
-select lives_ok(
+select throws_ok(
   $$ update public.church_settings set notes_retention_years = 1 $$,
-  'authenticated peut essayer de modifier un réglage'
+  '42501', null, 'authenticated ne peut pas modifier un réglage'
 );
 
 -- Le propriétaire vérifie : la valeur (10, fixée plus haut) n'a pas bougé

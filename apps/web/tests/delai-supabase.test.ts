@@ -13,6 +13,7 @@ const LIGNE = {
   primary_color: "#006C69",
   default_locale: "fr",
   theme: {},
+  cell: "ca-central",
 };
 
 const serveurs: Server[] = [];
@@ -86,7 +87,9 @@ describe("une base qui ne répond jamais", () => {
     expect(await routeByHost("vdh.localhost:3000", {})).toEqual({ kind: "unavailable" });
   });
 
-  it("journalise UNE ligne de JSON : hôte, durée, issue, délai ; jamais le chemin ni la clé", async () => {
+  it("journalise UNE ligne de JSON : hôte, chemin nettoyé, méthode, durée, issue, délai ; jamais la requête, le corps ni la clé", async () => {
+    // Lot M (25 novembre 2026) : le chemin NETTOYÉ et la méthode sont journalisés, pour trouver les appels lents.
+    // Restent interdits : la chaîne de requête, le corps (l'adresse demandée y est), les en-têtes et la clé.
     const url = await serveurMuet();
     const { getCommunityByHost } = await charger(url, "500");
     await getCommunityByHost("vdh.localhost");
@@ -96,20 +99,27 @@ describe("une base qui ne répond jamais", () => {
     expect(entree).toMatchObject({
       evenement: "supabase.appel_lent",
       hote: new URL(url).host,
+      chemin: "/rest/v1/rpc/get_community_theme",
+      methode: "POST",
       issue: "timeout",
       statut: null,
       delai_ms: 500,
     });
     expect(entree.duree_ms).toBeGreaterThanOrEqual(450);
     for (const interdit of [
-      "rpc",
-      "get_community_theme",
+      "?",
+      "select=",
+      "p_host",
       "cle-publique-de-test",
+      "apikey",
+      "Bearer",
+      "@",
       "vdh.localhost",
-      "/rest/v1",
+      url, // l'adresse complète (protocole, hôte et port) n'apparaît jamais d'un seul tenant
     ]) {
       expect(lignes[0]).not.toContain(interdit);
     }
+    expect(lignes[0]?.toLowerCase()).not.toContain("authorization"); // quelle que soit la casse
   });
 
   it("DÉCISION : pas de disjoncteur pour l'instant, donc chaque requête attend le délai, y compris pendant une panne", async () => {

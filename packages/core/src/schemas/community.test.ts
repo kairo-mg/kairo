@@ -9,6 +9,7 @@ const ligne = {
   primary_color: "#006C69",
   default_locale: "fr",
   theme: {},
+  cell: "ca-central",
 };
 
 describe("themeRowSchema", () => {
@@ -68,6 +69,20 @@ describe("toCommunity", () => {
       primaryColor: null,
       defaultLocale: "fr",
       theme: {},
+      cell: "ca-central",
     });
+  });
+});
+
+describe("themeRowSchema : la cellule (décision 24)", () => {
+  it.each([
+    ["absente", undefined],
+    ["vide", ""],
+    ["en majuscules", "CA-CENTRAL"],
+    ["une adresse au lieu d'une région", "https://abc.supabase.co"],
+    ["avec un tiret final", "ca-"],
+    ["nulle", null],
+  ])("refuse une cellule %s", (_cas, cell) => {
+    expect(themeRowSchema.safeParse({ ...ligne, cell }).success).toBe(false);
   });
 });

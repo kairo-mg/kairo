@@ -9,6 +9,18 @@
 -- Ordre du fichier : 1. la colonne et sa validation, 2. la source unique de brand-primary,
 -- 3. la fonction de validation, 4. la fonction publique, 5. les rôles de l'API.
 begin;
+
+-- Décision 24 : kairo.communities.cell_id est obligatoire, SANS valeur par défaut. Ces tests portent sur autre chose :
+-- on pose une valeur par défaut (ca-central) DANS cette transaction seulement ; le rollback final l'efface.
+-- Le refus d'une communauté sans cellule est testé dans community_cell.test.sql.
+do $$
+begin
+  execute format(
+    'alter table kairo.communities alter column cell_id set default %L::uuid',
+    (select id from kairo.cells where region = 'ca-central')
+  );
+end;
+$$;
 select plan(35);
 
 -- ---------------------------------------------------------------------------
@@ -30,8 +42,9 @@ select lives_ok(
        "text-body": "#6D6E71", "text-strong": "#1D1D1F",
        "success": "#006C69", "danger": "#CD3C14", "info": "#527EDB", "warning": "#FFCC00",
        "accent-1": "#B01E29", "accent-2": "#E60065", "accent-3": "#009ADE",
-       "accent-4": "#06A7B5", "accent-5": "#EC8001", "accent-6": "#B1C431"}'::jsonb) $$,
-  'un thème avec les dix-huit rôles est accepté'
+       "accent-4": "#06A7B5", "accent-5": "#EC8001", "accent-6": "#B1C431",
+       "surface-page": "#F3F6F5", "line": "#DDE5E3", "card-line": "#FFFFFF"}'::jsonb) $$,
+  'un thème avec les vingt et un rôles est accepté (dont surface-page, line, card-line : socle de la planche)'
 );
 select lives_ok(
   $$ insert into kairo.communities (slug, name, theme) values ('theme-partiel', 'Un seul rôle', '{"brand-secondary": "#cead1e"}') $$,
