@@ -48,17 +48,29 @@ const LIGNES: Record<string, unknown> = {
   role_proposals: { membership_id: APPARTENANCE, role: "treasurer" },
 };
 const rpc = vi.fn();
+// Lot R2 · L'église a-t-elle un pasteur principal (member_roles, is_lead) ? Vrai par défaut.
+let avecPrincipal = true;
 const supabase = {
   rpc,
   from: (table: string) => {
+    let chercheLePrincipal = false;
     const requete = {
       select: () => requete,
-      eq: () => requete,
-      maybeSingle: async () => ({ data: LIGNES[table] ?? null, error: null }),
+      eq: (colonne: string) => {
+        if (colonne === "is_lead") chercheLePrincipal = true;
+        return requete;
+      },
+      is: () => requete,
+      limit: () => requete,
+      maybeSingle: async () => ({
+        data: chercheLePrincipal && !avecPrincipal ? null : (LIGNES[table] ?? null),
+        error: null,
+      }),
     };
     return requete;
   },
 };
+const SUPER_ADMIN = { eglise: { id: EGLISE }, isSuperAdmin: true, isPrincipalPastor: false };
 
 function formulaire(champs: Record<string, string>) {
   const f = new FormData();
@@ -73,6 +85,7 @@ const DESTINATAIRES = [
 
 beforeEach(() => {
   vi.clearAllMocks();
+  avecPrincipal = true;
   vi.spyOn(console, "warn").mockImplementation(() => {});
   getServerSupabase.mockResolvedValue(supabase);
   getAdminChurches.mockResolvedValue([
@@ -175,6 +188,27 @@ describe("proposerRole, retirerRole, deciderProposition, transfererPasteurPrinci
     expect(sendEmail.mock.calls[0]![0].text).toContain("courriel.propose");
   });
 
+  it("super admin, l'église a un pasteur principal : la proposition part", async () => {
+    getActiveChurchAuthority.mockResolvedValue(SUPER_ADMIN);
+    expect(
+      await proposerRole(PRET, formulaire({ membershipId: APPARTENANCE, role: "pastor" })),
+    ).toEqual({ etat: "fait", message: "succesProposition" });
+    expect(rpc).toHaveBeenCalledWith("propose_role", {
+      p_membership: APPARTENANCE,
+      p_role: "pastor",
+    });
+  });
+
+  it("lot R2 · super admin, SANS pasteur principal : « sansPrincipal », ni base ni courriel", async () => {
+    getActiveChurchAuthority.mockResolvedValue(SUPER_ADMIN);
+    avecPrincipal = false;
+    expect(
+      await proposerRole(PRET, formulaire({ membershipId: APPARTENANCE, role: "pastor" })),
+    ).toEqual({ etat: "erreur", erreur: "sansPrincipal" });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
   it("retirer : revoke_role, avis « retire » avec le rôle lu AVANT le retrait", async () => {
     expect(await retirerRole(PRET, formulaire({ roleId: ROLE }))).toEqual({
       etat: "fait",
@@ -259,7 +293,7 @@ describe("nommerResponsable (V03-10)", () => {
   });
 
   it("super admin, une tribu : il PROPOSE (rôle sensible)", async () => {
-    getActiveChurchAuthority.mockResolvedValue({ isSuperAdmin: true, isPrincipalPastor: false });
+    getActiveChurchAuthority.mockResolvedValue(SUPER_ADMIN);
     expect(
       await nommerResponsable(
         PRET,
@@ -274,11 +308,33 @@ describe("nommerResponsable (V03-10)", () => {
   });
 
   it("super admin, un département : il nomme directement", async () => {
-    getActiveChurchAuthority.mockResolvedValue({ isSuperAdmin: true, isPrincipalPastor: false });
+    getActiveChurchAuthority.mockResolvedValue(SUPER_ADMIN);
     await nommerResponsable(
       PRET,
       formulaire({ membershipId: APPARTENANCE, groupe: `department:${DEPT}` }),
     );
+    expect(rpc).toHaveBeenCalledWith(
+      "grant_role",
+      expect.objectContaining({ p_role: "dept_leader", p_scope_id: DEPT }),
+    );
+  });
+
+  it("lot R2 · super admin SANS pasteur principal : une tribu est refusée, un département passe", async () => {
+    getActiveChurchAuthority.mockResolvedValue(SUPER_ADMIN);
+    avecPrincipal = false;
+    expect(
+      await nommerResponsable(
+        PRET,
+        formulaire({ membershipId: APPARTENANCE, groupe: `tribe:${TRIBU}` }),
+      ),
+    ).toEqual({ etat: "erreur", erreur: "sansPrincipal" });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(
+      await nommerResponsable(
+        PRET,
+        formulaire({ membershipId: APPARTENANCE, groupe: `department:${DEPT}` }),
+      ),
+    ).toEqual({ etat: "fait", message: "succes" });
     expect(rpc).toHaveBeenCalledWith(
       "grant_role",
       expect.objectContaining({ p_role: "dept_leader", p_scope_id: DEPT }),

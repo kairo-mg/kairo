@@ -7,17 +7,25 @@ import { codeTotp } from "../totp";
 export const MOT_DE_PASSE_TEST = "mot-de-passe-de-test-local";
 export const CLE_TOTP_TEST = "KAIROTESTLOCALKAIROTESTLOCALKAIR";
 
-export async function etapeMotDePasse(page: Page, email: string, motDePasse = MOT_DE_PASSE_TEST) {
+// L'adresse de l'église pilote par défaut ; une autre église de test passe son origine (ex. eglise-test.localhost)
+export const ORIGINE_VDH = "http://vdh.localhost:3000";
+
+export async function etapeMotDePasse(
+  page: Page,
+  email: string,
+  motDePasse = MOT_DE_PASSE_TEST,
+  origine = ORIGINE_VDH,
+) {
   // « domcontentloaded » : l'attente qui compte est celle du formulaire prêt, juste en dessous. Attendre « load » (logo,
   // police) a parfois dépassé 30 s sous WebKit, la machine chargée
   const navigationOptions = { waitUntil: "domcontentloaded" as const, timeout: 10_000 };
   try {
-    await page.goto("http://vdh.localhost:3000/admin/connexion", navigationOptions);
+    await page.goto(`${origine}/admin/connexion`, navigationOptions);
   } catch (error) {
     // Une connexion locale peut rester sans réponse avant même le HTML. Une seule reprise bornée
     // évite de consommer tout le délai du test ; une erreur persistante fait toujours échouer le parcours.
     if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
-    await page.goto("http://vdh.localhost:3000/admin/connexion", navigationOptions);
+    await page.goto(`${origine}/admin/connexion`, navigationOptions);
   }
   // Le formulaire porte data-pret une fois React chargé : sans cette attente, un clic trop tôt (machine chargée, quatre
   // appareils en parallèle) envoie le formulaire avant que l'action soit branchée
@@ -41,19 +49,20 @@ export async function seConnecterAdmin(
   email: string,
   cle = CLE_TOTP_TEST,
   motDePasse = MOT_DE_PASSE_TEST,
+  origine = ORIGINE_VDH,
 ) {
   // Jusqu'à trois essais. Quand un compte valide son code, Supabase Auth supprime ses AUTRES sessions encore en aal1
   // (entre le mot de passe et le code) : c'est voulu. Ici, les quatre appareils de test connectent le même compte en
   // même temps ; l'un peut couper la connexion en cours d'un autre. Une personne réelle recommencerait, comme ici.
   for (let essai = 1; ; essai++) {
     try {
-      await etapeMotDePasse(page, email, motDePasse);
+      await etapeMotDePasse(page, email, motDePasse, origine);
       await expect(page.getByRole("heading", { name: "Code de vérification" })).toBeVisible({
         timeout: 10_000,
       });
       await page.getByLabel("Code", { exact: true }).fill(codeTotp(cle));
       await page.getByRole("button", { name: "Vérifier" }).click();
-      await expect(page).toHaveURL("http://vdh.localhost:3000/admin", { timeout: 10_000 });
+      await expect(page).toHaveURL(`${origine}/admin`, { timeout: 10_000 });
       return;
     } catch (erreur) {
       if (essai >= 3) throw erreur;

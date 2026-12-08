@@ -48,6 +48,7 @@ export function FormulaireRole({
               formulaire: t("erreurFormulaire"),
               refus: t("erreurRefus"),
               deja: t("erreurDeja"),
+              sansPrincipal: t("erreurSansPrincipal"),
               technique: t("erreurTechnique"),
             }[etat.erreur],
             erreur: true,

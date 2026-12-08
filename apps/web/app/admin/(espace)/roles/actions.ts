@@ -27,13 +27,33 @@ import { getServerSupabase } from "../../../../lib/supabase/server";
 export type EtatRole =
   | { etat: "pret" }
   | { etat: "fait"; message: "succes" | "succesProposition" }
-  | { etat: "erreur"; erreur: "formulaire" | "refus" | "deja" | "technique" };
+  | { etat: "erreur"; erreur: "formulaire" | "refus" | "deja" | "sansPrincipal" | "technique" };
 
 // L'erreur de la base, pour l'écran : refus de droit, doublon, ou autre chose
 function erreurDeLaBase(code: string | undefined): EtatRole {
   if (code === "42501") return { etat: "erreur", erreur: "refus" };
   if (code === "23505") return { etat: "erreur", erreur: "deja" };
   return { etat: "erreur", erreur: "technique" };
+}
+
+// Lot R2 · Une proposition va au pasteur principal (décision 21) : sans lui, elle attendrait pour toujours. Le serveur la
+// refuse donc avant la base (la page cache déjà le formulaire ; une page restée ouverte, ou un appel direct, arrive ici).
+// Une proposition seule n'ouvre aucun accès : c'est une impasse évitée, pas une barrière de sécurité (la base décide
+// toujours des droits). Lu avec la session : la RLS montre les rôles de l'église au super admin.
+async function sansPasteurPrincipal(
+  supabase: SessionClient,
+  autorite: Awaited<ReturnType<typeof getActiveChurchAuthority>>,
+): Promise<boolean> {
+  if (autorite === null || autorite.isPrincipalPastor) return false;
+  const { data } = await supabase
+    .from("member_roles")
+    .select("id")
+    .eq("church_id", autorite.eglise.id)
+    .eq("is_lead", true)
+    .is("archived_at", null)
+    .limit(1)
+    .maybeSingle();
+  return data === null;
 }
 
 // La personne d'une appartenance, et son église (lues avec la session : la RLS montre ce que la personne peut voir)
@@ -107,8 +127,10 @@ export async function proposerRole(_precedent: EtatRole, formulaire: FormData): 
     role: formulaire.get("role"),
   });
   if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
-  const supabase = await getServerSupabase();
+  const [supabase, autorite] = await Promise.all([getServerSupabase(), getActiveChurchAuthority()]);
   if (supabase === null) return { etat: "erreur", erreur: "technique" };
+  if (await sansPasteurPrincipal(supabase, autorite))
+    return { etat: "erreur", erreur: "sansPrincipal" };
 
   const { error } = await supabase.rpc("propose_role", {
     p_membership: saisie.data.membershipId,
@@ -219,6 +241,9 @@ export async function nommerResponsable(
   if (supabase === null || autorite === null) return { etat: "erreur", erreur: "technique" };
   const { membershipId, type, groupId, role } = saisie.data;
   const proposer = type === "tribe" && !autorite.isPrincipalPastor;
+  if (proposer && (await sansPasteurPrincipal(supabase, autorite))) {
+    return { etat: "erreur", erreur: "sansPrincipal" };
+  }
 
   const { error } = await supabase.rpc(proposer ? "propose_role" : "grant_role", {
     p_membership: membershipId,

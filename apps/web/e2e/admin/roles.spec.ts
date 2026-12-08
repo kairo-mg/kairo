@@ -1,5 +1,7 @@
 import { expect, test } from "../fixtures";
-import { seConnecterAdmin } from "./aides";
+import { CLE_TOTP_TEST, MOT_DE_PASSE_TEST, ORIGINE_VDH, seConnecterAdmin } from "./aides";
+
+const ORIGINE_TEST = "http://eglise-test.localhost:3000";
 
 // V02-14 · Les rôles (décision 21) : le super admin PROPOSE un rôle sensible, le pasteur principal confirme, puis le
 // retire ; chacun reçoit l'avis par courriel (Mailpit). L'accueil n'a ni l'écran ni les boutons.
@@ -121,4 +123,38 @@ test("l'accueil : ni « Rôles » dans le menu, ni boutons sur l'écran", async 
   await expect(
     page.getByRole("button", { name: /Donner|Proposer|Retirer|Transférer/ }),
   ).toHaveCount(0);
+});
+
+// Lot R2 · Sans pasteur principal, les rôles qu'il est seul à donner ne se proposent pas : un avis l'explique.
+// Lecture seule, sur tous les appareils : eglise-test n'a pas de pasteur principal (seed.sql), saint-hyacinthe en a un.
+test("sans pasteur principal : un avis explique pourquoi, et rien ne se propose", async ({
+  page,
+}) => {
+  await seConnecterAdmin(
+    page,
+    "superadmin-test@test.local",
+    CLE_TOTP_TEST,
+    MOT_DE_PASSE_TEST,
+    ORIGINE_TEST,
+  );
+  await page.goto(`${ORIGINE_TEST}/admin/roles`);
+  await expect(
+    page.getByRole("region", { name: "Cette église n'a pas encore de pasteur principal" }),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Donner un rôle" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Proposer un rôle sensible" })).toHaveCount(0);
+
+  await page.goto(`${ORIGINE_TEST}/admin/invitations`);
+  await expect(page.getByText("Cette église n'a pas encore de pasteur principal")).toBeVisible();
+});
+
+test("avec un pasteur principal : pas d'avis, la proposition reste possible", async ({ page }) => {
+  await seConnecterAdmin(page, "superadmin@test.local");
+  await page.goto(`${ORIGINE_VDH}/admin/roles`);
+  await expect(page.getByRole("region", { name: "Proposer un rôle sensible" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Cette église n'a pas encore de pasteur principal" }),
+  ).toHaveCount(0);
+  await page.goto(`${ORIGINE_VDH}/admin/invitations`);
+  await expect(page.getByText("Cette église n'a pas encore de pasteur principal")).toHaveCount(0);
 });
