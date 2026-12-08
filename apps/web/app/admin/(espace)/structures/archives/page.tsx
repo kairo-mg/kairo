@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getActiveChurchAuthority } from "../../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../../lib/community";
@@ -51,13 +50,6 @@ export default async function ArchivesGroupesPage() {
   ];
   return (
     <>
-      <Link
-        prefetch={false}
-        href="/admin/structures"
-        className="inline-flex min-h-button items-center self-start text-small font-semibold text-primary hover:underline"
-      >
-        {t("retour")}
-      </Link>
       <div className="flex flex-col gap-1.5">
         <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
         <p className="text-copy text-muted-foreground">{t("texte")}</p>

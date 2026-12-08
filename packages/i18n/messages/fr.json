@@ -1227,7 +1227,6 @@
         "restaure": "Groupe restauré.",
         "deja": "Un groupe actif porte déjà ce nom : renommez-le d'abord.",
         "lien": "Voir les groupes archivés",
-        "retour": "Retour aux tribus et départements",
         "aucun": "Aucun groupe archivé."
       },
       "icone": "Icône",
@@ -1427,7 +1426,6 @@
         "left": "Parti"
       },
       "aucun": "—",
-      "retour": "Retour aux fidèles",
       "titreFiche": "{nom} · Fidèles · {eglise}",
       "identite": "Identité et coordonnées",
       "sexe": "Sexe",
@@ -1774,7 +1772,6 @@
       "shortQr": "QR du culte",
       "archives": {
         "lien": "Voir les cultes archivés",
-        "retour": "Retour aux cultes",
         "titre": "Cultes archivés",
         "texte": "Les types de cultes et les cultes à venir archivés. Restaurer un culte d'une série archivée la restaure en entier.",
         "aucun": "Aucun culte archivé à venir.",
@@ -2691,6 +2688,14 @@
       "succes": "C'est fait.",
       "deja": "Cette demande a déjà été traitée.",
       "details": "{statut}{n, plural, =0 {} one { · # enfant} other { · # enfants}} · demandée le {date}"
+    },
+    "filAriane": {
+      "libelle": "Fil d'Ariane",
+      "retourVers": "Revenir à : {page}",
+      "borne": "Borne de pointage",
+      "ajouter": "Ajouter un fidèle",
+      "inviter": "Inviter un fidèle",
+      "notifications": "Notifications"
     }
   },
   "legal": {

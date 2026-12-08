@@ -70,7 +70,12 @@ test("annonce corrigée puis retirée ; tribu et type de culte archivés puis re
   await expect(page).toHaveURL(`${BASE}/admin/structures/archives`);
   await page.getByRole("button", { name: `Restaurer ${tribu}` }).click();
   await expect(page.getByText("Groupe restauré.")).toBeVisible();
-  await page.getByRole("link", { name: "Retour aux tribus et départements" }).click();
+  // Lot R4 · Le fil d'Ariane remplace le lien « Retour » de la page (ordinateur : « Tribus et départements » ;
+  // téléphone : la flèche « Revenir à : Tribus et départements »)
+  await page
+    .getByRole("navigation", { name: "Fil d'Ariane" })
+    .getByRole("link", { name: "Tribus et départements" })
+    .click();
   await expect(tribus.getByText(tribu, { exact: true })).toBeVisible();
 
   // Un type de culte archivé se restaure depuis « Cultes archivés »

@@ -162,14 +162,6 @@ export default async function FichePage({ params }: Props) {
 
   return (
     <>
-      <Link
-        prefetch={false}
-        href="/admin/fideles"
-        className="flex min-h-button items-center gap-1 self-start text-small font-semibold text-primary hover:underline"
-      >
-        <Icon name="chevron-left" className="size-4" />
-        {t("retour")}
-      </Link>
       {/* Lot D3 · Planche « fiche-admin » : le nom et son sous-titre à gauche, l'action principale à droite. Officialiser
           mène au parcours, où la base revérifie les étapes et le rôle de pasteur principal. */}
       <div className="flex flex-wrap items-end justify-between gap-3">
