@@ -1,0 +1,6 @@
+/* Capture admin-roles-pasteur-principal.png · La liste « Qui a quel rôle » dépend des autres tests (rôles donnés en
+   parallèle) : elle est rendue invisible PENDANT la capture seulement, en gardant sa place. Le test vérifie son
+   contenu par ailleurs (« Responsable de tribu · Tribu 1 »). */
+section[aria-labelledby="roles-liste"] ul {
+  visibility: hidden;
+}

@@ -1,3 +1,4 @@
+import path from "node:path";
 import { expect, test } from "../fixtures";
 import { CLE_TOTP_TEST, MOT_DE_PASSE_TEST, ORIGINE_VDH, seConnecterAdmin } from "./aides";
 
@@ -84,7 +85,9 @@ test("le super admin propose « Trésorier », le pasteur principal confirme pui
       .getByRole("region", { name: "Qui a quel rôle" })
       .getByText("Responsable de tribu · Tribu 1"),
   ).toBeVisible();
-  await expect(pasteur).toHaveScreenshot("admin-roles-pasteur-principal.png");
+  await expect(pasteur).toHaveScreenshot("admin-roles-pasteur-principal.png", {
+    stylePath: path.join(__dirname, "captures", "roles-sans-donnees.css"),
+  });
   await propositions
     .getByRole("button", { name: "Confirmer : Trésorier pour Fidèle Test" })
     .click();
