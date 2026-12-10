@@ -140,6 +140,12 @@ export default async function RolesPage() {
   // Jamais soi-même dans les choix : la base le refuserait de toute façon
   const autres = membres.filter((m) => m.personId !== personne.id);
   const { grant, propose } = manageableRoles(autorite);
+  // Lot R2 · Sans pasteur principal, une proposition n'arriverait à personne (décision 21) : on le dit, on cache le
+  // formulaire, et le serveur la refuse aussi (actions.ts). Lu dans les rôles déjà chargés, sans autre appel.
+  const sansPrincipal = !(roles ?? []).some((r) => r.is_lead);
+  const proposerPossible = propose.length > 0 && !sansPrincipal;
+  // Un responsable de tribu nommé par le super admin est une proposition : sans pasteur principal, pas de tribu
+  const tribusNommables = autorite.isPrincipalPastor || !sansPrincipal ? (tribus ?? []) : [];
 
   const choixPersonne = (id: string) => (
     <label htmlFor={id} className={CHAMP}>
@@ -178,6 +184,18 @@ export default async function RolesPage() {
         <h1 className="text-display font-medium text-foreground">{t("titre")}</h1>
         <p className="text-copy text-muted-foreground">{t("texte")}</p>
       </div>
+
+      {sansPrincipal && (
+        <section
+          aria-labelledby="roles-sans-principal"
+          className="flex flex-col gap-2 rounded-card border border-warning bg-warning/10 p-5"
+        >
+          <h2 id="roles-sans-principal" className={TITRE}>
+            {t("sansPrincipalTitre")}
+          </h2>
+          <p className="text-small leading-normal text-foreground">{t("sansPrincipalTexte")}</p>
+        </section>
+      )}
 
       <section aria-labelledby="roles-liste" className={CARTE}>
         <h2 id="roles-liste" className={TITRE}>
@@ -239,7 +257,7 @@ export default async function RolesPage() {
         </section>
       )}
 
-      {propose.length > 0 && (
+      {proposerPossible && (
         <section aria-labelledby="roles-proposer" className={CARTE}>
           <h2 id="roles-proposer" className={TITRE}>
             {t("titreProposer")}
@@ -252,7 +270,7 @@ export default async function RolesPage() {
         </section>
       )}
 
-      {(tribus ?? []).length + (departements ?? []).length > 0 && (
+      {tribusNommables.length + (departements ?? []).length > 0 && (
         <section aria-labelledby="roles-responsable" className={CARTE}>
           <h2 id="roles-responsable" className={TITRE}>
             {t("titreResponsable")}
@@ -272,9 +290,9 @@ export default async function RolesPage() {
                 <option value="" disabled>
                   {t("choisirGroupe")}
                 </option>
-                {(tribus ?? []).length > 0 && (
+                {tribusNommables.length > 0 && (
                   <optgroup label={t("groupesTribus")}>
-                    {(tribus ?? []).map((g) => (
+                    {tribusNommables.map((g) => (
                       <option key={g.id} value={`tribe:${g.id}`}>
                         {g.name}
                       </option>

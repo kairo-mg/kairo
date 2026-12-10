@@ -30,7 +30,7 @@ test("tirer pour actualiser : un tirer franc recharge l'écran, un petit geste n
   await connecterFidele(page, "tirer-fidele@test.local");
   const ecran = page.locator("[data-ecran-fidele]");
   await expect(ecran).toBeVisible();
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await page.locator("[data-defilement]").evaluate((el) => el.scrollTop)).toBe(0);
   // Une requête RSC qui n'est pas un préchargement de lien (les onglets en préchargent) : router.refresh
   const estRechargement = (requete: { headers(): Record<string, string> }) =>
     requete.headers()["rsc"] === "1" && requete.headers()["next-router-prefetch"] === undefined;

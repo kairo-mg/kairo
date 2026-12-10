@@ -1083,6 +1083,7 @@
       "titreOnglet": "Invitations · {eglise}",
       "titre": "Inviter un responsable",
       "texte": "La personne reçoit un lien personnel, valable 72 heures et utilisable une seule fois. Les rôles de pasteur, de trésorier et de responsable de tribu sont attribués par le pasteur principal.",
+      "sansPrincipal": "Cette église n'a pas encore de pasteur principal : personne ne peut encore donner les rôles de pasteur, de trésorier ou de responsable de tribu. Il est nommé une seule fois, à l'ouverture de l'église, par l'équipe Kaïro : contactez-la.",
       "reserve": "Seul le super admin de l'église invite de nouveaux responsables.",
       "champPrenom": "Prénom",
       "champNom": "Nom",
@@ -1117,6 +1118,8 @@
       "titre": "Rôles et responsables",
       "texte": "Les rôles de pasteur et de trésorier ouvrent des données sensibles : seul le pasteur principal les attribue ou les retire. Chaque changement est journalisé, et le pasteur principal comme la personne concernée en sont avertis par courriel.",
       "reserve": "Seuls le super admin et le pasteur principal de l'église gèrent les rôles.",
+      "sansPrincipalTitre": "Cette église n'a pas encore de pasteur principal",
+      "sansPrincipalTexte": "Les rôles de pasteur, de trésorier et de responsable de tribu ne peuvent être donnés que par lui : en attendant, personne ne peut les donner, et une proposition n'arriverait à personne. Il est nommé une seule fois, à l'ouverture de l'église, par l'équipe Kaïro : contactez-la pour le faire nommer. Les autres rôles se donnent ci-dessous comme d'habitude.",
       "titreListe": "Qui a quel rôle",
       "aucun": "Personne n'a encore de rôle dans cette église.",
       "principal": "pasteur principal",
@@ -1149,6 +1152,7 @@
       "erreurFormulaire": "Choisissez une personne et un rôle (et cochez la confirmation pour un transfert).",
       "erreurRefus": "Vous n'avez pas le droit de faire ce changement.",
       "erreurDeja": "Cette personne a déjà ce rôle, ou une proposition est déjà en attente.",
+      "erreurSansPrincipal": "Cette église n'a pas encore de pasteur principal : la proposition n'arriverait à personne. Contactez l'équipe Kaïro pour le faire nommer.",
       "erreurTechnique": "Le changement n'a pas pu se faire. Réessayez dans quelques instants.",
       "nomsRoles": {
         "pastor": "Pasteur",
@@ -1223,7 +1227,6 @@
         "restaure": "Groupe restauré.",
         "deja": "Un groupe actif porte déjà ce nom : renommez-le d'abord.",
         "lien": "Voir les groupes archivés",
-        "retour": "Retour aux tribus et départements",
         "aucun": "Aucun groupe archivé."
       },
       "icone": "Icône",
@@ -1423,7 +1426,6 @@
         "left": "Parti"
       },
       "aucun": "—",
-      "retour": "Retour aux fidèles",
       "titreFiche": "{nom} · Fidèles · {eglise}",
       "identite": "Identité et coordonnées",
       "sexe": "Sexe",
@@ -1770,7 +1772,6 @@
       "shortQr": "QR du culte",
       "archives": {
         "lien": "Voir les cultes archivés",
-        "retour": "Retour aux cultes",
         "titre": "Cultes archivés",
         "texte": "Les types de cultes et les cultes à venir archivés. Restaurer un culte d'une série archivée la restaure en entier.",
         "aucun": "Aucun culte archivé à venir.",
@@ -2687,6 +2688,14 @@
       "succes": "C'est fait.",
       "deja": "Cette demande a déjà été traitée.",
       "details": "{statut}{n, plural, =0 {} one { · # enfant} other { · # enfants}} · demandée le {date}"
+    },
+    "filAriane": {
+      "libelle": "Fil d'Ariane",
+      "retourVers": "Revenir à : {page}",
+      "borne": "Borne de pointage",
+      "ajouter": "Ajouter un fidèle",
+      "inviter": "Inviter un fidèle",
+      "notifications": "Notifications"
     }
   },
   "legal": {

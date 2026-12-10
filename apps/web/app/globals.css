@@ -311,6 +311,16 @@ body:has(
   display: none;
 }
 
+/* Lot R3 · Dans l'espace fidèle, seul le cadre des écrans défile et rebondit ((fidele)/defilement.tsx) : la page
+   elle-même ne rebondit plus, sinon un geste commencé sur la barre d'onglets emporterait la barre (iPhone). Un champ qui
+   reçoit le focus n'est jamais amené sous la barre (comme scroll-padding-bottom sur html, plus haut). */
+html:has([data-defilement]) {
+  overscroll-behavior: none;
+}
+[data-defilement] {
+  scroll-padding-bottom: var(--tabbar-height);
+}
+
 /* Visite guidée (packages/ui/src/components/visite-guidee.tsx) · Le bouton de l'étape en cours : un anneau à la couleur
    de mise au point du thème, et le reste de l'écran assombri par une ombre très étendue (aucun calque à ajouter : les
    boutons restent à leur place). Un élément non placé reçoit position: relative pour passer devant ses voisins. */

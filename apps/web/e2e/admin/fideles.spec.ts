@@ -1,3 +1,4 @@
+import path from "node:path";
 import { expect, test } from "../fixtures";
 import { seConnecterAdmin } from "./aides";
 
@@ -19,7 +20,10 @@ test("pasteur : la liste, la recherche, le filtre par tribu, puis la fiche", asy
   // Lot D3 · Les colonnes de la planche : la dernière présence, et le suivi pour le pasteur
   await expect(tableau.getByRole("columnheader", { name: "Dernière présence" })).toBeVisible();
   await expect(tableau.getByRole("columnheader", { name: "Suivi" })).toBeVisible();
-  if (info.project.name === "desktop") await expect(page).toHaveScreenshot("admin-fideles.png");
+  if (info.project.name === "desktop")
+    await expect(page).toHaveScreenshot("admin-fideles.png", {
+      stylePath: path.join(__dirname, "captures", "fideles-sans-donnees.css"),
+    });
 
   // Recherche, sans accent ni majuscule
   await page.getByLabel("Rechercher un nom").fill("fidele");

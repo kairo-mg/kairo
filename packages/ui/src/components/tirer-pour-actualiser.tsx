@@ -42,11 +42,15 @@ export function TirerPourActualiser({
       cible?.removeEventListener("touchcancel", annule);
       cible = null;
     }
+    // Lot R3 · L'espace fidèle défile dans un cadre (data-defilement) et non plus dans la page : « en haut », c'est le haut
+    // de ce cadre s'il y en a un
+    const cadre = element.closest<HTMLElement>("[data-defilement]");
+    const enHaut = () => (cadre ? cadre.scrollTop : window.scrollY) <= 0;
     function debut(event: TouchEvent) {
       detacher();
       const doigt = event.touches[0];
       depart =
-        event.touches.length === 1 && doigt && window.scrollY <= 0 && !occupe()
+        event.touches.length === 1 && doigt && enHaut() && !occupe()
           ? { x: doigt.clientX, y: doigt.clientY }
           : null;
       tirer = null;

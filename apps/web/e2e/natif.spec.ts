@@ -55,6 +55,8 @@ test("transitions, clavier et défilement de l'espace fidèle", async ({ page },
 
   // Les champs de « Fiche » (dont une liste) à 16 px ; le clavier ouvert efface la barre d'onglets
   await page.goto(`${BASE}/moi?onglet=fiche`);
+  // Les champs arrivent après le squelette (<Suspense>) : compter avant ne trouverait rien
+  await expect(page.locator("[data-chargement]")).toHaveCount(0);
   const tailles = await page
     .locator("main")
     .locator("input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea")
@@ -67,24 +69,43 @@ test("transitions, clavier et défilement de l'espace fidèle", async ({ page },
   await page.locator("main input:not([type=hidden])").first().blur();
   await expect(barre).toBeVisible();
 
-  // Retour : la position de défilement de l'écran quitté est retrouvée. Next le fait déjà (vérifié : le réglage
-  // experimental.scrollRestoration n'y change rien) ; ce test garde ce comportement.
   await page.goto(`${BASE}/moi?onglet=fiche`);
   // Lot P3 · Le contenu arrive après le squelette (<Suspense>) : la hauteur se mesure une fois qu'il est là (avant, la
   // mesure tombait parfois sur le squelette, plus court : 64 px au lieu de plus de 200)
   await expect(page.locator("[data-chargement]")).toHaveCount(0);
+  // Lot R3 · L'écran défile dans son cadre ([data-defilement]), pas la page : la page n'a rien à faire défiler et ne
+  // rebondit plus ; le cadre garde le rebond du téléphone sans le passer à la page. La barre d'onglets ne bouge pas.
+  const cadre = page.locator("[data-defilement]");
   await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight), {
+    .poll(() => cadre.evaluate((el) => el.scrollHeight - el.clientHeight), {
       message: "l'écran doit défiler pour ce test",
     })
     .toBeGreaterThan(200);
-  await page.evaluate(() => window.scrollTo(0, 200));
-  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(200);
+  expect(
+    await page.evaluate(() => {
+      const html = document.documentElement;
+      const style = getComputedStyle(html);
+      return {
+        pageDefile: html.scrollHeight > html.clientHeight,
+        page: style.overscrollBehaviorY,
+        cadre: getComputedStyle(document.querySelector("[data-defilement]")!).overscrollBehaviorY,
+      };
+    }),
+  ).toEqual({ pageDefile: false, page: "none", cadre: "contain" });
+  const avant = await barre.boundingBox();
+  await cadre.evaluate((el) => el.scrollTo(0, 200));
+  await expect.poll(() => cadre.evaluate((el) => Math.round(el.scrollTop))).toBe(200);
+  expect(await barre.boundingBox()).toEqual(avant);
+  expect(await page.evaluate(() => Math.round(scrollY))).toBe(0);
+
+  // Retour : la position de défilement de l'écran quitté est retrouvée (defilement.tsx) ; l'écran suivant s'ouvre en
+  // haut
   await barre.getByRole("link", { name: "Église" }).click();
   await expect(page).toHaveURL(`${BASE}/eglise`);
+  await expect.poll(() => cadre.evaluate((el) => Math.round(el.scrollTop))).toBe(0);
   await page.goBack();
   await expect(page).toHaveURL(`${BASE}/moi?onglet=fiche`);
-  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(200);
+  await expect.poll(() => cadre.evaluate((el) => Math.round(el.scrollTop))).toBe(200);
 
   // Revue à 360 px (le plus petit téléphone visé) : aucun écran ne déborde en largeur, les onglets font 44 px
   await page.setViewportSize({ width: 360, height: 740 });

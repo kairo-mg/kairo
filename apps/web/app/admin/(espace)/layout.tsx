@@ -22,6 +22,7 @@ import { getAdminContext, getVisiteAFaire } from "../../../lib/auth";
 import { getCurrentCommunity } from "../../../lib/community";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { Cloche } from "./cloche";
+import { FilAriane } from "./fil-ariane";
 import { MenuAdministration } from "./menu-administration";
 import { MenuCompte } from "./menu-compte";
 import { BandeauFormation } from "./bandeau-formation";
@@ -223,6 +224,8 @@ export default async function EspaceAdministrationLayout({ children }: { childre
       {eglise.isTraining && (
         <BandeauFormation egliseReelle={contexte.churches.find((e) => !e.isTraining)?.id ?? null} />
       )}
+      {/* Lot R4 · Le fil d'Ariane (ordinateur, tablette) ou la flèche vers l'écran parent (téléphone) */}
+      <FilAriane />
       {children}
       {/* Visite guidée · Dans la mise en page (elle reste montée quand ?visite=1 change), montrée sur /admin seulement */}
       <Suspense fallback={null}>

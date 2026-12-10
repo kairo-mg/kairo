@@ -1,0 +1,12 @@
+/* Capture admin-fideles.png · Le contenu de la liste dépend des autres tests (fiches créées en parallèle, noms
+   horodatés) : il est rendu invisible PENDANT la capture seulement, en gardant sa place. Les lignes entre les rangées
+   aussi (le tableau fusionne ses bordures : elles resteraient dessinées, et une rangée peut changer de hauteur selon
+   ses données). La capture vérifie la mise en page (titre, actions, filtres, en-têtes, fil d'Ariane) ; le test vérifie
+   le contenu par ailleurs. */
+#contenu h1 + p,
+#contenu table tbody {
+  visibility: hidden;
+}
+#contenu table tbody tr {
+  border-color: transparent;
+}

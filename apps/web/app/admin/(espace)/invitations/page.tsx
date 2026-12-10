@@ -29,18 +29,29 @@ export default async function InvitationsPage() {
   const supabase = await getServerSupabase();
   const format = await getFormatter();
 
-  // La RLS ne montre les invitations qu'au super admin de l'église
-  const { data: enAttente } =
+  // La RLS ne montre les invitations qu'au super admin de l'église. Lot R2 : en même temps, l'église a-t-elle un pasteur
+  // principal ? Sans lui, les rôles sensibles ne peuvent être donnés par personne (décision 21) : on le rappelle ici.
+  const [{ data: enAttente }, { data: principal }] =
     eglise && supabase
-      ? await supabase
-          .from("invitations")
-          .select("id, email, first_name, last_name, role, expires_at")
-          .eq("church_id", eglise.id)
-          .is("used_at", null)
-          .is("revoked_at", null)
-          .gt("expires_at", new Date().toISOString())
-          .order("created_at", { ascending: true })
-      : { data: [] };
+      ? await Promise.all([
+          supabase
+            .from("invitations")
+            .select("id, email, first_name, last_name, role, expires_at")
+            .eq("church_id", eglise.id)
+            .is("used_at", null)
+            .is("revoked_at", null)
+            .gt("expires_at", new Date().toISOString())
+            .order("created_at", { ascending: true }),
+          supabase
+            .from("member_roles")
+            .select("id")
+            .eq("church_id", eglise.id)
+            .eq("is_lead", true)
+            .is("archived_at", null)
+            .limit(1)
+            .maybeSingle(),
+        ])
+      : [{ data: [] }, { data: null }];
 
   return (
     <>
@@ -53,6 +64,14 @@ export default async function InvitationsPage() {
         <>
           <section className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5">
             <p className="text-item leading-normal text-muted-foreground">{t("texte")}</p>
+            {principal === null && (
+              <p
+                data-sans-principal=""
+                className="rounded-field border border-warning bg-warning/10 p-3 text-small leading-normal text-foreground"
+              >
+                {t("sansPrincipal")}
+              </p>
+            )}
             <FormulaireInvitation />
           </section>
           <section

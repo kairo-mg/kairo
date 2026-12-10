@@ -121,5 +121,5 @@ select vault.create_secret('<la valeur de PUSH_QUEUE_SECRET de production>', 'pu
 
 ## Ensuite
 
-- Lot 36 : la communauté, l'église, son domaine dans `kairo.community_domains`, son thème et son logo, le premier super admin, l'import des membres.
+- Lot 36 : la communauté, l'église, son domaine dans `kairo.community_domains`, son thème et son logo, le premier super admin et le premier pasteur principal (`pnpm admin:ouvrir-eglise`, depuis le terminal de Melki, avec la clé secrète `vercel-production` ou une clé dédiée tapée dans le terminal ; voir `pnpm admin:ouvrir-eglise --aide`), l'import des membres.
 - Règle permanente : **personne ne se connecte à la base de production pour modifier des données à la main**. Toute correction passe par une migration, le job ci-dessus, ou l'application.
