@@ -70,17 +70,22 @@ test("connecté : 200 puis le contenu ; une fiche ou un filtre inconnus, un vrai
   }
 });
 
-// Un vrai formulaire, envoyé par le navigateur depuis une page d'une AUTRE origine (adresse inconnue du proxy) : le
-// navigateur pose lui-même l'en-tête Origin, comme le ferait un site malveillant
+// Un vrai formulaire, envoyé par le navigateur depuis une page d'une AUTRE origine : le navigateur pose lui-même
+// l'en-tête Origin, comme le ferait un site malveillant. Lot R7 : la page est servie par le test, pas par notre serveur ;
+// sinon elle porterait notre politique de sécurité du contenu (form-action 'self'), qui bloquerait l'envoi avant le
+// serveur, alors qu'un vrai site malveillant n'a pas notre politique. C'est le refus du SERVEUR qu'on vérifie ici.
 test("export envoyé d'un autre site : 403", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "une fois suffit");
-  await page.goto("http://autre-site.localhost:3000/");
-  await page.setContent(
-    `<form method="post" action="${BASE}/admin/exports/dons">
-       <input name="du" value="2026-11-01"><input name="au" value="2026-11-26">
-       <button type="submit">Envoyer</button>
-     </form>`,
+  await page.route("http://autre-site.localhost:3000/", (route) =>
+    route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `<form method="post" action="${BASE}/admin/exports/dons">
+         <input name="du" value="2026-11-01"><input name="au" value="2026-11-26">
+         <button type="submit">Envoyer</button>
+       </form>`,
+    }),
   );
+  await page.goto("http://autre-site.localhost:3000/");
   const [reponse] = await Promise.all([
     page.waitForResponse((r) => r.url() === `${BASE}/admin/exports/dons`),
     page.getByRole("button", { name: "Envoyer" }).click(),

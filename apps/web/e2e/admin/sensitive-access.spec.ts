@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { seConnecterAdmin } from "./aides";
+import { menuAdmin, seConnecterAdmin } from "./aides";
 import { MAILPIT, type Message } from "../mailpit";
 const BASE = "http://vdh.localhost:3000",
   member = "ae000000-0000-4000-8000-000000000009";
@@ -31,7 +31,11 @@ test("accès particuliers : principal seulement, formulaire responsive", async (
       ).toBeGreaterThanOrEqual(44);
     await expect(panel).toHaveScreenshot("acces-particuliers-mobile.png");
   }
-  await page.getByRole("button", { name: "Se déconnecter", exact: true }).click();
+  await (
+    await menuAdmin(page)
+  )
+    .getByRole("button", { name: "Se déconnecter", exact: true })
+    .click();
   await expect(page).toHaveURL(`${BASE}/admin/connexion`);
   await seConnecterAdmin(page, "superadmin@test.local");
   const response = await page.goto(`${BASE}/admin/acces-particuliers`, {

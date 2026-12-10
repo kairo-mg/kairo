@@ -97,18 +97,31 @@ describe("adresseEntreeScannee", () => {
   const CULTE = "ed000000-0000-4000-8000-000000000003";
 
   it("accepte l'adresse de l'entrée affichée par l'église, et rend un chemin relatif", () => {
-    expect(adresseEntreeScannee(`${ORIGINE}/c/saint-hyacinthe?t=abc_DEF-123`, ORIGINE)).toBe(
+    expect(adresseEntreeScannee(`${ORIGINE}/c/saint-hyacinthe?t=abc_DEF-123`)).toBe(
       "/c/saint-hyacinthe?t=abc_DEF-123",
     );
-    expect(
-      adresseEntreeScannee(` ${ORIGINE}/c/saint-hyacinthe?t=abc&service=${CULTE} `, ORIGINE),
-    ).toBe(`/c/saint-hyacinthe?t=abc&service=${CULTE}`);
+    expect(adresseEntreeScannee(` ${ORIGINE}/c/saint-hyacinthe?t=abc&service=${CULTE} `)).toBe(
+      `/c/saint-hyacinthe?t=abc&service=${CULTE}`,
+    );
   });
 
-  it("refuse un autre site, un autre chemin, des paramètres en trop ou mal formés", () => {
+  // Lot R6 · Une affiche imprimée avant un changement de domaine, la préproduction à plusieurs adresses, le local
+  it("garde seulement le chemin, quelle que soit l'adresse du site lue dans le QR", () => {
+    for (const site of [
+      "https://autre.exemple.test",
+      "http://vdh.exemple.test",
+      "https://kairo-git-branche-kairo.vercel.app",
+      "http://vdh.localhost:3000",
+      "HTTPS://VDH.EXEMPLE.TEST",
+    ]) {
+      expect(adresseEntreeScannee(`${site}/c/saint-hyacinthe?t=abc`), site).toBe(
+        "/c/saint-hyacinthe?t=abc",
+      );
+    }
+  });
+
+  it("refuse un autre chemin, un autre schéma, des paramètres en trop ou mal formés", () => {
     for (const texte of [
-      "https://autre.exemple.test/c/saint-hyacinthe?t=abc",
-      "http://vdh.exemple.test/c/saint-hyacinthe?t=abc",
       `${ORIGINE}/admin?t=abc`,
       `${ORIGINE}/c/saint-hyacinthe`,
       `${ORIGINE}/c/saint-hyacinthe?t=`,
@@ -117,13 +130,19 @@ describe("adresseEntreeScannee", () => {
       `${ORIGINE}/c/saint-hyacinthe?t=abc&service=pas-un-uuid`,
       `${ORIGINE}/c/saint-hyacinthe?t=a<b`,
       `${ORIGINE}/c/../admin?t=abc`,
-      `https://user:pass@vdh.exemple.test/c/saint-hyacinthe?t=abc`,
+      `${ORIGINE}/autre/c/saint-hyacinthe?t=abc`,
+      `${ORIGINE}//c/saint-hyacinthe?t=abc`,
+      "https://user:pass@vdh.exemple.test/c/saint-hyacinthe?t=abc",
+      "https://vdh.exemple.test@autre.exemple.test/c/saint-hyacinthe?t=abc",
       `${ORIGINE}/c/saint-hyacinthe?t=abc#ailleurs`,
+      "ftp://vdh.exemple.test/c/saint-hyacinthe?t=abc",
+      "//vdh.exemple.test/c/saint-hyacinthe?t=abc",
+      "/c/saint-hyacinthe?t=abc",
       "javascript:alert(1)",
       "texte quelconque",
       "",
     ]) {
-      expect(adresseEntreeScannee(texte, ORIGINE), texte).toBeNull();
+      expect(adresseEntreeScannee(texte), texte).toBeNull();
     }
   });
 });

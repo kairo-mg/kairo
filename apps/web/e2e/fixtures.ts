@@ -38,11 +38,18 @@ export const test = base.extend({
     await context.addInitScript(marquerVisitesVues, VISITES_VUES);
     await utiliser(context);
   },
+  // Lot R7 · La politique de sécurité du contenu (lib/csp.ts) ne doit rien bloquer de ce que l'application charge : un
+  // refus du navigateur (« … violates the following Content Security Policy directive ») fait échouer le test.
   page: async ({ page }, utiliser) => {
     await page.route(/^https?:\/\//, (route) =>
       estLocal(new URL(route.request().url())) ? route.continue() : route.abort(),
     );
+    const refus: string[] = [];
+    page.on("console", (message) => {
+      if (/Content Security Policy/i.test(message.text())) refus.push(message.text());
+    });
     await utiliser(page);
+    expect(refus, "refus de la politique de sécurité du contenu").toEqual([]);
   },
 });
 

@@ -1,9 +1,15 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { politiqueDeContenu } from "./lib/csp";
 
 const nextConfig: NextConfig = {
   // Nos paquets exportent du TypeScript brut (pas de build) : Next doit les compiler lui-même
   transpilePackages: ["@kairo/core", "@kairo/db", "@kairo/ui", "@kairo/i18n", "@kairo/brand"],
+
+  // Lot R7 · ExcelJS (exports et import) est chargé par Node tel quel, sans passer par Turbopack. Sa dépendance unzipper,
+  // dans sa version corrigée (0.12.4, alerte de sécurité), contient un require("@aws-sdk/client-s3") pour lire des
+  // fichiers sur S3 : jamais appelé ici, mais Turbopack refuse d'empaqueter un module introuvable.
+  serverExternalPackages: ["exceljs"],
 
   // En développement, Next refuse les requêtes dont l'origine n'est pas « localhost ». Les adresses de test
   // comme vdh.localhost:3000 en sont d'autres : sans cette ligne, leurs fichiers et le rechargement à chaud
@@ -33,8 +39,8 @@ const nextConfig: NextConfig = {
   //     un script (un logo ou un fichier téléversé ne s'exécute jamais).
   //   - Referrer-Policy strict-origin-when-cross-origin : vers un autre site, on n'envoie que l'origine, jamais le
   //     chemin (/admin/fideles/<id>, un lien d'invitation) ; rien du tout depuis HTTPS vers HTTP.
-  // Pas encore de Content-Security-Policy : mal réglée, elle casse des pages (scripts de Next, PWA, Sentry). Elle
-  // demande des essais en préproduction avant d'être posée.
+  //   - Content-Security-Policy (lot R7) : d'où une page peut charger scripts, images et connexions (lib/csp.ts, le
+  //     détail et les raisons). Lue à la construction : l'adresse de la base de cette installation y est.
   async headers() {
     return [
       {
@@ -44,6 +50,7 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Content-Security-Policy", value: politiqueDeContenu(process.env) },
         ],
       },
     ];

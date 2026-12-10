@@ -1,5 +1,5 @@
 import { qrToken, qrWindow } from "../../../packages/core/src/qr";
-import { seConnecterAdmin } from "./admin/aides";
+import { menuAdmin, seConnecterAdmin } from "./admin/aides";
 import { expect, test } from "./fixtures";
 
 // V03-01 · L'entrée par le QR tournant de l'église. Le test calcule le jeton comme le ferait l'écran de l'accueil, avec
@@ -52,10 +52,7 @@ test("l'accueil affiche le QR de l'entrée, qui se renouvelle", async ({ page })
   // Installer l’horloge avant le montage pour intercepter aussi les minuteries de surveillance.
   if (test.info().project.name === "desktop") await page.clock.install();
   await seConnecterAdmin(page, "pasteur@test.local");
-  await page
-    .getByRole("navigation", { name: "Administration" })
-    .getByRole("link", { name: "QR de l'entrée" })
-    .click();
+  await (await menuAdmin(page)).getByRole("link", { name: "QR de l'entrée" }).click();
   const image = page.getByRole("img", {
     name: "Code QR de l'entrée de Vases d'honneur Saint-Hyacinthe",
   });

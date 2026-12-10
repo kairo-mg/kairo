@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { seConnecterAdmin } from "./aides";
+import { menuAdmin, seConnecterAdmin } from "./aides";
 import { dernierCourriel } from "../mailpit";
 const BASE = "http://vdh.localhost:3000";
 test("absences : formulaire lisible et notifications limitées au responsable", async ({
@@ -38,7 +38,11 @@ test("absences : formulaire lisible et notifications limitées au responsable", 
   );
   if (info.project.name === "desktop")
     await expect(notices).toHaveScreenshot("absence-notifications-mobile.png");
-  await page.getByRole("button", { name: "Se déconnecter", exact: true }).click();
+  await (
+    await menuAdmin(page)
+  )
+    .getByRole("button", { name: "Se déconnecter", exact: true })
+    .click();
   await expect(page).toHaveURL(`${BASE}/admin/connexion`);
   await seConnecterAdmin(page, "superadmin@test.local");
   expect(
