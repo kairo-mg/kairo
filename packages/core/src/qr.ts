@@ -167,20 +167,21 @@ export const verifyRegistrationCookie = (
   now: number,
 ) => verifyScopeCookie(secret, value, now, "inscription");
 
-// Lot E1 · Le scanner de l'écran « Présence » (dans l'application) lit le QR de l'entrée. On ne suit QUE l'adresse de
-// cette même application, vers une entrée d'église (/c/<église>?t=<jeton>[&service=<culte>]) : un faux QR collé sur
+// Lot E1 · Le scanner de l'écran « Présence » (dans l'application) lit le QR de l'entrée. On n'ouvre QU'UNE entrée
+// d'église (/c/<église>?t=<jeton>[&service=<culte>]), sur l'adresse de CETTE application : un faux QR collé sur
 // l'affiche ne peut ni emmener ailleurs, ni glisser d'autres paramètres. Le jeton est vérifié ensuite par le serveur.
+// Lot R6 · Le site lu dans le QR ne compte plus : seul le chemin est gardé, et il est ouvert ici (chemin relatif). Une
+// affiche imprimée avant un changement de domaine, ou la préproduction servie à plusieurs adresses, marchent donc
+// toujours. Pas de risque nouveau : le jeton est signé pour la communauté ET l'église (verifyQrToken), donc le QR d'une
+// autre communauté est refusé par le serveur comme n'importe quel faux jeton.
 // Rend le chemin à ouvrir (relatif), ou null.
-export function adresseEntreeScannee(texte: string, origine: string): string | null {
-  // Un motif strict plutôt qu'un analyseur d'adresses : l'adresse lue doit être EXACTEMENT celle que l'application
-  // produit (admin/qr) : l'origine de l'église, /c/<église>?t=<jeton>, puis &service=<culte> en option. Tout le reste
-  // (autre site, autre schéma, identifiants, fragment, paramètres en plus ou répétés, « .. ») est refusé.
-  const lu = texte.trim();
-  const prefixe = `${origine}/c/`;
-  if (!lu.startsWith(prefixe)) return null;
+export function adresseEntreeScannee(texte: string): string | null {
+  // Un motif strict plutôt qu'un analyseur d'adresses : http(s), un nom de site simple (lettres, chiffres, points,
+  // tirets, port en option), /c/<église>?t=<jeton>, puis &service=<culte> en option. Tout le reste (autre schéma,
+  // identifiants « user@ », fragment, paramètres en plus ou répétés, « .. ») est refusé.
   const correspondance =
-    /^([a-z0-9-]{1,80})\?t=([A-Za-z0-9_-]{1,200})(?:&service=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))?$/i.exec(
-      lu.slice(prefixe.length),
+    /^https?:\/\/[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?(?::\d{1,5})?\/c\/([a-z0-9-]{1,80})\?t=([A-Za-z0-9_-]{1,200})(?:&service=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))?$/i.exec(
+      texte.trim(),
     );
   if (correspondance === null) return null;
   const [, eglise, jeton, service] = correspondance;

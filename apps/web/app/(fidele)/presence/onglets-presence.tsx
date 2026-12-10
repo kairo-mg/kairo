@@ -7,9 +7,10 @@ import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from
 import { obtenirMaCarte, type EtatCarte } from "./carte-actions";
 
 // Lot E1 · L'écran « Présence » de la planche : deux onglets, « Scanner le code » (la caméra DANS l'application) et
-// « Ma carte » (son QR personnel, à montrer à l'accueil). Le code lu n'est suivi que s'il mène à l'entrée d'une église
-// de CETTE application (adresseEntreeScannee, packages/core) ; l'entrée vérifie ensuite le jeton et ramène ici, sur la
-// confirmation. Aucune image de la caméra ne quitte le téléphone.
+// « Ma carte » (son QR personnel, à montrer à l'accueil). Le code lu n'est suivi que s'il est l'entrée d'une église
+// (/c/<église>?t=<jeton>) ; ce chemin est ouvert sur CETTE application, quel que soit le site écrit dans le QR (lot R6,
+// adresseEntreeScannee, packages/core). L'entrée vérifie ensuite le jeton et ramène ici, sur la confirmation. Aucune
+// image de la caméra ne quitte le téléphone.
 const sansAbonnement = () => () => {};
 
 export function OngletsPresence() {
@@ -89,7 +90,7 @@ function ScannerPresence() {
         video.current,
         (resultat, _erreur, controles) => {
           if (!resultat || trouve || generation.current !== courante) return;
-          const chemin = adresseEntreeScannee(resultat.getText(), window.location.origin);
+          const chemin = adresseEntreeScannee(resultat.getText());
           if (chemin === null) {
             // Un autre code (affiche, produit…) : on le dit, et la caméra continue de chercher
             setMessage("codeEtranger");
