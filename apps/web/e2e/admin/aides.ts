@@ -72,3 +72,18 @@ export async function seConnecterAdmin(
     }
   }
 }
+
+// Lot R5 · Le menu de l'administration. Au téléphone (moins de 768 px), il est derrière le bouton « Menu » : on
+// l'ouvre d'abord. Sur tablette et ordinateur, la colonne est toujours là : rien à faire.
+export async function menuAdmin(page: Page) {
+  const menu = page.getByRole("navigation", { name: "Administration" });
+  const bouton = page.getByRole("button", { name: "Menu", exact: true });
+  if (await bouton.isVisible()) {
+    // Un clic avant le chargement de React ne fait rien : on recommence jusqu'à l'ouverture
+    await expect(async () => {
+      if ((await bouton.getAttribute("aria-expanded")) !== "true") await bouton.click();
+      await expect(menu).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
+  }
+  return menu;
+}

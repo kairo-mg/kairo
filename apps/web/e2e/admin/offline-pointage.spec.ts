@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { seConnecterAdmin } from "./aides";
+import { menuAdmin, seConnecterAdmin } from "./aides";
 const BASE = "http://vdh.localhost:3000";
 
 test("hors ligne : cinq personnes, accusé perdu, reprise persistante et purge à la déconnexion", async ({
@@ -117,7 +117,11 @@ test("hors ligne : cinq personnes, accusé perdu, reprise persistante et purge �
       expect(dialog.message()).toContain("Des pointages sont encore en attente");
       await dialog.dismiss();
     });
-    await welcome.getByRole("button", { name: "Se déconnecter", exact: true }).click();
+    await (
+      await menuAdmin(welcome)
+    )
+      .getByRole("button", { name: "Se déconnecter", exact: true })
+      .click();
     await expect.poll(() => logoutWarning).toBe(true);
     expect((await stores(welcome)).entries).toHaveLength(5);
 
@@ -248,7 +252,11 @@ test("hors ligne : cinq personnes, accusé perdu, reprise persistante et purge �
     await expect(
       blocked.getByRole("heading", { name: "Pointage manuel", exact: true }),
     ).toBeVisible();
-    await welcome.getByRole("button", { name: "Se déconnecter", exact: true }).click();
+    await (
+      await menuAdmin(welcome)
+    )
+      .getByRole("button", { name: "Se déconnecter", exact: true })
+      .click();
     await expect(welcome).toHaveURL(`${BASE}/admin/connexion`);
     expect(await stores(welcome)).toEqual({ directories: [], entries: [] });
     expect(await welcome.evaluate(() => localStorage.getItem("kairo-offline-scope"))).toBeNull();

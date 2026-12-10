@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { seConnecterAdmin } from "./aides";
+import { menuAdmin, seConnecterAdmin } from "./aides";
 const BASE = "http://vdh.localhost:3000";
 const member = "ae000000-0000-4000-8000-000000000009";
 
@@ -35,7 +35,11 @@ test("notes : consultation explicite, champs lisibles et accès refusé au super
   await expect(panel.getByRole("button", { name: "Masquer les notes", exact: true })).toHaveCount(
     0,
   );
-  await page.getByRole("button", { name: "Se déconnecter", exact: true }).click();
+  await (
+    await menuAdmin(page)
+  )
+    .getByRole("button", { name: "Se déconnecter", exact: true })
+    .click();
   await expect(page).toHaveURL(`${BASE}/admin/connexion`);
   await seConnecterAdmin(page, "superadmin@test.local");
   await page.goto(`${BASE}/admin/fideles/${member}`, { waitUntil: "domcontentloaded" });

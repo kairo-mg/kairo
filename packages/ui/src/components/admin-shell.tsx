@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import type { ReactNode } from "react";
 import { cn } from "../lib/utils";
+import { ID_MENU_ADMINISTRATION, RailMobilePanel } from "./rail-mobile";
 
 // V02-12 · Le gabarit de l'administration (planche v1.6, fonction desktop, classes kx-* et ka-*) : barre du haut, menu
 // en barre d'icônes à gauche qui s'ouvre au survol (ou au clavier) avec les libellés, « garder le menu ouvert ».
@@ -27,10 +28,20 @@ type ShellProps = {
   rail: ReactNode;
   /** Le lien d'évitement « Aller au contenu », pour le clavier */
   skipLabel: string;
+  /** Lot R5 · « Fermer le menu », en haut du panneau au téléphone */
+  closeMenuLabel: string;
   children: ReactNode;
 };
 
-export function AdminShell({ topBar, navLabel, railOpen, rail, skipLabel, children }: ShellProps) {
+export function AdminShell({
+  topBar,
+  navLabel,
+  railOpen,
+  rail,
+  skipLabel,
+  closeMenuLabel,
+  children,
+}: ShellProps) {
   return (
     <div data-espace="admin" className="flex h-dvh flex-col bg-background text-foreground">
       <a
@@ -41,13 +52,22 @@ export function AdminShell({ topBar, navLabel, railOpen, rail, skipLabel, childr
       </a>
       {topBar}
       <div className="flex min-h-0 flex-1">
+        {/* Lot R5 · Au téléphone (moins de 768 px), le menu est caché ; le bouton « Menu » de la barre du haut l'ouvre
+            en panneau par-dessus la page (data-mobile-open), libellés visibles, sur un voile qui le ferme */}
         <nav
+          id={ID_MENU_ADMINISTRATION}
           aria-label={navLabel}
           data-admin-rail=""
           data-open={railOpen ? "" : undefined}
-          className="group/rail relative z-10 w-13 shrink-0 data-open:w-58"
+          className="group/rail relative z-10 w-13 shrink-0 data-open:w-58 max-md:hidden max-md:data-mobile-open:fixed max-md:data-mobile-open:inset-y-0 max-md:data-mobile-open:left-0 max-md:data-mobile-open:z-40 max-md:data-mobile-open:block"
         >
-          <div className="absolute inset-y-0 left-0 flex w-13 flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain border-r border-border bg-surface px-2 py-2.5 transition-all duration-150 group-has-focus-visible/rail:w-58 group-has-focus-visible/rail:shadow-lg group-hover/rail:w-58 group-hover/rail:shadow-lg group-data-open/rail:w-58 group-data-open/rail:shadow-none">
+          <div
+            aria-hidden="true"
+            data-rail-voile=""
+            className="fixed inset-0 -z-10 hidden bg-foreground/40 max-md:group-data-mobile-open/rail:block"
+          />
+          <div className="absolute inset-y-0 left-0 flex w-13 flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain border-r border-border bg-surface px-2 py-2.5 transition-all duration-150 group-has-focus-visible/rail:w-58 group-has-focus-visible/rail:shadow-lg group-hover/rail:w-58 group-hover/rail:shadow-lg group-data-open/rail:w-58 group-data-open/rail:shadow-none max-md:w-72 max-md:shadow-lg">
+            <RailMobilePanel closeLabel={closeMenuLabel} />
             {rail}
           </div>
         </nav>
@@ -76,18 +96,28 @@ type TopBarProps = {
   context?: ReactNode;
   /** À droite : l'avatar, plus tard la recherche et les notifications */
   actions?: ReactNode;
+  /** Lot R5 · Le bouton « Menu » (RailMobileButton), au téléphone seulement */
+  menuButton?: ReactNode;
 };
 
-export function AdminTopBar({ logo, organization, context, actions }: TopBarProps) {
+// Lot R5 · Au téléphone, le nom de la communauté laisse la place au bouton « Menu » et au nom de l'église (le logo reste)
+export function AdminTopBar({ logo, organization, context, actions, menuButton }: TopBarProps) {
   return (
     <header className="flex h-13 shrink-0 items-center gap-2.5 border-b border-border bg-surface px-3.5">
+      {menuButton}
       <div className="flex min-w-0 items-center gap-2 text-small font-medium text-foreground">
         {logo}
-        <span className="font-semibold whitespace-nowrap">{organization}</span>
+        <span className="font-semibold whitespace-nowrap max-md:sr-only">{organization}</span>
         {context !== undefined && (
           <>
-            <span aria-hidden="true" className="mx-1 h-4.5 w-px rotate-12 bg-muted-foreground" />
-            <div className="min-w-0 truncate">{context}</div>
+            <span
+              aria-hidden="true"
+              className="mx-1 h-4.5 w-px rotate-12 bg-muted-foreground max-md:hidden"
+            />
+            {/* Au téléphone, le nom de l'église passe sur deux lignes plutôt que d'être coupé (audit du 7 décembre) */}
+            <div className="min-w-0 truncate max-md:line-clamp-2 max-md:leading-tight max-md:whitespace-normal">
+              {context}
+            </div>
           </>
         )}
       </div>
@@ -128,8 +158,9 @@ export function railIconClass(active: boolean) {
 
 // Le libellé d'un élément : caché quand le menu est replié, visible au survol, au focus ou quand il est gardé ouvert.
 // Caché par l'opacité seulement : les lecteurs d'écran le lisent toujours (c'est le nom du lien).
+// Lot R5 · Au téléphone, le menu ne s'affiche qu'en panneau : libellés toujours visibles.
 const revealed =
-  "opacity-0 transition-opacity duration-100 group-has-focus-visible/rail:opacity-100 group-hover/rail:opacity-100 group-data-open/rail:opacity-100";
+  "opacity-0 transition-opacity duration-100 group-has-focus-visible/rail:opacity-100 group-hover/rail:opacity-100 group-data-open/rail:opacity-100 max-md:opacity-100";
 
 export function RailLabel({ children, className }: { children: ReactNode; className?: string }) {
   return (

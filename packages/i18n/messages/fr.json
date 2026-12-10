@@ -1043,6 +1043,8 @@
     },
     "gabarit": {
       "menu": "Administration",
+      "ouvrirMenu": "Menu",
+      "fermerMenu": "Fermer le menu",
       "allerAuContenu": "Aller au contenu",
       "tableauDeBord": "Tableau de bord",
       "invitations": "Invitations",

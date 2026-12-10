@@ -54,6 +54,8 @@ const PATHS = {
     </>
   ),
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  // Lot R5 · le bouton « Menu » de l'administration au téléphone
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   plus: <path d="M12 5v14M5 12h14" />,
   // Lot V2 · la loupe d'un champ de recherche (borne de pointage)
   search: (

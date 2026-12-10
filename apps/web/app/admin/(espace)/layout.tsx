@@ -9,6 +9,7 @@ import {
   railItemVariants,
 } from "@kairo/ui/components/admin-shell";
 import { Icon } from "@kairo/ui/components/icon";
+import { RailMobileButton } from "@kairo/ui/components/rail-mobile";
 import { RailPinButton } from "@kairo/ui/components/rail-pin-button";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -118,9 +119,11 @@ export default async function EspaceAdministrationLayout({ children }: { childre
     <AdminShell
       navLabel={t("menu")}
       skipLabel={t("allerAuContenu")}
+      closeMenuLabel={t("fermerMenu")}
       railOpen={ouvert}
       topBar={
         <AdminTopBar
+          menuButton={<RailMobileButton label={t("ouvrirMenu")} />}
           logo={
             logo !== null && (
               // Une balise <img> simple : un logo SVG ne doit jamais être servi en ligne dans la page (fiche V01-10)

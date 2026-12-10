@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { seConnecterAdmin } from "./aides";
+import { menuAdmin, seConnecterAdmin } from "./aides";
 const BASE = "http://vdh.localhost:3000",
   member = "ae000000-0000-4000-8000-000000000009";
 test("visites : le pasteur adjoint consulte le journal sans accès aux notes", async ({
@@ -61,7 +61,11 @@ test("visites : un responsable note un appel avec sa date et sa suite à donner"
     }),
   ).toBeVisible();
   await expect(recordedVisit).toContainText("22 novembre 2026");
-  await page.getByRole("button", { name: "Se déconnecter", exact: true }).click();
+  await (
+    await menuAdmin(page)
+  )
+    .getByRole("button", { name: "Se déconnecter", exact: true })
+    .click();
   await expect(page).toHaveURL(`${BASE}/admin/connexion`);
   await seConnecterAdmin(page, "departement@test.local");
   await page.goto(`${BASE}/admin/fideles/${member}`, { waitUntil: "domcontentloaded" });
