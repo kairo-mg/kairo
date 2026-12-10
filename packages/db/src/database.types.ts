@@ -1620,6 +1620,9 @@ isOneToOne: false
 "create_absence_notice":
 { Args: { "p_ends_on": string,"p_kind": string,"p_membership": string,"p_starts_on": string }; Returns: string
                            },
+"create_community_with_first_church":
+{ Args: { "p_church_name": string,"p_church_slug": string,"p_city": string,"p_community_name": string,"p_community_slug": string,"p_country": string,"p_currency": string,"p_enabled_modules": (string)[],"p_host": string,"p_locale": string,"p_primary_color": string,"p_theme": Json,"p_timezone": string }; Returns: Json
+                           },
 "create_first_invitation":
 { Args: { "p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string }; Returns: string
                            },
@@ -2200,6 +2203,9 @@ isOneToOne: false
                            },
 "set_church_module":
 { Args: { "p_church": string,"p_enabled": boolean,"p_key": string }; Returns: undefined
+                           },
+"set_community_logo":
+{ Args: { "p_community": string,"p_logo_path": string }; Returns: undefined
                            },
 "set_group_presentation":
 { Args: { "p_group": string,"p_icon": string,"p_type": string,"p_whatsapp": string }; Returns: undefined
