@@ -10,3 +10,13 @@ allowBuilds:
 # ExcelJS (exports, V07-09) dépend de uuid 8 (alerte GHSA modérée, corrigée en 11.1.1) : la version corrigée, même API v4
 overrides:
   "exceljs>uuid": "11.1.1"
+  # Lot R7 · Les dépendances indirectes signalées par pnpm audit (12 alertes au 10 décembre 2026), forcées vers leur
+  # version corrigée. Aucune n'est appelée par notre code : outils de construction (Serwist, Sentry), lint, et ExcelJS.
+  "@serwist/turbopack>zod": "4.6.7"
+  "@serwist/build>zod": "4.6.7"
+  # archiver-utils (ExcelJS) n'appelle que glob.sync, toujours là en version 14 ; ExcelJS ne s'en sert même pas
+  "archiver-utils>glob": "14.0.6"
+  "cross-spawn@>=7.0.0 <7.1.1": "7.1.1"
+  "exceljs>unzipper": "0.12.4"
+  "glob@>=9.0.0 <14.0.6": "14.0.6"
+  "minimatch@>=7.0.0 <11.0.10": "11.0.10"

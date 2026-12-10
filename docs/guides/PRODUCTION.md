@@ -26,6 +26,8 @@ Ordre : **décisions → Supabase → GitHub → migrations → coffre de la bas
   - [ ] Email Templates → Magic link : sujet « Votre code de connexion », corps = `supabase/templates/connexion.html` entier (repli si le crochet tombe) ;
   - [ ] SMTP : Resend (hôte `smtp.resend.com`, port 465, utilisateur `resend`, mot de passe = une clé Resend **de production**) ;
   - [ ] Rate Limits : courriels à **30** par heure au moins (à relever pour l'import des membres, lot 36).
+  - [ ] **Mots de passe fuités** (lot R7) : Authentication → Attack Protection (ou Policies) → « Prevent use of leaked passwords » **activé**. Supabase refuse alors un mot de passe déjà paru dans une fuite connue (base HaveIBeenPwned, seul un début d'empreinte est envoyé, jamais le mot de passe). Réglage de l'offre **Pro** : à faire juste après le passage en Pro. L'alerte « Leaked password protection disabled » des Advisors disparaît.
+- [ ] **Fonction `rls_auto_enable`** (lot R7) : elle existe dans la **préproduction** mais dans **aucune migration** (créée par un réglage du tableau de bord, qui active la RLS sur toute nouvelle table). La production, construite par les migrations seules, ne l'aura pas : c'est voulu, notre règle 1 (RLS, politiques et tests dans la migration de chaque table) en tient lieu. **Ne pas** activer ce réglage en production : la base doit rester exactement ce que disent les migrations. Si un jour on la veut, ce sera par une migration relue.
 - [ ] **⚠ Production · URL Configuration** : **Site URL** = `https://DOMAINE` ; **Redirect URLs** = `https://DOMAINE/**` **et rien d'autre** : jamais de joker `*.vercel.app` en production.
 - [ ] **⚠ Production · crochet d'envoi** (V02-15, ENVIRONNEMENTS.md étape 3 bis) : **après** l'étape 6 (Vercel en ligne sur le domaine) : Authentication → Hooks → Send Email → HTTPS `https://DOMAINE/api/auth/courriel` ; générer le secret, le copier dans Vercel (`SEND_EMAIL_HOOK_SECRET`) et dans le coffre ; redéployer.
 - [ ] Project Settings → API Keys : créer une clé **secrète dédiée** nommée `vercel-production` (révocable seule si elle fuit) ; noter la clé **publiable**.
@@ -111,7 +113,8 @@ select vault.create_secret('<la valeur de PUSH_QUEUE_SECRET de production>', 'pu
 - [ ] Après le lot 36 : un code de connexion arrive dans une vraie boîte, **au nom de l'église** (crochet d'envoi), et non dans les indésirables ; en-têtes du courriel : `spf=pass`, `dkim=pass`, `dmarc=pass`.
 - [ ] Une erreur volontaire apparaît dans Sentry avec l'environnement `production`.
 - [ ] Un service de surveillance externe (gratuit, toutes les 5 minutes) appelle `https://DOMAINE/api/sante` et alerte l'équipe (lot P5).
-- [ ] Supabase → Advisors (Security et Performance) : aucune alerte « ERROR ».
+- [ ] Supabase → Advisors (Security et Performance) : aucune alerte « ERROR », et plus l'alerte des mots de passe fuités.
+- [ ] `curl -sI https://DOMAINE/ | grep -i content-security-policy` → la politique de `apps/web/lib/csp.ts` (lot R7), avec l'adresse de `kairo-prod` dans `connect-src` ; ouvrir quelques écrans (connexion, administration, présence avec la caméra) avec la console du navigateur ouverte : aucun message « Refused to … because it violates the Content Security Policy ».
 
 ## 9. Sauvegarde et test de restauration (V08-08)
 
