@@ -12,7 +12,7 @@ Ordre : **décisions → Supabase → GitHub → migrations → coffre de la bas
 
 - [ ] **GitHub Team ou non** (décision 23, « à revoir au plus tard avant la 0.8.0 »). Sur l'offre gratuite d'un dépôt privé, GitHub refuse la **protection de branche** et aussi les **approbateurs obligatoires** d'un environnement. Sans Team, le job de production ci-dessous fonctionne, mais **personne ne l'approuve** : la seule barrière est de taper « production ». Recommandé : **GitHub Team** (environ 4 $ US par personne et par mois), puis les étapes 2 et 3 en entier. Écrire le choix dans `docs/reference/DECISIONS.md`.
 - [ ] **Resend et la Loi 25** : Resend n'a pas de région au Canada ; adresse, nom et code de connexion transitent par l'Europe (Irlande). À décider et à écrire dans `DECISIONS.md` avec l'évaluation des facteurs relatifs à la vie privée, comme pour Sentry (décision 22). Sans décision : pas de courriels réels.
-- [ ] **Le domaine** : l'adresse que les fidèles ouvriront (par exemple un sous-domaine du site de l'église, ou un sous-domaine de Kaïro). Il sert à Vercel, à Supabase (adresses de retour), au crochet d'envoi et à `kairo.community_domains` (lot 36). Noter : `DOMAINE = ………………`.
+- [ ] **Le domaine** : l'adresse que les fidèles ouvriront (par exemple un sous-domaine du site de l'église, ou un sous-domaine de Kaïro). Il sert à Vercel, à Supabase (adresses de retour), au crochet d'envoi et à `kairo.community_domains` (lot 36). Noter : `DOMAINE = ………………`. **Choisi le 10 décembre 2026 : `vasesdhonneur.othran.com` (décision 39).**
 
 ## 1. Supabase : le projet `kairo-prod`
 
@@ -122,7 +122,32 @@ select vault.create_secret('<la valeur de PUSH_QUEUE_SECRET de production>', 'pu
 - [ ] **Avant l'import réel** : des données **fictives** en production, attendre la sauvegarde, la restaurer dans un **nouveau** projet (jamais par-dessus la production), vérifier que l'application fonctionne sur la copie, **noter la durée totale**.
 - [ ] Écrire le résultat dans [INCIDENT.md](INCIDENT.md) : c'est la preuve demandée par le cahier (6.2). Supprimer ensuite le projet de copie et les données fictives (procédure de la décision 16 pour la production).
 
+## 10. La communauté et sa première église (lot 36)
+
+Les choix du 10 décembre 2026 : domaine `vasesdhonneur.othran.com` (décision 39), courriels par Resend en Irlande depuis `notifications.othran.com` (décision 38), GitHub sur l'offre gratuite (décision 23). Dans ce guide, `DOMAINE` = `vasesdhonneur.othran.com`.
+
+Depuis le terminal de Melki, à la racine du dépôt à jour (`main`), **après** les étapes 1 à 8. La clé secrète est tapée dans le terminal, jamais écrite dans un fichier (une clé dédiée `ouverture-eglise` dans Supabase, révoquée après usage, est le plus sûr) :
+
+```bash
+export NEXT_PUBLIC_SUPABASE_URL=https://<PROD_PROJECT_REF>.supabase.co
+read -rs SUPABASE_SECRET_KEY && export SUPABASE_SECRET_KEY
+```
+
+- [ ] Créer la communauté et sa première église (le script affiche la cible et demande de retaper son nom) :
+
+```bash
+pnpm admin:ouvrir-eglise creer-communaute --communaute vasesdhonneur --nom-communaute "Vases d'honneur" --domaine vasesdhonneur.othran.com --eglise saint-hyacinthe --nom-eglise "Vases d'honneur Saint-Hyacinthe" --ville Saint-Hyacinthe --theme scripts/themes/vases-d-honneur.json --logo <chemin du logo de l'église>
+```
+
+- [ ] Ranger les deux identifiants affichés (communauté, église) dans Bitwarden, collection « Kaïro · production ».
+- [ ] `https://DOMAINE/connexion` affiche le nom et le logo de l'église (et non plus « Adresse inconnue »).
+- [ ] Inviter le premier super admin (le lien s'affiche une fois, valable 72 heures, à envoyer par un canal privé) : `pnpm admin:ouvrir-eglise inviter-super-admin --eglise <id de l'église> --courriel … --prenom … --nom … --adresse https://DOMAINE`.
+- [ ] Le super admin configure l'église dans l'administration (Démarrage de l'église : cultes, tribus, départements, responsables).
+- [ ] Le pasteur principal s'inscrit par le QR, puis : `pnpm admin:ouvrir-eglise nommer-pasteur-principal --eglise <id de l'église> --courriel …`.
+- [ ] Un autre logo plus tard : `pnpm admin:ouvrir-eglise changer-logo --communaute <id de la communauté> --logo <fichier>`.
+- [ ] `unset SUPABASE_SECRET_KEY` et révoquer la clé dédiée.
+
 ## Ensuite
 
-- Lot 36 : la communauté, l'église, son domaine dans `kairo.community_domains`, son thème et son logo, le premier super admin et le premier pasteur principal (`pnpm admin:ouvrir-eglise`, depuis le terminal de Melki, avec la clé secrète `vercel-production` ou une clé dédiée tapée dans le terminal ; voir `pnpm admin:ouvrir-eglise --aide`), l'import des membres.
+- L'import des membres, après le test de restauration de l'étape 9. Avant de le lancer, vérifier qu'il retrouve les fiches déjà créées par les scans du QR, sans doublon (à tester en local d'abord).
 - Règle permanente : **personne ne se connecte à la base de production pour modifier des données à la main**. Toute correction passe par une migration, le job ci-dessus, ou l'application.

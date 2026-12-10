@@ -1,21 +1,25 @@
 #!/usr/bin/env node
-// Lot R1 · Ouvrir une église : le premier super admin (invitation) et le premier pasteur principal (décisions 19 et 21).
-// Prévu en 0.2.0 sous le nom « admin:invite-first » (V02-09, V02-14). En 2027, la console le remplace (décision 20).
+// Lots R1 et 36 · Ouvrir une église : la communauté et sa première église (lot 36), le premier super admin (invitation)
+// et le premier pasteur principal (décisions 19 et 21). Prévu en 0.2.0 sous le nom « admin:invite-first » (V02-09,
+// V02-14). En 2027, la console le remplace (décision 20).
 //
 //   pnpm admin:ouvrir-eglise --aide
 //
 // Sécurité :
 //   - La clé secrète vient de l'environnement du terminal (SUPABASE_SECRET_KEY), jamais d'un fichier du dépôt ; sans
 //     elle, la base LOCALE. Elle n'est jamais affichée.
-//   - Les deux fonctions de la base sont réservées à la clé secrète (create_first_invitation,
-//     designate_first_principal_pastor) et refusent si l'église a déjà un super admin, ou un pasteur principal.
+//   - Les fonctions de la base sont réservées à la clé secrète (create_community_with_first_church, set_community_logo,
+//     create_first_invitation, designate_first_principal_pastor). Les deux dernières refusent si l'église a déjà un
+//     super admin, ou un pasteur principal. La création d'une communauté est tout ou rien (une transaction).
 //   - Le script affiche la cible et ce qu'il va faire, puis demande de retaper le nom de la cible.
 //   - Le jeton de l'invitation n'est jamais stocké : la base ne reçoit que son empreinte ; le lien s'affiche une fois.
 //   - Journalisé par la base (audit_log : déclencheurs de invitations et member_roles).
 import { spawnSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import {
   AIDE,
+  cheminLogo,
   empreinteJeton,
   entetes,
   genererJeton,
@@ -23,6 +27,8 @@ import {
   lireArguments,
   messageErreurBase,
   nomDeCible,
+  preparerTheme,
+  typeLogo,
 } from "./lib/ouvrir-eglise.mjs";
 import { lireStatutSupabase } from "./lib/statut-supabase.mjs";
 
@@ -88,7 +94,90 @@ async function confirmer(resume) {
   if (reponse.trim() !== cible) arreter("Non confirmé : rien n'a été fait.");
 }
 
-if (demande.action === "inviter-super-admin") {
+// Le logo, lu et vérifié AVANT la confirmation : { octets, extension, type }
+async function lireLogo(chemin) {
+  const octets = await readFile(chemin).catch(() => null);
+  if (octets === null) arreter("--logo : fichier introuvable ou illisible.");
+  const type = typeLogo(chemin, octets.length);
+  if ("erreur" in type) arreter(type.erreur);
+  return { octets, ...type };
+}
+
+// Envoie le logo dans le compartiment « branding » (remplace le précédent du même type), puis enregistre son chemin
+async function poserLogo(communaute, logo) {
+  const chemin = cheminLogo(communaute, logo.extension);
+  const reponse = await fetch(`${url}/storage/v1/object/branding/${chemin}`, {
+    method: "POST",
+    headers: {
+      apikey: cle,
+      Authorization: `Bearer ${cle}`,
+      "Content-Type": logo.type,
+      "x-upsert": "true",
+    },
+    body: logo.octets,
+  });
+  if (!reponse.ok) arreter(`Envoi du logo refusé par le stockage (HTTP ${reponse.status}).`);
+  await rpc("set_community_logo", { p_community: communaute, p_logo_path: chemin });
+}
+
+if (demande.action === "creer-communaute") {
+  let theme = { couleurPrincipale: null, theme: {} };
+  if (demande.theme) {
+    const texte = await readFile(demande.theme, "utf8").catch(() => null);
+    if (texte === null) arreter("--theme : fichier introuvable ou illisible.");
+    let objet;
+    try {
+      objet = JSON.parse(texte);
+    } catch {
+      arreter("--theme : le fichier n'est pas du JSON valide.");
+    }
+    theme = preparerTheme(objet);
+    if ("erreur" in theme) arreter(theme.erreur);
+  }
+  const logo = demande.logo ? await lireLogo(demande.logo) : null;
+  await confirmer(
+    `Créer la communauté « ${demande.nomCommunaute} » (${demande.communaute}), domaine ${demande.domaine},\n` +
+      `et sa première église « ${demande.nomEglise} » (${demande.eglise}) à ${demande.ville}, ${demande.pays}, ` +
+      `fuseau ${demande.fuseau}, devise ${demande.devise}, langue ${demande.langue}.\n` +
+      `Modules actifs : ${demande.modules.join(", ") || "aucun"}.\n` +
+      `Thème : ${demande.theme ? `${Object.keys(theme.theme).length} rôles, couleur principale ${theme.couleurPrincipale ?? "par défaut"}` : "celui de Kaïro (par défaut)"}. ` +
+      `Logo : ${logo ? `${logo.extension}, ${logo.octets.length} octets` : "aucun (à poser plus tard avec changer-logo)"}.`,
+  );
+  const cree = await rpc("create_community_with_first_church", {
+    p_community_slug: demande.communaute,
+    p_community_name: demande.nomCommunaute,
+    p_host: demande.domaine,
+    p_primary_color: theme.couleurPrincipale,
+    p_theme: theme.theme,
+    p_locale: demande.langue,
+    p_enabled_modules: demande.modules,
+    p_church_slug: demande.eglise,
+    p_church_name: demande.nomEglise,
+    p_city: demande.ville,
+    p_country: demande.pays,
+    p_timezone: demande.fuseau,
+    p_currency: demande.devise,
+  });
+  if (logo) await poserLogo(cree.community_id, logo);
+  console.log(
+    `\nC'est fait.\n  Communauté : ${cree.community_id}\n  Église     : ${cree.church_id}\n\n` +
+      `Gardez ces deux identifiants (Bitwarden, avec les accès de la production). Ensuite :\n` +
+      `  pnpm admin:ouvrir-eglise inviter-super-admin --eglise ${cree.church_id} --courriel <adresse> --prenom <prénom> ` +
+      `--nom <nom> --adresse https://${demande.domaine}` +
+      (logo
+        ? ""
+        : `\n  pnpm admin:ouvrir-eglise changer-logo --communaute ${cree.community_id} --logo <fichier>`),
+  );
+} else if (demande.action === "changer-logo") {
+  const logo = await lireLogo(demande.logo);
+  await confirmer(
+    `Remplacer le logo de la communauté ${demande.communaute} (${logo.extension}, ${logo.octets.length} octets).`,
+  );
+  await poserLogo(demande.communaute, logo);
+  console.log(
+    "\nLogo remplacé. Les appareils qui l'ont déjà affiché peuvent garder l'ancien quelques minutes (cache).",
+  );
+} else if (demande.action === "inviter-super-admin") {
   await confirmer(
     `Inviter ${demande.prenom} ${demande.nom} comme PREMIER super admin de l'église ${demande.eglise}, ` +
       `lien ouvert sur ${demande.adresse}.`,
