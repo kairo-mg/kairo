@@ -14,6 +14,9 @@
 //   - Le script affiche la cible et ce qu'il va faire, puis demande de retaper le nom de la cible.
 //   - Le jeton de l'invitation n'est jamais stocké : la base ne reçoit que son empreinte ; le lien s'affiche une fois.
 //   - Journalisé par la base (audit_log : déclencheurs de invitations et member_roles).
+//   - Remplacement d'urgence (lot R8, décision 37) : la base tient les règles (contacts de confiance, 72 heures, deux
+//     opérateurs, autre canal) ; le script avertit l'église par courriel à chaque étape et vérifie AVANT d'écrire que
+//     l'envoi est possible (Resend, ou Mailpit en local).
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
@@ -30,6 +33,7 @@ import {
   preparerTheme,
   typeLogo,
 } from "./lib/ouvrir-eglise.mjs";
+import { avisRemplacement, dateLisible, preparerEnvoi } from "./lib/remplacement-urgence.mjs";
 import { lireStatutSupabase } from "./lib/statut-supabase.mjs";
 
 function arreter(message) {
@@ -56,7 +60,7 @@ function base() {
       );
     if (!url.startsWith("https://") && nomDeCible(url) !== "local")
       arreter("NEXT_PUBLIC_SUPABASE_URL doit commencer par https://.");
-    return { url: url.replace(/\/+$/, ""), cle };
+    return { url: url.replace(/\/+$/, ""), cle, mailpit: undefined };
   }
   const statut = spawnSync("pnpm", ["-s", "supabase", "status", "-o", "json"], {
     encoding: "utf8",
@@ -67,10 +71,10 @@ function base() {
       "Base locale introuvable (pnpm supabase start), et NEXT_PUBLIC_SUPABASE_URL n'est pas défini.",
     );
   }
-  return { url: local.url, cle: local.secrete };
+  return { url: local.url, cle: local.secrete, mailpit: local.mailpit };
 }
 
-const { url, cle } = base();
+const { url, cle, mailpit } = base();
 const cible = nomDeCible(url);
 
 async function rpc(fonction, corps) {
@@ -82,6 +86,51 @@ async function rpc(fonction, corps) {
   const json = await reponse.json().catch(() => null);
   if (!reponse.ok) arreter(messageErreurBase(reponse.status, json));
   return json;
+}
+
+// La fiche d'une personne par son courriel (une seule communauté) : la base revérifie qu'elle est dans la bonne
+async function ficheParCourriel(courriel) {
+  const reponse = await fetch(
+    `${url}/rest/v1/persons?select=id,first_name,last_name,user_id&email=eq.${encodeURIComponent(courriel)}`,
+    { headers: entetes(cle) },
+  );
+  const fiches = await reponse.json().catch(() => null);
+  if (!reponse.ok) arreter(messageErreurBase(reponse.status, fiches));
+  if (!Array.isArray(fiches) || fiches.length === 0) {
+    arreter(
+      "Aucune fiche avec ce courriel. La personne s'inscrit d'abord (QR de l'entrée), ou l'accueil crée sa fiche.",
+    );
+  }
+  if (fiches.length > 1) {
+    arreter(
+      "Plusieurs communautés ont une fiche avec ce courriel : ce cas n'est pas encore pris en charge par le script.",
+    );
+  }
+  return fiches[0];
+}
+
+// Lot R8 · L'avis à l'église : à chaque destinataire de la base, un courriel. Rend le nombre d'envois refusés.
+async function avertir(envoi, idDemande, etape, details) {
+  const destinataires = await rpc("emergency_replacement_recipients", { p_request: idDemande });
+  let refuses = 0;
+  for (const d of destinataires) {
+    const { subject, text } = avisRemplacement({ etape, ...details, prenom: d.first_name });
+    const ok = await envoi({ to: d.email, subject, text }).catch(() => false);
+    if (!ok) refuses += 1;
+  }
+  console.log(
+    `Avis envoyé à ${destinataires.length - refuses} personne(s)` +
+      (refuses
+        ? ` ; ${refuses} envoi(s) refusé(s) : prévenez ces personnes par téléphone (etat-urgence).`
+        : "."),
+  );
+}
+
+// Une demande, résumée par la base (emergency_request_summary) : son rôle, les noms et la date d'application
+async function lireDemande(idDemande) {
+  const resume = await rpc("emergency_request_summary", { p_request: idDemande });
+  if (!resume) arreter("Demande inconnue.");
+  return resume;
 }
 
 async function confirmer(resume) {
@@ -196,25 +245,9 @@ if (demande.action === "creer-communaute") {
       `La personne y choisit son mot de passe (12 caractères au moins), configure la double authentification et garde ` +
       `ses 10 codes de secours.`,
   );
-} else {
+} else if (demande.action === "nommer-pasteur-principal") {
   // La fiche de la personne, dans la communauté de l'église : la base la revérifie (designate_first_principal_pastor)
-  const reponse = await fetch(
-    `${url}/rest/v1/persons?select=id,first_name,last_name,user_id&email=eq.${encodeURIComponent(demande.courriel)}`,
-    { headers: entetes(cle) },
-  );
-  const fiches = await reponse.json().catch(() => null);
-  if (!reponse.ok) arreter(messageErreurBase(reponse.status, fiches));
-  if (!Array.isArray(fiches) || fiches.length === 0) {
-    arreter(
-      "Aucune fiche avec ce courriel. La personne s'inscrit d'abord (QR de l'entrée), ou l'accueil crée sa fiche.",
-    );
-  }
-  if (fiches.length > 1) {
-    arreter(
-      "Plusieurs communautés ont une fiche avec ce courriel : ce cas n'est pas encore pris en charge par le script.",
-    );
-  }
-  const [fiche] = fiches;
+  const fiche = await ficheParCourriel(demande.courriel);
   await confirmer(
     `Nommer ${fiche.first_name} ${fiche.last_name} PREMIER pasteur principal de l'église ${demande.eglise}.` +
       (fiche.user_id
@@ -227,4 +260,141 @@ if (demande.action === "creer-communaute") {
       `crée un mot de passe (Moi › Réglages), puis se connecte par /admin/connexion et configure la double ` +
       `authentification à la première connexion.`,
   );
+}
+
+// ---------------------------------------------------------------------------
+// Lot R8 · Remplacement d'urgence (décision 37). La base tient les règles ; le script avertit l'église.
+// ---------------------------------------------------------------------------
+if (demande.action === "ajouter-contact-confiance") {
+  const fiche = await ficheParCourriel(demande.courriel);
+  await confirmer(
+    `Ajouter ${fiche.first_name} ${fiche.last_name} comme contact de confiance de l'église ${demande.eglise} ` +
+      `(« ${demande.note} »), d'après la demande écrite de l'église.`,
+  );
+  const id = await rpc("add_trusted_contact", {
+    p_church: demande.eglise,
+    p_person: fiche.id,
+    p_note: demande.note,
+    p_added_by: demande.operateur,
+  });
+  console.log(`\nContact de confiance ajouté : ${id}`);
+} else if (demande.action === "retirer-contact-confiance") {
+  await confirmer(`Retirer le contact de confiance ${demande.contact}.`);
+  await rpc("archive_trusted_contact", {
+    p_contact: demande.contact,
+    p_archived_by: demande.operateur,
+  });
+  console.log("\nContact de confiance retiré (archivé).");
+} else if (demande.action === "etat-urgence") {
+  const etat = await rpc("emergency_overview", { p_church: demande.eglise });
+  console.log(`\nContacts de confiance (${etat.contacts.length}) :`);
+  for (const c of etat.contacts) {
+    console.log(
+      `  ${c.id}  ${c.first_name} ${c.last_name} · ${c.phone ?? "sans téléphone"} · ${c.email ?? "sans courriel"} · ${c.note}`,
+    );
+  }
+  console.log(`\nDemandes (${etat.requests.length}) :`);
+  for (const r of etat.requests) {
+    const statut = r.applied_at
+      ? "appliquée"
+      : r.cancelled_at
+        ? "annulée"
+        : r.confirmed_at
+          ? `confirmée par ${r.confirmed_by}, applicable le ${dateLisible(r.effective_after)}`
+          : `à confirmer, applicable au plus tôt le ${dateLisible(r.effective_after)}`;
+    console.log(
+      `  ${r.id}  ${r.role} : ${r.outgoing} → ${r.incoming} · demandée par ${r.requested_by} · ${statut}`,
+    );
+  }
+} else if (demande.action === "demander-remplacement") {
+  const envoi = preparerEnvoi(process.env, mailpit);
+  if ("erreur" in envoi) arreter(envoi.erreur);
+  const sortant = await ficheParCourriel(demande.sortant);
+  const entrant = await ficheParCourriel(demande.entrant);
+  await confirmer(
+    `DEMANDE DE REMPLACEMENT D'URGENCE dans l'église ${demande.eglise} : le rôle ${demande.role} de ` +
+      `${sortant.first_name} ${sortant.last_name} irait à ${entrant.first_name} ${entrant.last_name}.\n` +
+      `Motif : ${demande.motif}\nL'église sera avertie par courriel. Applicable dans 72 heures, après confirmation ` +
+      `par un contact de confiance, signée par un autre opérateur.`,
+  );
+  const id = await rpc("request_emergency_replacement", {
+    p_church: demande.eglise,
+    p_role: demande.role,
+    p_outgoing_person: sortant.id,
+    p_incoming_person: entrant.id,
+    p_reason: demande.motif,
+    p_requested_by: demande.operateur,
+  });
+  const resume = await lireDemande(id);
+  console.log(
+    `\nDemande enregistrée : ${id}\nApplicable au plus tôt le ${dateLisible(resume.effective_after)}.`,
+  );
+  await avertir(envoi.envoi, id, "demande", {
+    role: resume.role,
+    sortant: resume.outgoing,
+    entrant: resume.incoming,
+    applicableLe: dateLisible(resume.effective_after),
+  });
+  console.log(
+    "Ensuite : un AUTRE opérateur appelle un contact de confiance (etat-urgence), puis confirmer-remplacement.",
+  );
+} else if (demande.action === "confirmer-remplacement") {
+  const resume = await lireDemande(demande.demande);
+  await confirmer(
+    `Confirmer la demande ${demande.demande} (${resume.role} : ${resume.outgoing} → ${resume.incoming}), ` +
+      `confirmée par le contact ${demande.contact} (${demande.canal}). Vous n'êtes pas ${resume.requested_by}.`,
+  );
+  await rpc("confirm_emergency_replacement", {
+    p_request: demande.demande,
+    p_contact: demande.contact,
+    p_channel: demande.canal,
+    p_confirmed_by: demande.operateur,
+  });
+  console.log(
+    `\nDemande confirmée. Applicable à partir du ${dateLisible(resume.effective_after)} (appliquer-remplacement).`,
+  );
+} else if (demande.action === "annuler-remplacement") {
+  const envoi = preparerEnvoi(process.env, mailpit);
+  if ("erreur" in envoi) arreter(envoi.erreur);
+  const resume = await lireDemande(demande.demande);
+  await confirmer(
+    `Annuler la demande ${demande.demande} (${resume.role} : ${resume.outgoing} → ${resume.incoming}).`,
+  );
+  await rpc("cancel_emergency_replacement", {
+    p_request: demande.demande,
+    p_cancelled_by: demande.operateur,
+    p_reason: demande.motif,
+  });
+  console.log("\nDemande annulée.");
+  await avertir(envoi.envoi, demande.demande, "annulation", {
+    role: resume.role,
+    sortant: resume.outgoing,
+    entrant: resume.incoming,
+  });
+} else if (demande.action === "appliquer-remplacement") {
+  const envoi = preparerEnvoi(process.env, mailpit);
+  if ("erreur" in envoi) arreter(envoi.erreur);
+  const resume = await lireDemande(demande.demande);
+  await confirmer(
+    `APPLIQUER la demande ${demande.demande} : ${resume.outgoing} perd le rôle ${resume.role} (archivé), ` +
+      `${resume.incoming} le reçoit.`,
+  );
+  const resultat = await rpc("apply_emergency_replacement", {
+    p_request: demande.demande,
+    p_applied_by: demande.operateur,
+  });
+  console.log(`\nRemplacement appliqué. Nouveau rôle : ${resultat.new_role_id}`);
+  if (resultat.grants_to_review.length > 0) {
+    console.log(
+      `${resultat.grants_to_review.length} accès particulier(s) donné(s) par l'ancien titulaire, à revoir par le ` +
+        `pasteur principal (Administration › Accès particuliers) :`,
+    );
+    for (const g of resultat.grants_to_review)
+      console.log(`  ${g.grant_id} · ${g.scope} · depuis le ${dateLisible(g.granted_at)}`);
+  }
+  await avertir(envoi.envoi, demande.demande, "application", {
+    role: resume.role,
+    sortant: resume.outgoing,
+    entrant: resume.incoming,
+  });
 }
