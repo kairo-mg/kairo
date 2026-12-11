@@ -241,6 +241,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"church_trusted_contacts": {
+                  Row: {
+                    "added_by": string,"archived_at": string | null,"archived_by": string | null,"church_id": string,"community_id": string,"created_at": string,"id": string,"membership_id": string,"note": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by": string,"archived_at"?: string | null,"archived_by"?: string | null,"church_id": string,"community_id": string,"created_at"?: string,"id"?: string,"membership_id": string,"note": string
+                  }
+                  Update: {
+                    "added_by"?: string,"archived_at"?: string | null,"archived_by"?: string | null,"church_id"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"membership_id"?: string,"note"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "church_trusted_contacts_community_id_church_id_membership__fkey"
+      columns: ["community_id","church_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["community_id","church_id","id"]
+    }
+                  ]
                 },"daily_verses": {
                   Row: {
                     "day_of_year": number,"locale": string,"reference": string,"text": string
@@ -345,6 +365,44 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "persons"
       referencedColumns: ["community_id","id"]
+    }
+                  ]
+                },"emergency_replacements": {
+                  Row: {
+                    "applied_at": string | null,"applied_by": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"church_id": string,"community_id": string,"confirmed_at": string | null,"confirmed_by": string | null,"confirmed_channel": string | null,"confirmed_contact_id": string | null,"created_at": string,"effective_after": string,"id": string,"incoming_person_id": string,"new_role_id": string | null,"outgoing_role_id": string,"reason": string,"requested_at": string,"requested_by": string,"role": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applied_at"?: string | null,"applied_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"church_id": string,"community_id": string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"confirmed_channel"?: string | null,"confirmed_contact_id"?: string | null,"created_at"?: string,"effective_after": string,"id"?: string,"incoming_person_id": string,"new_role_id"?: string | null,"outgoing_role_id": string,"reason": string,"requested_at"?: string,"requested_by": string,"role": string
+                  }
+                  Update: {
+                    "applied_at"?: string | null,"applied_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"church_id"?: string,"community_id"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"confirmed_channel"?: string | null,"confirmed_contact_id"?: string | null,"created_at"?: string,"effective_after"?: string,"id"?: string,"incoming_person_id"?: string,"new_role_id"?: string | null,"outgoing_role_id"?: string,"reason"?: string,"requested_at"?: string,"requested_by"?: string,"role"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "emergency_replacements_community_id_incoming_person_id_fkey"
+      columns: ["community_id","incoming_person_id"]
+isOneToOne: false
+      referencedRelation: "persons"
+      referencedColumns: ["community_id","id"]
+    },{
+      foreignKeyName: "emergency_replacements_confirmed_contact_id_fkey"
+      columns: ["confirmed_contact_id"]
+isOneToOne: false
+      referencedRelation: "church_trusted_contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "emergency_replacements_new_role_id_fkey"
+      columns: ["new_role_id"]
+isOneToOne: false
+      referencedRelation: "member_roles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "emergency_replacements_outgoing_role_id_fkey"
+      columns: ["outgoing_role_id"]
+isOneToOne: false
+      referencedRelation: "member_roles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"feedback": {
@@ -1373,6 +1431,9 @@ isOneToOne: false
 "add_training_member":
 { Args: { "p_church": string,"p_person": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: string
                            },
+"add_trusted_contact":
+{ Args: { "p_added_by": string,"p_church": string,"p_note": string,"p_person": string }; Returns: string
+                           },
 "admin_add_household_child":
 { Args: { "p_child_membership": string,"p_church": string,"p_consent": boolean,"p_responsible_membership": string }; Returns: undefined
                            },
@@ -1438,6 +1499,9 @@ isOneToOne: false
 "admin_update_person":
 { Args: { "p_birth_date"?: string,"p_church": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_membership": string,"p_phone": string,"p_private"?: boolean,"p_sex"?: string }; Returns: undefined
                            },
+"apply_emergency_replacement":
+{ Args: { "p_applied_by": string,"p_request": string }; Returns: Json
+                           },
 "archive_donation":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -1458,6 +1522,9 @@ isOneToOne: false
                            },
 "archive_service_type":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"archive_trusted_contact":
+{ Args: { "p_archived_by": string,"p_contact": string }; Returns: undefined
                            },
 "archived_services":
 { Args: { "p_church": string }; Returns: {
@@ -1543,6 +1610,9 @@ isOneToOne: false
 "cancel_absence_notice":
 { Args: { "p_notice": string }; Returns: boolean
                            },
+"cancel_emergency_replacement":
+{ Args: { "p_cancelled_by": string,"p_reason": string,"p_request": string }; Returns: undefined
+                           },
 "check_role_scope":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_scope_id": string,"p_scope_type": string }; Returns: undefined
                            },
@@ -1601,6 +1671,9 @@ isOneToOne: false
                            },
 "close_absence_alert":
 { Args: { "p_membership": string }; Returns: number
+                           },
+"confirm_emergency_replacement":
+{ Args: { "p_channel": string,"p_confirmed_by": string,"p_contact": string,"p_request": string }; Returns: undefined
                            },
 "confirm_scanned_attendance":
 { Args: { "p_community": string,"p_scanned_at": string,"p_service": string,"p_slug": string,"p_user": string }; Returns: string
@@ -1712,6 +1785,17 @@ isOneToOne: false
                            },
 "email_unsubscribe_token":
 { Args: { "p_membership": string }; Returns: string
+                           },
+"emergency_overview":
+{ Args: { "p_church": string }; Returns: Json
+                           },
+"emergency_replacement_recipients":
+{ Args: { "p_request": string }; Returns: {
+              "email": string,"first_name": string,"kind": string
+            }[]
+                           },
+"emergency_request_summary":
+{ Args: { "p_request": string }; Returns: Json
                            },
 "end_live":
 { Args: { "p_church": string }; Returns: boolean
@@ -2097,6 +2181,9 @@ isOneToOne: false
                            },
 "request_department":
 { Args: { "p_department": string }; Returns: string
+                           },
+"request_emergency_replacement":
+{ Args: { "p_church": string,"p_incoming_person": string,"p_outgoing_person": string,"p_reason": string,"p_requested_by": string,"p_role": string }; Returns: string
                            },
 "restore_group":
 { Args: { "p_group": string,"p_type": string }; Returns: undefined

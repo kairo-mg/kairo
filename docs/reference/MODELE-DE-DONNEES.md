@@ -67,6 +67,8 @@ Toutes les tables du pilote et celles préparées pour 2027, avec leurs colonnes
 | Table | Colonnes clés | Lecteurs |
 | --- | --- | --- |
 | `sensitive_access_grants` | `grantee_membership_id`, `scope` (`pastoral_notes`, `named_donations`), `granted_by`, `granted_at`, `expires_at`, `revoked_at`, `revoked_by`, `reason` · jamais supprimée ni modifiée, seulement révoquée | Pasteur principal seulement |
+| `church_trusted_contacts` | `membership_id` (un membre de l'église), `note`, `added_by` (opérateur Kaïro), `archived_at`, `archived_by` · au moins deux actifs pour une demande de remplacement d'urgence (R8, décision 37) | Personne dans l'application ; clé secrète par fonctions |
+| `emergency_replacements` | `role` (`principal_pastor`, `super_admin`), `outgoing_role_id`, `incoming_person_id`, `reason`, `requested_by`, `requested_at`, `effective_after` (72 h au moins), `confirmed_contact_id`, `confirmed_channel` (`telephone`, `en_personne`, `visio`), `confirmed_by` (autre opérateur), `applied_*`, `new_role_id`, `cancelled_*` · une seule en cours par église et rôle, jamais effacée | Personne dans l'application ; clé secrète par fonctions |
 | `absence_alerts` | `membership_id`, `for_person_id`, `weeks_absent`, `status` (`open`, `done`), `created_for_date` | Responsable concerné ; pasteur |
 | `absence_notices` | `person_id`, `starts_on`, `ends_on`, `kind` (`absence`, `travel`) | La personne ; son responsable |
 | `pastoral_notes` | `membership_id`, `author_person_id`, `body`, `restricted`, `legal_hold`, `erase_after` | **Via `read_pastoral_notes()` seulement**, journalisé, `aal2` |

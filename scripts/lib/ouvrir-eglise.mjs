@@ -4,12 +4,14 @@
 //
 // Jamais une clé, un jeton ou un courriel dans un message d'erreur : seulement ce qui ne va pas.
 import { createHash, randomBytes } from "node:crypto";
+import { ACTIONS_URGENCE, lireUrgence } from "./remplacement-urgence.mjs";
 
 export const ACTIONS = [
   "creer-communaute",
   "changer-logo",
   "inviter-super-admin",
   "nommer-pasteur-principal",
+  ...ACTIONS_URGENCE,
 ];
 
 // La même liste que MODULE_KEYS (packages/core/src/modules.ts) et public.module_keys() : le test les compare.
@@ -58,6 +60,27 @@ export const AIDE = `Ouvrir une église (lots R1 et 36, décisions 19 et 21) : �
       Nomme le PREMIER pasteur principal : la personne doit déjà avoir une fiche dans la communauté (inscrite par le QR,
       ou créée par l'accueil). Refusé s'il existe déjà un pasteur principal : il transfère lui-même son rôle.
 
+Remplacement d'urgence d'un pasteur principal ou d'un super admin qui n'est plus joignable (lot R8, décision 37) ;
+procédure complète dans docs/guides/INCIDENT.md. --operateur : le nom de l'opérateur Kaïro qui agit (journalisé).
+
+  pnpm admin:ouvrir-eglise ajouter-contact-confiance --eglise <uuid> --courriel <adresse> --note <qui est-ce> --operateur <nom>
+  pnpm admin:ouvrir-eglise retirer-contact-confiance --contact <uuid> --operateur <nom>
+      Les contacts de confiance : au moins deux membres de l'église, désignés par écrit par l'église, à l'avance.
+
+  pnpm admin:ouvrir-eglise etat-urgence --eglise <uuid>
+      Les contacts à appeler (avec leurs coordonnées) et les demandes de l'église.
+
+  pnpm admin:ouvrir-eglise demander-remplacement --eglise <uuid> --role pasteur-principal|super-admin --sortant <adresse>
+      --entrant <adresse> --motif <texte> --operateur <nom>
+      Enregistre la demande (applicable 72 heures plus tard) et avertit l'église par courriel.
+
+  pnpm admin:ouvrir-eglise confirmer-remplacement --demande <uuid> --contact <uuid> --canal telephone|en_personne|visio --operateur <nom>
+      La confirmation d'un contact de confiance, par un AUTRE opérateur que celui qui a demandé.
+
+  pnpm admin:ouvrir-eglise annuler-remplacement --demande <uuid> --motif <texte> --operateur <nom>
+  pnpm admin:ouvrir-eglise appliquer-remplacement --demande <uuid> --operateur <nom>
+      Annule (et avertit), ou applique après 72 heures et la confirmation (et avertit ; liste les accès à revoir).
+
 La base visée : NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SECRET_KEY dans l'environnement du terminal (jamais dans un fichier du
 dépôt) ; sans elles, la base LOCALE (pnpm supabase start). Le script affiche la cible et demande de retaper son nom.`;
 
@@ -79,6 +102,7 @@ export function lireArguments(argv) {
   }
   if (action === "creer-communaute") return lireCreation(valeurs);
   if (action === "changer-logo") return lireChangementLogo(valeurs);
+  if (ACTIONS_URGENCE.includes(action)) return lireUrgence(action, valeurs);
   const attendus =
     action === "inviter-super-admin"
       ? ["eglise", "courriel", "prenom", "nom", "adresse"]

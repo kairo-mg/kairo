@@ -145,6 +145,7 @@ pnpm admin:ouvrir-eglise creer-communaute --communaute vasesdhonneur --nom-commu
 - [ ] Le super admin configure l'église dans l'administration (Démarrage de l'église : cultes, tribus, départements, responsables).
 - [ ] Le pasteur principal s'inscrit par le QR, puis : `pnpm admin:ouvrir-eglise nommer-pasteur-principal --eglise <id de l'église> --courriel …`.
 - [ ] Un autre logo plus tard : `pnpm admin:ouvrir-eglise changer-logo --communaute <id de la communauté> --logo <fichier>`.
+- [ ] Les **deux contacts de confiance** de l'église (au moins), désignés par écrit par l'église, membres avec un téléphone sur leur fiche : `pnpm admin:ouvrir-eglise ajouter-contact-confiance --eglise <id de l'église> --courriel … --note "…" --operateur "…"` (décision 37, procédure dans `INCIDENT.md`). Le script avertit l'église par courriel en cas de demande : `RESEND_API_KEY` et `EMAIL_FROM` dans l'environnement du terminal.
 - [ ] `unset SUPABASE_SECRET_KEY` et révoquer la clé dédiée.
 
 ## Ensuite
