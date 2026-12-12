@@ -58,5 +58,5 @@ export { expect };
 // Lot U · Le bandeau de confirmation (app/annonces.tsx) : le SUCCÈS d'une action s'y annonce (role="status"), en bas
 // de l'écran et hors du formulaire, puis s'efface après 6 secondes. Un échec, lui, reste écrit sous le bouton.
 export function bandeau(page: Page) {
-  return page.getByRole("region", { name: "Notifications" }).getByRole("status");
+  return page.getByRole("region", { name: "Confirmations" }).getByRole("status");
 }

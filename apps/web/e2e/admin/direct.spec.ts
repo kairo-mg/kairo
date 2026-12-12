@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { connecterFidele } from "../connexion-fidele";
-import { expect, test } from "../fixtures";
+import { bandeau, expect, test } from "../fixtures";
 import { seConnecterAdmin } from "./aides";
 
 // V06-11, V06-12 · Critère de la fiche 0.6.0 : « L'équipe média appuie sur "On est en direct" ; les fidèles reçoivent la
@@ -40,7 +40,7 @@ test("équipe média : plateformes, « On est en direct », notification et page
     await ajout.getByLabel("Nom").fill(nom);
     await ajout.getByLabel("Lien (https://…)").fill(lien);
     await ajout.getByRole("button", { name: "Ajouter" }).click();
-    await expect(ajout.getByRole("status")).toHaveText("Plateforme ajoutée.");
+    await expect(bandeau(page)).toHaveText("Plateforme ajoutée.");
     await expect(main.getByRole("checkbox", { name: nom })).toBeChecked();
   }
 

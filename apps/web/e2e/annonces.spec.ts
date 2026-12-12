@@ -1,6 +1,6 @@
 import { seConnecterAdmin } from "./admin/aides";
 import { connecterFidele } from "./connexion-fidele";
-import { expect, test } from "./fixtures";
+import { bandeau, expect, test } from "./fixtures";
 
 // V06-09 · « Envoi d'un message ciblé et réception côté fidèle » (fiche 0.6.0) : le pasteur écrit à « Tribu 3 » et
 // l'affiche sur l'accueil ; le fidèle de cette tribu (annonces-fidele@, seed.sql lot 22) le voit dans « Annonces »,
@@ -25,7 +25,7 @@ test("un message ciblé, affiché sur l'accueil du fidèle, ouvert en entier", a
     .fill("Nous nous retrouvons samedi.\n\nApportez un dessert. Message de test, fictif.");
   await main.getByLabel("Afficher aussi sur l'accueil").check();
   await main.getByRole("button", { name: "Envoyer à 1 personne" }).click();
-  await expect(main.getByRole("status")).toContainText("Message envoyé à 1 personne.");
+  await expect(bandeau(page)).toContainText("Message envoyé à 1 personne.");
 
   const fidele = await browser.newPage();
   await connecterFidele(fidele, "annonces-fidele@test.local");

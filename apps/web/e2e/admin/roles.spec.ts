@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expect, test } from "../fixtures";
+import { bandeau, expect, test } from "../fixtures";
 import { CLE_TOTP_TEST, MOT_DE_PASSE_TEST, ORIGINE_VDH, seConnecterAdmin } from "./aides";
 
 const ORIGINE_TEST = "http://eglise-test.localhost:3000";
@@ -55,7 +55,7 @@ test("le super admin propose « Trésorier », le pasteur principal confirme pui
   await proposer.getByLabel("Personne").selectOption({ label: "Fidèle Test" });
   await proposer.getByLabel("Rôle").selectOption({ label: "Trésorier" });
   await proposer.getByRole("button", { name: "Proposer au pasteur principal" }).click();
-  await expect(proposer.getByRole("status")).toContainText("Proposition envoyée.");
+  await expect(bandeau(superAdmin)).toContainText("Proposition envoyée.");
   const enAttente = superAdmin.getByRole("region", { name: "Propositions en attente" });
   await expect(enAttente.getByText("Trésorier pour Fidèle Test")).toBeVisible();
   await expect(enAttente.getByText("En attente du pasteur principal")).toBeVisible();
@@ -105,6 +105,10 @@ test("le super admin propose « Trésorier », le pasteur principal confirme pui
 
   // 3. Il le retire : remis en place pour le prochain passage
   await liste.getByRole("button", { name: "Retirer le rôle « Trésorier » de Fidèle Test" }).click();
+  // Lot U · Retirer demande une confirmation
+  await liste
+    .getByRole("button", { name: "Confirmer : Retirer le rôle « Trésorier » de Fidèle Test" })
+    .click();
   await expect(
     liste.getByRole("button", { name: "Retirer le rôle « Trésorier » de Fidèle Test" }),
   ).toHaveCount(0);

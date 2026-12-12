@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { readFile } from "node:fs/promises";
-import { expect, test } from "../fixtures";
+import { bandeau, expect, test } from "../fixtures";
 import { seConnecterAdmin } from "./aides";
 
 // V07-04, V07-09 · Critères de la fiche 0.7.0 : « Le trésorier saisit les quêtes d'un culte par catégorie et un don
@@ -23,7 +23,7 @@ test("trésorier : quêtes d'un culte, don nominatif, registre, export Excel jou
   await quetes.getByLabel("Dîme").fill("450");
   await quetes.getByLabel("Offrande").fill("125,75");
   await quetes.getByRole("button", { name: "Enregistrer les quêtes" }).click();
-  await expect(quetes.getByText("Quêtes enregistrées.")).toBeVisible();
+  await expect(bandeau(page).getByText("Quêtes enregistrées.")).toBeVisible();
 
   // Un montant faux : refusé
   await quetes.getByLabel("Dîme").fill("12,345");
@@ -38,7 +38,7 @@ test("trésorier : quêtes d'un culte, don nominatif, registre, export Excel jou
   await expect(nominatif.getByLabel("Lumière Test")).toBeChecked();
   await nominatif.getByLabel("Montant").fill("100");
   await nominatif.getByRole("button", { name: "Enregistrer le don" }).click();
-  await expect(nominatif.getByText("Don enregistré.")).toBeVisible();
+  await expect(bandeau(page).getByText("Don enregistré.")).toBeVisible();
 
   // Le registre : le donateur est visible pour le trésorier ; les totaux par catégorie
   const registre = main.getByRole("region", { name: "Registre et totaux" });
@@ -78,10 +78,12 @@ test("trésorier : quêtes d'un culte, don nominatif, registre, export Excel jou
   // Retirer le don nominatif saisi (le test se rejoue)
   await page.goto(`${BASE}/admin/dons`);
   await registre
-    .getByRole("button", { name: /Retirer le don de 100,00/ })
+    .getByRole("button", { name: /^Retirer le don de 100,00/ })
     .first()
     .click();
-  await expect(registre.getByText("Don retiré.")).toBeVisible();
+  // Lot U · Retirer demande une confirmation
+  await registre.getByRole("button", { name: /^Confirmer : Retirer le don de 100,00/ }).click();
+  await expect(bandeau(page).getByText("Don retiré.")).toBeVisible();
 });
 
 test("pasteur (adjoint) : export Excel des présences ; il ne voit aucun don nominatif", async ({

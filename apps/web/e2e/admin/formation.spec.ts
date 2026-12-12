@@ -1,4 +1,4 @@
-import { expect, test } from "../fixtures";
+import { bandeau, expect, test } from "../fixtures";
 import { seConnecterAdmin } from "./aides";
 
 // V07-12 · Le mode formation (planche v1.6), avec des comptes à part à Montréal (seed.sql) :
@@ -50,7 +50,7 @@ test("ouvrir le mode formation, y ajouter son équipe, le quitter", async ({
   await personne.selectOption(valeur ?? "");
   await equipe.getByLabel("Rôle dans la formation").selectOption({ label: "Accueil" });
   await equipe.getByRole("button", { name: "Ajouter à la formation" }).click();
-  await expect(equipe.getByText("Ajouté à l’équipe de formation.")).toBeVisible();
+  await expect(bandeau(page).getByText("Ajouté à l’équipe de formation.")).toBeVisible();
 
   // Quitter
   await page.getByRole("button", { name: "Quitter le mode formation" }).click();

@@ -1,7 +1,7 @@
 {
   "neutre": {
     "annonces": {
-      "region": "Notifications",
+      "region": "Confirmations",
       "fermer": "Fermer le message"
     },
     "adresseInconnue": {

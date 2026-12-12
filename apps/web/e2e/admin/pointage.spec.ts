@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { qrToken, qrWindow } from "../../../../packages/core/src/qr";
-import { expect, test } from "../fixtures";
+import { bandeau, expect, test } from "../fixtures";
 import { seConnecterAdmin } from "./aides";
 const SECRET = "kairo-local-qr-secret-de-test-0123456789";
 const SCOPE = { community: "0a000000-0000-4000-8000-000000000001", slug: "saint-hyacinthe" };
@@ -158,7 +158,7 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await welcome.setViewportSize({ width: 1058, height: 738 });
     await expect(welcome).toHaveScreenshot("pointage-foyer.png");
     await family.getByRole("button", { name: "Pointer tout le foyer", exact: true }).click();
-    await expect(family.getByRole("status")).toHaveText("Présence enregistrée. Bon culte !");
+    await expect(bandeau(welcome)).toHaveText("Présence enregistrée. Bon culte !");
 
     await welcome.goto(`${BASE}/admin/fideles/ae000000-0000-4000-8000-000000000008`, {
       waitUntil: "domcontentloaded",

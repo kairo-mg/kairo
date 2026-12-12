@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expect, test } from "../fixtures";
+import { bandeau, expect, test } from "../fixtures";
 import { seConnecterAdmin } from "./aides";
 
 // V03-08, V03-09, V03-12 · La liste des fidèles, la fiche, l'assignation de la tribu ; chacun voit son périmètre.
@@ -59,13 +59,13 @@ test("accueil : il assigne une tribu depuis la fiche, puis la retire", async ({ 
     .filter({ has: page.getByRole("button", { name: "Assigner la tribu" }) });
   await groupes.getByLabel("Tribu à attribuer").selectOption({ label: "Tribu 3" });
   await groupes.getByRole("button", { name: "Assigner la tribu" }).click();
-  await expect(groupes.getByRole("status")).toHaveText("Tribu enregistrée.");
+  await expect(bandeau(page)).toHaveText("Tribu enregistrée.");
   await expect(groupes.getByRole("button", { name: "Assigner la tribu" })).toBeEnabled();
   await expect(page.getByRole("region", { name: "Tribu et départements" })).toHaveCount(0);
   // Remis en place : sans tribu
   await groupes.getByLabel("Tribu à attribuer").selectOption({ label: "Sans tribu" });
   await groupes.getByRole("button", { name: "Assigner la tribu" }).click();
-  await expect(groupes.getByRole("status")).toHaveText("Tribu enregistrée.");
+  await expect(bandeau(page)).toHaveText("Tribu enregistrée.");
   await expect(groupes.getByRole("button", { name: "Assigner la tribu" })).toBeEnabled();
 });
 
