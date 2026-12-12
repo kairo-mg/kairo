@@ -54,7 +54,7 @@ test("menu du compte, profil, codes de secours, mot de passe, verrou", async ({ 
   await motDePasse.getByLabel("Nouveau mot de passe (12 caractères au moins)").fill(NOUVEAU);
   await motDePasse.getByLabel("Confirmer le nouveau mot de passe").fill(NOUVEAU);
   await motDePasse.getByRole("button", { name: "Changer le mot de passe" }).click();
-  await expect(securite.getByText("Mot de passe changé.")).toBeVisible();
+  await expect(bandeau(page).getByText("Mot de passe changé.")).toBeVisible();
 
   await page.getByRole("button", { name: "Mon compte : Compte Test" }).click();
   await menu.getByRole("button", { name: "Se déconnecter" }).click();

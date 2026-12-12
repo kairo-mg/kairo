@@ -69,7 +69,8 @@ test("parcours, enregistrés, fiche modifiable, anniversaire, mes données", asy
   await expect(page.getByLabel("Téléphone")).toHaveValue("+1 450 555 0177");
   await page.getByLabel("Téléphone").fill("pas un numéro");
   await page.getByRole("button", { name: "Enregistrer ma fiche" }).click();
-  await expect(page.getByText("Vérifiez les champs", { exact: false })).toBeVisible();
+  // L'échec est écrit sous le bouton (role="alert") ET dans le bandeau rouge : on lit celui du formulaire
+  await expect(page.getByRole("alert").filter({ hasText: "Vérifiez les champs" })).toBeVisible();
 
   // V06-26 · Réglages : anniversaire, mes données
   await page.goto(`${BASE}/moi/reglages`);

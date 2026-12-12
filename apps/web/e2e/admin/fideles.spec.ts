@@ -59,13 +59,13 @@ test("accueil : il assigne une tribu depuis la fiche, puis la retire", async ({ 
     .filter({ has: page.getByRole("button", { name: "Assigner la tribu" }) });
   await groupes.getByLabel("Tribu à attribuer").selectOption({ label: "Tribu 3" });
   await groupes.getByRole("button", { name: "Assigner la tribu" }).click();
-  await expect(bandeau(page)).toHaveText("Tribu enregistrée.");
+  await expect(bandeau(page).getByText("Tribu enregistrée.")).toBeVisible();
   await expect(groupes.getByRole("button", { name: "Assigner la tribu" })).toBeEnabled();
   await expect(page.getByRole("region", { name: "Tribu et départements" })).toHaveCount(0);
   // Remis en place : sans tribu
   await groupes.getByLabel("Tribu à attribuer").selectOption({ label: "Sans tribu" });
   await groupes.getByRole("button", { name: "Assigner la tribu" }).click();
-  await expect(bandeau(page)).toHaveText("Tribu enregistrée.");
+  await expect(bandeau(page).getByText("Tribu enregistrée.")).toBeVisible();
   await expect(groupes.getByRole("button", { name: "Assigner la tribu" })).toBeEnabled();
 });
 

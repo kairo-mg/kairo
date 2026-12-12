@@ -40,7 +40,7 @@ test("équipe média : plateformes, « On est en direct », notification et page
     await ajout.getByLabel("Nom").fill(nom);
     await ajout.getByLabel("Lien (https://…)").fill(lien);
     await ajout.getByRole("button", { name: "Ajouter" }).click();
-    await expect(bandeau(page)).toHaveText("Plateforme ajoutée.");
+    await expect(bandeau(page).getByText("Plateforme ajoutée.")).toBeVisible();
     await expect(main.getByRole("checkbox", { name: nom })).toBeChecked();
   }
 
@@ -84,6 +84,8 @@ async function retirerPlateformes(main: Locator) {
     if ((await main.getByText(`Modifier ${nom}`).count()) === 0) continue;
     await main.getByText(`Modifier ${nom}`).click();
     await main.getByRole("button", { name: `Retirer ${nom}` }).click();
+    // Lot U · Retirer demande une confirmation
+    await main.getByRole("button", { name: `Confirmer : Retirer ${nom}` }).click();
     await expect(main.getByText(`Modifier ${nom}`)).toHaveCount(0);
   }
 }

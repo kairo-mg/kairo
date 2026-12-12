@@ -158,7 +158,7 @@ test("parent et deux enfants, foyer manuel, vraie lecture QR et carte révoquée
     await welcome.setViewportSize({ width: 1058, height: 738 });
     await expect(welcome).toHaveScreenshot("pointage-foyer.png");
     await family.getByRole("button", { name: "Pointer tout le foyer", exact: true }).click();
-    await expect(bandeau(welcome)).toHaveText("Présence enregistrée. Bon culte !");
+    await expect(bandeau(welcome).getByText("Présence enregistrée. Bon culte !")).toBeVisible();
 
     await welcome.goto(`${BASE}/admin/fideles/ae000000-0000-4000-8000-000000000008`, {
       waitUntil: "domcontentloaded",

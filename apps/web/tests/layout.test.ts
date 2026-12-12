@@ -17,6 +17,7 @@ vi.mock("../app/fonts", () => ({
 vi.mock("../app/globals.css", () => ({}));
 
 import RootLayout, { generateMetadata, generateViewport } from "../app/layout";
+import { Annonces } from "../app/annonces";
 import { ServiceWorker } from "../app/service-worker";
 
 const COMMUNAUTE: Community = {
@@ -101,7 +102,12 @@ describe("layout racine", () => {
       props: {
         className: string;
         children: {
-          props: { children: [{ type: string; props: { children: string } }, { type: unknown }] };
+          props: {
+            children: [
+              { type: string; props: { children: { type: unknown; props: { children: string } } } },
+              { type: unknown },
+            ];
+          };
         };
       };
     };
@@ -110,7 +116,9 @@ describe("layout racine", () => {
     expect(fournisseur.type).toBe("fournisseur-de-test");
     // V06-17 · L'enregistrement du service worker, sur toutes les pages
     expect(serviceWorker.type).toBe(ServiceWorker);
-    expect(fournisseur.props.children).toBe("contenu");
+    // Lot U · Le bandeau de confirmation enveloppe toutes les pages, dans le fournisseur de traductions (ses textes)
+    expect(fournisseur.props.children.type).toBe(Annonces);
+    expect(fournisseur.props.children.props.children).toBe("contenu");
   });
 });
 

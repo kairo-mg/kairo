@@ -25,7 +25,7 @@ test("un message ciblé, affiché sur l'accueil du fidèle, ouvert en entier", a
     .fill("Nous nous retrouvons samedi.\n\nApportez un dessert. Message de test, fictif.");
   await main.getByLabel("Afficher aussi sur l'accueil").check();
   await main.getByRole("button", { name: "Envoyer à 1 personne" }).click();
-  await expect(bandeau(page)).toContainText("Message envoyé à 1 personne.");
+  await expect(bandeau(page).getByText("Message envoyé à 1 personne.")).toBeVisible();
 
   const fidele = await browser.newPage();
   await connecterFidele(fidele, "annonces-fidele@test.local");

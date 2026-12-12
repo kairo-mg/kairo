@@ -98,7 +98,7 @@ test("accueil : bonjour, verset du jour, partage, barre d'onglets", async ({
   const courriels = page.getByRole("region", { name: "Courriels d'annonces" });
   await expect(courriels).toContainText("Vous ne les recevez pas.");
   await courriels.getByRole("button", { name: "Recevoir les annonces par courriel" }).click();
-  await expect(bandeau(page)).toHaveText("Votre choix est enregistré.");
+  await expect(bandeau(page).getByText("Votre choix est enregistré.")).toBeVisible();
   await expect(courriels).toContainText("Vous les recevez.");
 
   // V06-04 · La cloche : une nouvelle notification (le message fictif du seed), puis lue

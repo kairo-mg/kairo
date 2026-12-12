@@ -60,7 +60,7 @@ test("le baptême devient exigé ; le pasteur le note sur la fiche d'un nouveau 
   try {
     await bapteme.check();
     await devenir.getByRole("button", { name: "Enregistrer les étapes" }).click();
-    await expect(bandeau(pasteur)).toHaveText("Étapes enregistrées.");
+    await expect(bandeau(pasteur).getByText("Étapes enregistrées.")).toBeVisible();
 
     await pasteur.goto(`${BASE}${fiche}`, { waitUntil: "domcontentloaded" });
     const parcours = pasteur.getByRole("region", { name: "Parcours vers membre" });
@@ -77,7 +77,7 @@ test("le baptême devient exigé ; le pasteur le note sur la fiche d'un nouveau 
     await pasteur.goto(`${BASE}/admin/statuts`, { waitUntil: "domcontentloaded" });
     await bapteme.uncheck();
     await devenir.getByRole("button", { name: "Enregistrer les étapes" }).click();
-    await expect(bandeau(pasteur)).toHaveText("Étapes enregistrées.");
+    await expect(bandeau(pasteur).getByText("Étapes enregistrées.")).toBeVisible();
     await pasteur.close();
   }
 });

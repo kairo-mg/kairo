@@ -55,7 +55,7 @@ test("le super admin propose « Trésorier », le pasteur principal confirme pui
   await proposer.getByLabel("Personne").selectOption({ label: "Fidèle Test" });
   await proposer.getByLabel("Rôle").selectOption({ label: "Trésorier" });
   await proposer.getByRole("button", { name: "Proposer au pasteur principal" }).click();
-  await expect(bandeau(superAdmin)).toContainText("Proposition envoyée.");
+  await expect(bandeau(superAdmin).getByText("Proposition envoyée.")).toBeVisible();
   const enAttente = superAdmin.getByRole("region", { name: "Propositions en attente" });
   await expect(enAttente.getByText("Trésorier pour Fidèle Test")).toBeVisible();
   await expect(enAttente.getByText("En attente du pasteur principal")).toBeVisible();
