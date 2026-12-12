@@ -209,6 +209,15 @@
   padding-right: env(safe-area-inset-right);
 }
 
+/* Le bandeau de confirmation (packages/ui/src/components/annonces.tsx) : en bas de l'écran, au-dessus de la zone sûre ;
+   dans l'espace fidèle, au-dessus de la barre d'onglets (le cadre qui défile, data-defilement, n'existe que là). */
+[data-slot="annonces"] {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+}
+html:has([data-defilement]) [data-slot="annonces"] {
+  padding-bottom: calc(var(--tabbar-height) + 0.5rem);
+}
+
 /* LES POLICES (V01-20). Les noms sont EXACTEMENT les clés du JSON de la base (font-heading -> --font-heading) ; ce
    sont aussi les classes Tailwind font-heading et font-body.
    - Valeur par défaut de la PLATEFORME : Montserrat, depuis un fichier local (app/fonts.ts, sans Google Fonts).

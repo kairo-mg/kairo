@@ -2,7 +2,8 @@
 
 import { RailLabel, railIconClass, railItemVariants } from "@kairo/ui/components/admin-shell";
 import { Icon, type IconName } from "@kairo/ui/components/icon";
-import Link from "next/link";
+import { cn } from "@kairo/ui/lib/utils";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { isActiveItem } from "../../../lib/admin/menu";
@@ -34,7 +35,7 @@ export function MenuAdministration({ items }: Props) {
         aria-current={actif ? "page" : undefined}
         className={railItemVariants({ active: actif })}
       >
-        <Icon name={icon} className={railIconClass(actif)} />
+        <IconeLien icon={icon} actif={actif} />
         <RailLabel>{label}</RailLabel>
         {compteur !== undefined && (
           <>
@@ -50,6 +51,18 @@ export function MenuAdministration({ items }: Props) {
       </LienPrechargeAIntention>
     );
   });
+}
+
+// Comme la barre d'onglets de l'espace fidèle (lot F) : dès le clic, pendant que l'écran suivant se prépare, l'icône
+// pulse doucement (useLinkStatus ; rien si l'on réduit les animations). Les codes HTTP restent justes : pas de squelette.
+function IconeLien({ icon, actif }: { icon: IconName; actif: boolean }) {
+  const { pending } = useLinkStatus();
+  return (
+    <Icon
+      name={icon}
+      className={cn(railIconClass(actif || pending), pending && "motion-safe:animate-pulse")}
+    />
+  );
 }
 
 // Un lien qui passe de « pas de préchargement » à « préchargement complet » au premier signe d'intention (même effet que

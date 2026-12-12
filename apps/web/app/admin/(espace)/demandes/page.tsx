@@ -59,7 +59,7 @@ export default async function DemandesPage() {
   const personneParAppartenance = new Map((liens ?? []).map((l) => [l.id, l.person_id] as const));
   const nomDuDepartement = new Map((departements ?? []).map((d) => [d.id, d.name] as const));
   const messages = {
-    succes: t("succes"),
+    succes: "",
     formulaire: tf("erreurFormulaire"),
     refus: tf("erreurRefus"),
     deja: tf("erreurTechnique"),
@@ -107,7 +107,7 @@ export default async function DemandesPage() {
                       action={deciderDemande}
                       bouton={t("accepter")}
                       boutonNom={t("accepterNom", valeurs)}
-                      messages={messages}
+                      messages={{ ...messages, succes: t("succesAccepte", valeurs) }}
                       enLigne
                     >
                       <input type="hidden" name="requestId" value={d.id} />
@@ -117,7 +117,12 @@ export default async function DemandesPage() {
                       action={deciderDemande}
                       bouton={t("refuser")}
                       boutonNom={t("refuserNom", valeurs)}
-                      messages={messages}
+                      messages={{ ...messages, succes: t("succesRefuse", valeurs) }}
+                      confirmation={{
+                        bouton: t("confirmerRefus"),
+                        boutonNom: t("confirmerRefusNom", valeurs),
+                        annuler: tf("annuler"),
+                      }}
                       variant="outline"
                       enLigne
                     >

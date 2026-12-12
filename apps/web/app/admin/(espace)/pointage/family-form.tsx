@@ -1,4 +1,5 @@
 "use client";
+import { useAnnonceResultat } from "../../../../lib/ui/annonce-resultat";
 import { CorrectionForm } from "./correction-form";
 import { useActionState, useRef } from "react";
 import { useTranslations } from "next-intl";
@@ -25,6 +26,11 @@ export function FamilyForm({
   const t = useTranslations("admin.checkin");
   const [state, submit, pending] = useActionState(recordFamily, { state: "ready" } as CheckinState);
   const form = useRef<HTMLFormElement>(null);
+  // Le résultat dans le bandeau de confirmation : vert si c'est enregistré, rouge sinon (et aussi sous le bouton)
+  const bandeau = useAnnonceResultat(
+    state,
+    state.state === "ready" ? null : { texte: t(state.state), erreur: state.state === "error" },
+  );
   return (
     <>
       <form
@@ -83,10 +89,17 @@ export function FamilyForm({
             {t(pending ? "saving" : "record")}
           </Button>
         </div>
-        {state.state !== "ready" && (
-          <p role="status" className="text-small">
+        {state.state === "error" ? (
+          <p role="alert" className="text-small text-destructive">
             {t(state.state)}
           </p>
+        ) : (
+          state.state === "recorded" &&
+          !bandeau && (
+            <p role="status" className="text-small text-success">
+              {t(state.state)}
+            </p>
+          )
         )}
         {state.state === "recorded" && (
           <Button type="button" variant="outline" onClick={() => window.location.reload()}>

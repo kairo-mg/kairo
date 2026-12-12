@@ -1,5 +1,6 @@
 "use client";
 
+import { useAnnonceResultat } from "../../../../lib/ui/annonce-resultat";
 import { MESSAGE_AGE_RANGES, MESSAGE_FORM_STATUSES, type MessageAgeRange } from "@kairo/core";
 import { Button } from "@kairo/ui/components/button";
 import { Icon } from "@kairo/ui/components/icon";
@@ -50,6 +51,16 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
       router.refresh();
     }
   }, [envoi, recompter, router]);
+
+  // Le bandeau de confirmation dit le succès ; un échec reste aussi sous le bouton
+  const bandeau = useAnnonceResultat(
+    envoi,
+    envoi.etat === "envoye"
+      ? { texte: t("envoye", { count: envoi.total }), erreur: false }
+      : envoi.etat === "erreur"
+        ? { texte: t(`erreurs.${envoi.erreur}`), erreur: true }
+        : null,
+  );
 
   const total = compteur.etat === "compte" ? compteur.total : null;
   const familles = [
@@ -166,7 +177,7 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
         <Icon name="mail" aria-hidden="true" />
         {enCours ? t("enCours") : t("envoyer", { count: total ?? 0 })}
       </Button>
-      {envoi.etat === "envoye" && (
+      {envoi.etat === "envoye" && !bandeau && (
         <p role="status" className="text-small text-success">
           {t("envoye", { count: envoi.total })}
         </p>

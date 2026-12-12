@@ -1,7 +1,8 @@
 "use client";
 
 import { cn } from "@kairo/ui/lib/utils";
-import { Button } from "@kairo/ui/components/button";
+import { useAnnoncer } from "@kairo/ui/components/annonces";
+import { BoutonEnvoi, type Confirmation } from "@kairo/ui/components/bouton-envoi";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import type { EtatAction } from "../../../lib/admin/etat-action";
@@ -9,6 +10,11 @@ import type { EtatAction } from "../../../lib/admin/etat-action";
 // Un formulaire de l'administration (V03-10, V03-14) : il envoie à son action serveur, annonce le résultat (lecteurs
 // d'écran compris), puis le NAVIGATEUR recharge les données (router.refresh) : jamais de redirection depuis une Server
 // Action (V02-07). Les textes arrivent déjà traduits (la page est un composant serveur).
+//
+// Le résultat s'affiche dans le bandeau de confirmation en haut de l'écran (app/annonces.tsx) : vert quand c'est fait,
+// rouge quand ça n'a pas marché. Le bandeau survit au rechargement, même quand la ligne sur laquelle on a cliqué
+// disparaît (une demande acceptée). Un échec reste AUSSI écrit sous le bouton (role="alert") : on voit quel
+// formulaire corriger.
 type Messages = {
   succes: string;
   formulaire: string;
@@ -31,6 +37,8 @@ type Props = {
   accent?: boolean;
   // Vider les champs après un succès (un ajout) ; pas pour une modification, dont les champs gardent la valeur enregistrée
   reinitialiser?: boolean;
+  // Une action qu'on ne défait pas d'un geste (refuser, retirer) : confirmer avant d'envoyer (bouton-envoi.tsx)
+  confirmation?: Confirmation;
   children?: ReactNode;
 };
 
@@ -44,25 +52,43 @@ export function FormulaireAdmin({
   pleineLargeur = false,
   accent = false,
   reinitialiser = true,
+  confirmation,
   children,
 }: Props) {
   const router = useRouter();
+  const annoncer = useAnnoncer();
   const formulaire = useRef<HTMLFormElement>(null);
   const [etat, envoyer, enCours] = useActionState(action, { etat: "pret" } as EtatAction);
 
   useEffect(() => {
+    if (etat.etat === "pret") return;
     if (etat.etat === "fait") {
+      annoncer?.({ ton: "succes", texte: messages.succes });
       if (reinitialiser) formulaire.current?.reset();
       router.refresh();
+    } else {
+      annoncer?.({ ton: "erreur", texte: messages[etat.erreur] });
     }
-  }, [etat, router, reinitialiser]);
+    // Une seule annonce par résultat : etat change d'objet à chaque envoi ; les messages, eux, ne changent pas
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etat]);
 
+  // Sans bandeau (hors du fournisseur), le succès reste écrit sous le bouton
   const message =
-    etat.etat === "fait"
+    etat.etat === "fait" && annoncer === null
       ? { texte: messages.succes, erreur: false }
       : etat.etat === "erreur"
         ? { texte: messages[etat.erreur], erreur: true }
         : null;
+
+  const classeBouton = cn(
+    pleineLargeur
+      ? "h-14 w-full gap-2.5 text-base font-semibold"
+      : enLigne
+        ? undefined
+        : "self-start",
+    accent && "border-primary font-semibold text-primary hover:text-primary",
+  );
 
   return (
     <form
@@ -71,22 +97,15 @@ export function FormulaireAdmin({
       className={enLigne ? "flex flex-wrap items-end gap-2" : "flex flex-col gap-4"}
     >
       {children}
-      <Button
-        type="submit"
+      <BoutonEnvoi
+        bouton={bouton}
+        boutonNom={boutonNom}
+        enCours={enCours}
+        texteEnCours={messages.enCours}
         variant={variant}
-        disabled={enCours}
-        aria-label={boutonNom}
-        className={cn(
-          pleineLargeur
-            ? "h-14 w-full gap-2.5 text-base font-semibold"
-            : enLigne
-              ? undefined
-              : "self-start",
-          accent && "border-primary font-semibold text-primary hover:text-primary",
-        )}
-      >
-        {enCours ? messages.enCours : bouton}
-      </Button>
+        className={classeBouton}
+        confirmation={confirmation}
+      />
       {message !== null && (
         <p
           role={message.erreur ? "alert" : "status"}

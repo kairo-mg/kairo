@@ -1,5 +1,5 @@
 import { cleStockageVisite } from "@kairo/core";
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 
 // Le « test » de tous les tests de parcours : rien ne sort de la machine. Toute requête vers un autre hôte que
 // localhost, *.localhost ou 127.0.0.1 est refusée (comme scripts/capture-app.mjs) : un test ne doit jamais
@@ -54,3 +54,9 @@ export const test = base.extend({
 });
 
 export { expect };
+
+// Lot U · Le bandeau de confirmation (app/annonces.tsx) : le SUCCÈS d'une action s'y annonce (role="status"), en bas
+// de l'écran et hors du formulaire, puis s'efface après 6 secondes. Un échec, lui, reste écrit sous le bouton.
+export function bandeau(page: Page) {
+  return page.getByRole("region", { name: "Notifications" }).getByRole("status");
+}
