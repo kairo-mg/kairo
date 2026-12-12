@@ -45,6 +45,8 @@ test("trésorier : catégories de dons et modes de paiement", async ({ page }, i
   const retirer = categories.getByRole("button", { name: "Retirer Jeunes (e2e)" });
   if (!(await retirer.isVisible())) await categories.getByText("Modifier Jeunes (e2e)").click();
   await retirer.click();
+  // Lot U · Retirer demande une confirmation : rien ne part sur un seul clic
+  await categories.getByRole("button", { name: "Confirmer : Retirer Jeunes (e2e)" }).click();
   await expect(categories.getByText("Jeunes (e2e)", { exact: true })).toHaveCount(0);
 });
 

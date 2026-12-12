@@ -1,5 +1,9 @@
 {
   "neutre": {
+    "annonces": {
+      "region": "Confirmations",
+      "fermer": "Fermer le message"
+    },
     "adresseInconnue": {
       "titre": "Adresse inconnue",
       "texte": "Cette adresse ne correspond à aucune église. Vérifiez le lien ou le code QR que vous avez reçu."
@@ -14,7 +18,8 @@
     },
     "erreur": {
       "titre": "Une erreur est survenue",
-      "texte": "Nous n'avons pas pu afficher cette page. Réessayez dans quelques instants ; l'équipe a été prévenue."
+      "texte": "Nous n'avons pas pu afficher cette page. Réessayez dans quelques instants ; l'équipe a été prévenue.",
+      "reessayer": "Réessayer"
     },
     "visite": {
       "visite": "Visite guidée",
@@ -1192,7 +1197,11 @@
       "erreurRefus": "Vous n'avez pas le droit de faire ce changement.",
       "erreurDeja": "Ce nom est déjà utilisé par un groupe actif de l'église.",
       "erreurLie": "Ce groupe a encore un responsable : retirez-le d'abord, dans « Rôles ».",
-      "erreurTechnique": "Le changement n'a pas pu se faire. Réessayez dans quelques instants."
+      "erreurTechnique": "Le changement n'a pas pu se faire. Réessayez dans quelques instants.",
+      "annuler": "Annuler",
+      "confirmerRetrait": "Confirmer le retrait",
+      "confirmerRefus": "Confirmer le refus",
+      "confirmerNom": "Confirmer : {action}"
     },
     "structures": {
       "titreOnglet": "Tribus et départements · {eglise}",
@@ -1387,7 +1396,10 @@
       "refuser": "Refuser",
       "accepterNom": "Accepter : {nom}, {departement}",
       "refuserNom": "Refuser : {nom}, {departement}",
-      "succes": "C'est fait."
+      "confirmerRefus": "Confirmer le refus",
+      "confirmerRefusNom": "Confirmer le refus : {nom}, {departement}",
+      "succesAccepte": "Demande acceptée : {nom} rejoint {departement}.",
+      "succesRefuse": "Demande refusée : {nom}, {departement}."
     },
     "fideles": {
       "titreOnglet": "Fidèles · {eglise}",
@@ -2687,7 +2699,10 @@
       "refuser": "Refuser",
       "validerNom": "Valider la demande de {nom}",
       "refuserNom": "Refuser la demande de {nom}",
-      "succes": "C'est fait.",
+      "confirmerRefus": "Confirmer le refus",
+      "confirmerRefusNom": "Confirmer le refus de la demande de {nom}",
+      "succesValide": "Inscription validée : la fiche de {nom} est créée.",
+      "succesRefuse": "Demande de {nom} refusée.",
       "deja": "Cette demande a déjà été traitée.",
       "details": "{statut}{n, plural, =0 {} one { · # enfant} other { · # enfants}} · demandée le {date}"
     },

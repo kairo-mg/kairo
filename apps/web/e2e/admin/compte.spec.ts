@@ -1,4 +1,4 @@
-import { expect, test } from "../fixtures";
+import { bandeau, expect, test } from "../fixtures";
 import { codeTotp } from "../totp";
 import { CLE_TOTP_TEST, MOT_DE_PASSE_TEST, seConnecterAdmin } from "./aides";
 
@@ -36,7 +36,7 @@ test("menu du compte, profil, codes de secours, mot de passe, verrou", async ({ 
   const profil = page.getByRole("region", { name: "Profil" });
   await profil.getByLabel("Téléphone").fill("450 555-0177");
   await profil.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(profil.getByText("Profil enregistré.")).toBeVisible();
+  await expect(bandeau(page).getByText("Profil enregistré.")).toBeVisible();
 
   // Nouveaux codes de secours : un mauvais code ne crée rien ; le bon en montre 10
   const securite = page.getByRole("region", { name: "Sécurité" });
@@ -54,7 +54,7 @@ test("menu du compte, profil, codes de secours, mot de passe, verrou", async ({ 
   await motDePasse.getByLabel("Nouveau mot de passe (12 caractères au moins)").fill(NOUVEAU);
   await motDePasse.getByLabel("Confirmer le nouveau mot de passe").fill(NOUVEAU);
   await motDePasse.getByRole("button", { name: "Changer le mot de passe" }).click();
-  await expect(securite.getByText("Mot de passe changé.")).toBeVisible();
+  await expect(bandeau(page).getByText("Mot de passe changé.")).toBeVisible();
 
   await page.getByRole("button", { name: "Mon compte : Compte Test" }).click();
   await menu.getByRole("button", { name: "Se déconnecter" }).click();

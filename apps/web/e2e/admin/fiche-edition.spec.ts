@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "../fixtures";
+import { bandeau, expect, test } from "../fixtures";
 import { seConnecterAdmin } from "./aides";
 
 // Lot H1 · Corriger une fiche et gérer un foyer depuis l'administration. À Montréal (comptes fiches-pasteur@ et
@@ -38,7 +38,7 @@ test("accueil : corrige le nom et les coordonnées, sans le sexe ni la date de n
   await edition.getByLabel("Téléphone").fill("450 555-0142");
   await edition.getByLabel("Courriel").fill(`corrigee-${suffixe}@exemple.test`);
   await edition.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  await expect(edition.getByText("Fiche enregistrée.")).toBeVisible();
+  await expect(bandeau(page).getByText("Fiche enregistrée.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Corrigée Corrigé ${suffixe}`);
   await expect(page.getByText(`corrigee-${suffixe}@exemple.test`)).toBeVisible();
   await expect(page.getByText("450 555-0142")).toBeVisible();
@@ -71,7 +71,7 @@ test("pasteur : date de naissance, foyer créé, enfant ajouté puis retiré, fo
   });
   await edition.getByLabel("Date de naissance").fill("1980-04-12");
   await edition.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  await expect(edition.getByText("Fiche enregistrée.")).toBeVisible();
+  await expect(bandeau(page).getByText("Fiche enregistrée.")).toBeVisible();
   await expect(edition.getByLabel("Date de naissance")).toHaveValue("1980-04-12");
 
   const foyer = page.getByRole("region", { name: "Foyer", exact: true });
@@ -84,16 +84,18 @@ test("pasteur : date de naissance, foyer créé, enfant ajouté puis retiré, fo
   await page.locator("#foyer-enfant").selectOption({ label: `Foyer ${suffixe} Enfant` });
   await foyer.getByRole("button", { name: "Ajouter au foyer", exact: true }).click();
   // Sans l'accord du parent, le navigateur bloque l'envoi (case requise) ; avec, l'enfant est ajouté
-  await expect(foyer.getByText("Enfant ajouté au foyer.")).toHaveCount(0);
+  await expect(bandeau(page).getByText("Enfant ajouté au foyer.")).toHaveCount(0);
   await foyer
     .getByLabel("Le parent a donné son accord pour inscrire cet enfant dans son foyer.")
     .check();
   await foyer.getByRole("button", { name: "Ajouter au foyer", exact: true }).click();
-  await expect(foyer.getByText("Enfant ajouté au foyer.")).toBeVisible();
+  await expect(bandeau(page).getByText("Enfant ajouté au foyer.")).toBeVisible();
   await expect(foyer.getByRole("link", { name: `Enfant Foyer ${suffixe}` })).toBeVisible();
 
   await page.locator("#foyer-retrait").selectOption({ label: `Enfant Foyer ${suffixe}` });
   await foyer.getByRole("button", { name: "Retirer", exact: true }).click();
+  // Lot U · Retirer demande une confirmation
+  await foyer.getByRole("button", { name: "Confirmer le retrait", exact: true }).click();
   await expect(foyer.getByRole("link", { name: `Enfant Foyer ${suffixe}` })).toHaveCount(0);
 
   await foyer.locator("summary").filter({ hasText: "Dissoudre le foyer" }).click();

@@ -99,8 +99,11 @@ test("installable, réglages des notifications, consultation hors ligne, guide d
   // Une plage vide : refusée
   await page.getByLabel("à", { exact: true }).fill("21:30");
   await page.getByRole("button", { name: "Enregistrer mes choix" }).click();
+  // L'échec est écrit sous le bouton (role="alert") ET dans le bandeau rouge : on lit celui du formulaire
   await expect(
-    page.getByText("Vérifiez les heures calmes : le début et la fin doivent être différents."),
+    page.getByRole("alert").filter({
+      hasText: "Vérifiez les heures calmes : le début et la fin doivent être différents.",
+    }),
   ).toBeVisible();
 
   // Ne plus recevoir sur cet appareil

@@ -164,6 +164,13 @@ export default async function DonsPage({
                             action={retirerOption}
                             bouton={t("retirer")}
                             boutonNom={t("retirerNom", { nom: o.name })}
+                            confirmation={{
+                              bouton: tf("confirmerRetrait"),
+                              boutonNom: tf("confirmerNom", {
+                                action: t("retirerNom", { nom: o.name }),
+                              }),
+                              annuler: tf("annuler"),
+                            }}
                             variant="outline"
                             enLigne
                             messages={messages(t("retiree"))}

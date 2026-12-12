@@ -1,4 +1,5 @@
 "use client";
+import { useAnnonceResultat } from "../../../../lib/ui/annonce-resultat";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@kairo/ui/components/button";
@@ -26,6 +27,11 @@ export function CorrectionForm({
     },
     { state: "ready" } as CheckinState,
   );
+  // Le résultat dans le bandeau de confirmation : vert si c'est corrigé, rouge sinon (et aussi sous le bouton)
+  const bandeau = useAnnonceResultat(
+    state,
+    state.state === "ready" ? null : { texte: t(state.state), erreur: state.state === "error" },
+  );
   return (
     <details className="rounded-card border border-border p-3">
       <summary className="flex min-h-button cursor-pointer items-center text-small font-semibold">
@@ -45,10 +51,17 @@ export function CorrectionForm({
         <Button type="submit" disabled={pending || state.state === "recorded"}>
           {t(pending ? "saving" : "confirm")}
         </Button>
-        {state.state !== "ready" && (
-          <p role="status" className="text-small">
+        {state.state === "error" ? (
+          <p role="alert" className="text-small text-destructive">
             {t(state.state)}
           </p>
+        ) : (
+          state.state === "recorded" &&
+          !bandeau && (
+            <p role="status" className="text-small text-success">
+              {t(state.state)}
+            </p>
+          )
         )}
       </form>
     </details>

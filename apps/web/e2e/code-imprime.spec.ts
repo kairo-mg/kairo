@@ -1,7 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { qrToken, qrWindow } from "../../../packages/core/src/qr";
 import { seConnecterAdmin } from "./admin/aides";
-import { expect, test } from "./fixtures";
+import { bandeau, expect, test } from "./fixtures";
 import { dernierCourriel } from "./mailpit";
 
 // Décision 36 · Le QR IMPRIMÉ, de bout en bout : le pasteur crée (ou régénère) le code ; sans session, la page publique
@@ -34,7 +34,7 @@ async function nouveauCode(browser: Browser): Promise<string> {
   const existant = section.getByText(/\/q\//);
   const avant = (await existant.count()) > 0 ? await existant.textContent() : null;
   await section.getByRole("button", { name: /Créer le code à imprimer|Régénérer le code/ }).click();
-  await expect(section.getByText("C'est fait. Le nouveau code est prêt.")).toBeVisible();
+  await expect(bandeau(page).getByText("C'est fait. Le nouveau code est prêt.")).toBeVisible();
   const adresse = section.getByText(/^http:\/\/vdh\.localhost:3000\/q\/[A-Za-z0-9_-]{22}$/);
   await expect(adresse).not.toHaveText(avant ?? "");
   await expect(section.getByRole("img", { name: /Code QR à imprimer/ })).toBeVisible();

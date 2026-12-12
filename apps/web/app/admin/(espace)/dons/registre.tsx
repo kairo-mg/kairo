@@ -298,6 +298,16 @@ export async function RegistreDons({
                         montant: montant(l.amount_cents, l.currency),
                         date: jour(l.donated_on),
                       })}
+                      confirmation={{
+                        bouton: tf("confirmerRetrait"),
+                        boutonNom: tf("confirmerNom", {
+                          action: t("retirerNom", {
+                            montant: montant(l.amount_cents, l.currency),
+                            date: jour(l.donated_on),
+                          }),
+                        }),
+                        annuler: tf("annuler"),
+                      }}
                       variant="outline"
                       enLigne
                       messages={messages}

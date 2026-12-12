@@ -204,6 +204,13 @@ export default async function DirectAdminPage() {
                         action={retirerPlateforme}
                         bouton={t("retirer")}
                         boutonNom={t("retirerNom", { nom: p.name })}
+                        confirmation={{
+                          bouton: tf("confirmerRetrait"),
+                          boutonNom: tf("confirmerNom", {
+                            action: t("retirerNom", { nom: p.name }),
+                          }),
+                          annuler: tf("annuler"),
+                        }}
                         variant="outline"
                         enLigne
                         messages={messages(t("retiree"))}

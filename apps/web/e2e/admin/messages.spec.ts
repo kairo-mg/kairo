@@ -1,4 +1,4 @@
-import { expect, test } from "../fixtures";
+import { bandeau, expect, test } from "../fixtures";
 import { seConnecterAdmin } from "./aides";
 
 // V06-06, V06-07 · « Messages et annonces » : le compteur de destinataires suit les filtres AVANT l'envoi, le bouton dit
@@ -39,7 +39,7 @@ test("pasteur : compteur, filtres, envoi, puis « Messages envoyés »", async (
   await main.getByLabel("Titre", { exact: true }).fill(titre);
   await main.getByLabel("Message", { exact: true }).fill("Message de test, fictif.");
   await main.getByRole("button", { name: "Envoyer à 1 personne" }).click();
-  await expect(main.getByRole("status")).toContainText("Message envoyé à 1 personne.");
+  await expect(bandeau(page).getByText("Message envoyé à 1 personne.")).toBeVisible();
   const envoyes = main.getByRole("region", { name: "Messages envoyés" });
   await expect(envoyes.getByText(titre)).toBeVisible();
   await expect(envoyes.getByText("Tribu 2").first()).toBeVisible();

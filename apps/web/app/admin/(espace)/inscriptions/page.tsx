@@ -35,7 +35,7 @@ export default async function InscriptionsPage() {
     .is("decision", null)
     .order("created_at", { ascending: true });
   const messages = {
-    succes: t("succes"),
+    succes: "",
     formulaire: tf("erreurFormulaire"),
     refus: tf("erreurRefus"),
     deja: t("deja"),
@@ -87,7 +87,7 @@ export default async function InscriptionsPage() {
                       action={deciderInscription}
                       bouton={t("valider")}
                       boutonNom={t("validerNom", { nom })}
-                      messages={messages}
+                      messages={{ ...messages, succes: t("succesValide", { nom }) }}
                       enLigne
                     >
                       <input type="hidden" name="requestId" value={d.id} />
@@ -97,7 +97,12 @@ export default async function InscriptionsPage() {
                       action={deciderInscription}
                       bouton={t("refuser")}
                       boutonNom={t("refuserNom", { nom })}
-                      messages={messages}
+                      messages={{ ...messages, succes: t("succesRefuse", { nom }) }}
+                      confirmation={{
+                        bouton: t("confirmerRefus"),
+                        boutonNom: t("confirmerRefusNom", { nom }),
+                        annuler: tf("annuler"),
+                      }}
                       variant="outline"
                       enLigne
                     >

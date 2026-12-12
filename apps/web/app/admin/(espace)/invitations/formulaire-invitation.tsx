@@ -1,5 +1,6 @@
 "use client";
 
+import { useAnnonceResultat } from "../../../../lib/ui/annonce-resultat";
 import { INVITABLE_ROLES } from "@kairo/core";
 import { Button } from "@kairo/ui/components/button";
 import { Input } from "@kairo/ui/components/input";
@@ -40,6 +41,9 @@ export function FormulaireInvitation() {
             erreur: true,
           }
         : null;
+  // Le bandeau de confirmation dit le succès ; un échec reste aussi au-dessus du bouton
+  const bandeau = useAnnonceResultat(etat, message);
+  const sousLeFormulaire = message !== null && (message.erreur || !bandeau) ? message : null;
 
   const champ = "flex flex-col gap-1.5 text-small font-semibold text-foreground";
   return (
@@ -71,12 +75,12 @@ export function FormulaireInvitation() {
           ))}
         </select>
       </label>
-      {message && (
+      {sousLeFormulaire && (
         <p
-          role={message.erreur ? "alert" : "status"}
-          className={`md:col-span-2 text-small ${message.erreur ? "text-destructive" : "text-foreground"}`}
+          role={sousLeFormulaire.erreur ? "alert" : "status"}
+          className={`md:col-span-2 text-small ${sousLeFormulaire.erreur ? "text-destructive" : "text-success"}`}
         >
-          {message.texte}
+          {sousLeFormulaire.texte}
         </p>
       )}
       <div className="md:col-span-2">

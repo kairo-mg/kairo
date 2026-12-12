@@ -209,9 +209,10 @@ export async function GererFoyer({
   personId: string;
   nom: string;
 }) {
-  const [donnees, t, communs] = await Promise.all([
+  const [donnees, t, tf, communs] = await Promise.all([
     lire(eglise, membershipId),
     getTranslations("admin.fideles.foyerGestion"),
+    getTranslations("admin.formulaires"),
     messagesCommuns(),
   ]);
   if (donnees === null || !donnees.can_edit) return null;
@@ -260,6 +261,7 @@ export async function GererFoyer({
             key="retirer"
             action={retirerDuFoyer}
             bouton={t("retirer")}
+            confirmation={{ bouton: tf("confirmerRetrait"), annuler: tf("annuler") }}
             variant="outline"
             enLigne
             messages={{

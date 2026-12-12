@@ -1,6 +1,7 @@
 "use client";
 
-import { Button } from "@kairo/ui/components/button";
+import { useAnnoncer } from "@kairo/ui/components/annonces";
+import { BoutonEnvoi, type Confirmation } from "@kairo/ui/components/bouton-envoi";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
@@ -16,6 +17,8 @@ type Props = {
   boutonNom?: string;
   variant?: "default" | "outline" | "destructive";
   enLigne?: boolean;
+  // Retirer un rôle, refuser une proposition : confirmer avant d'envoyer (bouton-envoi.tsx)
+  confirmation?: Confirmation;
   children?: ReactNode;
 };
 
@@ -25,6 +28,7 @@ export function FormulaireRole({
   boutonNom,
   variant = "default",
   enLigne = false,
+  confirmation,
   children,
 }: Props) {
   const t = useTranslations("admin.roles");
@@ -32,12 +36,7 @@ export function FormulaireRole({
   const formulaire = useRef<HTMLFormElement>(null);
   const [etat, envoyer, enCours] = useActionState(action, { etat: "pret" } as EtatRole);
 
-  useEffect(() => {
-    if (etat.etat === "fait") {
-      formulaire.current?.reset();
-      router.refresh();
-    }
-  }, [etat, router]);
+  const annoncer = useAnnoncer();
 
   const message =
     etat.etat === "fait"
@@ -55,6 +54,21 @@ export function FormulaireRole({
           }
         : null;
 
+  // Le résultat dans le bandeau de confirmation (app/annonces.tsx), qui survit au rechargement des données
+  useEffect(() => {
+    if (etat.etat === "pret" || message === null) return;
+    annoncer?.({ ton: message.erreur ? "erreur" : "succes", texte: message.texte });
+    if (etat.etat === "fait") {
+      formulaire.current?.reset();
+      router.refresh();
+    }
+    // Une seule annonce par résultat : etat change d'objet à chaque envoi
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etat]);
+
+  // Sans bandeau, le succès reste écrit sous le bouton ; un échec y reste toujours
+  const sousLeBouton = message !== null && (message.erreur || annoncer === null) ? message : null;
+
   return (
     <form
       ref={formulaire}
@@ -62,21 +76,23 @@ export function FormulaireRole({
       className={enLigne ? "flex flex-wrap items-center gap-2" : "flex flex-col gap-4"}
     >
       {children}
-      <Button
-        type="submit"
+      <BoutonEnvoi
+        bouton={bouton}
+        boutonNom={boutonNom}
+        enCours={enCours}
+        texteEnCours={t("enCours")}
         variant={variant}
-        disabled={enCours}
-        aria-label={boutonNom}
         className={enLigne ? undefined : "self-start"}
-      >
-        {enCours ? t("enCours") : bouton}
-      </Button>
-      {message !== null && (
+        confirmation={confirmation}
+      />
+      {sousLeBouton !== null && (
         <p
-          role={message.erreur ? "alert" : "status"}
-          className={message.erreur ? "text-small text-destructive" : "text-small text-success"}
+          role={sousLeBouton.erreur ? "alert" : "status"}
+          className={
+            sousLeBouton.erreur ? "text-small text-destructive" : "text-small text-success"
+          }
         >
-          {message.texte}
+          {sousLeBouton.texte}
         </p>
       )}
     </form>

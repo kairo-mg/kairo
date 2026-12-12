@@ -50,7 +50,10 @@ export default async function RolesPage() {
   ]);
   if (autorite === null || personne === null || supabase === null) redirect("/admin/connexion");
   const { eglise } = autorite;
-  const t = await getTranslations("admin.roles");
+  const [t, tf] = await Promise.all([
+    getTranslations("admin.roles"),
+    getTranslations("admin.formulaires"),
+  ]);
   const nomDuRole = (role: AppRole) => t(`nomsRoles.${CLE_DU_NOM_DE_ROLE[role]}`);
 
   if (!autorite.isSuperAdmin && !autorite.isPrincipalPastor) {
@@ -230,6 +233,16 @@ export default async function RolesPage() {
                             role: libelle(r.role, r.groupe),
                             nom: m.nom,
                           })}
+                          confirmation={{
+                            bouton: tf("confirmerRetrait"),
+                            boutonNom: tf("confirmerNom", {
+                              action: t("retirerNom", {
+                                role: libelle(r.role, r.groupe),
+                                nom: m.nom,
+                              }),
+                            }),
+                            annuler: tf("annuler"),
+                          }}
                           variant="outline"
                           enLigne
                         >
@@ -348,6 +361,11 @@ export default async function RolesPage() {
                         action={deciderProposition}
                         bouton={t("refuser")}
                         boutonNom={t("refuserNom", valeurs)}
+                        confirmation={{
+                          bouton: tf("confirmerRefus"),
+                          boutonNom: tf("confirmerNom", { action: t("refuserNom", valeurs) }),
+                          annuler: tf("annuler"),
+                        }}
                         variant="outline"
                         enLigne
                       >
