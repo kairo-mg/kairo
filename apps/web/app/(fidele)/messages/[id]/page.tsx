@@ -1,8 +1,7 @@
+import { EnTeteEcran } from "../../en-tete-ecran";
 import { messageIdSchema, messageParagraphs } from "@kairo/core";
-import { Icon } from "@kairo/ui/components/icon";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
@@ -55,16 +54,11 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
   return (
     <>
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
-        <header className="flex items-center gap-2 pt-1">
-          <Link
-            href="/messages"
-            aria-label={t("retour")}
-            className="flex size-button shrink-0 items-center justify-center rounded-full bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <Icon name="chevron-left" className="size-5.5" />
-          </Link>
-          <span className="text-small text-muted-foreground">{t("titre")}</span>
-        </header>
+        <EnTeteEcran
+          titre={t("titre")}
+          titreEstH1={false}
+          retour={{ href: "/messages", libelle: t("retour") }}
+        />
         <article className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-5">
           <PucePublic type={m.target_type} nom={m.target_name} />
           <h1 className="text-display font-extrabold break-words text-foreground">{m.title}</h1>

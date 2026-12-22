@@ -1,3 +1,4 @@
+import { EnTeteEcran } from "../en-tete-ecran";
 import { Squelette, ZoneEnChargement } from "@kairo/ui/components/squelette";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -48,12 +49,10 @@ export default async function NotificationsPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
-      <div className="flex flex-wrap items-end justify-between gap-3 pt-3">
-        <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
-        <Suspense fallback={null}>
-          <BoutonToutLu lecture={lecture} />
-        </Suspense>
-      </div>
+      <EnTeteEcran titre={t("titre")} retour={{ href: "/", libelle: tn("retourAccueil") }} />
+      <Suspense fallback={null}>
+        <BoutonToutLu lecture={lecture} />
+      </Suspense>
       <Suspense fallback={<SqueletteNotifications libelle={tn("chargement")} />}>
         <ContenuNotifications lecture={lecture} />
       </Suspense>

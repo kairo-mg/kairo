@@ -1,3 +1,4 @@
+import { EnTeteEcran } from "../../en-tete-ecran";
 import { Icon } from "@kairo/ui/components/icon";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -47,16 +48,7 @@ export default async function SupprimerPage({
   return (
     <>
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
-        <header className="flex items-center gap-2 pt-3.5">
-          <Link
-            href="/moi/reglages"
-            aria-label={t("retour")}
-            className="flex size-button shrink-0 items-center justify-center rounded-full bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <Icon name="chevron-left" className="size-5.5" />
-          </Link>
-          <h1 className="text-page font-extrabold text-foreground">{t("titre")}</h1>
-        </header>
+        <EnTeteEcran titre={t("titre")} retour={{ href: "/moi/reglages", libelle: t("retour") }} />
 
         <section
           aria-labelledby="supprimer-quoi"

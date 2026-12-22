@@ -1,3 +1,4 @@
+import { ROND_EN_TETE } from "../en-tete-ecran";
 import { Icon } from "@kairo/ui/components/icon";
 import { Squelette, ZoneEnChargement } from "@kairo/ui/components/squelette";
 import type { Metadata } from "next";
@@ -49,7 +50,7 @@ export default async function MoiPage({
           prefetch={false}
           href="/moi/reglages"
           aria-label={t("reglages")}
-          className="flex size-button shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className={ROND_EN_TETE}
         >
           <Icon name="settings" className="size-5.5" />
         </Link>

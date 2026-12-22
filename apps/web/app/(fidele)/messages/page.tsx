@@ -1,3 +1,4 @@
+import { EnTeteEcran } from "../en-tete-ecran";
 import { Squelette, ZoneEnChargement } from "@kairo/ui/components/squelette";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -42,7 +43,7 @@ export default async function MessagesPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
-      <h1 className="pt-3 text-display font-extrabold text-foreground">{t("titre")}</h1>
+      <EnTeteEcran titre={t("titre")} retour={{ href: "/", libelle: tn("retourAccueil") }} />
       <Suspense fallback={<SqueletteListe libelle={tn("chargement")} />}>
         <ContenuMessages lecture={lecture} />
       </Suspense>
