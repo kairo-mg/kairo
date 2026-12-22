@@ -11,6 +11,8 @@ import { getServerSupabase } from "../../../../lib/supabase/server";
 //  - Rien d'autre qu'un md5 : jamais le contenu d'une annonce ou d'un programme. Jamais en cache, jamais indexée.
 export const dynamic = "force-dynamic";
 
+// PostgREST : « Could not find the function » (la migration fidele_version n'est pas encore passée)
+const FONCTION_ABSENTE = "PGRST202";
 const ENTETES = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 
 export async function GET() {
@@ -22,6 +24,10 @@ export async function GET() {
   if ((await getSessionUser()) === null)
     return new Response(null, { status: 401, headers: ENTETES });
   const { data, error } = await supabase.rpc("fidele_version", { p_community: community.id });
+  // La fonction n'existe pas encore dans cette base : le code est déployé par Vercel dès la fusion, la migration
+  // part ensuite depuis main. 404 sans journal : l'application cesse de demander et reste comme avant.
+  if (error?.code === FONCTION_ABSENTE)
+    return new Response(null, { status: 404, headers: ENTETES });
   if (error !== null) {
     journaliser("fidele_version.erreur", error);
     return new Response(null, { status: 503, headers: ENTETES });

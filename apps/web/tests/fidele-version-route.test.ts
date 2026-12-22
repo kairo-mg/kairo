@@ -62,6 +62,19 @@ describe("GET /api/fidele/version", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
+  it("la fonction n'existe pas encore (migration pas passée) : 404, sans journal", async () => {
+    const erreur = vi.spyOn(console, "error");
+    const avertissement = vi.spyOn(console, "warn");
+    rpc.mockResolvedValue({
+      data: null,
+      error: { code: "PGRST202", message: "Could not find the function" },
+    });
+    const reponse = await GET();
+    expect(reponse.status).toBe(404);
+    expect(erreur).not.toHaveBeenCalled();
+    expect(avertissement).not.toHaveBeenCalled();
+  });
+
   it("la base répond une erreur : 503, sans le détail", async () => {
     rpc.mockResolvedValue({ data: null, error: { code: "57014", message: "détail interne" } });
     const reponse = await GET();

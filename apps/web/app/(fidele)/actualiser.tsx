@@ -18,6 +18,9 @@ const MARGE_ECHEANCE_MS = 2_000;
 // La dernière empreinte vue, gardée d'un écran à l'autre : template.tsx remonte ce composant à chaque navigation, et
 // un changement survenu entre deux écrans doit quand même être vu
 let derniereVersion: string | null = null;
+// 404 : le serveur ne sait pas encore donner l'empreinte (migration pas encore passée après un déploiement). On cesse
+// de demander jusqu'au prochain chargement complet de l'application ; tirer vers le bas marche toujours.
+let versionIndisponible = false;
 
 // Lot F2, revu au lot V1c · Les écrans de l'espace fidèle se mettent à jour SANS ROUE, comme une application native :
 // - tirer vers le bas en haut de l'écran (le rebond est celui du téléphone) ;
@@ -38,9 +41,11 @@ export function Actualiser({ children }: { children: ReactNode }) {
     let annule = false;
 
     async function verifier() {
-      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      if (versionIndisponible || document.visibilityState !== "visible" || !navigator.onLine)
+        return;
       try {
         const reponse = await fetch("/api/fidele/version", { cache: "no-store" });
+        if (reponse.status === 404) versionIndisponible = true;
         if (!reponse.ok || annule) return;
         const { version } = (await reponse.json()) as { version?: unknown };
         if (typeof version !== "string") return;
