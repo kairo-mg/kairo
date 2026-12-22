@@ -13,7 +13,11 @@ import { COOKIE_ENTREE, ENTREE_UTILISEE } from "../../../lib/qr";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { OngletsPresence } from "./onglets-presence";
 
-export default async function PresencePage() {
+export default async function PresencePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ raison?: string | string[] }>;
+}) {
   if (!(await getCurrentPerson())) redirect("/connexion?presence=oui");
   const t = await getTranslations("fidele.presence");
   const community = await getCurrentCommunity();
@@ -28,7 +32,9 @@ export default async function PresencePage() {
   // Lot E1 · Sans scan valable : le scanner et « Ma carte » (planche « presence »). « Ce code a expiré » seulement si
   // un code a vraiment été scanné (cookie d'entrée présent, pas encore utilisé) ; sinon, rien n'a expiré.
   const entree = (await cookies()).get(COOKIE_ENTREE)?.value;
-  const codeExpire = !scan && entree !== undefined && entree !== ENTREE_UTILISEE;
+  // Un fidèle connecté qui a scanné hors d'un culte (entree/page.tsx) : on le lui dit, sans parler d'un code expiré
+  const horsCulte = !scan && (await searchParams).raison === "hors-culte";
+  const codeExpire = !scan && !horsCulte && entree !== undefined && entree !== ENTREE_UTILISEE;
   // « Mes derniers cultes » : les 5 dernières semaines de la série (my_streak), sa propre église
   const [supabase, format] = await Promise.all([getServerSupabase(), getFormatter()]);
   const eglise = supabase && community ? await egliseDuFidele(supabase, community.id) : null;
@@ -94,6 +100,11 @@ export default async function PresencePage() {
             </section>
           ) : (
             <>
+              {horsCulte && (
+                <p role="status" className="rounded-card bg-card p-4 text-item text-foreground">
+                  {t("horsCulte")}
+                </p>
+              )}
               {codeExpire && (
                 <p role="status" className="text-item text-muted-foreground">
                   {t("expired")}

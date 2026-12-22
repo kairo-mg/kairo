@@ -1,3 +1,4 @@
+import { qrToken, qrWindow } from "../../../packages/core/src/qr";
 import { connecterFidele } from "./connexion-fidele";
 import { expect, test } from "./fixtures";
 import { MAILPIT, type Message } from "./mailpit";
@@ -105,6 +106,22 @@ test("parcours, enregistrés, fiche modifiable, anniversaire, mes données", asy
   );
   expect(contenu.person.email).toBe("moi-fidele@test.local");
   expect(contenu.not_included).toContain("pastoral_notes");
+
+  // Audit de l'app fidèle · Un fidèle déjà connecté qui scanne le code de l'entrée n'arrive jamais sur l'accueil de
+  // l'inscription : sur Présence, avec le culte à confirmer, ou avec « Aucun culte n'est ouvert » hors d'un culte.
+  // La clé de TEST locale (scripts/with-supabase-env.mjs), comme qr-entree.spec.ts.
+  const jeton = await qrToken(
+    "kairo-local-qr-secret-de-test-0123456789",
+    { community: "0a000000-0000-4000-8000-000000000001", slug: "montreal" },
+    qrWindow(Date.now()),
+  );
+  await page.goto(`${BASE}/c/montreal?t=${jeton}`, { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/\/presence/);
+  await expect(page.getByRole("link", { name: "Non, créer ma fiche" })).toHaveCount(0);
+  if (page.url().includes("raison=hors-culte"))
+    await expect(
+      page.getByText("Aucun culte n’est ouvert au pointage en ce moment."),
+    ).toBeVisible();
 });
 
 test("supprimer mon compte : double confirmation, courriel, retour à la connexion", async ({
