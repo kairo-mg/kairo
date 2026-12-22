@@ -1,8 +1,7 @@
+import { EnTeteEcran } from "../../en-tete-ecran";
 import { pageDOrigine } from "@kairo/core";
-import { Icon } from "@kairo/ui/components/icon";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentPerson } from "../../../../lib/auth";
 import { getCurrentCommunity } from "../../../../lib/community";
@@ -40,16 +39,7 @@ export default async function AvisPage({ searchParams }: Props) {
   };
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
-      <header className="flex items-center gap-2 pt-3.5">
-        <Link
-          href="/moi/reglages"
-          aria-label={t("retour")}
-          className="flex size-button shrink-0 items-center justify-center rounded-full bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <Icon name="chevron-left" className="size-5.5" />
-        </Link>
-        <h1 className="text-page font-extrabold text-foreground">{t("titre")}</h1>
-      </header>
+      <EnTeteEcran titre={t("titre")} retour={{ href: "/moi/reglages", libelle: t("retour") }} />
       <p className="text-copy text-muted-foreground">{t("intro")}</p>
       <FormulaireAdmin action={envoyerAvisFidele} bouton={t("envoyer")} messages={messages}>
         <input type="hidden" name="page" value={depuis} />

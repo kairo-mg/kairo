@@ -443,7 +443,8 @@
       "presence": "Pointer ma présence",
       "agenda": "Agenda",
       "moi": "Moi",
-      "chargement": "Chargement…"
+      "chargement": "Chargement…",
+      "retourAccueil": "Retour à l'accueil"
     },
     "eglise": {
       "titreOnglet": "Mon église · {eglise}",

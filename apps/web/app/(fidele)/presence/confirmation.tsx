@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button } from "@kairo/ui/components/button";
+import { Button, buttonVariants } from "@kairo/ui/components/button";
 import Link from "next/link";
 import { confirmAttendance, type AttendanceState } from "./actions";
 
@@ -24,6 +24,7 @@ export function AttendanceConfirmation({
   }[];
 }) {
   const t = useTranslations("fidele.presence");
+  const tn = useTranslations("fidele.navigation");
   const [state, submit, pending] = useActionState(
     confirmAttendance,
     alreadyRecorded && !childOptions.some((child) => !child.already_recorded)
@@ -36,11 +37,18 @@ export function AttendanceConfirmation({
   useEffect(() => {
     if (passageEnregistre) router.refresh();
   }, [passageEnregistre, router]);
+  // Lot B (audit) · Après le scan, le fidèle n'est jamais bloqué : un bouton le ramène à l'accueil (l'application
+  // installée n'a pas de bouton « Précédent »)
   if (state !== "ready" && state !== "unavailable")
     return (
-      <p role="status" className="rounded-card bg-card p-5 text-item text-foreground">
-        {t(state)}
-      </p>
+      <div className="flex flex-col gap-3">
+        <p role="status" className="rounded-card bg-card p-5 text-item text-foreground">
+          {t(state)}
+        </p>
+        <Link href="/" className={buttonVariants({ variant: "outline", className: "w-full" })}>
+          {tn("retourAccueil")}
+        </Link>
+      </div>
     );
   return (
     <form action={submit} className="flex flex-col gap-4">
