@@ -10,7 +10,9 @@ import {
   joursEntre,
   octetsUtf8,
   plierLigneIcs,
+  prochaineFin,
   programmeIcs,
+  programmesNonFinis,
   regrouperProgrammes,
 } from "./agenda";
 
@@ -95,6 +97,38 @@ describe("regrouperProgrammes", () => {
       ["mois", ["mois1", "mois2"]],
     ]);
     expect(groupes[2]).toMatchObject({ mois: "2026-12" });
+  });
+});
+
+describe("programmes finis (informations à jour pour tous)", () => {
+  const maintenant = new Date("2026-12-22T22:00:00Z");
+  const fini = { id: "a", endsAt: "2026-12-22T21:00:00Z" };
+  const enCours = { id: "b", endsAt: "2026-12-22T22:30:00Z" };
+  const plusTard = { id: "c", endsAt: "2026-12-24T16:30:00Z" };
+
+  it("un programme fini aujourd'hui ne s'affiche plus ; celui en cours, oui", () => {
+    expect(programmesNonFinis([fini, enCours, plusTard], maintenant).map((x) => x.id)).toEqual([
+      "b",
+      "c",
+    ]);
+  });
+
+  it("un programme qui finit à l'instant même est fini", () => {
+    expect(programmesNonFinis([{ id: "d", endsAt: "2026-12-22T22:00:00Z" }], maintenant)).toEqual(
+      [],
+    );
+  });
+
+  it("la prochaine heure de fin, la plus proche, jamais une heure passée", () => {
+    expect(prochaineFin([plusTard, fini, enCours], maintenant)).toBe("2026-12-22T22:30:00Z");
+    expect(prochaineFin([fini], maintenant)).toBeNull();
+    expect(prochaineFin([], maintenant)).toBeNull();
+  });
+
+  it("une heure illisible est ignorée", () => {
+    expect(prochaineFin([{ endsAt: "pas une date" }, plusTard], maintenant)).toBe(
+      "2026-12-24T16:30:00Z",
+    );
   });
 });
 

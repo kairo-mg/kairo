@@ -97,6 +97,32 @@ export function regrouperProgrammes<T extends Pick<Programme, "startsAt">>(
   return groupes;
 }
 
+// Informations à jour pour tous les fidèles · Un programme FINI ne s'affiche plus, même s'il a eu lieu aujourd'hui : on
+// regarde son heure de fin, pas son jour.
+export function programmesNonFinis<T extends Pick<Programme, "endsAt">>(
+  programmes: T[],
+  maintenant: Date,
+): T[] {
+  const instant = maintenant.getTime();
+  return programmes.filter((p) => Date.parse(p.endsAt) > instant);
+}
+
+// La prochaine heure de fin parmi des programmes (null s'il n'y en a pas, ou si toutes sont passées) : l'écran se met
+// à jour à cet instant, pour qu'un programme qui se termine pendant que l'application est ouverte disparaisse.
+export function prochaineFin(
+  programmes: Pick<Programme, "endsAt">[],
+  maintenant: Date,
+): string | null {
+  const instant = maintenant.getTime();
+  let suivante: string | null = null;
+  for (const { endsAt } of programmes) {
+    const fin = Date.parse(endsAt);
+    if (Number.isNaN(fin) || fin <= instant) continue;
+    if (suivante === null || fin < Date.parse(suivante)) suivante = endsAt;
+  }
+  return suivante;
+}
+
 // La grille d'un mois (lundi d'abord) : null pour les cases hors du mois
 export function grilleDuMois(mois: string): (string | null)[] {
   const [annee, m] = mois.split("-").map(Number) as [number, number];
