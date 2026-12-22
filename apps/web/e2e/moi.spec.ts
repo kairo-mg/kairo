@@ -63,9 +63,16 @@ test("parcours, enregistrés, fiche modifiable, anniversaire, mes données", asy
     "Tribu Nord (fictive)",
   );
   await page.getByLabel("Téléphone").fill("+1 450 555 0177");
+  // Une liste déroulante : changer de valeur à chaque passage (le test se rejoue sur le même compte)
+  const sexe = (await page.getByLabel("Sexe").inputValue()) === "female" ? "male" : "female";
+  await page.getByLabel("Sexe").selectOption(sexe);
   await page.getByRole("button", { name: "Enregistrer ma fiche" }).click();
   await expect(page.getByText("Votre fiche est enregistrée.")).toBeVisible();
+  // Sans recharger : les champs gardent la valeur envoyée (React 19 remettait les listes à l'ancienne valeur)
+  await expect(page.getByLabel("Sexe")).toHaveValue(sexe);
+  await expect(page.getByLabel("Téléphone")).toHaveValue("+1 450 555 0177");
   await page.reload();
+  await expect(page.getByLabel("Sexe")).toHaveValue(sexe);
   await expect(page.getByLabel("Téléphone")).toHaveValue("+1 450 555 0177");
   await page.getByLabel("Téléphone").fill("pas un numéro");
   await page.getByRole("button", { name: "Enregistrer ma fiche" }).click();
@@ -77,6 +84,7 @@ test("parcours, enregistrés, fiche modifiable, anniversaire, mes données", asy
   await page.getByLabel("Qui est prévenu de mon anniversaire").selectOption("nobody");
   await page.getByRole("button", { name: "Enregistrer ce choix" }).click();
   await expect(page.getByText("Votre choix est enregistré.")).toBeVisible();
+  await expect(page.getByLabel("Qui est prévenu de mon anniversaire")).toHaveValue("nobody");
   await page.reload();
   await expect(page.getByLabel("Qui est prévenu de mon anniversaire")).toHaveValue("nobody");
   await page.getByLabel("Qui est prévenu de mon anniversaire").selectOption("leaders");
