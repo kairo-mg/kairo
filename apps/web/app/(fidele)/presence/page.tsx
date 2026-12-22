@@ -51,7 +51,7 @@ export default async function PresencePage() {
     <>
       <main className="mx-auto min-h-dvh w-full max-w-md px-5 pt-safe pb-tabbar">
         <div className="flex flex-col gap-4 pt-3 pb-6">
-          <h1 className="text-display font-extrabold text-foreground">{t("title")}</h1>
+          <h1 className="text-page font-extrabold text-foreground">{t("title")}</h1>
           {scan && children !== null ? (
             <section
               className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-5"
@@ -109,7 +109,7 @@ export default async function PresencePage() {
               className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
             >
               <div className="flex items-baseline justify-between gap-2">
-                <h2 id="derniers-cultes" className="text-item font-semibold text-foreground">
+                <h2 id="derniers-cultes" className="text-title font-bold text-foreground">
                   {t("derniers")}
                 </h2>
                 <span className="text-small text-muted-foreground">

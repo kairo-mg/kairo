@@ -255,6 +255,7 @@ export default async function ReglagesPage() {
             action={enregistrerPreferences}
             bouton={t("preferences.enregistrer")}
             reinitialiser={false}
+            auto
             messages={messages}
           >
             <input type="hidden" name="churchId" value={eglise} />
@@ -353,6 +354,7 @@ export default async function ReglagesPage() {
             bouton={t("donnees.anniversaire.enregistrer")}
             variant="outline"
             reinitialiser={false}
+            auto
             messages={messagesAnniversaire}
           >
             <label className="flex flex-col gap-1.5 rounded-card border border-card-line bg-card p-4 text-item font-semibold text-foreground">

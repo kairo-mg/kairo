@@ -82,13 +82,11 @@ test("parcours, enregistrés, fiche modifiable, anniversaire, mes données", asy
   // V06-26 · Réglages : anniversaire, mes données
   await page.goto(`${BASE}/moi/reglages`);
   await page.getByLabel("Qui est prévenu de mon anniversaire").selectOption("nobody");
-  await page.getByRole("button", { name: "Enregistrer ce choix" }).click();
   await expect(page.getByText("Votre choix est enregistré.")).toBeVisible();
   await expect(page.getByLabel("Qui est prévenu de mon anniversaire")).toHaveValue("nobody");
   await page.reload();
   await expect(page.getByLabel("Qui est prévenu de mon anniversaire")).toHaveValue("nobody");
   await page.getByLabel("Qui est prévenu de mon anniversaire").selectOption("leaders");
-  await page.getByRole("button", { name: "Enregistrer ce choix" }).click();
   await expect(page.getByText("Votre choix est enregistré.")).toBeVisible();
 
   await page.getByRole("link", { name: "Télécharger mes données" }).click();

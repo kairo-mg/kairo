@@ -201,7 +201,7 @@ export async function ContenuAgenda({
     <>
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
         <header className="flex flex-col pt-3">
-          <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
+          <h1 className="text-page font-extrabold text-foreground">{t("titre")}</h1>
           <span className="text-small text-muted-foreground first-letter:uppercase">
             {t("periode", {
               de: format.dateTime(midi(`${moisCourant}-01`), { month: "long", timeZone: "UTC" }),

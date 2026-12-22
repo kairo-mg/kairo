@@ -3,6 +3,7 @@
 import { cn } from "@kairo/ui/lib/utils";
 import { useAnnoncer } from "@kairo/ui/components/annonces";
 import { BoutonEnvoi, type Confirmation } from "@kairo/ui/components/bouton-envoi";
+import { buttonVariants } from "@kairo/ui/components/button";
 import { useRouter } from "next/navigation";
 import {
   startTransition,
@@ -46,6 +47,9 @@ type Props = {
   reinitialiser?: boolean;
   // Une action qu'on ne défait pas d'un geste (refuser, retirer) : confirmer avant d'envoyer (bouton-envoi.tsx)
   confirmation?: Confirmation;
+  // Lot C (audit de l'app fidèle) · Enregistrer dès qu'un champ change (un interrupteur, une liste), comme les réglages
+  // d'une application native : pas de bouton « Enregistrer ». Sans JavaScript, le bouton revient (<noscript>).
+  auto?: boolean;
   children?: ReactNode;
 };
 
@@ -60,6 +64,7 @@ export function FormulaireAdmin({
   accent = false,
   reinitialiser = true,
   confirmation,
+  auto = false,
   children,
 }: Props) {
   const router = useRouter();
@@ -91,6 +96,16 @@ export function FormulaireAdmin({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etat]);
 
+  // L'événement « change » du navigateur, pas le onChange de React (qui suit chaque frappe) : une heure n'est envoyée
+  // qu'une fois complète, une case ou une liste dès qu'on la touche
+  useEffect(() => {
+    const element = formulaire.current;
+    if (!auto || element === null) return;
+    const envoyerAuChangement = () => element.requestSubmit();
+    element.addEventListener("change", envoyerAuChangement);
+    return () => element.removeEventListener("change", envoyerAuChangement);
+  }, [auto]);
+
   // Sans bandeau (hors du fournisseur), le succès reste écrit sous le bouton
   const message =
     etat.etat === "fait" && annoncer === null
@@ -116,15 +131,23 @@ export function FormulaireAdmin({
       className={enLigne ? "flex flex-wrap items-end gap-2" : "flex flex-col gap-4"}
     >
       {children}
-      <BoutonEnvoi
-        bouton={bouton}
-        boutonNom={boutonNom}
-        enCours={enCours}
-        texteEnCours={messages.enCours}
-        variant={variant}
-        className={classeBouton}
-        confirmation={confirmation}
-      />
+      {auto ? (
+        <noscript>
+          <button type="submit" className={cn(buttonVariants({ variant }), classeBouton)}>
+            {bouton}
+          </button>
+        </noscript>
+      ) : (
+        <BoutonEnvoi
+          bouton={bouton}
+          boutonNom={boutonNom}
+          enCours={enCours}
+          texteEnCours={messages.enCours}
+          variant={variant}
+          className={classeBouton}
+          confirmation={confirmation}
+        />
+      )}
       {message !== null && (
         <p
           role={message.erreur ? "alert" : "status"}

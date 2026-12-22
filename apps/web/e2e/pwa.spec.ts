@@ -85,11 +85,14 @@ test("installable, réglages des notifications, consultation hors ligne, guide d
   // Les préférences : couper le direct, déplacer les heures calmes
   // (rejouable : le compte garde ses choix d'un passage à l'autre)
   const direct = page.getByRole("switch", { name: /Début du direct/ });
+  // Lot C · Plus de bouton « Enregistrer » : chaque changement s'enregistre tout seul
   await direct.uncheck();
-  await page.getByText("Heures calmes", { exact: true }).click();
-  await page.getByLabel("De", { exact: true }).fill("21:30");
-  await page.getByRole("button", { name: "Enregistrer mes choix" }).click();
   await expect(page.getByText("Vos choix sont enregistrés.")).toBeVisible();
+  await page.getByText("Heures calmes", { exact: true }).click();
+  await Promise.all([
+    page.waitForResponse((reponse) => reponse.request().method() === "POST"),
+    page.getByLabel("De", { exact: true }).fill("21:30"),
+  ]);
   await page.reload();
   await expect(page.getByRole("switch", { name: /Début du direct/ })).not.toBeChecked();
   await page.getByText("Heures calmes", { exact: true }).click();
@@ -98,7 +101,6 @@ test("installable, réglages des notifications, consultation hors ligne, guide d
 
   // Une plage vide : refusée
   await page.getByLabel("à", { exact: true }).fill("21:30");
-  await page.getByRole("button", { name: "Enregistrer mes choix" }).click();
   // L'échec est écrit sous le bouton (role="alert") ET dans le bandeau rouge : on lit celui du formulaire
   await expect(
     page.getByRole("alert").filter({
