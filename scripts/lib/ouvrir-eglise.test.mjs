@@ -159,6 +159,21 @@ describe("nomDeCible et messageErreurBase", () => {
     expect(messageErreurBase(401, null)).toMatch(/Clé refusée/);
     expect(messageErreurBase(500, { code: "XX000" })).toBe("Erreur de la base (HTTP 500, XX000).");
   });
+
+  it("distingue un droit manquant (42501) et une fonction absente d'une clé refusée", () => {
+    const droit = messageErreurBase(403, {
+      code: "42501",
+      message: "permission denied for table persons",
+    });
+    expect(droit).toMatch(/Droit manquant/);
+    expect(droit).not.toMatch(/Clé refusée/);
+    // En 401, la requête est passée en anonyme : la clé n'est pas reconnue
+    expect(messageErreurBase(401, { code: "42501" })).toMatch(/Clé refusée/);
+    expect(messageErreurBase(404, { code: "PGRST202" })).toMatch(/Fonction absente/);
+    expect(messageErreurBase(404, { code: "42883" })).toMatch(/Fonction absente/);
+    expect(messageErreurBase(403, { code: "PGRST301" })).toMatch(/Clé refusée/);
+    expect(messageErreurBase(401, { message: "Invalid API key" })).toMatch(/Clé refusée/);
+  });
 });
 
 const creer = [

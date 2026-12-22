@@ -2108,6 +2108,11 @@ isOneToOne: false
 "pause_my_streak":
 { Args: { "p_church": string,"p_until": string }; Returns: string
                            },
+"person_by_email_for_church":
+{ Args: { "p_church": string,"p_email": string }; Returns: {
+              "first_name": string,"id": string,"last_name": string,"user_id": string
+            }[]
+                           },
 "person_in_scope":
 { Args: { "p_person": string }; Returns: boolean
                            },
