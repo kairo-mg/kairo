@@ -88,22 +88,19 @@ async function rpc(fonction, corps) {
   return json;
 }
 
-// La fiche d'une personne par son courriel (une seule communauté) : la base revérifie qu'elle est dans la bonne
-async function ficheParCourriel(courriel) {
-  const reponse = await fetch(
-    `${url}/rest/v1/persons?select=id,first_name,last_name,user_id&email=eq.${encodeURIComponent(courriel)}`,
-    { headers: entetes(cle) },
-  );
-  const fiches = await reponse.json().catch(() => null);
-  if (!reponse.ok) arreter(messageErreurBase(reponse.status, fiches));
+// La fiche d'une personne par son courriel, dans la communauté de l'église : par une fonction réservée à la clé
+// secrète (person_by_email_for_church), jamais par la table (service_role n'a pas « select » sur persons en
+// production). La base revérifie la communauté au moment d'écrire.
+async function ficheParCourriel(eglise, courriel) {
+  const fiches = await rpc("person_by_email_for_church", { p_church: eglise, p_email: courriel });
   if (!Array.isArray(fiches) || fiches.length === 0) {
     arreter(
-      "Aucune fiche avec ce courriel. La personne s'inscrit d'abord (QR de l'entrée), ou l'accueil crée sa fiche.",
+      "Aucune fiche avec ce courriel dans la communauté de cette église. La personne s'inscrit d'abord (QR de l'entrée), ou l'accueil crée sa fiche.",
     );
   }
   if (fiches.length > 1) {
     arreter(
-      "Plusieurs communautés ont une fiche avec ce courriel : ce cas n'est pas encore pris en charge par le script.",
+      "Plusieurs fiches de cette communauté ont ce courriel : ce cas n'est pas encore pris en charge par le script.",
     );
   }
   return fiches[0];
@@ -247,7 +244,7 @@ if (demande.action === "creer-communaute") {
   );
 } else if (demande.action === "nommer-pasteur-principal") {
   // La fiche de la personne, dans la communauté de l'église : la base la revérifie (designate_first_principal_pastor)
-  const fiche = await ficheParCourriel(demande.courriel);
+  const fiche = await ficheParCourriel(demande.eglise, demande.courriel);
   await confirmer(
     `Nommer ${fiche.first_name} ${fiche.last_name} PREMIER pasteur principal de l'église ${demande.eglise}.` +
       (fiche.user_id
@@ -266,7 +263,7 @@ if (demande.action === "creer-communaute") {
 // Lot R8 · Remplacement d'urgence (décision 37). La base tient les règles ; le script avertit l'église.
 // ---------------------------------------------------------------------------
 if (demande.action === "ajouter-contact-confiance") {
-  const fiche = await ficheParCourriel(demande.courriel);
+  const fiche = await ficheParCourriel(demande.eglise, demande.courriel);
   await confirmer(
     `Ajouter ${fiche.first_name} ${fiche.last_name} comme contact de confiance de l'église ${demande.eglise} ` +
       `(« ${demande.note} »), d'après la demande écrite de l'église.`,
@@ -309,8 +306,8 @@ if (demande.action === "ajouter-contact-confiance") {
 } else if (demande.action === "demander-remplacement") {
   const envoi = preparerEnvoi(process.env, mailpit);
   if ("erreur" in envoi) arreter(envoi.erreur);
-  const sortant = await ficheParCourriel(demande.sortant);
-  const entrant = await ficheParCourriel(demande.entrant);
+  const sortant = await ficheParCourriel(demande.eglise, demande.sortant);
+  const entrant = await ficheParCourriel(demande.eglise, demande.entrant);
   await confirmer(
     `DEMANDE DE REMPLACEMENT D'URGENCE dans l'église ${demande.eglise} : le rôle ${demande.role} de ` +
       `${sortant.first_name} ${sortant.last_name} irait à ${entrant.first_name} ${entrant.last_name}.\n` +

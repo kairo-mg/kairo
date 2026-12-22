@@ -310,6 +310,13 @@ export function messageErreurBase(statut, corps) {
   if (code === "23505") return `Refusé par la base : ${texte}`;
   if (code === "P0002") return `Introuvable : ${texte}`;
   if (code === "23514") return `Refusé par la base : ${texte}`;
+  // 42501 en 403 : la clé est reconnue (service_role), mais ce rôle n'a pas le droit (GRANT) sur la table ou la
+  // fonction. Ce n'est PAS la clé. (En 401, la requête est passée en anonyme : la clé n'a pas été reconnue.)
+  if (code === "42501" && statut === 403)
+    return "Droit manquant dans la base : la clé est acceptée, mais elle n'a pas accès à cette table ou fonction (GRANT). Vérifiez que les migrations de ce projet sont à jour.";
+  // La fonction n'existe pas (encore) dans cette base : migration non appliquée
+  if (code === "PGRST202" || code === "42883")
+    return "Fonction absente de la base : les migrations de ce projet ne sont pas à jour.";
   if (statut === 401 || statut === 403)
     return "Clé refusée : vérifiez SUPABASE_SECRET_KEY (clé secrète du bon projet).";
   return `Erreur de la base (HTTP ${statut}${code ? `, ${code}` : ""}).`;
