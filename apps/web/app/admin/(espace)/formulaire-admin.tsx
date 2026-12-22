@@ -142,5 +142,7 @@ export function FormulaireAdmin({
 // Le bouton qui a envoyé le formulaire (son name et sa value comptent dans les données, comme sans JavaScript)
 function submitter(evenement: FormEvent<HTMLFormElement>): HTMLElement | null {
   const natif = evenement.nativeEvent;
-  return typeof SubmitEvent !== "undefined" && natif instanceof SubmitEvent ? natif.submitter : null;
+  return typeof SubmitEvent !== "undefined" && natif instanceof SubmitEvent
+    ? natif.submitter
+    : null;
 }
