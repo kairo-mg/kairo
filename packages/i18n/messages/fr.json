@@ -401,6 +401,7 @@
       "carteChargement": "Préparation de votre carte…",
       "carteErreur": "Votre carte n’a pas pu être préparée. Réessayez dans un instant.",
       "carteSecurite": "Une nouvelle carte remplace celle de votre autre téléphone, s’il y en a une. La carte imprimée par l’accueil reste valable.",
+      "horsCulte": "Aucun culte n’est ouvert au pointage en ce moment. Le code de l’entrée sert pendant les cultes : vous êtes déjà connecté, rien d’autre à faire.",
       "derniers": "Mes derniers cultes",
       "derniersCompte": "{n} sur {total}",
       "semainePresente": "Semaine du {date} : présent",

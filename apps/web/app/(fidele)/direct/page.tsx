@@ -143,7 +143,7 @@ export default async function DirectPage() {
         )}
 
         <section aria-labelledby="regarder-sur" className="flex flex-col gap-2.5">
-          <h2 id="regarder-sur" className="text-title font-extrabold text-foreground">
+          <h2 id="regarder-sur" className="text-title font-bold text-foreground">
             {t("regarderSur")}
           </h2>
           {(plateformes ?? []).length === 0 ? (

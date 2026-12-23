@@ -13,7 +13,11 @@ import { COOKIE_ENTREE, ENTREE_UTILISEE } from "../../../lib/qr";
 import { getServerSupabase } from "../../../lib/supabase/server";
 import { OngletsPresence } from "./onglets-presence";
 
-export default async function PresencePage() {
+export default async function PresencePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ raison?: string | string[] }>;
+}) {
   if (!(await getCurrentPerson())) redirect("/connexion?presence=oui");
   const t = await getTranslations("fidele.presence");
   const community = await getCurrentCommunity();
@@ -28,7 +32,9 @@ export default async function PresencePage() {
   // Lot E1 · Sans scan valable : le scanner et « Ma carte » (planche « presence »). « Ce code a expiré » seulement si
   // un code a vraiment été scanné (cookie d'entrée présent, pas encore utilisé) ; sinon, rien n'a expiré.
   const entree = (await cookies()).get(COOKIE_ENTREE)?.value;
-  const codeExpire = !scan && entree !== undefined && entree !== ENTREE_UTILISEE;
+  // Un fidèle connecté qui a scanné hors d'un culte (entree/page.tsx) : on le lui dit, sans parler d'un code expiré
+  const horsCulte = !scan && (await searchParams).raison === "hors-culte";
+  const codeExpire = !scan && !horsCulte && entree !== undefined && entree !== ENTREE_UTILISEE;
   // « Mes derniers cultes » : les 5 dernières semaines de la série (my_streak), sa propre église
   const [supabase, format] = await Promise.all([getServerSupabase(), getFormatter()]);
   const eglise = supabase && community ? await egliseDuFidele(supabase, community.id) : null;
@@ -51,7 +57,7 @@ export default async function PresencePage() {
     <>
       <main className="mx-auto min-h-dvh w-full max-w-md px-5 pt-safe pb-tabbar">
         <div className="flex flex-col gap-4 pt-3 pb-6">
-          <h1 className="text-display font-extrabold text-foreground">{t("title")}</h1>
+          <h1 className="text-page font-extrabold text-foreground">{t("title")}</h1>
           {scan && children !== null ? (
             <section
               className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-5"
@@ -94,6 +100,11 @@ export default async function PresencePage() {
             </section>
           ) : (
             <>
+              {horsCulte && (
+                <p role="status" className="rounded-card bg-card p-4 text-item text-foreground">
+                  {t("horsCulte")}
+                </p>
+              )}
               {codeExpire && (
                 <p role="status" className="text-item text-muted-foreground">
                   {t("expired")}
@@ -109,7 +120,7 @@ export default async function PresencePage() {
               className="flex flex-col gap-3 rounded-card border border-card-line bg-card p-4"
             >
               <div className="flex items-baseline justify-between gap-2">
-                <h2 id="derniers-cultes" className="text-item font-semibold text-foreground">
+                <h2 id="derniers-cultes" className="text-title font-bold text-foreground">
                   {t("derniers")}
                 </h2>
                 <span className="text-small text-muted-foreground">

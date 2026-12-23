@@ -132,6 +132,11 @@ test("confirmation, double scan et expiration pendant la saisie", async ({
     await expect(page.getByRole("status")).toHaveText(
       "Votre présence est enregistrée. Bon culte !",
     );
+    // Audit de l'app fidèle · Après le scan, jamais bloqué : un bouton ramène à l'accueil
+    await expect(page.getByRole("link", { name: "Retour à l'accueil" })).toHaveAttribute(
+      "href",
+      "/",
+    );
     await scan();
     await expect(page.getByRole("status")).toHaveText(
       "Votre présence est déjà enregistrée. Bon culte !",

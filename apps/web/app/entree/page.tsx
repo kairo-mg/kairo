@@ -38,7 +38,10 @@ export default async function EntreePage({ searchParams }: Props) {
   // Un nouveau scan refusé ne doit jamais réutiliser un ancien cookie encore valable.
   const valable =
     entry !== null && raison !== "scan" && raison !== "expire" && raison !== "indisponible";
-  if (valable && entry?.service && (await getCurrentPerson())) redirect("/presence");
+  // Un fidèle DÉJÀ connecté n'a rien à faire sur l'accueil de l'inscription : avec un culte ouvert, il pointe ; sans culte
+  // (code scanné hors d'un culte, code expiré ou refusé), l'écran Présence le lui dit (audit de l'app fidèle, 22 déc.).
+  if (raison !== "indisponible" && (await getCurrentPerson()))
+    redirect(valable && entry?.service ? "/presence" : "/presence?raison=hors-culte");
   const indisponible = secret === null || raison === "indisponible";
   // Règle 9 : l'adresse d'un fichier du stockage se construit par packages/core
   const logo = community.logoPath ? getPublicStorageUrl("branding", community.logoPath) : null;
