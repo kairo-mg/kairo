@@ -12,6 +12,7 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { FUSEAU_DE_REPLI, tailleDuBonjour } from "../../lib/fidele";
 import { journaliser, journaliserErreur, journaliserException } from "../../lib/journal";
+import { ActualiserALEcheance } from "./actualiser";
 import { BoutonEnregistrer } from "./enregistrer";
 import { BoutonPartager } from "./partager";
 import { PucePublic } from "./messages/puce-public";
@@ -101,6 +102,8 @@ export async function ContenuAccueil({
 
   return (
     <>
+      {/* Le prochain programme disparaît à son heure de fin, même si l'application reste ouverte */}
+      <ActualiserALEcheance instant={prochain?.endsAt ?? null} />
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
         <header className="flex min-w-0 items-center gap-2.5 pt-3">
           {logo !== null && (

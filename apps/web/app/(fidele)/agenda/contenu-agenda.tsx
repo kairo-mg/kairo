@@ -4,6 +4,8 @@ import {
   dateCivile,
   filtrerProgrammes,
   grilleDuMois,
+  prochaineFin,
+  programmesNonFinis,
   regrouperProgrammes,
   type AgendaFilter,
   type AgendaQuery,
@@ -15,6 +17,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { agendaAffiche, type ProgrammeAffiche } from "../../../lib/agenda";
+import { ActualiserALEcheance } from "../actualiser";
 
 // Lot P3 · Le CONTENU de l'agenda, rendu sous <Suspense> par page.tsx (squelette d'abord). RÈGLE : ce fichier ne fait
 // JAMAIS redirect() ni notFound() : le code HTTP est déjà parti avec la coque ; les vérifications sont dans page.tsx.
@@ -75,7 +78,11 @@ export async function ContenuAgenda({
   const dernierMois = ajouterMois(moisCourant, 2);
   // La même fin qu'avant le lot P2 (le 2 du 4e mois de l'église) : la fenêtre demandée est plus large, l'affichage non
   const fin = Date.parse(`${ajouterMois(moisCourant, 3)}-02T00:00:00Z`);
-  const programmes = recus.filter((p) => Date.parse(p.startsAt) < fin);
+  // Un programme fini ne s'affiche plus, même s'il a eu lieu aujourd'hui (son heure de fin, pas son jour)
+  const programmes = programmesNonFinis(
+    recus.filter((p) => Date.parse(p.startsAt) < fin),
+    maintenant,
+  );
   const filtres = filtrerProgrammes(programmes, q.filtre);
   const jourDe = (p: ProgrammeAffiche) => dateCivile(new Date(p.startsAt), timeZone);
   const jours = new Set(filtres.map(jourDe));
@@ -199,6 +206,8 @@ export async function ContenuAgenda({
 
   return (
     <>
+      {/* Le premier programme qui se termine disparaît à son heure de fin, même si l'application reste ouverte */}
+      <ActualiserALEcheance instant={prochaineFin(programmes, maintenant)} />
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-safe pb-tabbar">
         <header className="flex flex-col pt-3">
           <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>

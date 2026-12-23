@@ -1825,6 +1825,9 @@ isOneToOne: false
 "fidele_moi":
 { Args: { "p_community": string }; Returns: Json
                            },
+"fidele_version":
+{ Args: { "p_community": string }; Returns: string
+                           },
 "finish_message_emails":
 { Args: { "p_failed": (string)[],"p_sent": (string)[] }; Returns: undefined
                            },
