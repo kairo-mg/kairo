@@ -167,14 +167,18 @@ export function egliseVisitee(
 }
 
 // V06-02 · La taille du « Bonjour, prénom » de l'accueil (planche : 22 px, réduit pour un prénom long, puis coupé avec
-// « … » par truncate). Par paliers de jetons du thème, sans style= (règle 10). Avec la lampe de la série (V06-21) à
-// côté de la cloche, la place est plus courte : les paliers baissent de quatre caractères.
+// « … » par truncate). Par paliers de jetons du thème, sans style= (règle 10). Les paliers sont mesurés au plus petit
+// téléphone visé (360 px, 23 déc. 2026) : la place du texte y est d'environ 216 px à côté de la cloche, et 149 px quand la
+// lampe de la série (V06-21) s'ajoute. Un caractère fait en moyenne 12,4 px en 22 px, 9,6 px en 17 px (5 % de marge).
+const PALIERS_DU_BONJOUR = { sansLampe: [16, 21], avecLampe: [11, 14] } as const;
+
 export function tailleDuBonjour(
   texte: string,
   avecLampe = false,
 ): "text-greeting" | "text-title" | "text-item" {
-  const longueur = [...texte].length + (avecLampe ? 4 : 0);
-  if (longueur <= 18) return "text-greeting";
-  if (longueur <= 24) return "text-title";
+  const longueur = [...texte].length;
+  const [salutation, titre] = PALIERS_DU_BONJOUR[avecLampe ? "avecLampe" : "sansLampe"];
+  if (longueur <= salutation) return "text-greeting";
+  if (longueur <= titre) return "text-title";
   return "text-item";
 }

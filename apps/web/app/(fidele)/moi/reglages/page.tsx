@@ -148,11 +148,15 @@ export default async function ReglagesPage() {
               <span aria-hidden="true" className={pastille}>
                 <Icon name="mail" className="size-5" />
               </span>
-              <span className={`flex-1 ${libelle}`}>
-                {t(sansCourriel ? "securite.telephone" : "securite.courriel")}
-              </span>
-              <span className={valeur}>
-                {sansCourriel ? telephoneLisible(compte.user?.phone) : courriel}
+              {/* Le libellé au-dessus de l'adresse, sur toute la largeur : côte à côte, à 360 px, « Courriel de
+                  connexion » passait sur trois lignes et l'adresse était coupée (vérification du 23 déc. 2026) */}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className={libelle}>
+                  {t(sansCourriel ? "securite.telephone" : "securite.courriel")}
+                </span>
+                <span className="truncate text-small text-muted-foreground">
+                  {sansCourriel ? telephoneLisible(compte.user?.phone) : courriel}
+                </span>
               </span>
             </div>
             {/* Lot V1c (décision 34) · Confirmer son adresse : facultatif, ici seulement (plus de bandeau sur l'accueil) */}

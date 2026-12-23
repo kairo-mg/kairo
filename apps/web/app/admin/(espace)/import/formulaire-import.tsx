@@ -42,14 +42,15 @@ export function FormulaireImport({ textes }: { textes: Textes }) {
   return (
     <div className="flex flex-col gap-5">
       <form action={envoyer} className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+        {/* min-w-0 et w-full : au téléphone, le champ fichier natif ne dépasse plus de sa carte (23 déc. 2026) */}
+        <label className="flex w-full min-w-0 flex-col gap-1 text-small font-semibold text-foreground sm:w-auto">
           {textes.fichier}
           <input
             type="file"
             name="fichier"
             required
             accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            className="min-h-button rounded-lg border border-input bg-card px-3 py-2 text-copy font-normal"
+            className="min-h-button w-full min-w-0 rounded-lg border border-input bg-card px-3 py-2 text-copy font-normal"
           />
           <span className="text-meta font-normal text-muted-foreground">{textes.aide}</span>
         </label>
