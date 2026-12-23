@@ -10,18 +10,19 @@ import {
 } from "../lib/fidele";
 
 // V06-02 · « Bonjour, prénom » sur une seule ligne : la taille baisse par paliers, puis le texte est coupé (« … »).
+// Paliers mesurés à 360 px (23 déc. 2026) : « Bonjour, Grâce » était coupé en « Bonjour, G… » avec la lampe.
 describe("tailleDuBonjour", () => {
   it.each([
     ["Bonjour, Grâce", "text-greeting"],
-    ["Bonjour, Jean-Baptiste", "text-title"],
-    ["Bonjour, Marie-Emmanuelle-Christelle", "text-item"],
+    ["Bonjour, Lectrice", "text-title"],
+    ["Bonjour, Jean-Baptiste", "text-item"],
   ])("%s : %s", (texte, attendu) => {
     expect(tailleDuBonjour(texte)).toBe(attendu);
   });
-  it("avec la lampe de la série, les paliers baissent (« Bonjour, Lectrice » en plus petit)", () => {
-    expect(tailleDuBonjour("Bonjour, Lectrice")).toBe("text-greeting");
-    expect(tailleDuBonjour("Bonjour, Lectrice", true)).toBe("text-title");
-    expect(tailleDuBonjour("Bonjour, Grâce", true)).toBe("text-greeting");
+  it("avec la lampe de la série, la place est plus courte : les paliers baissent", () => {
+    expect(tailleDuBonjour("Bonjour, Jo", true)).toBe("text-greeting");
+    expect(tailleDuBonjour("Bonjour, Grâce", true)).toBe("text-title");
+    expect(tailleDuBonjour("Bonjour, Lectrice", true)).toBe("text-item");
   });
   it("compte les caractères, pas les octets (« É » vaut un)", () => {
     expect(tailleDuBonjour("Bonjour, Élisabéthé")).toBe("text-title");
