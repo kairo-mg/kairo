@@ -4,7 +4,14 @@ import { cn } from "@kairo/ui/lib/utils";
 import { useAnnoncer } from "@kairo/ui/components/annonces";
 import { BoutonEnvoi, type Confirmation } from "@kairo/ui/components/bouton-envoi";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, type ReactNode } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import type { EtatAction } from "../../../lib/admin/etat-action";
 
 // Un formulaire de l'administration (V03-10, V03-14) : il envoie à son action serveur, annonce le résultat (lecteurs
@@ -60,6 +67,17 @@ export function FormulaireAdmin({
   const formulaire = useRef<HTMLFormElement>(null);
   const [etat, envoyer, enCours] = useActionState(action, { etat: "pret" } as EtatAction);
 
+  // React 19 remet un <form action={…}> à zéro après CHAQUE envoi : les champs reprennent leur valeur du premier
+  // affichage. Une liste déroulante (<select>) la garde même après router.refresh() : le fidèle voyait l'ancienne
+  // valeur juste après « Enregistré » (sexe, anniversaire), alors que la base était à jour. On envoie donc nous-mêmes
+  // (preventDefault puis une transition) : React n'efface plus rien, et seul `reinitialiser` vide les champs.
+  // Sans JavaScript, l'attribut action reste : le formulaire marche toujours.
+  const soumettre = (evenement: FormEvent<HTMLFormElement>) => {
+    evenement.preventDefault();
+    const donnees = new FormData(evenement.currentTarget, submitter(evenement));
+    startTransition(() => envoyer(donnees));
+  };
+
   useEffect(() => {
     if (etat.etat === "pret") return;
     if (etat.etat === "fait") {
@@ -94,6 +112,7 @@ export function FormulaireAdmin({
     <form
       ref={formulaire}
       action={envoyer}
+      onSubmit={soumettre}
       className={enLigne ? "flex flex-wrap items-end gap-2" : "flex flex-col gap-4"}
     >
       {children}
@@ -118,4 +137,12 @@ export function FormulaireAdmin({
       )}
     </form>
   );
+}
+
+// Le bouton qui a envoyé le formulaire (son name et sa value comptent dans les données, comme sans JavaScript)
+function submitter(evenement: FormEvent<HTMLFormElement>): HTMLElement | null {
+  const natif = evenement.nativeEvent;
+  return typeof SubmitEvent !== "undefined" && natif instanceof SubmitEvent
+    ? natif.submitter
+    : null;
 }
