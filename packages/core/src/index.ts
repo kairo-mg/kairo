@@ -33,6 +33,8 @@ export type { Theme, ThemeRole, FontRole, Font } from "./schemas/theme";
 export { themeVariables, FONT_STACKS } from "./theme";
 export type { ThemeVariables } from "./theme";
 export { contrastRatio, readableForeground, hexVersRgb, luminance } from "./contrast";
+export { appIconColors, appIconSvg, APP_ICON_VIEWBOX } from "./icone-app";
+export type { AppIconColors } from "./icone-app";
 export type { Community, Locale, ThemeRow } from "./schemas/community";
 export {
   SENTRY_IDENTITY_TAGS,
