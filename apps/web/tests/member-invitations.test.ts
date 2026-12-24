@@ -26,7 +26,12 @@ it("crée puis rattache le compte au courriel validé dans la base", async () =>
   }));
   createUser.mockResolvedValue({ data: { user: { id: "user" } }, error: null });
   expect(await activateMemberInvitation("ca-central", "community", "invitation")).toBe(true);
-  expect(createUser).toHaveBeenCalledWith({ email: "fictif@test.local", email_confirm: true });
+  // Correctif du 24 déc. : le mot de passe aléatoire de Supabase Auth n'est pas « choisi »
+  expect(createUser).toHaveBeenCalledWith({
+    email: "fictif@test.local",
+    email_confirm: true,
+    app_metadata: { mot_de_passe_provisoire: true },
+  });
   expect(rpc).toHaveBeenCalledWith("attach_invited_user", {
     p_community: "community",
     p_invitation: "invitation",

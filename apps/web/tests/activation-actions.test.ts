@@ -97,6 +97,7 @@ describe("étape 1 : le mot de passe", () => {
       email: "nouvelle@test.local",
       password: BON,
       email_confirm: true,
+      app_metadata: { mot_de_passe_provisoire: false },
     });
     expect(session.auth.signInWithPassword).toHaveBeenCalledWith({
       email: "nouvelle@test.local",
@@ -116,7 +117,7 @@ describe("étape 1 : le mot de passe", () => {
     await actionActivation({ etape: "motDePasse" }, motDePasse(BON));
     expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith(
       "ab000000-0000-4000-8000-000000000009",
-      { password: BON, email_confirm: true },
+      { password: BON, email_confirm: true, app_metadata: { mot_de_passe_provisoire: false } },
     );
     expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
   });
@@ -292,7 +293,7 @@ describe("reprise et journal (activation qui échoue en préproduction)", () => 
     expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
     expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith(
       "ab000000-0000-4000-8000-00000000000b",
-      { password: BON, email_confirm: true },
+      { password: BON, email_confirm: true, app_metadata: { mot_de_passe_provisoire: false } },
     );
   });
 
@@ -304,7 +305,7 @@ describe("reprise et journal (activation qui échoue en préproduction)", () => 
     expect(await actionActivation({ etape: "motDePasse" }, motDePasse(BON))).toEqual(TOTP);
     expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith(
       "ab000000-0000-4000-8000-00000000000c",
-      { password: BON, email_confirm: true },
+      { password: BON, email_confirm: true, app_metadata: { mot_de_passe_provisoire: false } },
     );
   });
 

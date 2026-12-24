@@ -101,7 +101,11 @@ async function choisirMotDePasse(formulaire: FormData): Promise<EtatActivation> 
       return typeof data === "string" ? data : null;
     };
     const donnerLeMotDePasse = (id: string) =>
-      admin.auth.admin.updateUserById(id, { password: saisie.data.password, email_confirm: true });
+      admin.auth.admin.updateUserById(id, {
+        password: saisie.data.password,
+        email_confirm: true,
+        app_metadata: { mot_de_passe_provisoire: false },
+      });
 
     etape = "recherche_compte";
     const existant = await chercher();
@@ -114,6 +118,8 @@ async function choisirMotDePasse(formulaire: FormData): Promise<EtatActivation> 
             email: invitation.email,
             password: saisie.data.password,
             email_confirm: true,
+            // Un mot de passe CHOISI : Réglages demandera l'ancien pour le changer (my_password_state)
+            app_metadata: { mot_de_passe_provisoire: false },
           })
         : await donnerLeMotDePasse(existant);
     // Le compte existe déjà alors que la recherche ne l'a pas vu (deux essais en même temps) : on le reprend
