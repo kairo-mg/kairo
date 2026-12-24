@@ -103,6 +103,8 @@ test("transitions, clavier et défilement de l'espace fidèle", async ({ page },
   await barre.getByRole("link", { name: "Église" }).click();
   await expect(page).toHaveURL(`${BASE}/eglise`);
   await expect.poll(() => cadre.evaluate((el) => Math.round(el.scrollTop))).toBe(0);
+  // Même un écran court a de quoi défiler : sinon iOS ne le fait pas rebondir (vidéo du 23 décembre 2026, globals.css)
+  expect(await cadre.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThanOrEqual(1);
   await page.goBack();
   await expect(page).toHaveURL(`${BASE}/moi?onglet=fiche`);
   await expect.poll(() => cadre.evaluate((el) => Math.round(el.scrollTop))).toBe(200);

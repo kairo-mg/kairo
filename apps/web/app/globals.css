@@ -329,6 +329,12 @@ html:has([data-defilement]) {
 [data-defilement] {
   scroll-padding-bottom: var(--tabbar-height);
 }
+/* iOS ne fait rebondir un cadre que s'il a de quoi défiler : un écran court (agenda vide, « Mon église », accueil)
+   restait figé sous le doigt, alors que « Moi », plus long, rebondissait (vidéo du 23 décembre 2026). Le contenu dépasse
+   donc toujours le cadre d'un pixel : chaque écran rebondit et garde « tirer pour actualiser », comme une app native. */
+[data-defilement] > * {
+  min-height: calc(100% + 1px);
+}
 
 /* Visite guidée (packages/ui/src/components/visite-guidee.tsx) · Le bouton de l'étape en cours : un anneau à la couleur
    de mise au point du thème, et le reste de l'écran assombri par une ombre très étendue (aucun calque à ajouter : les
