@@ -23,7 +23,13 @@ export async function activerDemande(
   }
   let compte = typeof existant === "string" ? existant : null;
   if (compte === null) {
-    const cree = await db.auth.admin.createUser({ email, email_confirm: true });
+    // Supabase Auth pose un mot de passe ALÉATOIRE sur un compte créé sans mot de passe : la marque dit qu'il n'est pas
+    // « choisi », pour que la personne crée le sien dans Réglages sans qu'on lui demande l'actuel (correctif du 24 déc.).
+    const cree = await db.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      app_metadata: { mot_de_passe_provisoire: true },
+    });
     compte = cree.data.user?.id ?? null;
     // Créé entre-temps par un autre appel : on le relit
     if (compte === null && cree.error?.code === "email_exists") {
