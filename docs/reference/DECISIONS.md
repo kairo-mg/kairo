@@ -40,7 +40,7 @@ Résumé des 18 décisions du document **Kaïro · Décisions d'architecture v2.
 | N° | Décision | Ce que ça change dans le code |
 | --- | --- | --- |
 | 12 | **Le statut vit sur l'appartenance, avec son historique** | `memberships.status` ; `membership_status_history` ; passage automatique à 90 jours (pg_cron) ; officialisation vérifiée côté serveur |
-| 13 | **Messages à sens unique, audience calculée puis figée** | `messages.audience` (JSON validé par Zod) ; `message_recipients` figé à l'envoi ; file d'envoi par lots ; mineurs exclus des filtres adultes |
+| 13 | **Messages à sens unique, audience calculée puis figée** | `messages.audience` (JSON validé par Zod) ; `message_recipients` figé à l'envoi ; file d'envoi par lots ; mineurs exclus des filtres adultes. Exception (28 déc. 2026) : une personne qui arrive reçoit les annonces de l'accueil à toute l'église de moins de 30 jours, si elle répond à leur public, sans notification ni courriel ; les messages ciblés restent figés |
 | 14 | **Écrire à l'église : conversations privées (début 2027)** | `conversations` ; fidèle, destinataire et pasteur principal ; second responsable pour un mineur ; aucune messagerie entre membres |
 | 15 | **Vertumètre : données sensibles isolées (début 2027)** | Tables séparées ; RLS propriétaire ; agrégats seulement au-delà de 10 réponses ; note chiffrée ; EFVP avant activation |
 | 16 | **Archiver n'est pas supprimer ; la suppression anonymise** | `archived_at`, `restricted`, `legal_hold`, `erase_after` ; job d'effacement ; procédure journalisée |
