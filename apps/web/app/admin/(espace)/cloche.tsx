@@ -1,6 +1,7 @@
 "use client";
 
 import { adresseNotificationAdmin, type AdminNotifications } from "@kairo/core";
+import { useAppuiPrecoce } from "@kairo/ui/components/appui-precoce";
 import { Icon, type IconName } from "@kairo/ui/components/icon";
 import { cn } from "@kairo/ui/lib/utils";
 import { useFormatter, useNow, useTranslations } from "next-intl";
@@ -43,6 +44,7 @@ export function Cloche({
   const router = useRouter();
   const panneauId = useId();
   const [ouvert, setOuvert] = useState(false);
+  const { attributs, temoin } = useAppuiPrecoce(() => setOuvert(true));
   const [onglet, setOnglet] = useState<"activite" | "aFaire">("activite");
   const [enCours, demarrer] = useTransition();
   const racine = useRef<HTMLDivElement>(null);
@@ -110,6 +112,7 @@ export function Cloche({
         data-visite="admin-cloche"
         onClick={() => setOuvert((v) => !v)}
         className="relative flex size-button items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        {...attributs}
       >
         <Icon name="bell" className="size-4.5" />
         {point && (
@@ -119,6 +122,7 @@ export function Cloche({
           />
         )}
       </button>
+      {temoin}
       {ouvert && (
         <div
           id={panneauId}

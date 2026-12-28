@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { cn } from "../lib/utils";
+import { useAppuiPrecoce } from "./appui-precoce";
 import { Icon } from "./icon";
 
 // Lot R5 · Le menu de l'administration au téléphone (moins de 768 px). La colonne d'icônes y prenait 52 px sur 390 et
@@ -10,13 +11,13 @@ import { Icon } from "./icon";
 //
 // L'état « ouvert » est l'attribut data-mobile-open du menu (comme data-open pour « garder ouvert ») : le CSS de
 // AdminShell montre le panneau et le voile. Le bouton (barre du haut) et le panneau (dans le menu) sont deux composants
-// séparés, rendus par le serveur à deux endroits ; ils se parlent par un événement de la fenêtre.
+// séparés, rendus par le serveur à deux endroits ; ils lisent le même état, gardé dans ce module : celui qui se charge en
+// second le trouve déjà à jour.
 //
 // Comme une boîte de dialogue : le reste de la page devient inerte (ni clic, ni clavier, ni lecteur d'écran), le focus
 // va au bouton « Fermer le menu », Échap, le voile ou ce bouton ferment et rendent le focus au bouton « Menu ». Un lien
 // du menu ferme aussi le panneau : la page suivante s'affiche dessous.
 
-const EVENEMENT = "kairo:menu-administration";
 const ID_BOUTON = "menu-administration-bouton";
 export const ID_MENU_ADMINISTRATION = "menu-administration";
 
@@ -24,35 +25,49 @@ function menu() {
   return document.getElementById(ID_MENU_ADMINISTRATION);
 }
 
+let menuOuvert = false;
+const abonnes = new Set<() => void>();
+
+function abonner(prevenir: () => void) {
+  abonnes.add(prevenir);
+  return () => {
+    abonnes.delete(prevenir);
+  };
+}
+
 function annoncer(ouvert: boolean) {
-  window.dispatchEvent(new CustomEvent<boolean>(EVENEMENT, { detail: ouvert }));
+  menuOuvert = ouvert;
+  abonnes.forEach((prevenir) => prevenir());
 }
 
 function useEtatMenu() {
-  const [ouvert, setOuvert] = useState(false);
-  useEffect(() => {
-    const ecouter = (e: Event) => setOuvert((e as CustomEvent<boolean>).detail);
-    window.addEventListener(EVENEMENT, ecouter);
-    return () => window.removeEventListener(EVENEMENT, ecouter);
-  }, []);
-  return ouvert;
+  return useSyncExternalStore(
+    abonner,
+    () => menuOuvert,
+    () => false,
+  );
 }
 
 // Le bouton « Menu », dans la barre du haut, au téléphone seulement
 export function RailMobileButton({ label }: { label: string }) {
   const ouvert = useEtatMenu();
+  const { attributs, temoin } = useAppuiPrecoce(() => annoncer(true));
   return (
-    <button
-      id={ID_BOUTON}
-      type="button"
-      aria-controls={ID_MENU_ADMINISTRATION}
-      aria-expanded={ouvert}
-      onClick={() => annoncer(true)}
-      className="-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-small font-medium text-foreground outline-none hover:bg-surface-muted/30 focus-visible:ring-2 focus-visible:ring-ring md:hidden"
-    >
-      <Icon name="menu" />
-      {label}
-    </button>
+    <>
+      <button
+        id={ID_BOUTON}
+        type="button"
+        aria-controls={ID_MENU_ADMINISTRATION}
+        aria-expanded={ouvert}
+        onClick={() => annoncer(true)}
+        className="-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-small font-medium text-foreground outline-none hover:bg-surface-muted/30 focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+        {...attributs}
+      >
+        <Icon name="menu" />
+        {label}
+      </button>
+      {temoin}
+    </>
   );
 }
 
@@ -63,6 +78,9 @@ export function RailMobilePanel({ closeLabel }: { closeLabel: string }) {
   // Fermé par Échap, le voile ou « Fermer le menu » : le focus revient au bouton « Menu », une fois la barre du haut
   // redevenue atteignable (le nettoyage de l'effet précédent a levé l'inertie). Pas après un lien : la page change.
   const rendreLeFocus = useRef(false);
+
+  // L'administration quittée menu ouvert (déconnexion) : il ne se rouvre pas au retour
+  useEffect(() => () => annoncer(false), []);
 
   useEffect(() => {
     const nav = menu();
