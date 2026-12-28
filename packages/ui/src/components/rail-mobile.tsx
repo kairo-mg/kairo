@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { cn } from "../lib/utils";
+import { useAppuiPrecoce } from "./appui-precoce";
 import { Icon } from "./icon";
 
 // Lot R5 · Le menu de l'administration au téléphone (moins de 768 px). La colonne d'icônes y prenait 52 px sur 390 et
@@ -10,77 +11,63 @@ import { Icon } from "./icon";
 //
 // L'état « ouvert » est l'attribut data-mobile-open du menu (comme data-open pour « garder ouvert ») : le CSS de
 // AdminShell montre le panneau et le voile. Le bouton (barre du haut) et le panneau (dans le menu) sont deux composants
-// séparés, rendus par le serveur à deux endroits ; ils se parlent par un événement de la fenêtre.
+// séparés, rendus par le serveur à deux endroits ; ils lisent le même état, gardé dans ce module : celui qui se charge en
+// second le trouve déjà à jour.
 //
 // Comme une boîte de dialogue : le reste de la page devient inerte (ni clic, ni clavier, ni lecteur d'écran), le focus
 // va au bouton « Fermer le menu », Échap, le voile ou ce bouton ferment et rendent le focus au bouton « Menu ». Un lien
 // du menu ferme aussi le panneau : la page suivante s'affiche dessous.
-//
-// Réseau lent : avant que React soit chargé, un bouton ne ferait rien et l'appui serait perdu. « Menu » est alors un lien
-// vers l'ancre du menu : le navigateur la retient dans l'adresse, et le menu s'ouvre dès que React est prêt.
 
-const EVENEMENT = "kairo:menu-administration";
 const ID_BOUTON = "menu-administration-bouton";
 export const ID_MENU_ADMINISTRATION = "menu-administration";
-const ANCRE = `#${ID_MENU_ADMINISTRATION}`;
-const sansAbonnement = () => () => undefined;
 
 function menu() {
   return document.getElementById(ID_MENU_ADMINISTRATION);
 }
 
+let menuOuvert = false;
+const abonnes = new Set<() => void>();
+
+function abonner(prevenir: () => void) {
+  abonnes.add(prevenir);
+  return () => {
+    abonnes.delete(prevenir);
+  };
+}
+
 function annoncer(ouvert: boolean) {
-  // Fermé : l'ancre d'un appui précoce quitte l'adresse, sinon un rechargement rouvrirait le menu
-  // (état null : Next suit alors le changement ; avec son propre état, il remettrait l'ancre)
-  if (!ouvert && window.location.hash === ANCRE) {
-    const { pathname, search } = window.location;
-    window.history.replaceState(null, "", pathname + search);
-  }
-  window.dispatchEvent(new CustomEvent<boolean>(EVENEMENT, { detail: ouvert }));
+  menuOuvert = ouvert;
+  abonnes.forEach((prevenir) => prevenir());
 }
 
 function useEtatMenu() {
-  const [ouvert, setOuvert] = useState(false);
-  useEffect(() => {
-    const ecouter = (e: Event) => setOuvert((e as CustomEvent<boolean>).detail);
-    window.addEventListener(EVENEMENT, ecouter);
-    // Un appui d'avant React : le dernier des deux composants à se charger prévient aussi l'autre
-    if (window.location.hash === ANCRE) annoncer(true);
-    return () => window.removeEventListener(EVENEMENT, ecouter);
-  }, []);
-  return ouvert;
+  return useSyncExternalStore(
+    abonner,
+    () => menuOuvert,
+    () => false,
+  );
 }
 
 // Le bouton « Menu », dans la barre du haut, au téléphone seulement
 export function RailMobileButton({ label }: { label: string }) {
   const ouvert = useEtatMenu();
-  const pret = useSyncExternalStore(
-    sansAbonnement,
-    () => true,
-    () => false,
-  );
-  const className =
-    "-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-small font-medium text-foreground outline-none hover:bg-surface-muted/30 focus-visible:ring-2 focus-visible:ring-ring md:hidden";
-  if (!pret) {
-    return (
-      <a id={ID_BOUTON} href={ANCRE} className={className}>
+  const { attributs, temoin } = useAppuiPrecoce(() => annoncer(true));
+  return (
+    <>
+      <button
+        id={ID_BOUTON}
+        type="button"
+        aria-controls={ID_MENU_ADMINISTRATION}
+        aria-expanded={ouvert}
+        onClick={() => annoncer(true)}
+        className="-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-small font-medium text-foreground outline-none hover:bg-surface-muted/30 focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+        {...attributs}
+      >
         <Icon name="menu" />
         {label}
-      </a>
-    );
-  }
-  return (
-    <button
-      id={ID_BOUTON}
-      type="button"
-      aria-controls={ID_MENU_ADMINISTRATION}
-      aria-expanded={ouvert}
-      onClick={() => annoncer(true)}
-      className={className}
-    >
-      <Icon name="menu" />
-      {label}
-    </button>
+      </button>
+      {temoin}
+    </>
   );
 }
 
@@ -91,6 +78,9 @@ export function RailMobilePanel({ closeLabel }: { closeLabel: string }) {
   // Fermé par Échap, le voile ou « Fermer le menu » : le focus revient au bouton « Menu », une fois la barre du haut
   // redevenue atteignable (le nettoyage de l'effet précédent a levé l'inertie). Pas après un lien : la page change.
   const rendreLeFocus = useRef(false);
+
+  // L'administration quittée menu ouvert (déconnexion) : il ne se rouvre pas au retour
+  useEffect(() => () => annoncer(false), []);
 
   useEffect(() => {
     const nav = menu();

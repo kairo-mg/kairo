@@ -1,12 +1,13 @@
 "use client";
 
 import { adresseNotificationAdmin, type AdminNotifications } from "@kairo/core";
+import { useAppuiPrecoce } from "@kairo/ui/components/appui-precoce";
 import { Icon, type IconName } from "@kairo/ui/components/icon";
 import { cn } from "@kairo/ui/lib/utils";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { marquerNotificationLue, toutMarquerLu } from "./notifications/actions";
 
 // Lot G1 · La cloche de la barre du haut (planche « ka-bell ») : un clic ouvre un panneau, sans quitter la page.
@@ -15,10 +16,6 @@ import { marquerNotificationLue, toutMarquerLu } from "./notifications/actions";
 //   - « À faire » : les comptes de la semaine (V07-10), pour qui les a (pasteur, super admin, module Présences).
 // Le point signale du non lu, ou une action à faire. Échap ou un clic ailleurs ferme le panneau ; le focus revient à
 // la cloche. Aucun contenu sensible : un nom, un groupe ou un rôle seulement.
-const sansAbonnement = () => () => undefined;
-const ROND =
-  "relative flex size-button items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
-
 type LigneAFaire = { cle: "appeler" | "accueillir" | "invitations"; n: number; href: string };
 type Item = AdminNotifications["items"][number];
 
@@ -46,14 +43,8 @@ export function Cloche({
   const maintenant = useNow();
   const router = useRouter();
   const panneauId = useId();
-  // Vrai une fois React chargé. Avant, un bouton ne ferait rien et l'appui serait perdu : la cloche est alors un lien
-  // vers la page des notifications, qui montre la même chose.
-  const pret = useSyncExternalStore(
-    sansAbonnement,
-    () => true,
-    () => false,
-  );
   const [ouvert, setOuvert] = useState(false);
+  const { attributs, temoin } = useAppuiPrecoce(() => setOuvert(true));
   const [onglet, setOnglet] = useState<"activite" | "aFaire">("activite");
   const [enCours, demarrer] = useTransition();
   const racine = useRef<HTMLDivElement>(null);
@@ -110,39 +101,28 @@ export function Cloche({
     });
   }
 
-  const nom = t("bouton", { count: nonLues + aFaireTotal });
-  const dessin = (
-    <>
-      <Icon name="bell" className="size-4.5" />
-      {point && (
-        <span
-          aria-hidden="true"
-          className="absolute top-2.5 right-2.5 size-2 rounded-full bg-destructive ring-2 ring-background"
-        />
-      )}
-    </>
-  );
-
   return (
     <div ref={racine} className="relative">
-      {pret ? (
-        <button
-          ref={bouton}
-          type="button"
-          aria-expanded={ouvert}
-          aria-controls={panneauId}
-          aria-label={nom}
-          data-visite="admin-cloche"
-          onClick={() => setOuvert((v) => !v)}
-          className={ROND}
-        >
-          {dessin}
-        </button>
-      ) : (
-        <a href="/admin/notifications" aria-label={nom} data-visite="admin-cloche" className={ROND}>
-          {dessin}
-        </a>
-      )}
+      <button
+        ref={bouton}
+        type="button"
+        aria-expanded={ouvert}
+        aria-controls={panneauId}
+        aria-label={t("bouton", { count: nonLues + aFaireTotal })}
+        data-visite="admin-cloche"
+        onClick={() => setOuvert((v) => !v)}
+        className="relative flex size-button items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        {...attributs}
+      >
+        <Icon name="bell" className="size-4.5" />
+        {point && (
+          <span
+            aria-hidden="true"
+            className="absolute top-2.5 right-2.5 size-2 rounded-full bg-destructive ring-2 ring-background"
+          />
+        )}
+      </button>
+      {temoin}
       {ouvert && (
         <div
           id={panneauId}

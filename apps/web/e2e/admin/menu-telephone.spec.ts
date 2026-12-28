@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { ORIGINE_VDH, seConnecterAdmin } from "./aides";
+import { ORIGINE_VDH, pageSansReact, seConnecterAdmin } from "./aides";
 
 // Lot R5 · Au téléphone (moins de 768 px), la colonne d'icônes laisse la place à un bouton « Menu » qui ouvre le même
 // menu en panneau. Comme une boîte de dialogue : le reste de la page est inerte, Échap, le voile ou « Fermer le menu »
@@ -74,39 +74,34 @@ test("téléphone : un appui sur « Menu » avant la fin du chargement ouvre le 
 }, info) => {
   test.skip(info.project.name !== "desktop", "un parcours d'administration suffit");
   await seConnecterAdmin(page, "pasteur@test.local");
-  const contexte = await browser.newContext({
-    storageState: await page.context().storageState(),
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: "block",
-  });
-  const lente = await contexte.newPage();
-  let liberer = () => {};
-  const libre = new Promise<void>((resolve) => (liberer = resolve));
-  await lente.route("**/_next/static/**/*.js*", async (route) => {
-    await libre;
-    await route.continue();
-  });
-
+  const { contexte, lente, liberer } = await pageSansReact(browser, page);
   await lente.goto(`${ORIGINE_VDH}/admin`, { waitUntil: "commit" });
-  await lente.locator("#menu-administration-bouton").click();
+  await lente.getByRole("button", { name: "Menu", exact: true }).click();
   liberer();
 
   const menu = lente.getByRole("navigation", { name: "Administration" });
   await expect(menu).toBeVisible();
   await expect(lente.getByRole("button", { name: "Fermer le menu" })).toBeFocused();
 
-  // Une fois fermé, il le reste, même après un rechargement
+  // L'adresse n'a pas changé ; une fois fermé, il le reste, même après un rechargement
+  await expect(lente).toHaveURL(`${ORIGINE_VDH}/admin`);
   await lente.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await lente.reload();
   await expect(lente.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
   await expect(menu).toBeHidden();
-
-  // Un lien choisi après un appui précoce mène à son écran, menu fermé
-  await lente.goto(`${ORIGINE_VDH}/admin#menu-administration`);
-  await lente.reload();
-  await menu.getByRole("link", { name: "Cultes" }).click();
-  await expect(lente).toHaveURL(`${ORIGINE_VDH}/admin/cultes`);
-  await expect(menu).toBeHidden();
   await contexte.close();
+
+  // Le doigt posé avant la fin du chargement, levé après
+  const autre = await pageSansReact(browser, page);
+  await autre.lente.goto(`${ORIGINE_VDH}/admin`, { waitUntil: "commit" });
+  const bouton = autre.lente.getByRole("button", { name: "Menu", exact: true });
+  await bouton.hover();
+  await autre.lente.mouse.down();
+  autre.liberer();
+  // React prêt : le bouton ne porte plus l'attribut d'attente
+  await expect(bouton).not.toHaveAttribute("popovertarget");
+  await autre.lente.mouse.up();
+  await expect(autre.lente.getByRole("button", { name: "Fermer le menu" })).toBeFocused();
+  await autre.contexte.close();
 });
