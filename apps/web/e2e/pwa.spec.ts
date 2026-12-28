@@ -86,6 +86,14 @@ test("installable, réglages des notifications, consultation hors ligne, guide d
   // (rejouable : le compte garde ses choix d'un passage à l'autre)
   const direct = page.getByRole("switch", { name: /Début du direct/ });
   // Lot C · Plus de bouton « Enregistrer » : chaque changement s'enregistre tout seul
+  // Un passage précédent a pu le laisser coupé : on le rallume d'abord, sinon rien ne change et rien ne s'enregistre
+  if (!(await direct.isChecked())) {
+    await Promise.all([
+      page.waitForResponse((reponse) => reponse.request().method() === "POST"),
+      direct.check(),
+    ]);
+    await page.reload();
+  }
   await direct.uncheck();
   await expect(page.getByText("Vos choix sont enregistrés.")).toBeVisible();
   await page.getByText("Heures calmes", { exact: true }).click();
@@ -153,5 +161,22 @@ test("installable, réglages des notifications, consultation hors ligne, guide d
   await page.goto(`${BASE}/moi`);
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL(`${BASE}/connexion`);
-  expect(await page.evaluate(async () => (await caches.keys()).length)).toBe(0);
+  // La page de connexion réinstalle aussitôt le service worker, qui garde de nouveau les fichiers PUBLICS de
+  // l'application (polices, styles). On attend qu'il soit prêt, puis on vérifie que rien d'autre n'est gardé : ni page,
+  // ni donnée du fidèle.
+  const restes = await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    const adresses: string[] = [];
+    for (const nom of await caches.keys()) {
+      const cache = await caches.open(nom);
+      adresses.push(...(await cache.keys()).map((r) => new URL(r.url).pathname));
+    }
+    return { pages: await caches.has("pages-fidele"), adresses };
+  });
+  expect(restes.pages).toBe(false);
+  expect(
+    restes.adresses.filter(
+      (a) => !a.startsWith("/_next/static/") && !a.includes("/storage/v1/object/public/branding/"),
+    ),
+  ).toEqual([]);
 });
