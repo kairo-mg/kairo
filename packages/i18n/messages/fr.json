@@ -1245,7 +1245,7 @@
       "icone": "Icône",
       "iconeNom": "Choisir l'icône de {nom}",
       "champIcone": "Icône du département",
-      "iconeAucune": "Aucune (icône par défaut)",
+      "iconeAucune": "Automatique (d'après le nom)",
       "icones": {
         "music": "Musique",
         "door": "Porte",

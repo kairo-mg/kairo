@@ -39,6 +39,8 @@ export default async function ImportPage() {
   const acces = await verifierAccesAdmin();
   if (!acces.ok || !acces.eglise.isSuperAdmin) notFound();
   const t = await getTranslations("admin.import");
+  // Les textes à trous ({total}, {colonnes}…) sont remplis dans le navigateur : on les passe BRUTS (t.raw). Un t() sans
+  // valeurs écrivait une erreur FORMATTING_ERROR dans les journaux à chaque affichage de la page.
   const textes = {
     fichier: t("fichier"),
     aide: t("aide"),
@@ -50,20 +52,20 @@ export default async function ImportPage() {
       illisible: t("erreurs.illisible"),
       technique: t("erreurs.technique"),
     },
-    resume: t("resume"),
+    resume: t.raw("resume") as string,
     pretes: t("pretes"),
     rejetees: t("rejetees"),
     statuts: Object.fromEntries(STATUTS.map((s) => [s, t(`statuts.${s}`)])) as Record<
       (typeof STATUTS)[number],
       string
     >,
-    colonnesIgnorees: t("colonnesIgnorees"),
+    colonnesIgnorees: t.raw("colonnesIgnorees") as string,
     colonnesManquantes: t("colonnesManquantes"),
     ligne: t("ligne"),
     raison: t("raison"),
-    statutCompte: t("statutCompte"),
+    statutCompte: t.raw("statutCompte") as string,
     raisons: Object.fromEntries(RAISONS.map((r) => [r, t(`raisons.${r}`)])),
-    doublonDe: t("doublonDe"),
+    doublonDe: t.raw("doublonDe") as string,
     rienEcrit: t("rienEcrit"),
     plusDe: t("plusDe"),
   };

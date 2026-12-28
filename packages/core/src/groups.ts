@@ -59,6 +59,49 @@ export const DEPARTMENT_ICONS = [
 ] as const;
 export type DepartmentIcon = (typeof DEPARTMENT_ICONS)[number];
 
+// Un département sans icône choisie (Structures) ne prend plus toujours la même : l'icône se devine d'après son nom
+// (« Chantres » : musique, « Accueil » : porte…), sinon l'icône neutre « layers ». Un choix fait dans Structures passe
+// toujours avant. Les mots sont comparés sans accents ni majuscules, au début d'un mot du nom.
+const ICONE_PAR_MOT: readonly (readonly [DepartmentIcon, readonly string[]])[] = [
+  ["music", ["chant", "chor", "louange", "musi", "adoration", "orchestre"]],
+  [
+    "camera",
+    ["media", "video", "audiovisuel", "photo", "image", "son", "technique", "sonorisation"],
+  ],
+  ["megaphone", ["communication", "annonce", "evangeli", "mission"]],
+  ["door", ["accueil", "protocole", "huissier", "hospitalite", "ordre"]],
+  ["smile", ["enfant", "ecole", "jeune", "ado", "garderie"]],
+  ["lamp", ["priere", "intercession", "veille", "enseignement", "parole", "bible"]],
+  ["heart", ["social", "entraide", "compassion", "diacon", "visite", "soin", "sante", "benevol"]],
+  [
+    "home",
+    ["entretien", "menage", "assainissement", "nettoyage", "logistique", "maison", "decoration"],
+  ],
+  ["users", ["femme", "homme", "couple", "famille", "integration", "suivi"]],
+  ["chat", ["conseil", "ecoute", "relation"]],
+];
+
+function motsDuNom(nom: string): string[] {
+  return nom
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((mot) => mot.length > 0);
+}
+
+export function iconeDuDepartement(
+  nom: string,
+  icone: DepartmentIcon | null | undefined,
+): DepartmentIcon | "layers" {
+  if (icone) return icone;
+  const mots = motsDuNom(nom);
+  const trouvee = ICONE_PAR_MOT.find(([, debuts]) =>
+    mots.some((mot) => debuts.some((debut) => mot.startsWith(debut))),
+  );
+  return trouvee?.[0] ?? "layers";
+}
+
 // Le lien d'invitation d'un groupe WhatsApp de tribu : seulement https://chat.whatsapp.com/<code>. Jamais une autre
 // adresse : le bouton « Rejoindre le groupe WhatsApp » ne doit mener nulle part ailleurs. Vide : le lien est retiré.
 export const WHATSAPP_GROUP_LINK = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}$/;

@@ -10,19 +10,12 @@ vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/auth", () => ({ getActiveChurchAuthority }));
 vi.mock("../lib/community", () => ({ getCurrentCommunity: async () => ({ cell: "ca-central" }) }));
 // Décision 35 · La clé secrète : reporter sur le compte le courriel que l'accueil ajoute
+// Jamais de lecture directe des tables (en production, service_role n'y a aucun droit) : seulement la fonction
+// account_for_membership_email, qui rend le compte de la fiche.
 const admin = vi.hoisted(() => ({
-  lignes: {} as Record<string, unknown>,
-  from: vi.fn(),
+  rpc: vi.fn(),
   auth: { admin: { getUserById: vi.fn(), updateUserById: vi.fn() } },
 }));
-admin.from.mockImplementation((table: string) => {
-  const requete = {
-    select: () => requete,
-    eq: () => requete,
-    maybeSingle: async () => ({ data: admin.lignes[table] ?? null, error: null }),
-  };
-  return requete;
-});
 vi.mock("../lib/supabase/admin", () => ({ createAdminClient: () => admin }));
 
 import {
@@ -161,10 +154,7 @@ describe("foyer", () => {
 describe("décision 35 : l'accueil ajoute un courriel à une personne inscrite avec son téléphone", () => {
   const COMPTE = "ab000000-0000-4000-8000-0000000000aa";
   beforeEach(() => {
-    admin.lignes = {
-      memberships: { person_id: "p1" },
-      persons: { user_id: COMPTE, email: "marie@exemple.test" },
-    };
+    admin.rpc.mockResolvedValue({ data: COMPTE, error: null });
     admin.auth.admin.getUserById.mockResolvedValue({
       data: { user: { email: "x@sans-courriel.invalid" } },
     });
@@ -175,6 +165,11 @@ describe("décision 35 : l'accueil ajoute un courriel à une personne inscrite a
     expect(await modifierFicheAdmin(PRET, form({ ...fiche, email: "marie@exemple.test" }))).toEqual(
       { etat: "fait" },
     );
+    expect(admin.rpc).toHaveBeenCalledWith("account_for_membership_email", {
+      p_church: EGLISE,
+      p_membership: ID,
+      p_email: "marie@exemple.test",
+    });
     expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith(COMPTE, {
       email: "marie@exemple.test",
       email_confirm: true,
@@ -193,7 +188,7 @@ describe("décision 35 : l'accueil ajoute un courriel à une personne inscrite a
   it("la base a refusé la fiche : le compte n'est pas touché", async () => {
     rpc.mockResolvedValue({ data: null, error: { code: "23503", message: "x" } });
     await modifierFicheAdmin(PRET, form({ ...fiche, email: "marie@exemple.test" }));
-    expect(admin.from).not.toHaveBeenCalled();
+    expect(admin.rpc).not.toHaveBeenCalled();
     expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
   });
 
@@ -202,5 +197,24 @@ describe("décision 35 : l'accueil ajoute un courriel à une personne inscrite a
     expect(await modifierFicheAdmin(PRET, form({ ...fiche, email: "marie@exemple.test" }))).toEqual(
       { etat: "erreur", erreur: "deja" },
     );
+  });
+
+  it("la fiche ne porte pas ce courriel ou n'a pas de compte : rien à reporter", async () => {
+    admin.rpc.mockResolvedValue({ data: null, error: null });
+    expect(await modifierFicheAdmin(PRET, form({ ...fiche, email: "marie@exemple.test" }))).toEqual(
+      { etat: "fait" },
+    );
+    expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
+  });
+
+  it("la lecture du compte est refusée : une erreur, jamais un « fait » trompeur", async () => {
+    admin.rpc.mockResolvedValue({
+      data: null,
+      error: { code: "42501", message: "permission denied" },
+    });
+    expect(await modifierFicheAdmin(PRET, form({ ...fiche, email: "marie@exemple.test" }))).toEqual(
+      { etat: "erreur", erreur: "technique" },
+    );
+    expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
   });
 });
