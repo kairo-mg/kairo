@@ -1401,6 +1401,9 @@ isOneToOne: false
 "accept_invitation":
 { Args: { "p_token_hash": string }; Returns: string
                            },
+"account_for_membership_email":
+{ Args: { "p_church": string,"p_email": string,"p_membership": string }; Returns: string
+                           },
 "active_membership":
 { Args: { "p_membership": string }; Returns: {
               "archived_at": string | null,

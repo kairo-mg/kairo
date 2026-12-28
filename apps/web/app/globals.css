@@ -3,6 +3,12 @@
 /* Tailwind ne lit que le dossier de l'appli : on lui montre aussi les composants partagés */
 @source "../../../packages/ui/src";
 
+/* L'app est CLAIRE seulement. Sans cette ligne, Tailwind v4 lie « dark: » au mode sombre du téléphone
+   (prefers-color-scheme) : sur un iPhone en mode sombre, les classes dark: des composants shadcn (bouton « contour »)
+   s'appliquaient sur une page claire, d'où un bouton gris à bordure foncée. « dark: » ne vaut plus que sous une classe
+   .dark, que l'app ne pose jamais. color-scheme garde aussi les champs natifs (listes, dates) en clair. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ============================================================================================================
    THÈME : qui décide de quoi
    - Les COULEURS et la police d'une église viennent de la BASE : le layout les pose en variables CSS sur <html>
@@ -12,6 +18,7 @@
    - Les noms des variables sont EXACTEMENT ceux des clés du JSON de la base (brand-primary -> --brand-primary).
    ============================================================================================================ */
 :root {
+  color-scheme: light;
   --brand-primary: var(--color-neutral-900);
   --brand-primary-foreground: var(--color-white);
   /* Variantes calculées à partir de la couleur principale tant que l'église n'a pas défini les siennes */

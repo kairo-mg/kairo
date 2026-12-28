@@ -74,22 +74,24 @@ async function reporterCourrielSurLeCompte(
     const communaute = await getCurrentCommunity();
     if (communaute === null) return { etat: "erreur", erreur: "technique" };
     const admin = createAdminClient(communaute.cell);
-    const { data: fiche } = await admin
-      .from("memberships")
-      .select("person_id")
-      .eq("id", membershipId)
-      .eq("church_id", eglise)
-      .maybeSingle();
-    if (!fiche) return { etat: "fait" };
-    const { data: personne } = await admin
-      .from("persons")
-      .select("user_id, email")
-      .eq("id", fiche.person_id)
-      .maybeSingle();
-    if (!personne?.user_id || personne.email !== email) return { etat: "fait" };
-    const { data: compte } = await admin.auth.admin.getUserById(personne.user_id);
+    // Jamais de lecture directe des tables avec la clé secrète : en production, service_role n'y a aucun droit (même
+    // piège que la PR 162). La fonction rend seulement le compte de la fiche, si elle porte déjà ce courriel.
+    const { data: utilisateur, error: erreurCompte } = await admin.rpc(
+      "account_for_membership_email",
+      { p_church: eglise, p_membership: membershipId, p_email: email },
+    );
+    if (erreurCompte !== null) {
+      journaliserErreur(
+        "fideles.courriel_compte_refuse",
+        erreurCompte,
+        "account_for_membership_email",
+      );
+      return { etat: "erreur", erreur: "technique" };
+    }
+    if (!utilisateur) return { etat: "fait" };
+    const { data: compte } = await admin.auth.admin.getUserById(utilisateur);
     if (!estAdresseInterne(compte.user?.email)) return { etat: "fait" };
-    const { error } = await admin.auth.admin.updateUserById(personne.user_id, {
+    const { error } = await admin.auth.admin.updateUserById(utilisateur, {
       email,
       email_confirm: true,
       app_metadata: { adresse_a_confirmer: true },

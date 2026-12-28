@@ -119,8 +119,9 @@ export async function ContenuPointage({
       ) : (
         <>
           {access.ok && community && (
+            // Deux voisins ne partagent jamais la même clé (React les confondait) : un préfixe par composant
             <OfflineCheckin
-              key={service.id}
+              key={`hors-ligne:${service.id}`}
               serviceId={service.id}
               sessionId={access.utilisateur.sessionId}
               scope={{
@@ -130,7 +131,7 @@ export async function ContenuPointage({
               }}
             />
           )}
-          {service.is_open && <CardScanner key={service.id} serviceId={service.id} />}
+          {service.is_open && <CardScanner key={`carte:${service.id}`} serviceId={service.id} />}
           <section className="flex flex-col gap-3">
             <h2 className="text-title font-semibold">{t("manualTitle")}</h2>
             <p className="text-small text-muted-foreground">{t("manualHelp")}</p>

@@ -1,3 +1,4 @@
+import { iconeDuDepartement } from "@kairo/core";
 import { Icon } from "@kairo/ui/components/icon";
 import { getTranslations } from "next-intl/server";
 import type { egliseDuFideleEcran } from "../../../lib/fidele";
@@ -119,7 +120,7 @@ export async function ContenuEglise({
                       aria-hidden="true"
                       className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-brand-dark"
                     >
-                      <Icon name={d.icon ?? "layers"} className="size-5.5" />
+                      <Icon name={iconeDuDepartement(d.name, d.icon)} className="size-5.5" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-item font-semibold text-foreground">{d.name}</span>

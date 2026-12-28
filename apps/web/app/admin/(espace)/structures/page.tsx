@@ -1,5 +1,10 @@
-import { DEPARTMENT_ICONS, type GroupType } from "@kairo/core";
-import { Icon, type IconName } from "@kairo/ui/components/icon";
+import {
+  DEPARTMENT_ICONS,
+  iconeDuDepartement,
+  type DepartmentIcon,
+  type GroupType,
+} from "@kairo/core";
+import { Icon } from "@kairo/ui/components/icon";
 import { Input } from "@kairo/ui/components/input";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -205,7 +210,9 @@ export default async function StructuresPage() {
                     >
                       <Icon
                         name={
-                          type === "department" ? ((g.icon as IconName | null) ?? "layers") : "chat"
+                          type === "department"
+                            ? iconeDuDepartement(g.name, g.icon as DepartmentIcon | null)
+                            : "chat"
                         }
                         className="size-4"
                       />

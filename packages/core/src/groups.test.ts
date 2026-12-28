@@ -5,6 +5,7 @@ import {
   groupCreateSchema,
   groupPresentationSchema,
   groupRenameSchema,
+  iconeDuDepartement,
 } from "./groups";
 
 // V03-10, V03-14 · Les formulaires des groupes et des réglages.
@@ -117,5 +118,26 @@ describe("groupPresentationSchema", () => {
         whatsapp,
       ).toBe(false);
     }
+  });
+
+  it("l'icône choisie dans Structures passe avant tout", () => {
+    expect(iconeDuDepartement("Chantres", "heart")).toBe("heart");
+  });
+
+  it("sans icône choisie, elle se devine d'après le nom, sans accents ni majuscules", () => {
+    expect(iconeDuDepartement("Chantres (fictif)", null)).toBe("music");
+    expect(iconeDuDepartement("Louange et adoration", null)).toBe("music");
+    expect(iconeDuDepartement("Médias", null)).toBe("camera");
+    expect(iconeDuDepartement("Communication (fictif)", null)).toBe("megaphone");
+    expect(iconeDuDepartement("ACCUEIL ET PROTOCOLE", null)).toBe("door");
+    expect(iconeDuDepartement("École du dimanche", undefined)).toBe("smile");
+    expect(iconeDuDepartement("Intercession", null)).toBe("lamp");
+    expect(iconeDuDepartement("Assainissement (fictif)", null)).toBe("home");
+  });
+
+  it("un nom sans mot connu garde l'icône neutre", () => {
+    expect(iconeDuDepartement("Équipe Bethel", null)).toBe("layers");
+    // Le début d'un MOT seulement : « Personne » ne devient pas « son » (caméra)
+    expect(iconeDuDepartement("Personnes ressources", null)).toBe("layers");
   });
 });

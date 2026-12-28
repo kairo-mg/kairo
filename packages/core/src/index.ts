@@ -120,6 +120,7 @@ export {
   groupNameSchema,
   groupRenameSchema,
   DEPARTMENT_ICONS,
+  iconeDuDepartement,
   WHATSAPP_GROUP_LINK,
   groupPresentationSchema,
 } from "./groups";

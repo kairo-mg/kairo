@@ -64,6 +64,17 @@ describe("clé secrète (règle 3)", () => {
     ).toEqual(AUTORISES);
   });
 
+  // Correctifs de la PR 162 et du 28 décembre 2026 : en production, service_role n'a AUCUN droit sur les tables de
+  // public (seules les fonctions qui lui sont données). Une lecture .from("…") avec la clé secrète passe en local
+  // (privilèges par défaut de la CLI) et échoue en production. Les fichiers de la clé secrète passent donc par .rpc().
+  it("les fichiers de la clé secrète ne lisent aucune table directement", () => {
+    expect(
+      sources
+        .filter((s) => importeAdmin(s.texte) && /\.from\(\s*["'`]/.test(s.texte))
+        .map((s) => s.chemin),
+    ).toEqual([]);
+  });
+
   it("aucune variable NEXT_PUBLIC_ ne porte la clé secrète", () => {
     expect(
       sources.filter((s) => /NEXT_PUBLIC_\w*SECRET/.test(s.texte)).map((s) => s.chemin),
