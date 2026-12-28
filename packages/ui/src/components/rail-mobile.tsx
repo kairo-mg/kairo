@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
 
@@ -15,16 +15,27 @@ import { Icon } from "./icon";
 // Comme une boîte de dialogue : le reste de la page devient inerte (ni clic, ni clavier, ni lecteur d'écran), le focus
 // va au bouton « Fermer le menu », Échap, le voile ou ce bouton ferment et rendent le focus au bouton « Menu ». Un lien
 // du menu ferme aussi le panneau : la page suivante s'affiche dessous.
+//
+// Réseau lent : avant que React soit chargé, un bouton ne ferait rien et l'appui serait perdu. « Menu » est alors un lien
+// vers l'ancre du menu : le navigateur la retient dans l'adresse, et le menu s'ouvre dès que React est prêt.
 
 const EVENEMENT = "kairo:menu-administration";
 const ID_BOUTON = "menu-administration-bouton";
 export const ID_MENU_ADMINISTRATION = "menu-administration";
+const ANCRE = `#${ID_MENU_ADMINISTRATION}`;
+const sansAbonnement = () => () => undefined;
 
 function menu() {
   return document.getElementById(ID_MENU_ADMINISTRATION);
 }
 
 function annoncer(ouvert: boolean) {
+  // Fermé : l'ancre d'un appui précoce quitte l'adresse, sinon un rechargement rouvrirait le menu
+  // (état null : Next suit alors le changement ; avec son propre état, il remettrait l'ancre)
+  if (!ouvert && window.location.hash === ANCRE) {
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, "", pathname + search);
+  }
   window.dispatchEvent(new CustomEvent<boolean>(EVENEMENT, { detail: ouvert }));
 }
 
@@ -33,6 +44,8 @@ function useEtatMenu() {
   useEffect(() => {
     const ecouter = (e: Event) => setOuvert((e as CustomEvent<boolean>).detail);
     window.addEventListener(EVENEMENT, ecouter);
+    // Un appui d'avant React : le dernier des deux composants à se charger prévient aussi l'autre
+    if (window.location.hash === ANCRE) annoncer(true);
     return () => window.removeEventListener(EVENEMENT, ecouter);
   }, []);
   return ouvert;
@@ -41,6 +54,21 @@ function useEtatMenu() {
 // Le bouton « Menu », dans la barre du haut, au téléphone seulement
 export function RailMobileButton({ label }: { label: string }) {
   const ouvert = useEtatMenu();
+  const pret = useSyncExternalStore(
+    sansAbonnement,
+    () => true,
+    () => false,
+  );
+  const className =
+    "-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-small font-medium text-foreground outline-none hover:bg-surface-muted/30 focus-visible:ring-2 focus-visible:ring-ring md:hidden";
+  if (!pret) {
+    return (
+      <a id={ID_BOUTON} href={ANCRE} className={className}>
+        <Icon name="menu" />
+        {label}
+      </a>
+    );
+  }
   return (
     <button
       id={ID_BOUTON}
@@ -48,7 +76,7 @@ export function RailMobileButton({ label }: { label: string }) {
       aria-controls={ID_MENU_ADMINISTRATION}
       aria-expanded={ouvert}
       onClick={() => annoncer(true)}
-      className="-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-small font-medium text-foreground outline-none hover:bg-surface-muted/30 focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+      className={className}
     >
       <Icon name="menu" />
       {label}

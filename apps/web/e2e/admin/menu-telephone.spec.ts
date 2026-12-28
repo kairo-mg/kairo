@@ -66,3 +66,47 @@ test("téléphone : le bouton « Menu » ouvre le menu en panneau ; ordinateur :
     await expect(bouton).toBeHidden();
   }
 });
+
+// Réseau lent : la page est affichée, mais son JavaScript n'est pas encore arrivé. L'appui ne doit pas être perdu.
+test("téléphone : un appui sur « Menu » avant la fin du chargement ouvre le menu", async ({
+  browser,
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "un parcours d'administration suffit");
+  await seConnecterAdmin(page, "pasteur@test.local");
+  const contexte = await browser.newContext({
+    storageState: await page.context().storageState(),
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  const lente = await contexte.newPage();
+  let liberer = () => {};
+  const libre = new Promise<void>((resolve) => (liberer = resolve));
+  await lente.route("**/_next/static/**/*.js*", async (route) => {
+    await libre;
+    await route.continue();
+  });
+
+  await lente.goto(`${ORIGINE_VDH}/admin`, { waitUntil: "commit" });
+  await lente.locator("#menu-administration-bouton").click();
+  liberer();
+
+  const menu = lente.getByRole("navigation", { name: "Administration" });
+  await expect(menu).toBeVisible();
+  await expect(lente.getByRole("button", { name: "Fermer le menu" })).toBeFocused();
+
+  // Une fois fermé, il le reste, même après un rechargement
+  await lente.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await lente.reload();
+  await expect(lente.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
+  await expect(menu).toBeHidden();
+
+  // Un lien choisi après un appui précoce mène à son écran, menu fermé
+  await lente.goto(`${ORIGINE_VDH}/admin#menu-administration`);
+  await lente.reload();
+  await menu.getByRole("link", { name: "Cultes" }).click();
+  await expect(lente).toHaveURL(`${ORIGINE_VDH}/admin/cultes`);
+  await expect(menu).toBeHidden();
+  await contexte.close();
+});

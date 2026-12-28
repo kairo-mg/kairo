@@ -77,13 +77,12 @@ export async function seConnecterAdmin(
 // l'ouvre d'abord. Sur tablette et ordinateur, la colonne est toujours là : rien à faire.
 export async function menuAdmin(page: Page) {
   const menu = page.getByRole("navigation", { name: "Administration" });
-  const bouton = page.getByRole("button", { name: "Menu", exact: true });
+  // Par son identifiant : « Menu » est un lien avant le chargement de React, puis un bouton
+  const bouton = page.locator("#menu-administration-bouton");
   if (await bouton.isVisible()) {
-    // Un clic avant le chargement de React ne fait rien : on recommence jusqu'à l'ouverture
-    await expect(async () => {
-      if ((await bouton.getAttribute("aria-expanded")) !== "true") await bouton.click();
-      await expect(menu).toBeVisible({ timeout: 1_000 });
-    }).toPass({ timeout: 10_000 });
+    // Un seul appui suffit, même avant la fin du chargement
+    await bouton.click();
+    await expect(menu).toBeVisible({ timeout: 10_000 });
   }
   return menu;
 }
