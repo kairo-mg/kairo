@@ -176,6 +176,7 @@ export default async function StructuresPage() {
                   <details className="group/renommer">
                     <summary
                       aria-label={t("renommerNom", { nom: g.name })}
+                      data-touche="contour"
                       className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-card px-3 text-small font-medium text-foreground hover:bg-muted"
                     >
                       <Icon name="edit" className="size-4" />
@@ -206,6 +207,7 @@ export default async function StructuresPage() {
                           ? t("iconeNom", { nom: g.name })
                           : t("whatsappNom", { nom: g.name })
                       }
+                      data-touche="contour"
                       className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-card px-3 text-small font-medium text-foreground hover:bg-muted"
                     >
                       <Icon
@@ -263,6 +265,7 @@ export default async function StructuresPage() {
                   <details>
                     <summary
                       aria-label={t("archiverNom", { nom: g.name })}
+                      data-touche="danger"
                       className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-destructive/40 bg-card px-3 text-small font-medium text-destructive hover:bg-destructive/10"
                     >
                       <Icon name="archive" className="size-4" />

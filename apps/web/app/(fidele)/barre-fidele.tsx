@@ -36,10 +36,19 @@ function ContenuOnglet({
     <span
       className={cn(
         "flex flex-col items-center gap-0.5",
-        actif || pending ? "text-primary" : "text-muted-foreground",
+        actif || pending ? "text-brand-dark" : "text-muted-foreground",
       )}
     >
-      <Icon name={icone} className={cn("size-6", pending && "motion-safe:animate-pulse")} />
+      {/* v1.7 · L'onglet actif : une pastille claire derrière l'icône et le point d'or (globals.css, data-point-or) */}
+      <span
+        data-point-or={actif ? "onglet" : undefined}
+        className={cn(
+          "flex h-7 w-14 items-center justify-center rounded-full transition-colors motion-reduce:transition-none",
+          (actif || pending) && "bg-primary/10",
+        )}
+      >
+        <Icon name={icone} className={cn("size-6", pending && "motion-safe:animate-pulse")} />
+      </span>
       {libelle}
     </span>
   );

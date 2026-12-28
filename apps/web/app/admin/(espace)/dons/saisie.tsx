@@ -139,7 +139,8 @@ export async function SaisieDons({
           </label>
           <button
             type="submit"
-            className="inline-flex min-h-button items-center rounded-lg border border-primary px-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            data-touche="contour"
+            className="inline-flex min-h-button items-center rounded-button border border-primary px-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t("chercher")}
           </button>

@@ -57,11 +57,14 @@ export function MenuAdministration({ items }: Props) {
 // pulse doucement (useLinkStatus ; rien si l'on réduit les animations). Les codes HTTP restent justes : pas de squelette.
 function IconeLien({ icon, actif }: { icon: IconName; actif: boolean }) {
   const { pending } = useLinkStatus();
+  // v1.7 · Le point d'or sur la rubrique active, collé à son icône : visible menu replié comme déplié (globals.css)
   return (
-    <Icon
-      name={icon}
-      className={cn(railIconClass(actif || pending), pending && "motion-safe:animate-pulse")}
-    />
+    <span data-point-or={actif ? "menu" : undefined} className="flex shrink-0">
+      <Icon
+        name={icon}
+        className={cn(railIconClass(actif || pending), pending && "motion-safe:animate-pulse")}
+      />
+    </span>
   );
 }
 

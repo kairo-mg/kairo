@@ -113,6 +113,7 @@ export default async function SeriePage() {
           {!serie.lit && (
             <Link
               href="/presence"
+              data-touche="or"
               className="mt-1 inline-flex min-h-button items-center gap-1.5 rounded-button bg-brand-secondary px-4.5 text-copy font-bold text-brand-night focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:outline-none"
             >
               <Icon name="qr" className="size-4.5" />

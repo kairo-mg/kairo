@@ -126,7 +126,7 @@ export async function ContenuAgenda({
             {p.groupe && (
               <span
                 className={cn(
-                  "rounded-chip px-2 py-0.5 text-meta font-semibold",
+                  "rounded-tag px-2 py-0.5 text-meta font-semibold",
                   p.audience === "tribe"
                     ? "bg-brand-secondary-light text-brand-secondary-dark"
                     : "bg-primary/10 text-brand-dark",

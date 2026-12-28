@@ -160,7 +160,7 @@ export default async function MessagesPage() {
                       )}
                     </span>
                     <span
-                      className={`rounded-sm px-1.5 py-0.5 text-tag font-medium ${pastilleDuPublic(m.audience)}`}
+                      className={`rounded-tag px-1.5 py-0.5 text-tag font-medium ${pastilleDuPublic(m.audience)}`}
                     >
                       {nomDuPublic(m.audience)}
                     </span>

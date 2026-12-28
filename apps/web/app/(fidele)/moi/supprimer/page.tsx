@@ -111,7 +111,8 @@ export default async function SupprimerPage({
             </label>
             <button
               type="submit"
-              className="inline-flex min-h-button items-center justify-center gap-2 rounded-lg bg-destructive px-4 font-semibold text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              data-touche="direct"
+              className="inline-flex min-h-button items-center justify-center gap-2 rounded-button bg-destructive px-4 font-semibold text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <Icon name="trash" className="size-5" />
               {t("bouton")}

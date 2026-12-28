@@ -170,7 +170,8 @@ export async function ContenuTableau({
           <Link
             prefetch={false}
             href="/admin/exports"
-            className="inline-flex min-h-button items-center gap-2 rounded-lg border border-border bg-card px-4 text-small font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            data-touche="contour"
+            className="inline-flex min-h-button items-center gap-2 rounded-button border border-border bg-card px-4 text-small font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Icon name="download" className="size-4.5" />
             {td("exporter")}
@@ -212,7 +213,8 @@ export async function ContenuTableau({
         </label>
         <button
           type="submit"
-          className="inline-flex min-h-button items-center rounded-lg bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          data-touche="principal"
+          className="inline-flex min-h-button items-center rounded-button bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {td("appliquer")}
         </button>

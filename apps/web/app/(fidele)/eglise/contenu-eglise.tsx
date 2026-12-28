@@ -84,6 +84,7 @@ export async function ContenuEglise({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={te("whatsappNom", { tribu: tribu.name })}
+              data-touche="contour"
               className="flex min-h-button items-center justify-center gap-2 rounded-button border border-input bg-card px-4 text-small font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <Icon name="chat" aria-hidden="true" className="size-4.5" />

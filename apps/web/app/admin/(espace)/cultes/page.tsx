@@ -10,7 +10,7 @@ import { archiveService, archiveServiceType, saveService, saveServiceType } from
 
 const CARD = "flex min-w-0 flex-col gap-4 rounded-card border border-card-line bg-card p-5";
 const SELECT =
-  "h-button w-full rounded-button border border-input bg-background px-3 text-small text-foreground";
+  "h-button w-full rounded-field border border-input bg-background px-3 text-small text-foreground";
 
 // La lecture dépend de l'heure de la requête et inclut les cultes dont le pointage est encore ouvert.
 async function readServices(
@@ -219,14 +219,18 @@ export default async function CultesPage() {
                     <Link
                       prefetch={false}
                       aria-label={t("qr")}
-                      className="inline-flex min-h-11 items-center rounded-button border border-border px-3 text-small text-primary underline"
+                      data-touche="contour"
+                      className="inline-flex min-h-button items-center rounded-button border border-border px-3 text-small font-medium text-primary"
                       href={`/admin/qr?culte=${service.id}`}
                     >
                       {t("shortQr")}
                     </Link>
                   )}
                   <details>
-                    <summary className="flex min-h-11 cursor-pointer items-center rounded-button border border-border px-3 text-small">
+                    <summary
+                      data-touche="contour"
+                      className="flex min-h-button cursor-pointer items-center rounded-button border border-border px-3 text-small"
+                    >
                       {t("edit")}
                     </summary>
                     <div className="mt-3">
@@ -241,7 +245,10 @@ export default async function CultesPage() {
                     </div>
                   </details>
                   <details>
-                    <summary className="flex min-h-11 cursor-pointer items-center rounded-button border border-destructive/40 px-3 text-small text-destructive">
+                    <summary
+                      data-touche="danger"
+                      className="flex min-h-button cursor-pointer items-center rounded-button border border-destructive/40 px-3 text-small text-destructive"
+                    >
                       {t("archive")}
                     </summary>
                     <FormulaireAdmin

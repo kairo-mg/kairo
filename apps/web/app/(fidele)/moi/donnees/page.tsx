@@ -120,7 +120,8 @@ export default async function DonneesPage() {
         <a
           href="/moi/donnees/fichier"
           download
-          className="inline-flex min-h-button items-center justify-center gap-2 rounded-lg bg-primary px-4 font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          data-touche="principal"
+          className="inline-flex min-h-button items-center justify-center gap-2 rounded-button bg-primary px-4 font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <Icon name="download" className="size-5" />
           {t("telecharger")}

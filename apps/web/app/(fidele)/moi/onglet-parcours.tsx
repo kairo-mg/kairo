@@ -156,7 +156,8 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
             <Link
               prefetch={false}
               href={lien}
-              className="inline-flex min-h-button shrink-0 items-center rounded-lg bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              data-touche="principal"
+              className="inline-flex min-h-button shrink-0 items-center rounded-button bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               {t("voir")}
             </Link>

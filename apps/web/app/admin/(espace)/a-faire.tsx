@@ -57,7 +57,8 @@ export async function AFaire({ todo }: { todo: Todo }) {
                 <Link
                   prefetch={false}
                   href={l.href}
-                  className="inline-flex min-h-button items-center rounded-lg border border-border bg-card px-4 text-small font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  data-touche="contour"
+                  className="inline-flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {t(`${l.cle}.bouton`)}
                 </Link>

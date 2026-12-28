@@ -313,7 +313,7 @@ export default async function ReglagesPage() {
                         required
                         step={60}
                         defaultValue={heureCourte(p.quiet_start)}
-                        className="min-h-button rounded-button border border-input bg-card px-3 text-item text-foreground"
+                        className="min-h-button rounded-field border border-input bg-card px-3 text-item text-foreground"
                       />
                     </label>
                     <label className="flex items-center gap-2 text-small text-foreground">
@@ -324,7 +324,7 @@ export default async function ReglagesPage() {
                         required
                         step={60}
                         defaultValue={heureCourte(p.quiet_end)}
-                        className="min-h-button rounded-button border border-input bg-card px-3 text-item text-foreground"
+                        className="min-h-button rounded-field border border-input bg-card px-3 text-item text-foreground"
                       />
                     </label>
                   </div>

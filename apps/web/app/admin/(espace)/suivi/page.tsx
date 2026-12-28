@@ -90,7 +90,7 @@ export default async function SuiviPage({ searchParams }: Props) {
         </p>
       </div>
       <form method="get" className="flex flex-wrap items-center gap-2.5">
-        <span className="inline-flex items-center gap-1 rounded-sm bg-surface-muted px-1.5 py-0.5 text-tag font-medium text-brand-dark">
+        <span className="inline-flex items-center gap-1 rounded-tag bg-surface-muted px-1.5 py-0.5 text-tag font-medium text-brand-dark">
           <Icon name="lock" className="size-3" />
           {t("confidential")}
         </span>
@@ -111,7 +111,8 @@ export default async function SuiviPage({ searchParams }: Props) {
         </label>
         <button
           type="submit"
-          className="h-button rounded-md border border-border bg-card px-3 text-small font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          data-touche="contour"
+          className="h-button rounded-button border border-border bg-card px-3 text-small font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("filterButton")}
         </button>
@@ -174,7 +175,7 @@ export default async function SuiviPage({ searchParams }: Props) {
                       </td>
                       <td className="px-2.5 py-2.5">
                         <span
-                          className={`inline-flex rounded-sm px-1.5 py-0.5 text-tag font-medium ${PASTILLE[etat]}`}
+                          className={`inline-flex rounded-tag px-1.5 py-0.5 text-tag font-medium ${PASTILLE[etat]}`}
                         >
                           {t(`states.${ETATS[etat]}`)}
                         </span>

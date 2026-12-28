@@ -124,7 +124,11 @@ export default async function CodeImprimePage({ params }: Props) {
 
       <div className="flex flex-col gap-2.5">
         {personne !== null ? (
-          <Link href="/" className={`${BOUTON} bg-primary text-primary-foreground`}>
+          <Link
+            href="/"
+            data-touche="principal"
+            className={`${BOUTON} bg-primary text-primary-foreground`}
+          >
             {t("monEspace")}
           </Link>
         ) : (
@@ -133,12 +137,14 @@ export default async function CodeImprimePage({ params }: Props) {
             <Link
               href={`/q/${page.code}/demande`}
               prefetch={false}
+              data-touche="principal"
               className={`${BOUTON} bg-primary text-primary-foreground`}
             >
               {t("nouveau")}
             </Link>
             <Link
               href="/connexion"
+              data-touche="contour"
               className={`${BOUTON} border border-border bg-card text-foreground`}
             >
               {t("connexion")}

@@ -3,7 +3,7 @@
 import { cn } from "@kairo/ui/lib/utils";
 import { useAnnoncer } from "@kairo/ui/components/annonces";
 import { BoutonEnvoi, type Confirmation } from "@kairo/ui/components/bouton-envoi";
-import { buttonVariants } from "@kairo/ui/components/button";
+import { buttonVariants, toucheDe } from "@kairo/ui/components/button";
 import { useRouter } from "next/navigation";
 import {
   startTransition,
@@ -133,7 +133,11 @@ export function FormulaireAdmin({
       {children}
       {auto ? (
         <noscript>
-          <button type="submit" className={cn(buttonVariants({ variant }), classeBouton)}>
+          <button
+            type="submit"
+            data-touche={toucheDe(variant)}
+            className={cn(buttonVariants({ variant }), classeBouton)}
+          >
             {bouton}
           </button>
         </noscript>

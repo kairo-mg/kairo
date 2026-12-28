@@ -111,6 +111,7 @@ export function BornePointage({
           <Link
             prefetch={false}
             href={`/admin/qr?culte=${serviceId}`}
+            data-touche="principal"
             className="inline-flex min-h-button items-center gap-2 rounded-button bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Icon name="qr" className="size-4.5" />
@@ -119,6 +120,7 @@ export function BornePointage({
           <Link
             prefetch={false}
             href={`/admin/pointage?culte=${serviceId}`}
+            data-touche="contour"
             className="inline-flex min-h-button items-center gap-2 rounded-button border border-border bg-card px-4 text-small font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Icon name="close" className="size-4.5" />
@@ -149,6 +151,7 @@ export function BornePointage({
           <Link
             prefetch={false}
             href="/admin/fideles/ajouter"
+            data-touche="contour"
             className="inline-flex min-h-button items-center gap-2 rounded-button border border-primary px-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Icon name="plus" className="size-4.5" />

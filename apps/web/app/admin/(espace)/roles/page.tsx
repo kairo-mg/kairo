@@ -214,7 +214,7 @@ export default async function RolesPage() {
                 <ul className="flex flex-wrap items-center gap-2">
                   {m.roles.map((r) => (
                     <li key={r.id} className="flex items-center gap-2">
-                      <span className="rounded-chip bg-surface-muted/40 px-2 py-1 text-small font-medium text-foreground">
+                      <span className="rounded-tag bg-surface-muted/40 px-2 py-1 text-small font-medium text-foreground">
                         {libelle(r.role, r.groupe)}
                         {r.isLead ? ` · ${t("principal")}` : ""}
                       </span>

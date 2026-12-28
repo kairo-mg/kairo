@@ -73,6 +73,7 @@ export async function CodeImprime({
           <a
             href={image}
             download={t("fichier")}
+            data-touche="contour"
             className="inline-flex h-button items-center justify-center rounded-button border border-border bg-card px-4 text-copy font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t("telecharger")}

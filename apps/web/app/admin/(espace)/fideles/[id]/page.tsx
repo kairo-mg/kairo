@@ -177,6 +177,7 @@ export default async function FichePage({ params }: Props) {
           !etapesExigeesManquantes && (
             <a
               href="#fiche-parcours"
+              data-touche="principal"
               className="inline-flex min-h-button items-center gap-2 rounded-button bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <Icon name="check" className="size-4" />

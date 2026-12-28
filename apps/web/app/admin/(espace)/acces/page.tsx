@@ -115,8 +115,8 @@ export default async function AccesPage() {
                   <span
                     className={
                       actif
-                        ? "rounded-chip bg-primary px-2 py-0.5 text-meta font-semibold text-primary-foreground"
-                        : "rounded-chip bg-surface-muted/40 px-2 py-0.5 text-meta font-semibold text-foreground"
+                        ? "rounded-tag bg-primary px-2 py-0.5 text-meta font-semibold text-primary-foreground"
+                        : "rounded-tag bg-surface-muted/40 px-2 py-0.5 text-meta font-semibold text-foreground"
                     }
                   >
                     {actif ? t("actif") : t("inactif")}

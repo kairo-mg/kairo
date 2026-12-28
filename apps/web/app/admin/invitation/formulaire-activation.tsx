@@ -50,6 +50,7 @@ export function FormulaireActivation({ jeton, valable, bonjour }: Props) {
         {/* Un vrai chargement de page (et non une navigation interne) : la session à jour est relue partout */}
         <a
           href="/admin"
+          data-touche="principal"
           className="inline-flex h-button items-center justify-center rounded-button bg-primary px-4 text-small font-medium text-primary-foreground"
         >
           {t("boutonFin")}
