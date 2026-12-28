@@ -13,12 +13,14 @@ export function maximumRond(valeurs: readonly (number | null)[]): number {
   return 10 * puissance;
 }
 
-export type Cadre = { largeur: number; hauteur: number; marge: number };
+// margeCote : à gauche et à droite, plus large quand les graduations sont des montants (« 12,5 k $ »)
+export type Cadre = { largeur: number; hauteur: number; marge: number; margeCote?: number };
 
 // L'abscisse du point i sur n (n ≥ 1), dans le cadre
 export function abscisse(i: number, n: number, cadre: Cadre): number {
-  if (n <= 1) return cadre.marge + (cadre.largeur - 2 * cadre.marge) / 2;
-  return cadre.marge + (i * (cadre.largeur - 2 * cadre.marge)) / (n - 1);
+  const cote = cadre.margeCote ?? cadre.marge;
+  if (n <= 1) return cadre.largeur / 2;
+  return cote + (i * (cadre.largeur - 2 * cote)) / (n - 1);
 }
 
 // L'ordonnée d'une valeur (0 en bas du cadre, maximum en haut)

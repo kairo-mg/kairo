@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@kairo/ui/components/button";
+import { Icon } from "@kairo/ui/components/icon";
 import { cardCheckinSchema } from "@kairo/core";
 import { recordCard, type CheckinState } from "./actions";
 
@@ -107,7 +108,7 @@ export function CardScanner({ serviceId }: { serviceId: string }) {
 
   return (
     <details
-      className="rounded-card border border-card-line bg-card p-4"
+      className="group rounded-card border border-card-line bg-card px-4 py-2"
       onToggle={(event) => {
         if (!event.currentTarget.open) {
           generation.current++;
@@ -116,7 +117,11 @@ export function CardScanner({ serviceId }: { serviceId: string }) {
         }
       }}
     >
-      <summary className="min-h-button cursor-pointer py-3 text-item font-semibold">
+      <summary className="flex min-h-button cursor-pointer list-none items-center gap-2 text-item font-semibold [&::-webkit-details-marker]:hidden">
+        <Icon
+          name="chevron-right"
+          className="size-4.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+        />
         {t("cameraTitle")}
       </summary>
       <div className="flex flex-col gap-3 py-3">

@@ -65,30 +65,32 @@ export default async function ExportsPage() {
       <form
         action={`/admin/exports/${type}`}
         method="post"
-        className="flex flex-wrap items-end gap-2.5"
+        className="mt-auto flex flex-col items-start gap-3"
       >
-        <label className={CHAMP}>
-          {t("du")}
-          <Input
-            type="date"
-            name="du"
-            defaultValue={debut}
-            max={aujourdhui}
-            required
-            className="w-34"
-          />
-        </label>
-        <label className={CHAMP}>
-          {t("au")}
-          <Input
-            type="date"
-            name="au"
-            defaultValue={aujourdhui}
-            max={aujourdhui}
-            required
-            className="w-34"
-          />
-        </label>
+        <div className="flex flex-wrap items-end gap-2.5">
+          <label className={CHAMP}>
+            {t("du")}
+            <Input
+              type="date"
+              name="du"
+              defaultValue={debut}
+              max={aujourdhui}
+              required
+              className="w-34"
+            />
+          </label>
+          <label className={CHAMP}>
+            {t("au")}
+            <Input
+              type="date"
+              name="au"
+              defaultValue={aujourdhui}
+              max={aujourdhui}
+              required
+              className="w-34"
+            />
+          </label>
+        </div>
         <Button type="submit">{t(`${type}.bouton`)}</Button>
       </form>
     </section>
@@ -102,7 +104,7 @@ export default async function ExportsPage() {
           <p className="text-copy text-muted-foreground">{t("intro")}</p>
         </div>
       </div>
-      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         {presences && formulaire("presences")}
         {dons && formulaire("dons")}
       </div>

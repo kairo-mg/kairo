@@ -41,7 +41,7 @@ export function MenuAdministration({ items }: Props) {
           <>
             <span
               aria-hidden="true"
-              className="absolute top-1 left-7 flex min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-meta leading-4 font-bold text-white"
+              className="absolute top-0.5 left-4.5 flex min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-meta leading-4 font-bold text-white"
             >
               {compteur.n}
             </span>

@@ -381,6 +381,18 @@ html:has([data-defilement]) {
   /* .kx .h2 : les titres de section et de carte font 14 px, graisse 600 */
   --text-title: 14px;
 }
+/* Un seul texte de champ dans toute l'administration : graisse normale partout, même dans un libellé gras, et 14 px sur
+   ordinateur. Au téléphone et au toucher, le plancher de 16 px (contre le zoom de Safari) garde la priorité. */
+[data-espace="admin"]
+  :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  font-weight: 400;
+}
+@media (width >= 48rem) and (hover: hover), (width >= 48rem) and (pointer: fine) {
+  [data-espace="admin"]
+    :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+    font-size: var(--text-copy);
+  }
+}
 
 /* ============================================================================================================
    v1.7 · BOUTONS « TOUCHE » ET POINT D'OR (Figma « Kaïro · Design system », pages v1.7)

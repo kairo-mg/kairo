@@ -357,7 +357,7 @@ export default async function FichePage({ params }: Props) {
             </div>
             <div className={LIGNE}>
               <dt className="text-muted-foreground">{t("appartenance")}</dt>
-              <dd className="text-right text-foreground">
+              <dd className="ml-auto text-right text-foreground">
                 {t("appartenanceEglise", {
                   statut: t(`statuts.${appartenance.status}`),
                   eglise: eglise.name,
@@ -370,7 +370,9 @@ export default async function FichePage({ params }: Props) {
             </div>
             <div className={LIGNE}>
               <dt className="text-muted-foreground">{t("courriel")}</dt>
-              <dd className="break-all text-foreground">{personne.email ?? t("nonRenseigne")}</dd>
+              <dd className="ml-auto text-right break-all text-foreground">
+                {personne.email ?? t("nonRenseigne")}
+              </dd>
             </div>
             <div className={LIGNE}>
               <dt className="text-muted-foreground">{t("consentement")}</dt>
@@ -407,7 +409,7 @@ export default async function FichePage({ params }: Props) {
             </div>
             <div className={LIGNE}>
               <dt className="text-muted-foreground">{t("departements")}</dt>
-              <dd className="text-right text-foreground">
+              <dd className="ml-auto text-right text-foreground">
                 {nomsDepartements.length > 0 ? nomsDepartements.join(", ") : t("aucun")}
               </dd>
             </div>

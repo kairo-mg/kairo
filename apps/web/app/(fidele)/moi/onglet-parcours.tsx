@@ -122,7 +122,10 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
             className="grid grid-cols-12 text-meta whitespace-nowrap text-muted-foreground"
           >
             {semaines.map((_, i) => (
-              <span key={fins[i] ?? i} className={i === semaines.length - 1 ? "text-right" : ""}>
+              <span
+                key={fins[i] ?? i}
+                className={`flex ${i === semaines.length - 1 ? "justify-end" : ""}`}
+              >
                 {[0, 4, 8, semaines.length - 1].includes(i) && fins[i] ? jour(fins[i]) : ""}
               </span>
             ))}

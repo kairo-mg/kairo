@@ -121,8 +121,9 @@ export default async function SeriePage() {
             </Link>
           )}
           {serie.record_weeks > 0 && serie.record_from && serie.record_to && (
-            <p className="mt-2.5 flex w-full items-center justify-center gap-1.5 border-t border-brand-foreground/15 pt-3 text-small text-on-dark">
-              <Icon name="award" className="size-4" />
+            <p className="mt-2.5 w-full border-t border-brand-foreground/15 pt-3 text-small text-balance text-on-dark">
+              {/* Dans la ligne : l'icône reste collée au premier mot, même sur deux lignes */}
+              <Icon name="award" className="mr-1.5 inline size-4 align-text-bottom" />
               {t("record", {
                 count: serie.record_weeks,
                 du: jour(serie.record_from),

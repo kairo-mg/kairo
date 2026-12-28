@@ -390,7 +390,6 @@
       "ouvrirCamera": "Ouvrir la caméra",
       "fermerCamera": "Fermer la caméra",
       "apercu": "Image de la caméra",
-      "aideScanner": "Le code contient l’église et le culte, et change toutes les 30 secondes.",
       "cameraRefusee": "La caméra n’est pas disponible. Autorisez-la dans les réglages du téléphone, ou montrez votre carte à l’accueil.",
       "codeEtranger": "Ce code n’est pas celui de l’entrée de votre église. Scannez le code affiché à l’écran de l’accueil.",
       "ouverture": "Code lu, ouverture…",
@@ -464,7 +463,7 @@
       "deconnexion": "Se déconnecter",
       "courriels": {
         "titre": "Courriels d'annonces",
-        "texte": "Votre église peut vous écrire par courriel pour ses annonces, si vous l'acceptez. Vous pouvez changer d'avis à tout moment, ici ou par le lien de désabonnement de chaque courriel. Les annonces restent toujours visibles dans l'application.",
+        "texte": "Recevez les annonces de l'église par courriel. Vous pouvez changer d'avis à tout moment, ici ou par le lien de chaque courriel.",
         "choix": "Annonces de {eglise} par courriel",
         "abonne": "Vous les recevez.",
         "nonAbonne": "Vous ne les recevez pas.",
@@ -755,9 +754,9 @@
         "titre": "Confidentialité et données",
         "anniversaire": {
           "titre": "Qui est prévenu de mon anniversaire",
-          "leaders": "Mes responsables (tribu, départements)",
+          "leaders": "Mes responsables",
           "nobody": "Personne",
-          "aide": "Ni l'année ni votre âge ne sont jamais indiqués.",
+          "aide": "Vos responsables de tribu et de départements. Ni l'année ni votre âge ne sont indiqués.",
           "enregistrer": "Enregistrer ce choix",
           "fait": "Votre choix est enregistré.",
           "erreur": "Le choix n'a pas pu être enregistré. Réessayez."
@@ -951,7 +950,7 @@
       "titreOnglet": "Donner mon avis · {eglise}",
       "titre": "Donner mon avis",
       "retour": "Retour aux réglages",
-      "intro": "L'application est en essai. Dites-nous ce qui ne marche pas, ce qui est difficile ou ce qui vous manque : l'équipe de l'église lit chaque message.",
+      "intro": "Dites-nous ce qui ne marche pas ou ce qui vous manque : l'équipe de l'église lit chaque message.",
       "message": "Votre message",
       "aideMessage": "2 000 caractères au plus. N'écrivez pas d'information confidentielle sur une autre personne.",
       "envoyer": "Envoyer",
@@ -1036,7 +1035,7 @@
       "annonceFormation": "Mode formation : données fictives.",
       "annonceReelle": "Retour à l’église réelle : {eglise}.",
       "carteTitre": "Mode formation",
-      "carteTexte": "Une église aux données fictives pour apprendre et tester sans risque. Rien n’en part : ni courriel, ni notification, ni invitation. Vous y entrez d’abord, puis vous y ajoutez votre équipe.",
+      "carteTexte": "Une église fictive pour apprendre sans risque : aucun courriel ni notification n'en part.",
       "ouvrir": "Ouvrir le mode formation",
       "refus": "Le mode formation n’a pas pu s’ouvrir. Réessayez dans un instant.",
       "equipeTitre": "Équipe de formation",
@@ -1091,7 +1090,7 @@
     "invitations": {
       "titreOnglet": "Invitations · {eglise}",
       "titre": "Inviter un responsable",
-      "texte": "La personne reçoit un lien personnel, valable 72 heures et utilisable une seule fois. Les rôles de pasteur, de trésorier et de responsable de tribu sont attribués par le pasteur principal.",
+      "texte": "La personne reçoit un lien personnel, valable 72 heures. Seul le pasteur principal nomme les pasteurs, les trésoriers et les responsables de tribu.",
       "sansPrincipal": "Cette église n'a pas encore de pasteur principal : personne ne peut encore donner les rôles de pasteur, de trésorier ou de responsable de tribu. Il est nommé une seule fois, à l'ouverture de l'église, par l'équipe Kaïro : contactez-la.",
       "reserve": "Seul le super admin de l'église invite de nouveaux responsables.",
       "champPrenom": "Prénom",
@@ -1125,7 +1124,7 @@
     "roles": {
       "titreOnglet": "Rôles · {eglise}",
       "titre": "Rôles et responsables",
-      "texte": "Les rôles de pasteur et de trésorier ouvrent des données sensibles : seul le pasteur principal les attribue ou les retire. Chaque changement est journalisé, et le pasteur principal comme la personne concernée en sont avertis par courriel.",
+      "texte": "Seul le pasteur principal donne ou retire les rôles de pasteur et de trésorier : ils ouvrent des données sensibles.",
       "reserve": "Seuls le super admin et le pasteur principal de l'église gèrent les rôles.",
       "sansPrincipalTitre": "Cette église n'a pas encore de pasteur principal",
       "sansPrincipalTexte": "Les rôles de pasteur, de trésorier et de responsable de tribu ne peuvent être donnés que par lui : en attendant, personne ne peut les donner, et une proposition n'arriverait à personne. Il est nommé une seule fois, à l'ouverture de l'église, par l'équipe Kaïro : contactez-la pour le faire nommer. Les autres rôles se donnent ci-dessous comme d'habitude.",
@@ -1184,7 +1183,7 @@
         "conseil": "Ce changement vous surprend ? Prévenez sans attendre le pasteur principal ou le super admin de l'église."
       },
       "titreResponsable": "Nommer un responsable de groupe",
-      "texteResponsable": "Un responsable de tribu lit les notes pastorales de sa tribu : le pasteur principal le nomme ; le super admin peut le proposer. Un responsable de département est nommé par le super admin ou le pasteur principal.",
+      "texteResponsable": "Un responsable de tribu lit les notes pastorales de sa tribu : seul le pasteur principal le nomme.",
       "champGroupe": "Groupe",
       "choisirGroupe": "Choisir une tribu ou un département",
       "groupesTribus": "Tribus",
@@ -1208,7 +1207,7 @@
     "structures": {
       "titreOnglet": "Tribus et départements · {eglise}",
       "titre": "Tribus et départements",
-      "texte": "Ajoutez, renommez ou archivez sans toucher au code. L'historique d'un élément archivé est conservé.",
+      "texte": "L'historique d'un groupe archivé est conservé.",
       "reserve": "Seuls le super admin et le pasteur principal gèrent les tribus et départements.",
       "tribus": "Tribus",
       "departements": "Départements",
@@ -1229,7 +1228,7 @@
       "nouveauDepartement": "Nouveau département",
       "ajouter": "Ajouter",
       "succes": "C'est fait.",
-      "responsables": "Les responsables se nomment dans « Rôles » : celui d'une tribu, par le pasteur principal seulement.",
+      "responsables": "Les responsables se nomment dans « Rôles ».",
       "archives": {
         "titre": "Groupes archivés",
         "texte": "Restaurer un groupe le rend de nouveau actif. Ses anciens membres n'y reviennent pas : ajoutez-les au besoin.",
@@ -1266,7 +1265,7 @@
     "parametres": {
       "titreOnglet": "Paramètres · {eglise}",
       "titre": "Paramètres de l'église",
-      "texte": "Tout se règle ici, sans toucher au code. Chaque modification est journalisée.",
+      "texte": "Les règles de suivi, d'adhésion et de conservation de votre église.",
       "reserve": "Seuls le super admin et le pasteur principal modifient les paramètres de l'église.",
       "eglise": "Église",
       "nom": "Nom",
@@ -1274,7 +1273,7 @@
       "suivi": "Suivi pastoral",
       "seuil": "Alerter le responsable de tribu après",
       "seuilOption": "{n, plural, one {# dimanche d'absence} other {# dimanches d'absence de suite}}",
-      "seuilAide": "Une présence dans une autre église de la communauté ne compte jamais comme une absence.",
+      "seuilAide": "Une présence dans une autre église de la communauté compte.",
       "adhesion": "Adhésion aux départements",
       "politique": "Qui peut demander à entrer dans un département",
       "politiques": {
@@ -1285,14 +1284,14 @@
       "conservation": "Conservation des notes pastorales",
       "conservationChamp": "Durée de conservation après l'archivage d'une fiche",
       "conservationOption": "{n, plural, one {# an} other {# ans}}",
-      "conservationAide": "Seul le pasteur principal la modifie. La nouvelle durée ne vaut que pour les fiches archivées ensuite.",
+      "conservationAide": "Modifiable par le pasteur principal seulement. Ne vaut que pour les prochaines fiches archivées.",
       "enregistrer": "Enregistrer les paramètres",
       "succes": "Paramètres enregistrés."
     },
     "acces": {
       "titreOnglet": "Accès et modules · {eglise}",
       "titre": "Accès et modules",
-      "texte": "Choisissez ce que l'église utilise. Chaque changement est journalisé.",
+      "texte": "Choisissez ce que l'église utilise.",
       "reserve": "Seuls le super admin et le pasteur principal de l'église voient cette page.",
       "titreModules": "Modules de l'église",
       "texteModules": "Un module désactivé disparaît pour tout le monde ; ses données sont conservées.",
@@ -1336,7 +1335,7 @@
         }
       },
       "titrePermissions": "Rôles et permissions",
-      "textePermissions": "Ce que chaque rôle peut faire. Le cadenas protège les données sensibles : elles ne s'ouvrent jamais à ce rôle sans une délégation du pasteur principal. Ce tableau se lit ; il ne se modifie pas.",
+      "textePermissions": "Le cadenas protège les données sensibles : ce rôle n'y accède jamais sans une délégation du pasteur principal.",
       "colonnePermission": "Permission",
       "roles": {
         "pastor": "Pasteur",
@@ -1390,7 +1389,7 @@
     "demandes": {
       "titreOnglet": "Demandes d'adhésion · {eglise}",
       "titre": "Demandes d'adhésion",
-      "texte": "Les personnes qui demandent à entrer dans un département. Le responsable du département décide ; sans responsable, le pasteur ou le super admin.",
+      "texte": "Le responsable du département décide ; sans responsable, le pasteur ou le super admin.",
       "aucune": "Aucune demande en attente.",
       "demande": "{nom} · {departement}",
       "depuis": "Demandée le {date}",
@@ -1554,7 +1553,7 @@
         "sexeNon": "Non renseigné",
         "naissance": "Date de naissance",
         "enregistrer": "Enregistrer",
-        "aide": "Chaque changement est journalisé. La fiche est la même dans toutes les églises de la communauté.",
+        "aide": "La fiche est la même dans toutes les églises de la communauté.",
         "succes": "Fiche enregistrée.",
         "erreurFormulaire": "Vérifiez les champs : le prénom et le nom sont requis ; le téléphone, le courriel et la date de naissance doivent être valides.",
         "deja": "Ce courriel est déjà celui d'une autre personne de l'église.",
@@ -1598,7 +1597,7 @@
     "qr": {
       "titreOnglet": "QR de l'entrée · {eglise}",
       "titre": "QR de l'entrée",
-      "texte": "Affichez ce code à l'entrée de l'église (écran ou projecteur). Il change toutes les 30 secondes : une photo partagée ne sert plus à rien après une minute.",
+      "texte": "Affichez ce code à l'entrée. Il change toutes les 30 secondes.",
       "image": "Code QR de l'entrée de {eglise}",
       "reserve": "Seuls l'accueil, le pasteur et le super admin affichent le QR de l'entrée.",
       "indisponible": "Le QR de l'entrée n'est pas configuré. Prévenez l'équipe Kaïro.",
@@ -1610,7 +1609,7 @@
       "refreshUnavailable": "Le code ne peut pas être renouvelé. Nouvelle tentative en cours…",
       "imprime": {
         "titre": "Code à imprimer",
-        "texte": "Un code fixe pour l'affiche, le bulletin ou le site de l'église. Il montre les cultes ouverts à toute l'église et permet de faire une demande d'inscription, que l'accueil valide. Il n'enregistre jamais de présence.",
+        "texte": "Un code fixe pour l'affiche ou le bulletin. Il permet de demander une inscription, que l'accueil valide ; il n'enregistre jamais de présence.",
         "image": "Code QR à imprimer de {eglise}",
         "fichier": "code-qr-eglise.svg",
         "telecharger": "Télécharger l'image",
@@ -1625,7 +1624,7 @@
     "appareils": {
       "titreOnglet": "Mes appareils · {eglise}",
       "titre": "Mes appareils",
-      "texte": "Les appareils où votre compte est connecté. Un appareil que vous ne reconnaissez pas ? Déconnectez-le, puis changez votre mot de passe.",
+      "texte": "Un appareil que vous ne reconnaissez pas ? Déconnectez-le, puis changez votre mot de passe.",
       "titreListe": "Appareils connectés",
       "appareil": "{navigateur} sur {systeme}",
       "cetAppareil": "Cet appareil",
@@ -1717,7 +1716,7 @@
     },
     "memberCard": {
       "title": "Carte personnelle",
-      "help": "Préparer une carte révoque la précédente. Cette carte sert au pointage par l’accueil ; elle ne permet pas de se connecter.",
+      "help": "Une nouvelle carte annule la précédente. Elle sert au pointage, jamais à se connecter.",
       "issue": "Préparer une nouvelle carte",
       "pending": "Préparation…",
       "error": "La carte n’a pas pu être préparée. Réessayez avec un compte autorisé.",
@@ -1727,7 +1726,7 @@
     },
     "memberInvitation": {
       "title": "Inviter un fidèle",
-      "intro": "Le lien personnel reste valable 72 heures. La personne saisit sa fiche et donne son consentement avant toute création de compte.",
+      "intro": "Le lien personnel est valable 72 heures. La personne remplit sa fiche et donne son consentement.",
       "email": "Courriel",
       "validation": "Validation après saisie",
       "noApproval": "Ouvrir le compte après le consentement",
@@ -1748,7 +1747,7 @@
     },
     "services": {
       "heading": "Cultes et événements",
-      "intro": "Préparez les huit prochaines semaines, dans le fuseau de votre église.",
+      "intro": "Préparez les huit prochaines semaines.",
       "reserve": "Cet espace est réservé au pasteur et au super admin, avec le module Présences ou Agenda actif.",
       "succes": "Modification enregistrée.",
       "title": "Titre",
@@ -1842,7 +1841,7 @@
       "members": "Membres",
       "visitors": "Visiteurs",
       "children": "Enfants",
-      "countsHelp": "Les enfants sont compris dans le total. Membres et visiteurs selon leur rattachement à cette église.",
+      "countsHelp": "Les enfants sont compris dans le total.",
       "corrections": "Corriger une présence",
       "removePerson": "Retirer la présence de {name}",
       "addPerson": "Ajouter la présence de {name}",
@@ -1960,9 +1959,9 @@
         "advice": "Un compte administrateur vérifié et une double authentification configurée sont nécessaires. Cet avis ne contient aucun dossier confidentiel. Pour toute question, contactez le pasteur principal."
       },
       "title": "Accès particuliers",
-      "help": "Seul le pasteur principal accorde et retire ces délégations de lecture. La double authentification est exigée à chaque accès.",
+      "help": "Seul le pasteur principal accorde et retire ces accès.",
       "grantTitle": "Accorder une délégation",
-      "grantHelp": "Choisissez un administrateur déjà invité, dont le compte et la double authentification sont configurés. L’accord couvre cette église. Les dossiers restreints restent réservés au pasteur principal.",
+      "grantHelp": "Choisissez un administrateur dont la double authentification est active. Les dossiers restreints restent réservés au pasteur principal.",
       "person": "Personne bénéficiaire",
       "choose": "Choisir une personne",
       "scope": "Données accessibles",
@@ -1981,7 +1980,7 @@
       "duplicate": "Un accord non révoqué existe déjà. Retirez cet accord avant de le renouveler.",
       "technical": "Cette opération est momentanément indisponible. Réessayez.",
       "effectiveTitle": "Droits et historique",
-      "roleHelp": "Retirer une délégation ne retire pas un droit acquis par rôle. Pour modifier un rôle, utilisez sa gestion dédiée. Un auteur garde accès à ses notes tant qu’il reste responsable.",
+      "roleHelp": "Retirer une délégation ne retire pas un droit donné par un rôle.",
       "sources": {
         "principal": "Rôle : pasteur principal, toutes les notes",
         "tribe": "Rôle : responsable de {group}, sa tribu uniquement",
@@ -2003,7 +2002,7 @@
     },
     "absenceAlerts": {
       "title": "Alertes d’absence",
-      "help": "Un repère pour prendre des nouvelles avec bienveillance. Une absence signalée, une pause ou une présence dans une autre église de la communauté ne déclenche pas d’alerte.",
+      "help": "Un repère pour prendre des nouvelles avec bienveillance. Une absence signalée ou une pause ne déclenche pas d’alerte.",
       "listTitle": "Mes notifications de suivi",
       "empty": "Vous n’avez aucune notification de suivi pour le moment.",
       "message": "Aucune présence enregistrée pendant les {count} derniers dimanches. Vous pouvez prendre de ses nouvelles.",
@@ -2019,7 +2018,7 @@
     },
     "followUp": {
       "title": "Suivi pastoral",
-      "help": "Alerte automatique après {seuil} dimanches d’absence (réglable dans Paramètres) · visible par le pasteur et les responsables de tribu",
+      "help": "Alerte après {seuil} dimanches d’absence · visible par le pasteur et les responsables de tribu",
       "confidential": "Confidentiel",
       "filterLabel": "Statut",
       "filterAll": "Tous",
@@ -2052,7 +2051,7 @@
     },
     "statuts": {
       "titre": "Statuts et parcours",
-      "texte": "Distinguer l'assemblée des membres officiels, et définir les étapes pour le devenir. À valider avec le pasteur avant le lancement.",
+      "texte": "Les étapes pour passer de l'assemblée au statut de membre.",
       "colonnes": {
         "statut": "Statut",
         "qui": "Qui",
@@ -2104,14 +2103,14 @@
       "enregistrer": "Enregistrer les étapes",
       "enregistre": "Étapes enregistrées.",
       "lectureSeule": "Seuls le super admin et le pasteur principal modifient ces étapes.",
-      "officialisation": "Officialisation : pasteur principal, depuis la fiche du fidèle. L'action est journalisée.",
-      "departements": "Qui peut demander à rejoindre un département : réglé dans les paramètres de l'église.",
+      "officialisation": "Le pasteur principal officialise depuis la fiche du fidèle.",
+      "departements": "Ce choix se règle dans les paramètres de l'église.",
       "versParametres": "Ouvrir les paramètres",
       "rejoindreDepartement": "Rejoindre un département"
     },
     "messages": {
       "title": "Messages et annonces",
-      "intro": "Écrivez à toute l'église ou à un groupe précis. Le message part en notification, et par courriel aux personnes qui l'acceptent ; il peut aussi s'afficher sur l'accueil.",
+      "intro": "Le message part en notification, et par courriel aux personnes qui l'acceptent.",
       "nouveau": "Nouveau message",
       "titre": "Titre",
       "texte": "Message",
@@ -2144,12 +2143,11 @@
       "calcul": "Calcul du nombre de destinataires…",
       "compteur": "{count, plural, =0 {Personne ne recevra ce message} one {# personne recevra ce message} other {# personnes recevront ce message}}",
       "canaux": "{application} par notification · {courriel} par courriel (celles qui l'acceptent)",
-      "ageNote": "Un filtre d'âge ne retient que les personnes dont la date de naissance est connue ; un filtre d'adultes n'atteint jamais un enfant.",
+      "ageNote": "Avec un filtre d'âge, seules les personnes dont la date de naissance est connue sont comptées.",
       "accueil": "Afficher aussi sur l'accueil",
       "envoyer": "{count, plural, =0 {Envoyer} one {Envoyer à # personne} other {Envoyer à # personnes}}",
       "enCours": "Envoi en cours…",
       "envoye": "{count, plural, =0 {Message envoyé : personne ne répondait à ce public.} one {Message envoyé à # personne.} other {Message envoyé à # personnes.}} Les courriels partent dans les minutes qui suivent.",
-      "sansReponse": "Les fidèles ne répondent pas ici : ils écrivent à l'église depuis « Moi » (prévu en 2027).",
       "erreurs": {
         "formulaire": "Vérifiez le titre, le message et les destinataires.",
         "refus": "Vous ne pouvez pas écrire à ce public.",
@@ -2189,7 +2187,7 @@
     },
     "direct": {
       "title": "Lancer le direct",
-      "intro": "Cochez les plateformes où le culte est diffusé, puis appuyez sur « On est en direct » : chaque fidèle reçoit une notification et la page Direct de l'application montre les liens.",
+      "intro": "Cochez les plateformes, puis lancez : chaque fidèle reçoit une notification avec les liens.",
       "lancer": "Le direct",
       "cochez": "Plateformes où le culte est diffusé",
       "onEstEnDirect": "On est en direct",
@@ -2220,7 +2218,6 @@
     },
     "dons": {
       "title": "Dons",
-      "intro": "Les quêtes et les dons de l'église, leurs totaux, les catégories et les modes de paiement.",
       "category": {
         "titre": "Catégories de dons",
         "vide": "Aucune catégorie pour l'instant.",
@@ -2293,7 +2290,7 @@
         "retirer": "Retirer",
         "retirerNom": "Retirer le don de {montant} du {date}",
         "retire": "Don retiré.",
-        "sansNoms": "Les dons nominatifs n'apparaissent pas ici : seuls leurs totaux, sans aucun nom.",
+        "sansNoms": "Les dons nominatifs sont comptés dans les totaux, sans aucun nom.",
         "corriger": "Corriger",
         "corrigerNom": "Corriger le don de {montant} du {date}",
         "corrige": "Don corrigé.",
@@ -2305,17 +2302,17 @@
     },
     "exports": {
       "title": "Exports",
-      "intro": "Les présences et les dons d'une période, en fichier Excel. Chaque export est journalisé : qui, quand, quelle période.",
+      "intro": "En fichier Excel, un an au plus. Chaque export est journalisé.",
       "du": "Du",
       "au": "Au",
       "presences": {
         "titre": "Présences",
-        "texte": "Date, culte, personne, façon de pointer, statut. Un an au plus.",
+        "texte": "Date, culte, personne, façon de pointer, statut.",
         "bouton": "Exporter les présences"
       },
       "dons": {
         "titre": "Dons",
-        "texte": "Date, catégorie, mode, montant ; le donateur seulement si votre rôle le permet. Un an au plus.",
+        "texte": "Date, catégorie, mode, montant, et le donateur si votre rôle le permet.",
         "bouton": "Exporter les dons"
       },
       "journal": "Derniers exports",
@@ -2446,14 +2443,14 @@
         "mois": "Mois",
         "cetteAnnee": "Cette année",
         "anPasse": "L'an passé",
-        "legende": "Trait plein : cette année. Pointillés : la même semaine l'an passé. Une semaine sans culte n'a pas de point.",
-        "legendeBarres": "Barres : cette année. Trait : le même mois l'an passé."
+        "legende": "Trait plein : cette année. Pointillés : l'an passé.",
+        "legendeBarres": "Barres : cette année. Trait : l'an passé."
       }
     },
     "import": {
       "title": "Importer des membres",
-      "intro": "Déposez le fichier Excel des membres de l'église pour vérifier qu'il est prêt. C'est une simulation : rien n'est enregistré. L'import réel se fera au lancement, avec l'accord des personnes.",
-      "colonnes": "Colonnes reconnues (première ligne) : Prénom, Nom, Courriel, Téléphone, Date de naissance, Sexe, Statut, Tribu, Date d'arrivée. Prénom et Nom sont obligatoires, ainsi qu'un courriel ou un téléphone (sauf pour un enfant).",
+      "intro": "Une simulation pour vérifier votre fichier : rien n'est enregistré.",
+      "colonnes": "Colonnes : Prénom, Nom, Courriel, Téléphone, Date de naissance, Sexe, Statut, Tribu, Date d'arrivée. Prénom et Nom sont obligatoires, avec un courriel ou un téléphone (sauf pour un enfant).",
       "fichier": "Fichier Excel (.xlsx)",
       "aide": "2 Mo et 2 000 lignes au plus.",
       "bouton": "Simuler l'import",
@@ -2499,7 +2496,7 @@
     },
     "avis": {
       "title": "Donner mon avis",
-      "intro": "Pendant l'essai, signalez ce qui ne marche pas ou ce qui manque. Le super admin de l'église trie chaque retour : bloquant, important ou plus tard.",
+      "intro": "Signalez ce qui ne marche pas ou ce qui manque. Le super admin de l'église lit chaque retour.",
       "envoyerTitre": "Envoyer un retour",
       "message": "Votre message",
       "aideMessage": "2 000 caractères au plus. Dites sur quel écran et ce que vous faisiez.",
@@ -2591,7 +2588,7 @@
       },
       "codes": {
         "titre": "Codes de secours",
-        "aide": "Ils servent si vous perdez votre téléphone. Une nouvelle série remplace l'ancienne, qui ne marche plus.",
+        "aide": "Ils servent si vous perdez votre téléphone. Une nouvelle série annule l'ancienne.",
         "code": "Code de l'application d'authentification",
         "bouton": "Créer de nouveaux codes",
         "enCours": "Un instant…",
@@ -2613,7 +2610,7 @@
         "roles": "{eglise} : {roles}",
         "aucun": "aucun rôle",
         "journal": "Mes consultations sensibles",
-        "journalAide": "Le journal garde chaque lecture d'une donnée sensible. Voici les vôtres, sur 90 jours : un nombre par jour, sans le contenu.",
+        "journalAide": "Vos lectures de données sensibles sur 90 jours : un nombre par jour, sans le contenu.",
         "journalVide": "Aucune consultation sensible ces 90 derniers jours.",
         "lectures": "{count, plural, one {# lecture} other {# lectures}}",
         "sortes": {
@@ -2637,7 +2634,7 @@
     "demarrage": {
       "titre": "Démarrage de l'église",
       "titreOnglet": "Démarrage de l'église · {eglise}",
-      "intro": "La liste à suivre pour chaque nouvelle église, du logo au premier culte pointé. Elle se coche toute seule, au fil de la configuration.",
+      "intro": "Du logo au premier culte pointé. La liste se coche toute seule.",
       "reserve": "Cette page est réservée au super admin de l'église.",
       "erreur": "La liste ne peut pas être lue pour le moment. Réessayez dans un instant.",
       "progression": "{fait} sur {total}",
@@ -2693,7 +2690,7 @@
     "inscriptions": {
       "titreOnglet": "Demandes d'inscription · {eglise}",
       "titre": "Demandes d'inscription",
-      "texte": "Les personnes qui ont scanné le code imprimé de l'église. Aucune fiche n'existe avant votre validation. Avec un courriel, la personne reçoit aussitôt un courriel pour ouvrir son espace ; sans courriel, elle retrouvera sa fiche à sa prochaine visite, avec le code de l'entrée et le même numéro.",
+      "texte": "Les personnes qui ont scanné le code imprimé. Aucune fiche n'existe avant votre validation. Sans courriel, la personne retrouvera sa fiche à sa prochaine visite, avec le même numéro.",
       "aucune": "Aucune demande en attente.",
       "nouveau": "Nouveau venu",
       "visiteur": "De passage",

@@ -187,7 +187,6 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
           {t(`erreurs.${envoi.erreur}`)}
         </p>
       )}
-      <p className="text-meta text-muted-foreground">{t("sansReponse")}</p>
     </form>
   );
 }

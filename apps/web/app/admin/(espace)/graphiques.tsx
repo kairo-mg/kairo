@@ -6,7 +6,8 @@ import { abscisse, maximumRond, ordonnee, segments, type Cadre } from "@kairo/co
 // nom accessible (role="img") ET un tableau des mêmes données pour les lecteurs d'écran (sr-only) : un graphique n'est
 // jamais la seule façon de lire un chiffre.
 
-const CADRE: Cadre = { largeur: 640, hauteur: 220, marge: 28 };
+const COTE = 60;
+const CADRE: Cadre = { largeur: 640, hauteur: 220, marge: 28, margeCote: COTE };
 // Trois graduations : 0, la moitié, le maximum (lisibles même avec de petits nombres)
 const NIVEAUX = [0, 0.5, 1] as const;
 
@@ -20,14 +21,14 @@ function Grille({ maximum, format }: { maximum: number; format: (v: number) => s
         return (
           <g key={n}>
             <line
-              x1={CADRE.marge}
-              x2={CADRE.largeur - CADRE.marge}
+              x1={COTE}
+              x2={CADRE.largeur - COTE}
               y1={y}
               y2={y}
               className="stroke-border"
               strokeWidth={1}
             />
-            <text x={CADRE.marge - 6} y={y + 4} textAnchor="end" className="fill-current text-meta">
+            <text x={COTE - 6} y={y + 4} textAnchor="end" className="fill-current text-meta">
               {format(maximum * n)}
             </text>
           </g>
@@ -182,7 +183,7 @@ export function GraphiqueBarres({
   format: (v: number) => string;
 }) {
   const maximum = maximumRond(points.flatMap((p) => [p.valeur, p.precedent]));
-  const pas = (CADRE.largeur - 2 * CADRE.marge) / Math.max(points.length, 1);
+  const pas = (CADRE.largeur - 2 * COTE) / Math.max(points.length, 1);
   const largeurBarre = pas * 0.6;
   const bas = ordonnee(0, maximum, CADRE);
   return (
@@ -195,7 +196,7 @@ export function GraphiqueBarres({
       >
         <Grille maximum={maximum} format={format} />
         {points.map((p, i) => {
-          const centre = CADRE.marge + pas * i + pas / 2;
+          const centre = COTE + pas * i + pas / 2;
           const haut = ordonnee(p.valeur ?? 0, maximum, CADRE);
           return (
             <g key={p.libelle}>
@@ -225,7 +226,7 @@ export function GraphiqueBarres({
             i % 3 === 0 || i === points.length - 1 ? (
               <text
                 key={p.libelle}
-                x={CADRE.marge + pas * i + pas / 2}
+                x={COTE + pas * i + pas / 2}
                 y={CADRE.hauteur - 6}
                 textAnchor="middle"
                 className="fill-current text-meta"

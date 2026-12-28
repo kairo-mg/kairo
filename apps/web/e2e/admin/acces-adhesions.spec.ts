@@ -47,16 +47,13 @@ test("adhésion : le fidèle demande « Chantres », le responsable accepte, le 
   const tribu = fidele.getByRole("region", { name: "Ma tribu" });
   await expect(tribu).toContainText("Tribu 1");
   await expect(tribu).toContainText("Responsable : Tribu T. · 2 membres");
-  await expect(
-    fidele
-      .getByRole("region", { name: "Départements" })
-      .getByRole("listitem")
-      .filter({ hasText: "Chantres (fictif)" }),
-  ).toContainText("Resp. : Département T. · 0 membre");
   const chantres = fidele
     .getByRole("region", { name: "Départements" })
     .getByRole("listitem")
     .filter({ hasText: "Chantres (fictif)" });
+  // Le responsable et le nombre de membres, chacun sur sa ligne
+  await expect(chantres.getByText("Resp. : Département T.", { exact: true })).toBeVisible();
+  await expect(chantres.getByText("0 membre", { exact: true })).toBeVisible();
   await chantres.getByRole("button", { name: "Demander à rejoindre Chantres (fictif)" }).click();
   await expect(chantres.getByText("En attente", { exact: true })).toBeVisible();
 

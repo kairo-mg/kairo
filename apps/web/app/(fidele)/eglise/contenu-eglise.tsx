@@ -19,17 +19,9 @@ export async function ContenuEglise({
     getTranslations("fidele.eglise"),
   ]);
   // Lot D2b · « Resp. : Paul K. · 28 membres » : seulement ce que la base rend (rien si la base ne le rend pas)
-  const details = (
-    leader: string | null | undefined,
-    members: number | null | undefined,
-    court: boolean,
-  ) =>
+  const details = (leader: string | null | undefined, members: number | null | undefined) =>
     [
-      leader
-        ? court
-          ? te("responsableCourt", { nom: leader })
-          : te("responsable", { nom: leader })
-        : null,
+      leader ? te("responsable", { nom: leader }) : null,
       members !== null && members !== undefined ? te("membres", { count: members }) : null,
     ]
       .filter(Boolean)
@@ -71,9 +63,9 @@ export async function ContenuEglise({
                 {te("maTribu")}
               </h2>
               <p className="text-title font-bold text-foreground">{tribu.name}</p>
-              {details(tribu.leader, tribu.members, false) && (
+              {details(tribu.leader, tribu.members) && (
                 <p className="text-small text-muted-foreground">
-                  {details(tribu.leader, tribu.members, false)}
+                  {details(tribu.leader, tribu.members)}
                 </p>
               )}
             </div>
@@ -125,9 +117,15 @@ export async function ContenuEglise({
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-item font-semibold text-foreground">{d.name}</span>
-                      {details(d.leader, d.members, true) && (
+                      {/* Deux lignes : « 3 membres » ne se coupe jamais */}
+                      {d.leader && (
                         <span className="text-small text-muted-foreground">
-                          {details(d.leader, d.members, true)}
+                          {te("responsableCourt", { nom: d.leader })}
+                        </span>
+                      )}
+                      {d.members !== null && d.members !== undefined && (
+                        <span className="text-small text-muted-foreground">
+                          {te("membres", { count: d.members })}
                         </span>
                       )}
                     </span>

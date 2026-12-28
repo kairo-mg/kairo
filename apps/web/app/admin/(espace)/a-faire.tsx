@@ -51,7 +51,10 @@ export async function AFaire({ todo }: { todo: Todo }) {
                 >
                   {t(`${l.cle}.titre`, { count: l.n ?? 0 })}
                 </span>
-                <span className="text-small text-muted-foreground">{t(`${l.cle}.texte`)}</span>
+                {/* Rien à faire : l'explication (« Des responsables n'ont pas activé… ») contredirait le titre */}
+                {!fait && (
+                  <span className="text-small text-muted-foreground">{t(`${l.cle}.texte`)}</span>
+                )}
               </span>
               {!fait && (
                 <Link

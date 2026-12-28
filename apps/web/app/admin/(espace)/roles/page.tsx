@@ -211,9 +211,9 @@ export default async function RolesPage() {
             {avecRole.map((m) => (
               <li key={m.membershipId} className="flex flex-col gap-2 py-3">
                 <span className="text-item font-semibold text-foreground">{m.nom}</span>
-                <ul className="flex flex-wrap items-center gap-2">
+                <ul className="flex flex-col gap-2">
                   {m.roles.map((r) => (
-                    <li key={r.id} className="flex items-center gap-2">
+                    <li key={r.id} className="flex min-h-button items-center justify-between gap-3">
                       <span className="rounded-tag bg-surface-muted/40 px-2 py-1 text-small font-medium text-foreground">
                         {libelle(r.role, r.groupe)}
                         {r.isLead ? ` · ${t("principal")}` : ""}

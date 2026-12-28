@@ -1,11 +1,11 @@
 import { Icon, type IconName } from "@kairo/ui/components/icon";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentPerson } from "../../lib/auth";
 import { getCurrentCommunity } from "../../lib/community";
 import { BarreFidele } from "../(fidele)/barre-fidele";
+import { EnTeteEcran } from "../(fidele)/en-tete-ecran";
 import { BoutonInstaller } from "./bouton-installer";
 
 // V06-19 · « Installer l'application » (cahier 4.17, planche « reglages » → Aide) : un guide en images pour iPhone (Safari :
@@ -81,16 +81,10 @@ export default async function InstallerPage() {
   return (
     <>
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4.5 px-5 pt-safe pb-tabbar">
-        <header className="flex items-center gap-2.5 pt-4">
-          <Link
-            href={person ? "/moi/reglages" : "/"}
-            aria-label={t("retour")}
-            className="flex size-button shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <Icon name="chevron-left" className="size-5" />
-          </Link>
-          <h1 className="text-display font-extrabold text-foreground">{t("titre")}</h1>
-        </header>
+        <EnTeteEcran
+          titre={t("titre")}
+          retour={{ href: person ? "/moi/reglages" : "/", libelle: t("retour") }}
+        />
         <p className="text-item text-foreground">{t("intro", { eglise: community.name })}</p>
         <BoutonInstaller />
         {guide("guide-iphone", t("iphone.titre"), iphone)}

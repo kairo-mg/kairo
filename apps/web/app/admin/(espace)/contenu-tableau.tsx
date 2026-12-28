@@ -292,7 +292,8 @@ export async function ContenuTableau({
         )}
       </section>
 
-      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
+      {/* Une seule grille : chaque rangée est pleine ; la dernière carte prend toute la largeur si elle est seule */}
+      <div className="grid min-w-0 gap-5 lg:grid-cols-2">
         <section className={CARTE} aria-labelledby="tableau-graphique-presences">
           <div className="flex items-baseline justify-between gap-2">
             <h2
@@ -370,32 +371,6 @@ export async function ContenuTableau({
             <p className="text-meta text-muted-foreground">{td("graphiques.legendeBarres")}</p>
           </section>
         )}
-      </div>
-
-      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
-        <section className={CARTE} aria-labelledby="tableau-tribus">
-          <h2 id="tableau-tribus" className="text-title font-semibold text-foreground">
-            {td("parTribu")}
-          </h2>
-          {tribus.length === 0 ? (
-            <p className="text-small text-muted-foreground">{td("aucuneTribu")}</p>
-          ) : (
-            <ul className="flex flex-col gap-3.5">
-              {tribus.map((tr) => (
-                <li key={tr.tribe_id} className="flex flex-col gap-1.5">
-                  <span className="flex items-baseline justify-between gap-2 text-copy">
-                    <span className="text-foreground">{tr.tribe_name}</span>
-                    <span className="tabular-nums">
-                      {td("surMembres", { presents: tr.present, membres: tr.members })}
-                    </span>
-                  </span>
-                  <Barre part={tr.present} total={tr.members} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
         {categories !== null && (
           <section className={CARTE} aria-labelledby="tableau-dons">
             <div className="flex items-baseline justify-between gap-2">
@@ -405,7 +380,7 @@ export async function ContenuTableau({
               <Link
                 prefetch={false}
                 href="/admin/dons"
-                className="inline-flex min-h-button items-center text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="-my-3.5 inline-flex min-h-button items-center text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 {td("voirRegistre")}
               </Link>
@@ -429,6 +404,28 @@ export async function ContenuTableau({
             )}
           </section>
         )}
+        <section className={`${CARTE} lg:last:odd:col-span-2`} aria-labelledby="tableau-tribus">
+          <h2 id="tableau-tribus" className="text-title font-semibold text-foreground">
+            {td("parTribu")}
+          </h2>
+          {tribus.length === 0 ? (
+            <p className="text-small text-muted-foreground">{td("aucuneTribu")}</p>
+          ) : (
+            <ul className="flex flex-col gap-3.5">
+              {tribus.map((tr) => (
+                <li key={tr.tribe_id} className="flex flex-col gap-1.5">
+                  <span className="flex items-baseline justify-between gap-2 text-copy">
+                    <span className="text-foreground">{tr.tribe_name}</span>
+                    <span className="tabular-nums">
+                      {td("surMembres", { presents: tr.present, membres: tr.members })}
+                    </span>
+                  </span>
+                  <Barre part={tr.present} total={tr.members} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     </div>
   );
