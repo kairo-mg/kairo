@@ -40,3 +40,24 @@ test("cloche : panneau, Échap, page des notifications, tout lu, ouvrir un élé
   await panneau.getByRole("button", { name: /Proposition : Accueil Test, trésorier/ }).click();
   await expect(page).toHaveURL(`${BASE}/admin/roles`);
 });
+
+test("cloche : avant que React soit chargé, un appui mène à la page des notifications", async ({
+  browser,
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "un parcours d'administration suffit");
+  await seConnecterAdmin(page, "fiches-pasteur@test.local");
+  // La même session, sans JavaScript : la page telle qu'elle arrive du serveur
+  const contexte = await browser.newContext({
+    javaScriptEnabled: false,
+    storageState: await page.context().storageState(),
+  });
+  const sansJs = await contexte.newPage();
+  await sansJs.goto(`${BASE}/admin/compte`);
+  await sansJs
+    .getByRole("link", { name: /^Notifications/ })
+    .first()
+    .click();
+  await expect(sansJs).toHaveURL(`${BASE}/admin/notifications`);
+  await contexte.close();
+});
