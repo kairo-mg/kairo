@@ -279,14 +279,17 @@ export async function ContenuAccueil({
             <div className="flex flex-wrap items-center gap-2">
               <a
                 href={`/api/agenda/${prochain.id}`}
-                className="inline-flex min-h-button flex-1 items-center justify-center gap-2 rounded-button border border-primary px-3 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="inline-flex min-h-button basis-full items-center justify-center gap-2 rounded-button border border-primary px-3 text-small font-semibold whitespace-nowrap text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
+                {/* Sur sa propre ligne : à 360 px, le libellé ne tenait pas à côté d'« Agenda » et de « Partager » et
+                    passait sur deux lignes */}
+                <Icon name="calendar-plus" className="size-4" />
                 {t("programme.ajouter")}
               </a>
               <Link
                 prefetch={false}
                 href="/agenda"
-                className="inline-flex min-h-button items-center rounded-button bg-primary/10 px-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="inline-flex min-h-button flex-1 items-center justify-center rounded-button bg-primary/10 px-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 {t("programme.agenda")}
               </Link>

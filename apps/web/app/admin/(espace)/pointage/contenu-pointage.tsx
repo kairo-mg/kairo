@@ -66,24 +66,25 @@ export async function ContenuPointage({
             {church.name}
             {service ? ` · ${service.title}` : ""}
           </p>
+          {/* Le QR du culte et (lot D4) la borne d'accueil en plein écran, pour la tablette de l'entrée. Côte à côte
+              quand ils tiennent sur une ligne, l'un sous l'autre et alignés à gauche au téléphone */}
           {service && (
-            <Link
-              prefetch={false}
-              href={`/admin/qr?culte=${service.id}`}
-              className="inline-flex min-h-button items-center text-small text-primary underline"
-            >
-              {t("showQr")}
-            </Link>
-          )}
-          {/* Lot D4 · La borne d'accueil en plein écran, pour la tablette de l'entrée */}
-          {service && (
-            <Link
-              prefetch={false}
-              href={`/admin/pointage/borne?culte=${service.id}`}
-              className="ml-4 inline-flex min-h-button items-center text-small text-primary underline"
-            >
-              {tb("ouvrir")}
-            </Link>
+            <div className="flex flex-wrap gap-x-4">
+              <Link
+                prefetch={false}
+                href={`/admin/qr?culte=${service.id}`}
+                className="inline-flex min-h-button items-center text-small text-primary underline"
+              >
+                {t("showQr")}
+              </Link>
+              <Link
+                prefetch={false}
+                href={`/admin/pointage/borne?culte=${service.id}`}
+                className="inline-flex min-h-button items-center text-small text-primary underline"
+              >
+                {tb("ouvrir")}
+              </Link>
+            </div>
           )}
         </div>
         {service && <LiveAttendance key={service.id} serviceId={service.id} initial={summary} />}

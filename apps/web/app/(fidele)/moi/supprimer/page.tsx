@@ -66,7 +66,7 @@ export default async function SupprimerPage({
           <p className="text-small text-muted-foreground">{t("avant")}</p>
           <Link
             href="/moi/donnees"
-            className="text-small font-semibold text-primary underline underline-offset-2"
+            className="inline-flex min-h-button items-center self-start text-small font-semibold text-primary underline underline-offset-2"
           >
             {t("telechargerAvant")}
           </Link>
