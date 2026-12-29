@@ -390,6 +390,32 @@ export default async function ReglagesPage() {
               <Icon name="chevron-right" className="size-5 text-muted-foreground" />
             </Link>
             <Link
+              prefetch={false}
+              href="/confidentialite"
+              className="flex min-h-14 items-center gap-3 px-3.5 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <span aria-hidden="true" className={pastille}>
+                <Icon name="shield" className="size-5" />
+              </span>
+              <span className="flex-1 text-item font-medium text-foreground">
+                {t("donnees.politique")}
+              </span>
+              <Icon name="chevron-right" className="size-5 text-muted-foreground" />
+            </Link>
+            <Link
+              prefetch={false}
+              href="/conditions"
+              className="flex min-h-14 items-center gap-3 px-3.5 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <span aria-hidden="true" className={pastille}>
+                <Icon name="layers" className="size-5" />
+              </span>
+              <span className="flex-1 text-item font-medium text-foreground">
+                {t("donnees.conditions")}
+              </span>
+              <Icon name="chevron-right" className="size-5 text-muted-foreground" />
+            </Link>
+            <Link
               href="/moi/supprimer"
               className="flex min-h-14 items-center gap-3 px-3.5 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >

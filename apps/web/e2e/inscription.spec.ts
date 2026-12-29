@@ -96,8 +96,12 @@ test("les étapes : erreurs reliées aux champs, retour, consentement exigé", a
   // Vos données : le texte du consentement, la case à cocher obligatoire
   await expect(page.getByRole("heading", { level: 1, name: "Vos données" })).toBeFocused();
   await expect(
-    page.getByText("Votre fiche sert à vous accompagner", { exact: false }),
+    page.getByText("Votre fiche sert à vous accueillir et à vous accompagner", { exact: false }),
   ).toBeVisible();
+  // La politique complète s'ouvre dans un nouvel onglet : la saisie n'est pas perdue
+  const politique = page.getByRole("link", { name: "Lire la politique de confidentialité" });
+  await expect(politique).toHaveAttribute("href", "/confidentialite");
+  await expect(politique).toHaveAttribute("target", "_blank");
   await page.getByRole("button", { name: "Créer ma fiche" }).click();
   await expect(
     page.getByText("Sans votre accord, rien n'est enregistré.", { exact: false }),

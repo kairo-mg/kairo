@@ -1,10 +1,11 @@
 import { themeVariables } from "@kairo/core";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getMessages } from "next-intl/server";
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { hexColorSchema } from "@kairo/core";
 import { getCurrentCommunity } from "../lib/community";
+import { sansTextesLegaux } from "../lib/messages-client";
 import { montserrat, sourceSerif } from "./fonts";
 import { Annonces } from "./annonces";
 import { ServiceWorker } from "./service-worker";
@@ -54,11 +55,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // pour injecter les variables CSS du thème de la communauté.
   const theme = themeVariables(community) as CSSProperties;
 
+  // Les pages légales sont rendues par le serveur : leurs textes (une vingtaine de Ko) n'ont pas à partir dans chaque
+  // page vers le navigateur. Elles parlent aussi du Québec (la loi applicable), ce que la connexion ne doit pas montrer
+  // (décision 19).
+  const messagesClient = sansTextesLegaux(await getMessages());
+
   return (
     <html lang={locale} className={`${montserrat.variable} ${sourceSerif.variable}`} style={theme}>
       <body>
-        {/* Les composants client reçoivent ainsi la langue et les textes (next-intl) */}
-        <NextIntlClientProvider>
+        {/* Les composants client reçoivent ainsi la langue et les textes (next-intl), sauf les textes légaux */}
+        <NextIntlClientProvider messages={messagesClient}>
           {/* Le bandeau de confirmation après un clic (annonces.tsx) */}
           <Annonces>{children}</Annonces>
         </NextIntlClientProvider>

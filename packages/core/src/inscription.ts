@@ -5,7 +5,7 @@ import { z } from "zod";
 
 // La version du texte du consentement (fr.json : fidele.inscription.consentement). Si le texte change, la version change,
 // et un nouveau consentement est demandé.
-export const CONSENT_VERSION = "v1";
+export const CONSENT_VERSION = "v2";
 
 export const HEARD_FROM = ["friend", "family", "social", "passing_by", "event", "other"] as const;
 // Membre d'une autre église de la communauté ? « passing » : de passage (visiteur, son église reste la sienne) ;

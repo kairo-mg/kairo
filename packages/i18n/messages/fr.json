@@ -292,10 +292,13 @@
         "erreurAccepter": "Cochez la case pour créer votre fiche. Sans votre accord, rien n'est enregistré.",
         "bouton": "Créer ma fiche",
         "enCours": "Création en cours…",
-        "questions": "Une question sur vos renseignements ? Adressez-vous à l'accueil de l'église."
+        "questions": "Une question sur vos renseignements ? Adressez-vous à l'accueil de l'église.",
+        "politique": "Lire la politique de confidentialité",
+        "nouvelOnglet": "(s'ouvre dans un nouvel onglet)"
       },
       "consentement": {
-        "v1": "Votre fiche sert à vous accompagner : présences, tribu, départements. Seuls les responsables concernés la voient (le pasteur, l'accueil, le responsable de votre tribu ou de votre département). Votre sexe sert uniquement aux statistiques et aux ministères. Vos renseignements restent au Canada et ne sont jamais vendus ni partagés hors de l'église. Vous pouvez consulter, corriger ou faire supprimer votre fiche à tout moment, depuis « Moi » ou auprès de l'accueil."
+        "v1": "Votre fiche sert à vous accompagner : présences, tribu, départements. Seuls les responsables concernés la voient (le pasteur, l'accueil, le responsable de votre tribu ou de votre département). Votre sexe sert uniquement aux statistiques et aux ministères. Vos renseignements restent au Canada et ne sont jamais vendus ni partagés hors de l'église. Vous pouvez consulter, corriger ou faire supprimer votre fiche à tout moment, depuis « Moi » ou auprès de l'accueil.",
+        "v2": "Votre fiche sert à vous accueillir et à vous accompagner : présences, tribu, départements, parcours dans l'église et accompagnement pastoral. Parce qu'elle révèle votre appartenance à une église, c'est un renseignement sensible : l'église vous demande donc votre accord exprès. Seules les personnes qui en ont besoin pour leur rôle la voient (le pasteur, l'accueil, le responsable de votre tribu ou de votre département) ; les notes pastorales et les dons sont réservés à quelques personnes désignées. Votre sexe sert uniquement aux statistiques et aux ministères. Vos renseignements sont conservés au Canada, à Montréal ; l'envoi des courriels et le suivi des erreurs passent par des fournisseurs en Europe. Ils ne sont jamais vendus ni utilisés pour de la publicité. Vous pouvez consulter, corriger, télécharger ou supprimer votre fiche, et retirer votre accord, depuis « Moi » ou auprès de l'accueil."
       },
       "erreurs": {
         "formulaire": "Certaines réponses ne sont pas valables. Revenez aux étapes précédentes pour les vérifier.",
@@ -338,7 +341,8 @@
         "erreurParental": "Cochez la case pour inscrire vos enfants. Sans votre accord, leur fiche n'est pas créée."
       },
       "consentementParental": {
-        "v1": "Je suis le parent ou le tuteur légal de ces enfants, et j'accepte que l'église conserve leur fiche pour les accompagner. Obligatoire pour un enfant de moins de 14 ans."
+        "v1": "Je suis le parent ou le tuteur légal de ces enfants, et j'accepte que l'église conserve leur fiche pour les accompagner. Obligatoire pour un enfant de moins de 14 ans.",
+        "v2": "Je suis le parent ou le tuteur légal de ces enfants, et j'accepte que l'église conserve leur fiche pour les accompagner. Obligatoire pour un enfant de moins de 14 ans."
       },
       "validation": {
         "title": "Votre demande a été reçue",
@@ -762,7 +766,9 @@
           "erreur": "Le choix n'a pas pu être enregistré. Réessayez."
         },
         "telecharger": "Télécharger mes données",
-        "supprimer": "Supprimer mon compte"
+        "supprimer": "Supprimer mon compte",
+        "politique": "Politique de confidentialité",
+        "conditions": "Conditions d'utilisation"
       },
       "langue": {
         "titre": "Langue",
@@ -2722,35 +2728,231 @@
       "propulse": "Propulsé par Kaïro"
     },
     "confidentialite": {
-      "titreOnglet": "Confidentialité · {eglise}",
-      "titre": "Confidentialité",
-      "intro": "{eglise} utilise Kaïro pour tenir la fiche de ses membres et visiteurs, et pour vous informer de la vie de l'église. Voici ce que cela veut dire pour vos renseignements.",
-      "section1Titre": "Ce que nous gardons",
-      "section1Texte": "Votre nom, vos coordonnées (courriel ou téléphone), les réponses de votre fiche, les enfants que vous inscrivez, et vos présences aux cultes. Rien n'est enregistré sans votre accord, donné à l'inscription.",
-      "section2Titre": "Pourquoi",
-      "section2Texte": "Pour vous accueillir, suivre les présences, organiser la vie de l'église et vous envoyer ses nouvelles. Vos renseignements ne sont jamais vendus ni utilisés pour de la publicité.",
-      "section3Titre": "Qui les voit",
-      "section3Texte": "Seules les personnes de l'église qui en ont besoin, selon leur rôle : l'accueil voit vos noms et coordonnées ; les notes pastorales et les dons sont réservés à quelques personnes nommées. L'équipe de Kaïro ne lit pas vos renseignements.",
-      "section4Titre": "Où ils sont gardés",
-      "section4Texte": "Dans une base de données au Canada (Montréal). Quelques services techniques sont hors du Canada : l'envoi des courriels, le suivi des erreurs (sans renseignement personnel) et la mesure d'audience anonyme.",
-      "section5Titre": "Vos droits",
-      "section5Texte": "Vous pouvez voir et corriger votre fiche, télécharger vos données et supprimer votre compte dans Moi › Réglages. Pour toute question, adressez-vous à l'accueil ou au responsable de la protection des renseignements de l'église."
+      "titreOnglet": "Politique de confidentialité · {eglise}",
+      "titre": "Politique de confidentialité",
+      "intro": "Cette politique explique comment {eglise} (« l'Église ») recueille, utilise, communique, conserve et protège vos renseignements personnels lorsque vous utilisez son application. Elle s'appuie sur la Loi sur la protection des renseignements personnels dans le secteur privé du Québec et, lorsqu'elles s'appliquent, sur les lois fédérales du Canada.",
+      "sections": {
+        "responsable": {
+          "titre": "Qui est responsable de vos renseignements",
+          "p1": "L'Église est responsable des renseignements personnels recueillis dans l'application. C'est elle qui décide pourquoi et comment ils sont utilisés.",
+          "p2": "L'application est propulsée par Kaïro, une plateforme technologique qui agit comme fournisseur de services de l'Église. Kaïro traite vos renseignements uniquement pour le compte de l'Église, selon ses instructions, en vertu d'une entente écrite qui l'oblige à les protéger. Kaïro ne les utilise jamais à ses propres fins."
+        },
+        "collecte": {
+          "titre": "Les renseignements que nous recueillons",
+          "p1": "Nous recueillons seulement ce qui est nécessaire aux fins décrites dans cette politique :",
+          "liste": {
+            "identite": "Identité et coordonnées : prénom, nom, sexe, date de naissance, adresse courriel ou numéro de téléphone.",
+            "foyer": "Foyer : les enfants que vous inscrivez et le lien qui vous unit à eux.",
+            "vie": "Vie dans l'Église : votre statut (visiteur, nouveau venu, assemblée, membre) et son historique, les étapes de votre parcours, votre tribu, vos départements, vos rôles et la façon dont vous avez connu l'Église.",
+            "presences": "Présences : vos présences aux cultes et aux programmes, enregistrées quand vous scannez le code QR, ainsi que les absences et les pauses que vous signalez.",
+            "pastoral": "Accompagnement pastoral : les notes et les comptes rendus de visite rédigés par les personnes chargées de vous accompagner.",
+            "dons": "Dons, si l'Église utilise ce module : les dons à votre nom inscrits par le trésorier.",
+            "usage": "Utilisation de l'application : les messages et les notifications reçus, vos préférences, les contenus que vous enregistrez, les appareils sur lesquels vos notifications sont activées et un journal technique des connexions, nécessaire à la sécurité."
+          },
+          "p2": "L'application ne recueille ni votre position géographique, ni vos contacts, ni les photos de votre appareil, et elle n'affiche aucune publicité."
+        },
+        "sensibles": {
+          "titre": "Des renseignements sensibles",
+          "p1": "Votre inscription dans une église révèle vos convictions religieuses. C'est pourquoi la plupart de vos renseignements sont considérés comme sensibles, tout comme les notes pastorales et les dons.",
+          "p2": "L'Église les recueille seulement avec votre consentement exprès, donné à l'inscription, et les entoure de protections renforcées : accès réservé à des personnes désignées, double authentification dans l'administration et journalisation de chaque consultation d'une note confidentielle."
+        },
+        "fins": {
+          "titre": "Pourquoi nous les utilisons",
+          "liste": {
+            "accueil": "Vous accueillir, tenir votre fiche et vous donner accès à l'application.",
+            "organisation": "Enregistrer les présences et organiser la vie de l'Église : cultes, tribus, départements et programmes.",
+            "accompagnement": "Vous accompagner sur le plan pastoral et prendre de vos nouvelles.",
+            "information": "Vous informer : annonces, messages de vos responsables, rappels et avis.",
+            "dons": "Tenir le registre des dons, si ce module est utilisé.",
+            "securite": "Assurer la sécurité de l'application, prévenir les abus et corriger les erreurs.",
+            "loi": "Respecter les obligations que la loi impose à l'Église."
+          },
+          "p1": "Vos renseignements ne sont jamais vendus, loués, ni utilisés à des fins publicitaires ou commerciales. Toute nouvelle utilisation exige votre consentement, sauf dans les cas prévus par la loi."
+        },
+        "automatise": {
+          "titre": "Les fonctions automatisées",
+          "p1": "Certaines fonctions s'appuient sur vos présences. La loi nous demande de vous en informer :",
+          "liste": {
+            "absences": "Suivi des absences : après un nombre de semaines sans présence fixé par l'Église, vos responsables reçoivent un avis pour prendre de vos nouvelles.",
+            "series": "Séries et badges : l'application souligne votre régularité. Ils ne sont jamais liés aux dons et ne servent jamais à comparer les fidèles.",
+            "anniversaires": "Anniversaires : vos responsables reçoivent un rappel le jour de votre anniversaire. Vous pouvez le désactiver dans Moi › Réglages."
+          },
+          "p2": "Aucune décision vous concernant n'est prise uniquement par un traitement automatisé : une personne de l'Église intervient toujours."
+        },
+        "consentement": {
+          "titre": "Votre consentement",
+          "p1": "Vous donnez votre consentement à l'inscription, après avoir pris connaissance de ces renseignements. La version du texte accepté et sa date sont conservées comme preuve.",
+          "p2": "Pour un enfant de moins de 14 ans, le consentement est donné par son parent ou son tuteur. À partir de 14 ans, la personne consent elle-même.",
+          "p3": "Les courriels d'annonces et les notifications sur votre appareil vous sont envoyés seulement si vous les activez, et chaque courriel d'annonce contient un lien de désabonnement. Les courriels nécessaires à votre compte, comme les codes de connexion, sont toujours envoyés.",
+          "p4": "Vous pouvez retirer votre consentement en tout temps, en supprimant votre compte dans Moi › Réglages ou en vous adressant à l'accueil. Certaines fonctions ne pourront alors plus vous être offertes."
+        },
+        "acces": {
+          "titre": "Qui a accès à vos renseignements",
+          "p1": "Dans l'Église, chaque personne voit seulement ce dont elle a besoin pour sa mission. Ces règles sont appliquées par la base de données elle-même, et non seulement par l'affichage :",
+          "liste": {
+            "accueil": "L'accueil : vos noms, vos coordonnées et vos présences, pour vous accueillir et vous inscrire.",
+            "responsables": "Les responsables de votre tribu ou de votre département : les renseignements utiles pour accompagner leur groupe.",
+            "pasteur": "Le pasteur principal : votre fiche et, avec le responsable de votre tribu, les notes pastorales. Lui seul peut ouvrir l'accès à ces notes à une autre personne, nommément.",
+            "tresorier": "Le trésorier : les dons à votre nom, si ce module est utilisé.",
+            "admin": "Le super administrateur de l'Église : la configuration de l'application, sans accès aux notes pastorales ni aux dons à votre nom."
+          },
+          "p2": "Les autres fidèles n'ont pas accès à votre fiche. Chaque attribution de rôle et chaque accès aux renseignements les plus sensibles sont journalisés.",
+          "p3": "Le personnel de Kaïro n'a pas accès au contenu de vos renseignements dans le cours normal de ses activités. Un accès technique a lieu seulement au besoin, pour assurer le fonctionnement de l'application ou à la demande de l'Église, par des personnes tenues à la confidentialité.",
+          "p4": "L'Église ne communique vos renseignements à personne d'autre sans votre consentement, sauf lorsque la loi l'exige ou le permet, par exemple sur ordonnance d'un tribunal."
+        },
+        "fournisseurs": {
+          "titre": "Nos fournisseurs et le lieu de conservation",
+          "p1": "Vos renseignements sont conservés au Québec, dans un centre de données situé à Montréal. Pour faire fonctionner l'application, l'Église fait appel aux fournisseurs suivants :",
+          "liste": {
+            "supabase": "Supabase : base de données, authentification et stockage des fichiers, à Montréal (Canada).",
+            "vercel": "Vercel : hébergement de l'application, avec des serveurs de traitement à Montréal (Canada). Son réseau de diffusion peut acheminer les pages par un serveur proche de vous.",
+            "resend": "Resend : envoi des courriels (codes de connexion, invitations, avis), depuis l'Irlande (Union européenne). Il reçoit seulement votre adresse courriel, votre prénom, le nom de l'Église et le contenu du message.",
+            "sentry": "Sentry : suivi des erreurs techniques, en Allemagne (Union européenne). Les données sont réduites avant l'envoi : aucune coordonnée, aucun identifiant de personne, aucune adresse IP.",
+            "notifications": "Les services de notification de votre appareil (Apple, Google ou Mozilla), si vous activez les notifications : ils transportent les notifications sous une forme chiffrée."
+          },
+          "p2": "Avant de communiquer des renseignements à l'extérieur du Québec, l'Église évalue les facteurs relatifs à la vie privée, notamment le niveau de protection offert à destination, et encadre la communication par une entente écrite. Les fournisseurs situés dans l'Union européenne sont soumis au Règlement général sur la protection des données (RGPD)."
+        },
+        "securite": {
+          "titre": "La sécurité de vos renseignements",
+          "liste": {
+            "chiffrement": "Chiffrement des communications et des données conservées.",
+            "roles": "Accès selon le rôle, appliqué par la base de données, et séparation stricte entre les églises.",
+            "double": "Double authentification pour accéder aux renseignements sensibles dans l'administration.",
+            "journal": "Journal des modifications importantes, que personne ne peut altérer.",
+            "sauvegardes": "Sauvegardes quotidiennes."
+          },
+          "p1": "En cas d'incident de confidentialité, l'Église prend sans délai les mesures pour en réduire les conséquences. Si l'incident présente un risque de préjudice sérieux, elle en avise la Commission d'accès à l'information et les personnes concernées. Elle tient un registre de ces incidents."
+        },
+        "conservation": {
+          "titre": "Combien de temps nous les gardons",
+          "p1": "Vos renseignements sont conservés tant que vous faites partie de l'Église et que les fins pour lesquelles ils ont été recueillis le justifient.",
+          "liste": {
+            "depart": "Si vous quittez l'Église, votre fiche est archivée et n'apparaît plus dans les listes. Les notes pastorales sont alors mises à l'écart, puis effacées au terme de la durée fixée par l'Église (cinq ans par défaut, dix ans au plus).",
+            "suppression": "Si vous supprimez votre compte, votre fiche est anonymisée sans délai : vos nom et coordonnées sont effacés et ce qui reste ne permet plus de vous identifier.",
+            "dons": "Les renseignements sur les dons sont conservés aussi longtemps que l'exigent les lois fiscales.",
+            "obligation": "Un renseignement visé par une obligation légale, par exemple une procédure judiciaire, est conservé le temps de cette obligation."
+          }
+        },
+        "droits": {
+          "titre": "Vos droits",
+          "liste": {
+            "acces": "Accès : consulter les renseignements que l'Église détient à votre sujet.",
+            "rectification": "Rectification : faire corriger un renseignement inexact, incomplet ou équivoque.",
+            "portabilite": "Portabilité : obtenir vos renseignements dans un format technologique structuré et couramment utilisé.",
+            "retrait": "Retrait du consentement : retirer votre consentement en tout temps.",
+            "information": "Information : savoir à quoi servent vos renseignements, qui y a accès et combien de temps ils sont gardés.",
+            "plainte": "Plainte : vous adresser à la Commission d'accès à l'information du Québec si la réponse de l'Église ne vous satisfait pas."
+          },
+          "p1": "Vous pouvez exercer la plupart de ces droits vous-même dans Moi › Réglages : voir et corriger votre fiche, télécharger vos données et supprimer votre compte.",
+          "p2": "Le fichier téléchargé ne contient pas les notes pastorales. Vous pouvez en demander l'accès par écrit au responsable de la protection des renseignements personnels, qui vous répondra selon la loi.",
+          "p3": "Toute demande écrite reçoit une réponse dans les 30 jours. Ce service est gratuit."
+        },
+        "appareil": {
+          "titre": "Témoins et données sur votre appareil",
+          "p1": "L'application utilise seulement les témoins (cookies) nécessaires à votre connexion et à son fonctionnement. Elle ne dépose aucun témoin publicitaire ni de mesure d'audience.",
+          "p2": "Pour fonctionner sans réseau, l'application garde sur votre appareil une copie temporaire de certaines pages. Sur un appareil partagé, déconnectez-vous après usage."
+        },
+        "contact": {
+          "titre": "Responsable de la protection des renseignements personnels",
+          "p1": "Comme le prévoit la loi, la personne qui exerce la plus haute autorité au sein de l'Église veille à la protection des renseignements personnels. Elle peut déléguer cette fonction par écrit.",
+          "p2": "Pour toute question, demande ou plainte, adressez-vous à l'accueil de l'Église, qui transmettra votre demande à cette personne. Ses coordonnées directes seront publiées sur cette page."
+        },
+        "modifications": {
+          "titre": "Modifications de cette politique",
+          "p1": "L'Église peut modifier cette politique. Toute modification importante vous est annoncée dans l'application avant d'entrer en vigueur. Si elle change les fins pour lesquelles vos renseignements sont utilisés, votre consentement vous est demandé de nouveau."
+        }
+      }
     },
     "conditions": {
       "titreOnglet": "Conditions d'utilisation · {eglise}",
       "titre": "Conditions d'utilisation",
-      "intro": "Cette application est celle de {eglise}, propulsée par Kaïro. En l'utilisant, vous acceptez ces quelques règles.",
-      "section1Titre": "Votre compte",
-      "section1Texte": "Il est personnel. Gardez votre mot de passe pour vous et prévenez l'accueil si quelqu'un d'autre l'utilise.",
-      "section2Titre": "Le respect de chacun",
-      "section2Texte": "N'inscrivez que vous-même et vos enfants, avec des renseignements exacts. Les renseignements des autres membres restent dans l'église.",
-      "section3Titre": "Le service",
-      "section3Texte": "L'église et Kaïro font de leur mieux pour que l'application fonctionne sans interruption, sans pouvoir le garantir. Une pause pour entretien peut arriver.",
-      "section4Titre": "Quitter",
-      "section4Texte": "Vous pouvez supprimer votre compte à tout moment dans Moi › Réglages."
+      "intro": "Ces conditions encadrent l'utilisation de l'application de {eglise} (« l'Église »), propulsée par la plateforme Kaïro. En créant un compte ou en utilisant l'application, vous les acceptez. Prenez le temps de les lire.",
+      "sections": {
+        "objet": {
+          "titre": "L'application",
+          "p1": "L'Église met cette application à la disposition de ses membres, de ses visiteurs et des personnes qui la servent. Kaïro fournit la technologie qui la fait fonctionner, pour le compte de l'Église.",
+          "p2": "L'application est offerte gratuitement aux fidèles."
+        },
+        "inscription": {
+          "titre": "Accès et inscription",
+          "p1": "Il n'y a pas d'inscription libre. On accède à l'application en scannant le code QR affiché à l'Église, par une invitation personnelle ou après la validation de l'accueil. Les comptes de l'administration sont ouverts sur invitation seulement.",
+          "p2": "Un enfant de moins de 14 ans est inscrit par son parent ou son tuteur, qui l'accompagne dans l'utilisation de l'application."
+        },
+        "compte": {
+          "titre": "Votre compte",
+          "p1": "Votre compte est personnel : ne le partagez pas. Gardez pour vous vos codes de connexion et votre mot de passe.",
+          "p2": "Si vous pensez que quelqu'un d'autre utilise votre compte, déconnectez vos appareils dans Moi › Réglages et prévenez l'accueil sans tarder."
+        },
+        "usage": {
+          "titre": "Une utilisation respectueuse",
+          "p1": "En utilisant l'application, vous vous engagez à :",
+          "liste": {
+            "exactitude": "fournir des renseignements exacts et les tenir à jour ;",
+            "soi": "inscrire seulement vous-même et les enfants dont vous avez la charge ;",
+            "autres": "respecter la vie privée des autres fidèles, et ne jamais copier, diffuser ni réutiliser les renseignements qui les concernent ;",
+            "securite": "ne pas tenter d'accéder à des renseignements ou à des fonctions qui ne vous sont pas destinés, ni de contourner les mesures de sécurité ;",
+            "robots": "ne pas utiliser de moyens automatisés pour extraire des données de l'application ;",
+            "contenu": "ne publier aucun contenu illégal, haineux, diffamatoire ou contraire au respect dû à chacun."
+          }
+        },
+        "roles": {
+          "titre": "Les personnes qui ont un rôle dans l'Église",
+          "p1": "Les personnes qui exercent un rôle (accueil, responsables, trésorier, pasteurs, administrateurs) ont accès à des renseignements sur d'autres personnes. Elles s'engagent en plus à :",
+          "liste": {
+            "mission": "utiliser ces renseignements seulement pour leur mission et en préserver la confidentialité, même après la fin de leur rôle ;",
+            "export": "ne pas les copier ni les sortir de l'application, sauf pour une fin autorisée par l'Église ;",
+            "notes": "rédiger les notes pastorales avec exactitude et respect, en sachant que la personne concernée peut en demander l'accès ;",
+            "securite": "activer la double authentification lorsqu'elle est demandée et signaler sans délai tout incident de sécurité."
+          },
+          "p2": "Un manquement peut entraîner le retrait du rôle et de l'accès."
+        },
+        "communications": {
+          "titre": "Les communications",
+          "p1": "L'application vous envoie les courriels nécessaires à votre compte, comme les codes de connexion. Les courriels d'annonces et les notifications sur votre appareil sont envoyés seulement si vous les activez, et vous pouvez les désactiver en tout temps."
+        },
+        "propriete": {
+          "titre": "Contenu et propriété intellectuelle",
+          "p1": "Les annonces, les programmes, les messages et les autres contenus publiés par l'Église lui appartiennent ou sont utilisés avec permission. Le nom, le logo et les couleurs de l'Église lui appartiennent.",
+          "p2": "L'application, son code et la marque Kaïro appartiennent à Kaïro. Vous recevez un droit d'utilisation personnel, non exclusif et non transférable, pour votre participation à la vie de l'Église."
+        },
+        "disponibilite": {
+          "titre": "Disponibilité du service",
+          "p1": "L'Église et Kaïro font des efforts raisonnables pour que l'application soit disponible et fiable, sans pouvoir garantir un fonctionnement sans interruption. Des pauses pour entretien peuvent survenir ; elles sont prévues, autant que possible, en dehors des cultes.",
+          "p2": "L'application ne remplace pas le contact humain. En cas d'urgence, communiquez directement avec l'Église ou composez le 911."
+        },
+        "responsabilite": {
+          "titre": "Responsabilité",
+          "p1": "Dans la mesure permise par la loi, l'Église et Kaïro ne sont pas responsables des dommages indirects liés à l'utilisation de l'application ou à son indisponibilité.",
+          "p2": "Rien dans ces conditions ne limite la responsabilité pour un préjudice corporel ou moral, ni pour une faute intentionnelle ou lourde, ni les droits que la loi vous reconnaît."
+        },
+        "fin": {
+          "titre": "Suspension et fin de l'accès",
+          "p1": "Vous pouvez cesser d'utiliser l'application et supprimer votre compte à tout moment dans Moi › Réglages.",
+          "p2": "L'Église peut suspendre ou retirer un accès en cas de manquement à ces conditions, pour protéger les personnes ou leurs renseignements, ou lorsque vous ne faites plus partie de l'Église. Vos renseignements sont alors traités selon la politique de confidentialité."
+        },
+        "confidentialite": {
+          "titre": "Vos renseignements personnels",
+          "p1": "La façon dont l'Église traite vos renseignements personnels est décrite dans la politique de confidentialité, qui fait partie de ces conditions."
+        },
+        "modifications": {
+          "titre": "Modifications des conditions",
+          "p1": "L'Église peut modifier ces conditions. Toute modification importante vous est annoncée dans l'application avant d'entrer en vigueur. Si vous ne l'acceptez pas, vous pouvez supprimer votre compte."
+        },
+        "droit": {
+          "titre": "Droit applicable",
+          "p1": "Ces conditions sont régies par les lois du Québec et par les lois fédérales du Canada qui s'y appliquent. Tout différend relève des tribunaux compétents du Québec."
+        },
+        "joindre": {
+          "titre": "Nous joindre",
+          "p1": "Pour toute question sur l'application ou sur ces conditions, adressez-vous à l'accueil de l'Église."
+        }
+      }
     },
     "commun": {
-      "provisoire": "Texte provisoire : l'église le validera avant la mise en service.",
+      "provisoire": "Version proposée, en attente d'adoption par l'Église.",
+      "miseAJour": "Dernière mise à jour : 29 décembre 2026",
+      "sommaire": "Sur cette page",
+      "titreNumerote": "{numero}. {titre}",
       "retour": "Retour"
     }
   }

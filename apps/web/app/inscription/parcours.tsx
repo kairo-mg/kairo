@@ -486,6 +486,16 @@ export function Parcours({
         <p className="text-small leading-normal text-muted-foreground">
           {t(`consentement.${CONSENT_VERSION}`)}
         </p>
+        {/* Nouvel onglet : la saisie en cours n'est pas perdue pendant la lecture */}
+        <a
+          href="/confidentialite"
+          target="_blank"
+          rel="noopener"
+          className="inline-flex min-h-11 items-center self-start text-small font-semibold text-primary underline underline-offset-4"
+        >
+          {t("donnees.politique")}
+          <span className="sr-only"> {t("donnees.nouvelOnglet")}</span>
+        </a>
       </section>
       <form
         action={envoyer}

@@ -2,7 +2,7 @@ begin;
 select plan(25);
 select tests.authenticate_as('accueil@test.local');
 select lives_ok($$select public.create_welcome_membership('0c000000-0000-4000-8000-000000000001','Aînée','Fictive','female','v1')$$,'accueil : crée sans contact');
-select throws_ok($$select public.create_welcome_membership('0c000000-0000-4000-8000-000000000001','Aînée','Fictive','female','v2')$$,'23514',null,'version de consentement incorrecte refusée');
+select throws_ok($$select public.create_welcome_membership('0c000000-0000-4000-8000-000000000001','Aînée','Fictive','female','v3')$$,'23514',null,'version de consentement incorrecte refusée');
 select lives_ok($$select public.issue_member_card('ae000000-0000-4000-8000-000000000009')$$,'accueil : émet une carte');
 select throws_ok($$select public.issue_member_card('ae000000-0000-4000-8000-00000000000b')$$,'42501',null,'autre communauté : refus');
 select throws_ok($$select * from public.member_cards$$,'42501',null,'empreintes illisibles directement');

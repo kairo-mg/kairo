@@ -25,7 +25,7 @@ const valid = {
   lastName: "Fictive",
   sex: "female",
   consent: "oui",
-  consentVersion: "v1",
+  consentVersion: "v2",
 };
 // Chaque cas repart d'une session autorisée ; il remplace seulement la réponse utile au scénario testé.
 beforeEach(() => {
@@ -60,7 +60,7 @@ describe("création à l'accueil", () => {
       p_first_name: "Aînée",
       p_last_name: "Fictive",
       p_sex: "female",
-      p_consent_version: "v1",
+      p_consent_version: "v2",
     });
   });
   // 42501 désigne un refus PostgreSQL : l’action doit le rendre lisible au formulaire.
