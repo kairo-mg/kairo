@@ -213,8 +213,8 @@ export async function ContenuTableau({
         </label>
         <button
           type="submit"
-          data-touche="principal"
-          className="inline-flex min-h-button items-center rounded-button bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          data-touche="contour"
+          className="inline-flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {td("appliquer")}
         </button>
@@ -279,22 +279,23 @@ export async function ContenuTableau({
           <Link
             prefetch={false}
             href="/admin/suivi"
-            className={`${INDICATEUR} border-warning focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
+            className={`${INDICATEUR} border-orange-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
           >
-            <span className="text-small text-muted-foreground">{td("aSuivre")}</span>
-            <span className="text-display font-medium text-foreground tabular-nums">
+            <span className="text-small text-orange-800">{td("aSuivre")}</span>
+            <span className="text-display font-medium text-orange-800 tabular-nums">
               {nombre(k.to_follow)}
             </span>
-            <span className="text-small text-muted-foreground">
+            <span className="text-small text-orange-800">
               {td("aAppeler", { count: k.to_call ?? 0 })}
             </span>
           </Link>
         )}
       </section>
 
-      {/* Une seule grille : chaque rangée est pleine ; la dernière carte prend toute la largeur si elle est seule */}
-      <div className="grid min-w-0 gap-5 lg:grid-cols-2">
-        <section className={CARTE} aria-labelledby="tableau-graphique-presences">
+      {/* Comme la planche : les présences sur deux tiers et les dons à côté, puis trois cartes. Sans les dons (module
+          inactif ou rôle sans accès), la carte des tribus prend la colonne de droite. */}
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-3">
+        <section className={`${CARTE} lg:col-span-2`} aria-labelledby="tableau-graphique-presences">
           <div className="flex items-baseline justify-between gap-2">
             <h2
               id="tableau-graphique-presences"
@@ -319,58 +320,6 @@ export async function ContenuTableau({
           />
           <p className="text-meta text-muted-foreground">{td("graphiques.legende")}</p>
         </section>
-        <section className={CARTE} aria-labelledby="tableau-graphique-arrivees">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2
-              id="tableau-graphique-arrivees"
-              className="text-title font-semibold text-foreground"
-            >
-              {td("graphiques.arrivees.titre")}
-            </h2>
-            <span className="text-small text-muted-foreground">{td("graphiques.douzeMois")}</span>
-          </div>
-          <GraphiqueBarres
-            titre={td("graphiques.arrivees.titre")}
-            description={td("graphiques.arrivees.description")}
-            colonnes={[
-              td("graphiques.mois"),
-              td("graphiques.cetteAnnee"),
-              td("graphiques.anPasse"),
-            ]}
-            points={pointsArrivees}
-            format={(v) => format.number(v, { maximumFractionDigits: 1 })}
-          />
-          <p className="text-meta text-muted-foreground">{td("graphiques.legendeBarres")}</p>
-        </section>
-        {deviseDons !== null && (
-          <section className={CARTE} aria-labelledby="tableau-graphique-dons">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 id="tableau-graphique-dons" className="text-title font-semibold text-foreground">
-                {td("graphiques.dons.titre")}
-              </h2>
-              <span className="text-small text-muted-foreground">{td("graphiques.douzeMois")}</span>
-            </div>
-            <GraphiqueBarres
-              titre={td("graphiques.dons.titre")}
-              description={td("graphiques.dons.description")}
-              colonnes={[
-                td("graphiques.mois"),
-                td("graphiques.cetteAnnee"),
-                td("graphiques.anPasse"),
-              ]}
-              points={pointsDons}
-              format={(v) =>
-                format.number(v, {
-                  style: "currency",
-                  currency: deviseDons,
-                  currencyDisplay: "narrowSymbol",
-                  notation: "compact",
-                })
-              }
-            />
-            <p className="text-meta text-muted-foreground">{td("graphiques.legendeBarres")}</p>
-          </section>
-        )}
         {categories !== null && (
           <section className={CARTE} aria-labelledby="tableau-dons">
             <div className="flex items-baseline justify-between gap-2">
@@ -385,6 +334,11 @@ export async function ContenuTableau({
                 {td("voirRegistre")}
               </Link>
             </div>
+            {(categories ?? []).length > 0 && categories?.[0] && (
+              <p className="text-display font-semibold text-foreground tabular-nums">
+                {montant(totalDons, categories[0].currency)}
+              </p>
+            )}
             {(categories ?? []).length === 0 ? (
               <p className="text-small text-muted-foreground">{td("aucunDon")}</p>
             ) : (
@@ -404,7 +358,10 @@ export async function ContenuTableau({
             )}
           </section>
         )}
-        <section className={`${CARTE} lg:last:odd:col-span-2`} aria-labelledby="tableau-tribus">
+        <section
+          className={`${CARTE} ${categories === null ? "lg:row-span-2" : ""}`}
+          aria-labelledby="tableau-tribus"
+        >
           <h2 id="tableau-tribus" className="text-title font-semibold text-foreground">
             {td("parTribu")}
           </h2>
@@ -426,6 +383,63 @@ export async function ContenuTableau({
             </ul>
           )}
         </section>
+        <section
+          className={`${CARTE} ${deviseDons === null ? "lg:col-span-2" : ""}`}
+          aria-labelledby="tableau-graphique-arrivees"
+        >
+          <div className="flex items-baseline justify-between gap-2">
+            <h2
+              id="tableau-graphique-arrivees"
+              className="text-title font-semibold text-foreground"
+            >
+              {td("graphiques.arrivees.titre")}
+            </h2>
+            <span className="text-small text-muted-foreground">{td("graphiques.douzeMois")}</span>
+          </div>
+          <GraphiqueBarres
+            compact={deviseDons !== null}
+            titre={td("graphiques.arrivees.titre")}
+            description={td("graphiques.arrivees.description")}
+            colonnes={[
+              td("graphiques.mois"),
+              td("graphiques.cetteAnnee"),
+              td("graphiques.anPasse"),
+            ]}
+            points={pointsArrivees}
+            format={(v) => format.number(v, { maximumFractionDigits: 1 })}
+          />
+          <p className="text-meta text-muted-foreground">{td("graphiques.legendeBarres")}</p>
+        </section>
+        {deviseDons !== null && (
+          <section className={CARTE} aria-labelledby="tableau-graphique-dons">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 id="tableau-graphique-dons" className="text-title font-semibold text-foreground">
+                {td("graphiques.dons.titre")}
+              </h2>
+              <span className="text-small text-muted-foreground">{td("graphiques.douzeMois")}</span>
+            </div>
+            <GraphiqueBarres
+              compact
+              titre={td("graphiques.dons.titre")}
+              description={td("graphiques.dons.description")}
+              colonnes={[
+                td("graphiques.mois"),
+                td("graphiques.cetteAnnee"),
+                td("graphiques.anPasse"),
+              ]}
+              points={pointsDons}
+              format={(v) =>
+                format.number(v, {
+                  style: "currency",
+                  currency: deviseDons,
+                  currencyDisplay: "narrowSymbol",
+                  notation: "compact",
+                })
+              }
+            />
+            <p className="text-meta text-muted-foreground">{td("graphiques.legendeBarres")}</p>
+          </section>
+        )}
       </div>
     </div>
   );

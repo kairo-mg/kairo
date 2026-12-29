@@ -5,6 +5,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · Versionnage
 
 ## [Non publié]
 
+### Modifié
+- Administration : le message de confirmation s'affiche en haut, avec un fil qui se vide pendant 6 secondes ; un échec reste affiché jusqu'à ce qu'on le ferme
+- Administration conforme à la planche v1.7 : « Accès et modules » (interrupteurs, modules de 2027, tableau en cases), tableau de bord, fidèles et fiche, tribus et départements, cultes, statuts, paramètres, exports ; contenu élargi à 1 060 px
+- « Rejoindre un département » se règle dans « Statuts et parcours », plus dans les paramètres
+
 ### Corrigé
 - Inscription : le formulaire « Votre fiche » reste inactif tant que la page n'est pas prête ; un envoi trop tôt rechargeait la page et mettait les réponses dans l'adresse (test instable « Votre foyer »)
 - Pointage par carte : la lecture attend que la vidéo de la caméra connaisse sa taille ; la deuxième carte n'était parfois jamais lue (test instable du deuxième scan)

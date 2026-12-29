@@ -1,5 +1,6 @@
 import { ajouterJours, dateCivile, hasModule } from "@kairo/core";
 import { Button } from "@kairo/ui/components/button";
+import { Icon } from "@kairo/ui/components/icon";
 import { Input } from "@kairo/ui/components/input";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -57,15 +58,20 @@ export default async function ExportsPage() {
   const aujourdhui = dateCivile(new Date(), eglise.timezone);
   const debut = ajouterJours(aujourdhui, -30);
   const formulaire = (type: "presences" | "dons") => (
-    <section className={CARTE} aria-labelledby={`export-${type}`}>
-      <h2 id={`export-${type}`} className="text-title font-semibold text-foreground">
-        {t(`${type}.titre`)}
-      </h2>
-      <p className="text-small text-muted-foreground">{t(`${type}.texte`)}</p>
+    <section
+      className="flex flex-wrap items-end justify-between gap-4 py-4 first:pt-0 last:pb-0"
+      aria-labelledby={`export-${type}`}
+    >
+      <div className="flex min-w-60 flex-1 flex-col gap-1 self-center">
+        <h2 id={`export-${type}`} className="text-item font-semibold text-foreground">
+          {t(`${type}.titre`)}
+        </h2>
+        <p className="text-small text-muted-foreground">{t(`${type}.texte`)}</p>
+      </div>
       <form
         action={`/admin/exports/${type}`}
         method="post"
-        className="mt-auto flex flex-col items-start gap-3"
+        className="flex flex-wrap items-end gap-3"
       >
         <div className="flex flex-wrap items-end gap-2.5">
           <label className={CHAMP}>
@@ -91,7 +97,10 @@ export default async function ExportsPage() {
             />
           </label>
         </div>
-        <Button type="submit">{t(`${type}.bouton`)}</Button>
+        <Button type="submit" variant="outline">
+          <Icon name="download" className="size-4.5" />
+          {t(`${type}.bouton`)}
+        </Button>
       </form>
     </section>
   );
@@ -104,7 +113,7 @@ export default async function ExportsPage() {
           <p className="text-copy text-muted-foreground">{t("intro")}</p>
         </div>
       </div>
-      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+      <div className={`${CARTE} divide-y divide-border`}>
         {presences && formulaire("presences")}
         {dons && formulaire("dons")}
       </div>

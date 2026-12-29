@@ -9,7 +9,7 @@ vi.mock("../lib/supabase/server", () => ({ getServerSupabase }));
 vi.mock("../lib/auth", () => ({ getActiveChurchAuthority }));
 
 import { noterEtape, officialiser } from "../app/admin/(espace)/fideles/actions";
-import { enregistrerEtapes } from "../app/admin/(espace)/statuts/actions";
+import { enregistrerAdhesion, enregistrerEtapes } from "../app/admin/(espace)/statuts/actions";
 
 const rpc = vi.fn();
 const PRET = { etat: "pret" } as const;
@@ -56,6 +56,48 @@ describe("enregistrerEtapes", () => {
   it("la base refuse (pasteur adjoint) : « refus »", async () => {
     rpc.mockResolvedValue({ data: null, error: { code: "42501", message: "x" } });
     expect(await enregistrerEtapes(PRET, form({ etapes: "baptism" }))).toEqual({
+      etat: "erreur",
+      erreur: "refus",
+    });
+  });
+});
+
+describe("enregistrerAdhesion", () => {
+  const reglages = (data: unknown) => {
+    const lecture = { select: vi.fn(), eq: vi.fn(), maybeSingle: vi.fn() };
+    lecture.select.mockReturnValue(lecture);
+    lecture.eq.mockReturnValue(lecture);
+    lecture.maybeSingle.mockResolvedValue({ data, error: null });
+    getServerSupabase.mockResolvedValue({ rpc, from: () => lecture });
+  };
+  it("change ce choix seulement : les deux autres réglages sont renvoyés inchangés", async () => {
+    reglages({ absence_threshold: 3, notes_retention_years: 7 });
+    expect(await enregistrerAdhesion(PRET, form({ politique: "assembly_and_members" }))).toEqual({
+      etat: "fait",
+    });
+    expect(rpc).toHaveBeenCalledWith("update_church_settings", {
+      p_church: EGLISE,
+      p_absence_threshold: 3,
+      p_dept_join_policy: "assembly_and_members",
+      p_notes_retention_years: 7,
+    });
+  });
+  it("un choix inconnu, ou des réglages illisibles : rien n'est écrit", async () => {
+    reglages(null);
+    expect(await enregistrerAdhesion(PRET, form({ politique: "personne" }))).toEqual({
+      etat: "erreur",
+      erreur: "formulaire",
+    });
+    expect(await enregistrerAdhesion(PRET, form({ politique: "all" }))).toEqual({
+      etat: "erreur",
+      erreur: "technique",
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it("la base refuse : « refus »", async () => {
+    reglages({ absence_threshold: 2, notes_retention_years: 5 });
+    rpc.mockResolvedValue({ data: null, error: { code: "42501", message: "x" } });
+    expect(await enregistrerAdhesion(PRET, form({ politique: "all" }))).toEqual({
       etat: "erreur",
       erreur: "refus",
     });

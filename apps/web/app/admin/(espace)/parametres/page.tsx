@@ -30,11 +30,6 @@ const CARTE = "flex min-w-0 flex-col gap-3 rounded-card border border-card-line 
 const CHAMP = "flex flex-col gap-1.5 text-meta font-medium text-foreground";
 const LISTE =
   "h-button w-full rounded-field border border-input bg-card px-2.5 text-small font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
-const CLE_POLITIQUE = {
-  all: "all",
-  assembly_and_members: "assemblyAndMembers",
-  members: "members",
-} as const;
 
 const CLE_ROLE = {
   pastor: "pastor",
@@ -85,7 +80,6 @@ export default async function ParametresPage({
     );
   }
 
-  const politique = reglages.dept_join_policy as keyof typeof CLE_POLITIQUE;
   const seuils = Array.from({ length: 12 }, (_, i) => i + 1);
   const durees = Array.from({ length: 10 }, (_, i) => i + 1);
 
@@ -112,7 +106,10 @@ export default async function ParametresPage({
           enCours: tf("enCours"),
         }}
       >
-        <div className="grid gap-4 lg:grid-cols-2">
+        {/* L'adhésion aux départements se règle dans « Statuts et parcours » (planche) ; la fonction de la base enregistre
+            les trois réglages ensemble, elle est donc renvoyée telle quelle */}
+        <input type="hidden" name="deptJoinPolicy" value={reglages.dept_join_policy} />
+        <div className="grid items-start gap-4 lg:grid-cols-3">
           <section aria-labelledby="parametres-eglise" className={CARTE}>
             <h2 id="parametres-eglise" className="text-title font-semibold text-foreground">
               {t("eglise")}
@@ -154,27 +151,6 @@ export default async function ParametresPage({
               </select>
             </label>
             <p className="text-meta text-muted-foreground">{t("seuilAide")}</p>
-          </section>
-
-          <section aria-labelledby="parametres-adhesion" className={CARTE}>
-            <h2 id="parametres-adhesion" className="text-title font-semibold text-foreground">
-              {t("adhesion")}
-            </h2>
-            <label htmlFor="parametres-politique" className={CHAMP}>
-              {t("politique")}
-              <select
-                id="parametres-politique"
-                name="deptJoinPolicy"
-                defaultValue={politique}
-                className={LISTE}
-              >
-                {(Object.keys(CLE_POLITIQUE) as (keyof typeof CLE_POLITIQUE)[]).map((cle) => (
-                  <option key={cle} value={cle}>
-                    {t(`politiques.${CLE_POLITIQUE[cle]}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
           </section>
 
           <section aria-labelledby="parametres-conservation" className={CARTE}>

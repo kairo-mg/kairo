@@ -59,7 +59,6 @@ test("le baptême devient exigé ; le pasteur le note sur la fiche d'un nouveau 
   const bapteme = devenir.getByRole("switch", { name: /Baptême/ });
   try {
     await bapteme.check();
-    await devenir.getByRole("button", { name: "Enregistrer les étapes" }).click();
     await expect(bandeau(pasteur).getByText("Étapes enregistrées.")).toBeVisible();
 
     await pasteur.goto(`${BASE}${fiche}`, { waitUntil: "domcontentloaded" });
@@ -76,7 +75,6 @@ test("le baptême devient exigé ; le pasteur le note sur la fiche d'un nouveau 
     // Remis en place : aucune étape exigée par ce test
     await pasteur.goto(`${BASE}/admin/statuts`, { waitUntil: "domcontentloaded" });
     await bapteme.uncheck();
-    await devenir.getByRole("button", { name: "Enregistrer les étapes" }).click();
     await expect(bandeau(pasteur).getByText("Étapes enregistrées.")).toBeVisible();
     await pasteur.close();
   }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { Icon, type IconName } from "./icon";
 
 // Le bouton d'envoi d'un formulaire, le même partout (fidèle et administration) :
 //   - pendant l'envoi, il est désactivé et dit « Un instant… » (on ne l'envoie pas deux fois) ;
@@ -23,6 +24,8 @@ type Props = {
   texteEnCours: string;
   variant?: "default" | "outline" | "destructive" | "live";
   className?: string;
+  // Une icône devant le texte (« + Ajouter »), comme sur la planche
+  icone?: IconName;
   confirmation?: Confirmation;
 };
 
@@ -33,6 +36,7 @@ export function BoutonEnvoi({
   texteEnCours,
   variant = "default",
   className,
+  icone,
   confirmation,
 }: Props) {
   const [aConfirmer, setAConfirmer] = useState(false);
@@ -56,6 +60,7 @@ export function BoutonEnvoi({
         aria-label={boutonNom}
         className={className}
       >
+        {!enCours && icone !== undefined && <Icon name={icone} className="size-4.5" />}
         {enCours ? texteEnCours : bouton}
       </Button>
     );

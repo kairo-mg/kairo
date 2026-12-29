@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "../fixtures";
+import { bandeau, expect, test } from "../fixtures";
 import { seConnecterAdmin } from "./aides";
 
 // V03-11, V03-13 · Le fidèle demande à rejoindre un département ; son responsable accepte ; le fidèle le quitte.
@@ -93,13 +93,23 @@ test("modules : le super admin active puis désactive « Anniversaires » ; le t
   await expect(page).toHaveURL("http://vdh.localhost:3000/admin/acces");
   await page.mouse.move(900, 500);
   const anniversaires = page.getByRole("listitem").filter({ hasText: "Anniversaires" });
-  await expect(anniversaires.getByText("Désactivé", { exact: true })).toBeVisible();
+  const interrupteur = anniversaires.getByRole("switch", { name: "Anniversaires" });
+  await expect(interrupteur).not.toBeChecked();
   await expect(page).toHaveScreenshot("admin-acces.png");
 
-  await anniversaires.getByRole("button", { name: "Anniversaires : Activer" }).click();
-  await expect(anniversaires.getByText("Activé", { exact: true })).toBeVisible();
-  await anniversaires.getByRole("button", { name: "Anniversaires : Désactiver" }).click();
-  await expect(anniversaires.getByText("Désactivé", { exact: true })).toBeVisible();
+  // Enregistré dès qu'on le touche ; le message s'affiche en haut, son fil se vide, puis il disparaît
+  await interrupteur.check();
+  const message = bandeau(page).getByText("Module mis à jour.");
+  await expect(message).toBeVisible();
+  await expect(page.locator('[data-slot="annonce-duree"]')).toBeVisible();
+  expect((await message.boundingBox())!.y).toBeLessThan(150);
+  await expect(message).toHaveCount(0, { timeout: 10_000 });
+  await page.reload();
+  await expect(interrupteur).toBeChecked();
+  await interrupteur.uncheck();
+  await expect(message).toBeVisible();
+  await page.reload();
+  await expect(interrupteur).not.toBeChecked();
 
   // Le tableau des permissions : le cadenas des dons nominatifs pour l'accueil
   const tableau = page.getByRole("table");

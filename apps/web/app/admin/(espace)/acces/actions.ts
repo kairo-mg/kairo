@@ -14,7 +14,8 @@ export async function basculerModule(
 ): Promise<EtatAction> {
   const saisie = moduleToggleSchema.safeParse({
     key: formulaire.get("key"),
-    enabled: formulaire.get("enabled"),
+    // L'interrupteur envoie « non » puis, allumé, « oui » : la dernière valeur compte
+    enabled: formulaire.getAll("enabled").at(-1),
   });
   if (!saisie.success) return { etat: "erreur", erreur: "formulaire" };
   const [supabase, eglise] = await Promise.all([getServerSupabase(), getActiveChurch()]);

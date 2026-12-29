@@ -6,6 +6,7 @@ import {
   type PermissionCell,
 } from "@kairo/core";
 import { Icon } from "@kairo/ui/components/icon";
+import { Switch } from "@kairo/ui/components/switch";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -18,8 +19,9 @@ import { basculerModule } from "./actions";
 // V03-13 · Accès et modules (planche v1.6, écran « acces ») : les modules de l'église (le super admin les active ou les
 // désactive ; un module désactivé disparaît pour tous, ses données restent), et le tableau des permissions par rôle,
 // EN LECTURE (il décrit ce que la base applique ; il ne se règle pas).
-// Écart avec la planche : les cases du tableau ne se cochent pas (les droits sont dans la base, décision 21), et les
-// modules de 2027 (stock, boutique, commentaires) n'y figurent pas encore.
+// Comme sur la planche : un interrupteur par module (enregistré dès qu'on le touche), les modules de 2027 en pointillés,
+// et le tableau en cases. Écart voulu : les cases ne se cochent pas (les droits sont dans la base, décision 21) ; « Voir
+// le journal » et « Créer un rôle » n'y sont pas, faute d'écran derrière.
 export async function generateMetadata(): Promise<Metadata> {
   const community = await getCurrentCommunity();
   const t = await getTranslations("admin.acces");
@@ -41,6 +43,8 @@ const CLE_MODULE = {
   birthdays: "birthdays",
   streak: "streak",
 } as const satisfies Record<ModuleKey, string>;
+// Annoncés sur la planche, pas encore construits : rien à activer
+const MODULES_2027 = ["stock", "boutique", "commentaires"] as const;
 const CLE_ROLE = {
   pastor: "pastor",
   treasurer: "treasurer",
@@ -71,7 +75,7 @@ export default async function AccesPage() {
   const modules = await getChurchModules(autorite.eglise.id);
   const messages = {
     succes: t("succes"),
-    formulaire: tf("erreurFormulaire"),
+    formulaire: t("dependance"),
     refus: tf("erreurRefus"),
     deja: tf("erreurTechnique"),
     lie: tf("erreurTechnique"),
@@ -79,12 +83,32 @@ export default async function AccesPage() {
     enCours: tf("enCours"),
   };
 
-  const libelleCase = (cell: PermissionCell) => {
+  // Une case : cochée, vide, cadenas ou tiret, plus sa précision (« sa tribu ») ; le mot est lu par les lecteurs d'écran
+  const contenuCase = (cell: PermissionCell) => {
     const precision =
       "precision" in cell && cell.precision ? t(`precisions.${cell.precision}`) : null;
-    if (cell.acces === "soi") return precision ?? "";
-    const base = t(`acces.${cell.acces}`);
-    return precision ? `${base} · ${precision}` : base;
+    return (
+      <span className="inline-flex items-center justify-center gap-1.5 text-meta text-muted-foreground">
+        {cell.acces === "oui" && (
+          <span
+            aria-hidden="true"
+            className="grid size-5 shrink-0 place-items-center rounded bg-primary text-primary-foreground"
+          >
+            <Icon name="check" className="size-4" />
+          </span>
+        )}
+        {cell.acces === "non" && (
+          <span
+            aria-hidden="true"
+            className="size-5 shrink-0 rounded border border-input bg-card"
+          />
+        )}
+        {cell.acces === "verrou" && <Icon name="lock" className="size-4" />}
+        {cell.acces === "sansObjet" && <span aria-hidden="true">{t("tiret")}</span>}
+        {cell.acces !== "soi" && <span className="sr-only">{t(`acces.${cell.acces}`)}</span>}
+        {precision !== null && <span>{precision}</span>}
+      </span>
+    );
   };
 
   return (
@@ -110,40 +134,58 @@ export default async function AccesPage() {
             const nom = t(`modules.${CLE_MODULE[cle]}.nom`);
             return (
               <li key={cle} className={CARTE}>
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-item font-bold text-foreground">{nom}</h3>
-                  <span
-                    className={
-                      actif
-                        ? "rounded-tag bg-primary px-2 py-0.5 text-meta font-semibold text-primary-foreground"
-                        : "rounded-tag bg-surface-muted/40 px-2 py-0.5 text-meta font-semibold text-foreground"
-                    }
-                  >
-                    {actif ? t("actif") : t("inactif")}
-                  </span>
-                </div>
-                <p className="text-small leading-normal text-muted-foreground">
-                  {t(`modules.${CLE_MODULE[cle]}.description`)}
-                </p>
-                {autorite.isSuperAdmin && (
+                {autorite.isSuperAdmin ? (
                   <FormulaireAdmin
                     action={basculerModule}
-                    bouton={actif ? t("desactiver") : t("activer")}
-                    boutonNom={t("basculer", {
-                      module: nom,
-                      action: actif ? t("desactiver") : t("activer"),
-                    })}
-                    variant="outline"
+                    bouton={t("enregistrer")}
                     reinitialiser={false}
+                    auto
+                    retablirSiErreur
                     messages={messages}
                   >
                     <input type="hidden" name="key" value={cle} />
-                    <input type="hidden" name="enabled" value={actif ? "non" : "oui"} />
+                    {/* Éteint, un interrupteur n'envoie rien : cette valeur dit « non » à sa place */}
+                    <input type="hidden" name="enabled" value="non" />
+                    <label className="-my-2 flex min-h-11 cursor-pointer items-center justify-between gap-3">
+                      <h3 className="text-item font-bold text-foreground">{nom}</h3>
+                      <Switch
+                        name="enabled"
+                        value="oui"
+                        defaultChecked={actif}
+                        aria-describedby={`module-${cle}`}
+                      />
+                    </label>
                   </FormulaireAdmin>
+                ) : (
+                  <label className="-my-2 flex min-h-11 items-center justify-between gap-3">
+                    <h3 className="text-item font-bold text-foreground">{nom}</h3>
+                    <Switch defaultChecked={actif} disabled />
+                  </label>
                 )}
+                <p id={`module-${cle}`} className="text-small leading-normal text-muted-foreground">
+                  {t(`modules.${CLE_MODULE[cle]}.description`)}
+                </p>
               </li>
             );
           })}
+          {MODULES_2027.map((cle) => (
+            <li
+              key={cle}
+              className="flex flex-col gap-2 rounded-card border border-dashed border-border p-5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-item font-bold text-muted-foreground">
+                  {t(`aVenir.${cle}.nom`)}
+                </h3>
+                <span className="rounded-tag bg-brand-secondary/15 px-2.5 py-0.5 text-tag font-medium text-yellow-800">
+                  {t("annee2027")}
+                </span>
+              </div>
+              <p className="text-small leading-normal text-muted-foreground">
+                {t(`aVenir.${cle}.description`)}
+              </p>
+            </li>
+          ))}
         </ul>
       </section>
 
@@ -152,7 +194,7 @@ export default async function AccesPage() {
           {t("titrePermissions")}
         </h2>
         <p className="text-small leading-normal text-muted-foreground">{t("textePermissions")}</p>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-3xl border-collapse text-left text-small">
             <thead>
               <tr className="border-b border-border">
@@ -166,7 +208,7 @@ export default async function AccesPage() {
                   <th
                     key={role}
                     scope="col"
-                    className="px-2 py-2.25 text-meta font-medium whitespace-nowrap text-muted-foreground"
+                    className="px-2 py-2.25 text-center text-meta font-medium whitespace-nowrap text-muted-foreground"
                   >
                     {t(`roles.${CLE_ROLE[role]}`)}
                   </th>
@@ -190,14 +232,8 @@ export default async function AccesPage() {
                       {t(`permissions.${ligne.cle}`)}
                     </th>
                     {ligne.cases.map((cell, i) => (
-                      <td key={PERMISSION_ROLES[i]} className="px-2 py-2 text-foreground">
-                        <span className="inline-flex items-center gap-1">
-                          {cell.acces === "verrou" && <Icon name="lock" className="size-4" />}
-                          {cell.acces === "oui" && (
-                            <Icon name="check" className="size-4 text-brand" />
-                          )}
-                          {libelleCase(cell)}
-                        </span>
+                      <td key={PERMISSION_ROLES[i]} className="px-2 py-2.5 text-center">
+                        {contenuCase(cell)}
                       </td>
                     ))}
                   </tr>
@@ -206,6 +242,10 @@ export default async function AccesPage() {
             ))}
           </table>
         </div>
+        <p className="flex items-center gap-2.5 rounded-lg border border-border bg-muted px-4 py-3 text-small text-foreground">
+          <Icon name="lock" className="size-4 shrink-0" />
+          {t("notePermissions")}
+        </p>
       </section>
     </>
   );

@@ -76,9 +76,9 @@ export function AdminShell({
           tabIndex={-1}
           className="min-w-0 flex-1 overflow-y-auto overscroll-contain outline-none"
         >
-          {/* Largeur de 1 060 px marges comprises (980 px de contenu, planche corrigée) : le menu ouvert au survol
-              (232 px) ne recouvre pas le contenu sur un écran courant */}
-          <div className="mx-auto flex w-full max-w-265 flex-col gap-5 px-5 pt-8 pb-14 md:px-10">
+          {/* 1 060 px de contenu, comme la planche, sur un grand écran (breakpoint « large », 1 480 px : le menu ouvert au
+              survol, 232 px, ne recouvre alors aucun bouton). En dessous, 980 px de contenu. */}
+          <div className="mx-auto flex w-full max-w-265 large:max-w-285 flex-col gap-5 px-5 pt-8 pb-14 md:px-10">
             {children}
           </div>
         </main>

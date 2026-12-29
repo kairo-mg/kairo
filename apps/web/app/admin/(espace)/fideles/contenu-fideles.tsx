@@ -1,5 +1,6 @@
 import {
   correspondAuNom,
+  dateCivile,
   FOLLOW_UP_STATES,
   MEMBERSHIP_STATUSES,
   type FollowUpState,
@@ -7,6 +8,7 @@ import {
 } from "@kairo/core";
 import type { SessionClient } from "@kairo/db";
 import { Button } from "@kairo/ui/components/button";
+import { Icon } from "@kairo/ui/components/icon";
 import { Input } from "@kairo/ui/components/input";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -121,6 +123,7 @@ export async function ContenuFideles({
     })
     .filter((l) => l !== null)
     .sort((a, b) => `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`, "fr"));
+  const anneeDe = (d: Date) => dateCivile(d, eglise.timezone).slice(0, 4);
   const affichees = lignes.filter(
     (l) =>
       correspondAuNom(filtre.q, l.prenom, l.nom) &&
@@ -147,9 +150,10 @@ export async function ContenuFideles({
             <Link
               prefetch={false}
               href="/admin/fideles/ajouter"
-              data-touche="contour"
-              className="flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+              data-touche="principal"
+              className="order-last flex min-h-button items-center gap-2 rounded-button bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
+              <Icon name="plus" className="size-4.5" />
               {(await getTranslations("admin.welcome"))("title")}
             </Link>
           )}
@@ -160,20 +164,32 @@ export async function ContenuFideles({
               prefetch={false}
               href="/admin/fideles/inviter"
               data-touche="contour"
-              className="flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-button items-center gap-2 rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
             >
+              <Icon name="mail" className="size-4.5" />
               {(await getTranslations("admin.memberInvitation"))("title")}
             </Link>
           )}
         </div>
       </div>
 
-      <form method="get" className="flex flex-wrap items-end gap-3 lg:flex-nowrap" role="search">
-        <label className="flex min-w-60 flex-1 flex-col gap-1 text-small font-semibold text-foreground">
-          {t("recherche")}
-          <Input name="q" type="search" defaultValue={filtre.q} maxLength={60} />
+      <form method="get" className="flex flex-wrap items-center gap-3 lg:flex-nowrap" role="search">
+        <label className="relative flex min-w-60 flex-1 items-center">
+          <span className="sr-only">{t("recherche")}</span>
+          <Icon
+            name="search"
+            className="pointer-events-none absolute left-3 size-4.5 text-muted-foreground"
+          />
+          <Input
+            name="q"
+            type="search"
+            defaultValue={filtre.q}
+            placeholder={t("recherche")}
+            maxLength={60}
+            className="pl-10"
+          />
         </label>
-        <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+        <label className="flex items-center gap-2 text-small text-foreground">
           {t("tribu")}
           <select name="tribu" defaultValue={filtre.tribu ?? ""} className={LISTE}>
             <option value="">{t("toutes")}</option>
@@ -185,7 +201,7 @@ export async function ContenuFideles({
             <option value="aucune">{t("sansTribu")}</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-small font-semibold text-foreground">
+        <label className="flex items-center gap-2 text-small text-foreground">
           {t("appartenance")}
           <select name="statut" defaultValue={filtre.statut ?? ""} className={LISTE}>
             <option value="">{t("tous")}</option>
@@ -237,7 +253,7 @@ export async function ContenuFideles({
             <tbody>
               {affichees.map((l) => (
                 <tr key={l.id} className="border-b border-border/60 last:border-b-0">
-                  <th scope="row" className="px-2 py-2.5 font-semibold text-foreground">
+                  <th scope="row" className="px-2 py-1 font-semibold text-foreground">
                     <Link
                       prefetch={false}
                       href={`/admin/fideles/${l.id}`}
@@ -252,37 +268,40 @@ export async function ContenuFideles({
                       {l.complet}
                     </Link>
                   </th>
-                  <td className="px-2 py-2.5 text-foreground">
+                  <td className="px-2 py-1 text-foreground">
                     {l.sexe ? t(`sexesCourts.${l.sexe as "male" | "female"}`) : t("aucun")}
                   </td>
-                  <td className="px-2 py-2.5">
+                  <td className="px-2 py-1">
                     <span
-                      className={`rounded-tag px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${PASTILLE_STATUT[l.statut] ?? ""}`}
+                      className={`rounded-tag px-2.5 py-0.5 text-tag font-medium whitespace-nowrap ${PASTILLE_STATUT[l.statut] ?? ""}`}
                     >
                       {t(`statuts.${l.statut}`)}
                     </span>
                   </td>
-                  <td className="px-2 py-2.5 text-foreground">
+                  <td className="px-2 py-1 text-foreground">
                     {l.tribu ? (nomTribu.get(l.tribu) ?? t("aucun")) : t("aucun")}
                   </td>
-                  <td className="px-2 py-2.5 text-muted-foreground">
+                  <td className="px-2 py-1 text-muted-foreground">
                     {l.departements.length > 0 ? l.departements.join(", ") : t("aucun")}
                   </td>
-                  <td className="px-2 py-2.5 whitespace-nowrap text-muted-foreground">
+                  <td className="px-2 py-1 whitespace-nowrap text-muted-foreground">
                     {l.derniere
                       ? format.dateTime(new Date(l.derniere), {
                           day: "numeric",
                           month: "short",
-                          year: "numeric",
+                          // L'année seulement quand ce n'est pas celle en cours (« 25 oct. », planche)
+                          ...(anneeDe(new Date(l.derniere)) === anneeDe(new Date())
+                            ? {}
+                            : { year: "numeric" as const }),
                           timeZone: eglise.timezone,
                         })
                       : t("aucun")}
                   </td>
                   {voitSuivi && (
-                    <td className="px-2 py-2.5">
+                    <td className="px-2 py-1">
                       {estEtatSuivi(l.suivi) ? (
                         <span
-                          className={`rounded-tag px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${SUIVI[l.suivi].classe}`}
+                          className={`rounded-tag px-2.5 py-0.5 text-tag font-medium whitespace-nowrap ${SUIVI[l.suivi].classe}`}
                         >
                           {ts(`states.${SUIVI[l.suivi].cle}`)}
                         </span>

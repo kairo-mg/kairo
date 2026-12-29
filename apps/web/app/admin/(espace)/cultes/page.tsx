@@ -1,6 +1,7 @@
 import { hasModule } from "@kairo/core";
+import { Icon } from "@kairo/ui/components/icon";
 import { Input } from "@kairo/ui/components/input";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getActiveChurchAuthority, getAdminContext } from "../../../../lib/auth";
@@ -67,6 +68,7 @@ export default async function CultesPage() {
     enCours: tf("enCours"),
   };
   const groups = [...(tribes ?? []), ...(departments ?? [])];
+  const format = await getFormatter();
   const fields = (service?: NonNullable<typeof services>[number]) => (
     <>
       <label className="flex flex-col gap-1.5 text-meta font-medium [&_input]:text-small [&_input]:font-normal [&_select]:text-small [&_select]:font-normal">
@@ -184,7 +186,13 @@ export default async function CultesPage() {
         <section className={CARD}>
           <h2 className="text-title font-semibold">{t("new")}</h2>
           {types?.length ? (
-            <FormulaireAdmin action={saveService} bouton={t("publish")} messages={messages}>
+            <FormulaireAdmin
+              action={saveService}
+              bouton={t("publish")}
+              icone="plus"
+              pleineLargeur
+              messages={messages}
+            >
               {fields()}
             </FormulaireAdmin>
           ) : (
@@ -196,40 +204,50 @@ export default async function CultesPage() {
           {!services?.length && <p className="text-small text-muted-foreground">{t("empty")}</p>}
           <ul className="divide-y divide-border">
             {(services ?? []).map((service) => (
-              <li
-                key={service.id}
-                className="flex flex-wrap items-start justify-between gap-3 py-3"
-              >
-                <div className="min-w-0">
+              <li key={service.id} className="flex flex-wrap items-center gap-x-4 gap-y-2.5 py-3">
+                {/* La planche : date, programme, qui le voit et lieu, puis les actions, alignés d'une ligne à l'autre.
+                    Un panneau ouvert (Modifier, Archiver) passe dessous, sur toute la largeur. */}
+                <p className="w-32 shrink-0 text-small text-foreground">
+                  {format.dateTime(new Date(service.starts_at), {
+                    timeZone: church.timezone,
+                    day: "numeric",
+                    month: "short",
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
+                </p>
+                <div className="flex min-w-40 flex-1 flex-col gap-1">
                   <h3 className="text-item font-semibold">{service.title}</h3>
-                  <p className="text-small text-muted-foreground">
-                    {new Intl.DateTimeFormat("fr-CA", {
-                      timeZone: church.timezone,
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    }).format(new Date(service.starts_at))}
-                  </p>
-                  <p className="text-small text-muted-foreground">
-                    {service.location} {t("separator")}{" "}
-                    {groups.find((g) => g.id === service.audience_id)?.name ?? t("church")}
+                  <p className="flex flex-wrap items-center gap-2 text-small text-muted-foreground">
+                    <span
+                      className={
+                        service.audience_id === null
+                          ? undefined
+                          : "rounded-tag bg-primary/10 px-2.5 py-0.5 text-tag font-medium text-brand-dark"
+                      }
+                    >
+                      {groups.find((g) => g.id === service.audience_id)?.name ?? t("church")}
+                    </span>
+                    {service.location && <span>{service.location}</span>}
                   </p>
                 </div>
-                <div className="flex min-w-0 flex-wrap items-start gap-2">
+                <div className="contents">
                   {hasModule(enabled, "presences") && (
                     <Link
                       prefetch={false}
                       aria-label={t("qr")}
+                      title={t("shortQr")}
                       data-touche="contour"
-                      className="inline-flex min-h-button items-center rounded-button border border-border px-3 text-small font-medium text-primary"
+                      className="inline-flex size-button items-center justify-center rounded-button border border-border text-primary"
                       href={`/admin/qr?culte=${service.id}`}
                     >
-                      {t("shortQr")}
+                      <Icon name="qr" className="size-5" />
                     </Link>
                   )}
-                  <details>
+                  <details className="open:order-last open:w-full">
                     <summary
                       data-touche="contour"
-                      className="flex min-h-button cursor-pointer items-center rounded-button border border-border px-3 text-small"
+                      className="flex min-h-button w-fit cursor-pointer list-none items-center rounded-button border border-border px-3 text-small font-semibold"
                     >
                       {t("edit")}
                     </summary>
@@ -244,10 +262,10 @@ export default async function CultesPage() {
                       </FormulaireAdmin>
                     </div>
                   </details>
-                  <details>
+                  <details className="open:order-last open:w-full">
                     <summary
                       data-touche="danger"
-                      className="flex min-h-button cursor-pointer items-center rounded-button border border-destructive/40 px-3 text-small text-destructive"
+                      className="flex min-h-button w-fit cursor-pointer list-none items-center gap-1.5 rounded-button px-3 text-small font-semibold text-destructive"
                     >
                       {t("archive")}
                     </summary>
