@@ -147,6 +147,9 @@
    Chaque jeton dit à quoi il sert et d'où vient sa valeur (fichier : docs/design/planche-interne-v1.6.html).
    ============================================================================================================ */
 @theme {
+  /* Grand écran (large:) : l'administration prend alors la largeur de contenu de la planche (admin-shell.tsx) */
+  --breakpoint-large: 92.5rem;
+
   /* Rayons : rounded-card, rounded-button, rounded-chip, rounded-field */
   --radius-card: 18px; /* cartes : .card, planche ligne 103 */
   --radius-button: 14px; /* boutons « touche » (v1.7, Figma « v1.7 · Design system ») : 12 px en v1.6 */
