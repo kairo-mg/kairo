@@ -1,6 +1,6 @@
 import {
-  douziemes,
   ecart,
+  pourcentageBarre,
   tableauDeBordSchema,
   type FiltresTableau,
   type Periode,
@@ -20,28 +20,18 @@ import { GraphiqueBarres, GraphiqueLignes, type Point } from "./graphiques";
 // chiffres que les fonctions des lots 30 et 31) et « À faire » est la lecture déjà faite par le gabarit (cache de la
 // requête). Avant : sept lectures en parallèle, puis les dons par catégorie dans une deuxième étape.
 // Une réponse refusée ou d'une forme inattendue : des cases « sans donnée », jamais un chiffre faux.
-// Les largeurs de barre de l'échelle Tailwind (règle 10 : jamais de style=), en douzièmes
-const LARGEURS = [
-  "w-0",
-  "w-1/12",
-  "w-2/12",
-  "w-3/12",
-  "w-4/12",
-  "w-5/12",
-  "w-6/12",
-  "w-7/12",
-  "w-8/12",
-  "w-9/12",
-  "w-10/12",
-  "w-11/12",
-  "w-full",
-] as const;
+// Une barre à sa longueur exacte : un rectangle SVG, dont la largeur est une donnée (règle 10 : jamais de style=)
 function Barre({ part, total }: { part: number; total: number }) {
   return (
     <span aria-hidden="true" className="block h-2 w-full overflow-hidden rounded-full bg-muted">
-      <span
-        className={`block h-full rounded-full bg-primary ${LARGEURS[douziemes(part, total)]}`}
-      />
+      <svg className="block size-full">
+        <rect
+          width={`${pourcentageBarre(part, total)}%`}
+          height="100%"
+          rx="4"
+          className="fill-primary"
+        />
+      </svg>
     </span>
   );
 }

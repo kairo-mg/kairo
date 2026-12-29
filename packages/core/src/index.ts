@@ -335,7 +335,7 @@ export {
 } from "./dons";
 export {
   PERIODES,
-  douziemes,
+  pourcentageBarre,
   ecart,
   filtresTableauSchema,
   lireFiltresTableau,
