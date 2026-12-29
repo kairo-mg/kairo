@@ -6,6 +6,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · Versionnage
 ## [Non publié]
 
 ### Modifié
+- « Accès et modules » : désactiver un module demande une confirmation (« Ce module disparaîtra pour toute l'église »)
 - Administration : le message de confirmation s'affiche en haut, avec un fil qui se vide pendant 6 secondes ; un échec reste affiché jusqu'à ce qu'on le ferme
 - Administration conforme à la planche v1.7 : « Accès et modules » (interrupteurs, modules de 2027, tableau en cases), tableau de bord, fidèles et fiche, tribus et départements, cultes, statuts, paramètres, exports ; contenu élargi à 1 060 px
 - « Rejoindre un département » se règle dans « Statuts et parcours », plus dans les paramètres

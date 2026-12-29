@@ -106,7 +106,21 @@ test("modules : le super admin active puis désactive « Anniversaires » ; le t
   await expect(message).toHaveCount(0, { timeout: 10_000 });
   await page.reload();
   await expect(interrupteur).toBeChecked();
-  await interrupteur.uncheck();
+  // Éteindre demande de confirmer : « Annuler » et Échap ne changent rien
+  await interrupteur.click();
+  await anniversaires.getByRole("button", { name: "Annuler" }).click();
+  await expect(interrupteur).toBeChecked();
+  await interrupteur.click();
+  const desactiver = anniversaires.getByRole("button", { name: "Désactiver « Anniversaires »" });
+  await expect(desactiver).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(desactiver).toHaveCount(0);
+  await expect(interrupteur).toBeChecked();
+  await expect(message).toHaveCount(0);
+  await page.reload();
+  await expect(interrupteur).toBeChecked();
+  await interrupteur.click();
+  await desactiver.click();
   await expect(message).toBeVisible();
   await page.reload();
   await expect(interrupteur).not.toBeChecked();
