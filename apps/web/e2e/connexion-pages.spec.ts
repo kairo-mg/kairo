@@ -81,3 +81,40 @@ test("connexion de l'administration : mot de passe oublié, afficher, pied de pa
   ).toBeVisible();
   await sansDebordement(page);
 });
+
+// Aide à la connexion : publique, liée depuis le pied de page, au nom de l'église, sans débordement ; le sommaire mène
+// aux sections, les problèmes fréquents s'ouvrent au toucher, chaque lien mène à la bonne page.
+test("aide à la connexion : publique, liée depuis le pied de page, sommaire et problèmes fréquents", async ({
+  page,
+}) => {
+  await page.goto(`${BASE}/connexion`);
+  await page
+    .getByRole("navigation", { name: "Informations légales" })
+    .getByRole("link", { name: "Aide", exact: true })
+    .click();
+  await expect(page).toHaveURL(`${BASE}/aide`);
+  await expect(page.getByRole("heading", { level: 1, name: "Aide à la connexion" })).toBeVisible();
+  await expect(page.getByText("l'application de Vases d'honneur", { exact: false })).toBeVisible();
+  await sansDebordement(page);
+
+  await page.getByRole("link", { name: "Vous avez déjà un compte" }).click();
+  await expect(page).toHaveURL(`${BASE}/aide#deja-un-compte`);
+  await expect(page.getByRole("link", { name: "Aller à la page de connexion" })).toHaveAttribute(
+    "href",
+    "/connexion",
+  );
+  await expect(page.getByRole("link", { name: "Voir le guide en images" })).toHaveAttribute(
+    "href",
+    "/installer",
+  );
+  await expect(page.getByRole("link", { name: "Ouvrir l'administration" })).toHaveAttribute(
+    "href",
+    "/admin/connexion",
+  );
+
+  const reponse = page.getByText("regardez dans vos courriels indésirables", { exact: false });
+  await expect(reponse).toBeHidden();
+  await page.getByText("Je ne reçois pas le code").click();
+  await expect(reponse).toBeVisible();
+  await sansDebordement(page);
+});

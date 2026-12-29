@@ -105,6 +105,8 @@ test.describe("décision 19 : la connexion ne dit rien de l'église au-delà de 
       "Me connecter avec mon mot de passe",
       // Pages de connexion (4 déc. 2026) · rien sur l'église : comment s'inscrire, et le pied de page légal
       "Pas encore inscrit ? Scannez le code affiché à l'entrée de l'église.",
+      // Aide à la connexion (28 déc. 2026, demandée par Melki) · un lien, rien sur l'église
+      "Aide",
       "Confidentialité",
       "Conditions d'utilisation",
       "Propulsé par Kaïro",

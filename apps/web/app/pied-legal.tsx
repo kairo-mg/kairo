@@ -14,6 +14,9 @@ export async function PiedLegal({ className }: { className?: string }) {
         aria-label={t("navigation")}
         className="flex flex-wrap items-center justify-center gap-x-3"
       >
+        <Link prefetch={false} href="/aide" className={lien}>
+          {t("aide")}
+        </Link>
         <Link prefetch={false} href="/confidentialite" className={lien}>
           {t("confidentialite")}
         </Link>
