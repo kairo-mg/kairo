@@ -163,8 +163,8 @@ export default async function StructuresPage() {
         <ul className="flex flex-col divide-y divide-border">
           {groupes.map((g) => (
             <li key={g.id} className="flex flex-col gap-2 py-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex flex-col gap-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="mr-auto flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-full">
                   <span className="text-item font-semibold text-foreground">{g.name}</span>
                   <span className="text-small text-muted-foreground">
                     {g.responsable
@@ -172,12 +172,13 @@ export default async function StructuresPage() {
                       : t("sansResp", { membres: g.membres })}
                   </span>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <details className="group/renommer">
+                {/* Un panneau ouvert passe sous la ligne, sur toute la largeur */}
+                <div className="contents">
+                  <details className="group/renommer open:order-last open:w-full">
                     <summary
                       aria-label={t("renommerNom", { nom: g.name })}
                       data-touche="contour"
-                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-card px-3 text-small font-medium text-foreground hover:bg-muted"
+                      className="flex h-button w-fit cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-card px-3 text-small font-medium text-foreground hover:bg-muted"
                     >
                       <Icon name="edit" className="size-4" />
                       {t("renommer")}
@@ -207,8 +208,9 @@ export default async function StructuresPage() {
                           ? t("iconeNom", { nom: g.name })
                           : t("whatsappNom", { nom: g.name })
                       }
+                      title={type === "department" ? t("icone") : t("whatsapp")}
                       data-touche="contour"
-                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-border bg-card px-3 text-small font-medium text-foreground hover:bg-muted"
+                      className="flex size-button cursor-pointer list-none items-center justify-center rounded-button border border-border bg-card text-small font-medium text-foreground hover:bg-muted"
                     >
                       <Icon
                         name={
@@ -218,7 +220,6 @@ export default async function StructuresPage() {
                         }
                         className="size-4"
                       />
-                      {type === "department" ? t("icone") : t("whatsapp")}
                     </summary>
                     <div className="mt-2">
                       <FormulaireAdmin
@@ -266,7 +267,7 @@ export default async function StructuresPage() {
                     <summary
                       aria-label={t("archiverNom", { nom: g.name })}
                       data-touche="danger"
-                      className="flex h-button cursor-pointer list-none items-center gap-1.5 rounded-button border border-destructive/40 bg-card px-3 text-small font-medium text-destructive hover:bg-destructive/10"
+                      className="flex h-button w-fit cursor-pointer list-none items-center gap-1.5 rounded-button border border-destructive/40 bg-card px-3 text-small font-medium text-destructive hover:bg-destructive/10"
                     >
                       <Icon name="archive" className="size-4" />
                       {t("archiver")}
@@ -296,6 +297,7 @@ export default async function StructuresPage() {
         <FormulaireAdmin
           action={creerGroupe}
           bouton={t("ajouter")}
+          icone="plus"
           messages={messages(t("succes"))}
           enLigne
         >

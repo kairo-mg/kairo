@@ -68,14 +68,17 @@ export async function ModifierFiche({
   if (donnees === null || !donnees.can_edit) return null;
   const { person: p, can_edit_private: prive } = donnees;
   return (
-    <details className="group rounded-card border border-card-line bg-card">
-      <summary className="flex min-h-button cursor-pointer items-center gap-2 px-5 py-3 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+    <details className="open:order-last open:w-full">
+      <summary
+        data-touche="contour"
+        className="flex min-h-button w-fit cursor-pointer list-none items-center gap-2 rounded-button border border-border bg-card px-4 text-small font-semibold text-primary"
+      >
         <Icon name="edit" className="size-4" />
         {t("ouvrir")}
       </summary>
       <section
         aria-labelledby="fiche-edition"
-        className="flex flex-col gap-4 border-t border-border p-5"
+        className="mt-3 flex flex-col gap-4 rounded-card border border-card-line bg-card p-5"
       >
         <h2 id="fiche-edition" className="text-title font-semibold text-foreground">
           {t("titre", { nom })}

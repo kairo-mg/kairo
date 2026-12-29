@@ -48,6 +48,20 @@ describe("modules", () => {
       p_enabled: true,
     });
   });
+  it("l'interrupteur envoie « non » puis, allumé, « oui » : la dernière valeur compte", async () => {
+    const allume = formulaire({ key: "live", enabled: "non" });
+    allume.append("enabled", "oui");
+    await basculerModule(PRET, allume);
+    expect(rpc).toHaveBeenLastCalledWith(
+      "set_church_module",
+      expect.objectContaining({ p_enabled: true }),
+    );
+    await basculerModule(PRET, formulaire({ key: "live", enabled: "non" }));
+    expect(rpc).toHaveBeenLastCalledWith(
+      "set_church_module",
+      expect.objectContaining({ p_enabled: false }),
+    );
+  });
   it("un module inconnu : « formulaire », la base n'est pas appelée", async () => {
     expect(await basculerModule(PRET, formulaire({ key: "boutique", enabled: "oui" }))).toEqual({
       etat: "erreur",

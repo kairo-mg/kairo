@@ -3,6 +3,7 @@
 import { cn } from "@kairo/ui/lib/utils";
 import { useAnnoncer } from "@kairo/ui/components/annonces";
 import { BoutonEnvoi, type Confirmation } from "@kairo/ui/components/bouton-envoi";
+import type { IconName } from "@kairo/ui/components/icon";
 import { buttonVariants, toucheDe } from "@kairo/ui/components/button";
 import { useRouter } from "next/navigation";
 import {
@@ -19,7 +20,7 @@ import type { EtatAction } from "../../../lib/admin/etat-action";
 // d'écran compris), puis le NAVIGATEUR recharge les données (router.refresh) : jamais de redirection depuis une Server
 // Action (V02-07). Les textes arrivent déjà traduits (la page est un composant serveur).
 //
-// Le résultat s'affiche dans le bandeau de confirmation en haut de l'écran (app/annonces.tsx) : vert quand c'est fait,
+// Le résultat s'affiche dans le bandeau de confirmation (app/annonces.tsx) : vert quand c'est fait,
 // rouge quand ça n'a pas marché. Le bandeau survit au rechargement, même quand la ligne sur laquelle on a cliqué
 // disparaît (une demande acceptée). Un échec reste AUSSI écrit sous le bouton (role="alert") : on voit quel
 // formulaire corriger.
@@ -50,6 +51,10 @@ type Props = {
   // Lot C (audit de l'app fidèle) · Enregistrer dès qu'un champ change (un interrupteur, une liste), comme les réglages
   // d'une application native : pas de bouton « Enregistrer ». Sans JavaScript, le bouton revient (<noscript>).
   auto?: boolean;
+  // Avec `auto` : après un refus, l'interrupteur revient à la valeur enregistrée (il ne ment pas sur l'état réel)
+  retablirSiErreur?: boolean;
+  // Une icône devant le texte du bouton
+  icone?: IconName;
   children?: ReactNode;
 };
 
@@ -65,6 +70,8 @@ export function FormulaireAdmin({
   reinitialiser = true,
   confirmation,
   auto = false,
+  retablirSiErreur = false,
+  icone,
   children,
 }: Props) {
   const router = useRouter();
@@ -91,6 +98,7 @@ export function FormulaireAdmin({
       router.refresh();
     } else {
       annoncer?.({ ton: "erreur", texte: messages[etat.erreur] });
+      if (retablirSiErreur) formulaire.current?.reset();
     }
     // Une seule annonce par résultat : etat change d'objet à chaque envoi ; les messages, eux, ne changent pas
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -149,6 +157,7 @@ export function FormulaireAdmin({
           texteEnCours={messages.enCours}
           variant={variant}
           className={classeBouton}
+          icone={icone}
           confirmation={confirmation}
         />
       )}

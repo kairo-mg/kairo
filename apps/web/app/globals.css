@@ -218,12 +218,30 @@
 }
 
 /* Le bandeau de confirmation (packages/ui/src/components/annonces.tsx) : en bas de l'écran, au-dessus de la zone sûre ;
+   dans l'administration, en haut, juste sous la barre du haut (52 px) ;
    dans l'espace fidèle, au-dessus de la barre d'onglets (le cadre qui défile, data-defilement, n'existe que là). */
 [data-slot="annonces"] {
   padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
 }
 html:has([data-defilement]) [data-slot="annonces"] {
   padding-bottom: calc(var(--tabbar-height) + 0.5rem);
+}
+html:has([data-espace="admin"]) [data-slot="annonces"] {
+  top: calc(env(safe-area-inset-top) + 4rem);
+  bottom: auto;
+  padding-bottom: 0;
+}
+/* Le fil du temps qui reste avant que le message disparaisse (la durée est celle de DUREE_SUCCES_MS) */
+@keyframes annonce-duree {
+  to {
+    transform: scaleX(0);
+  }
+}
+[data-slot="annonce-duree"] {
+  animation: annonce-duree 6s linear forwards;
+}
+[data-slot="annonce-duree"][data-pause] {
+  animation-play-state: paused;
 }
 
 /* LES POLICES (V01-20). Les noms sont EXACTEMENT les clés du JSON de la base (font-heading -> --font-heading) ; ce

@@ -164,13 +164,18 @@ export default async function FichePage({ params }: Props) {
     <>
       {/* Lot D3 · Planche « fiche-admin » : le nom et son sous-titre à gauche, l'action principale à droite. Officialiser
           mène au parcours, où la base revérifie les étapes et le rôle de pasteur principal. */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-end gap-2.5">
+        <div className="mr-auto flex flex-col gap-1">
           <h1 className="text-display font-medium text-foreground">{nom}</h1>
           <p className="text-small text-muted-foreground">
             {[nomTribu, ...nomsDepartements].filter(Boolean).join(" · ") || t("aucun")}
           </p>
         </div>
+        {/* Lot H1 · Corriger l'identité et les coordonnées (accueil, pasteur, super admin ; la base décide). Ouvert, un
+            panneau passe sous le titre, sur toute la largeur. */}
+        {peutAssigner && (
+          <ModifierFiche eglise={eglise.id} membershipId={appartenance.id} nom={nom} />
+        )}
         {!archivee &&
           appartenance.status === "assembly" &&
           autorite.isPrincipalPastor &&
@@ -184,56 +189,18 @@ export default async function FichePage({ params }: Props) {
               {tp("officialiser")}
             </a>
           )}
-      </div>
-
-      {/* Lot H1 · Corriger l'identité et les coordonnées (accueil, pasteur, super admin ; la base décide) */}
-      {peutAssigner && (
-        <ModifierFiche eglise={eglise.id} membershipId={appartenance.id} nom={nom} />
-      )}
-
-      {archivee ? (
-        <section
-          aria-label={ta("restaurer")}
-          className="flex flex-col gap-3 rounded-card border border-border bg-muted p-5"
-        >
-          <p className="text-item font-semibold text-foreground">
-            {ta(personne.anonymized_at ? "anonyme" : "archivee", {
-              date: format.dateTime(new Date(appartenance.archived_at ?? ""), {
-                dateStyle: "long",
-                timeZone: eglise.timezone,
-              }),
-            })}
-          </p>
-          {peutArchiver && !personne.anonymized_at && (
-            <FormulaireAdmin
-              action={restaurerFiche}
-              bouton={ta("restaurer")}
-              variant="outline"
-              reinitialiser={false}
-              messages={{
-                succes: ta("restauree"),
-                formulaire: tf("erreurFormulaire"),
-                refus: tf("erreurRefus"),
-                deja: ta("dejaActive"),
-                lie: ta("archiver.role"),
-                technique: tf("erreurTechnique"),
-                enCours: tf("enCours"),
-              }}
+        {!archivee && peutArchiver && (
+          <details className="open:order-last open:w-full">
+            <summary
+              data-touche="danger"
+              className="flex min-h-button w-fit cursor-pointer list-none items-center gap-2 rounded-button px-4 text-small font-semibold text-destructive"
             >
-              <input type="hidden" name="membershipId" value={appartenance.id} />
-            </FormulaireAdmin>
-          )}
-        </section>
-      ) : (
-        peutArchiver && (
-          <details className="group rounded-card border border-card-line bg-card">
-            <summary className="flex min-h-button cursor-pointer items-center gap-2 px-5 py-3 text-small font-semibold text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
               <Icon name="archive" className="size-4" />
               {ta("ouvrir")}
             </summary>
             <section
               aria-labelledby="fiche-archivage"
-              className="flex flex-col gap-4 border-t border-border p-5"
+              className="mt-3 flex flex-col gap-4 rounded-card border border-card-line bg-card p-5"
             >
               <h2 id="fiche-archivage" className="text-title font-semibold text-foreground">
                 {ta("titre", { nom })}
@@ -340,10 +307,45 @@ export default async function FichePage({ params }: Props) {
               </p>
             </section>
           </details>
-        )
-      )}
+        )}
+      </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      {archivee ? (
+        <section
+          aria-label={ta("restaurer")}
+          className="flex flex-col gap-3 rounded-card border border-border bg-muted p-5"
+        >
+          <p className="text-item font-semibold text-foreground">
+            {ta(personne.anonymized_at ? "anonyme" : "archivee", {
+              date: format.dateTime(new Date(appartenance.archived_at ?? ""), {
+                dateStyle: "long",
+                timeZone: eglise.timezone,
+              }),
+            })}
+          </p>
+          {peutArchiver && !personne.anonymized_at && (
+            <FormulaireAdmin
+              action={restaurerFiche}
+              bouton={ta("restaurer")}
+              variant="outline"
+              reinitialiser={false}
+              messages={{
+                succes: ta("restauree"),
+                formulaire: tf("erreurFormulaire"),
+                refus: tf("erreurRefus"),
+                deja: ta("dejaActive"),
+                lie: ta("archiver.role"),
+                technique: tf("erreurTechnique"),
+                enCours: tf("enCours"),
+              }}
+            >
+              <input type="hidden" name="membershipId" value={appartenance.id} />
+            </FormulaireAdmin>
+          )}
+        </section>
+      ) : null}
+
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <section aria-labelledby="fiche-identite" className={CARTE}>
           <h2 id="fiche-identite" className="text-title font-semibold text-foreground">
             {t("identite")}

@@ -1213,8 +1213,8 @@
       "departements": "Départements",
       "actifs": "{nombre, plural, one {# actif} other {# actifs}}",
       "aucun": "Aucun pour l'instant.",
-      "resp": "Resp. : {nom} · {membres, plural, =0 {aucun membre} one {# membre} other {# membres}}",
-      "sansResp": "Sans responsable · {membres, plural, =0 {aucun membre} one {# membre} other {# membres}}",
+      "resp": "Resp. : {nom} · {membres, plural, =0 {aucun membre} one {# membre} other {# membres}}",
+      "sansResp": "Sans responsable · {membres, plural, =0 {aucun membre} one {# membre} other {# membres}}",
       "renommer": "Renommer",
       "renommerNom": "Renommer {nom}",
       "champNom": "Nom",
@@ -1265,7 +1265,7 @@
     "parametres": {
       "titreOnglet": "Paramètres · {eglise}",
       "titre": "Paramètres de l'église",
-      "texte": "Les règles de suivi, d'adhésion et de conservation de votre église.",
+      "texte": "Les règles de suivi et de conservation de votre église.",
       "reserve": "Seuls le super admin et le pasteur principal modifient les paramètres de l'église.",
       "eglise": "Église",
       "nom": "Nom",
@@ -1274,13 +1274,6 @@
       "seuil": "Alerter le responsable de tribu après",
       "seuilOption": "{n, plural, one {# dimanche d'absence} other {# dimanches d'absence de suite}}",
       "seuilAide": "Une présence dans une autre église de la communauté compte.",
-      "adhesion": "Adhésion aux départements",
-      "politique": "Qui peut demander à entrer dans un département",
-      "politiques": {
-        "all": "Tout le monde, visiteurs compris",
-        "assemblyAndMembers": "L'assemblée et les membres",
-        "members": "Les membres seulement"
-      },
       "conservation": "Conservation des notes pastorales",
       "conservationChamp": "Durée de conservation après l'archivage d'une fiche",
       "conservationOption": "{n, plural, one {# an} other {# ans}}",
@@ -1291,14 +1284,12 @@
     "acces": {
       "titreOnglet": "Accès et modules · {eglise}",
       "titre": "Accès et modules",
-      "texte": "Choisissez ce que l'église utilise.",
+      "texte": "Choisissez ce que l'église utilise et voyez qui peut faire quoi.",
       "reserve": "Seuls le super admin et le pasteur principal de l'église voient cette page.",
       "titreModules": "Modules de l'église",
+      "dependance": "Impossible : « Série de présences » a besoin de « Présences par QR ».",
       "texteModules": "Un module désactivé disparaît pour tout le monde ; ses données sont conservées.",
       "seulSuperAdmin": "Seul le super admin active ou désactive un module.",
-      "actif": "Activé",
-      "inactif": "Désactivé",
-      "basculer": "{module} : {action}",
       "succes": "Module mis à jour.",
       "modules": {
         "presences": {
@@ -1335,7 +1326,7 @@
         }
       },
       "titrePermissions": "Rôles et permissions",
-      "textePermissions": "Le cadenas protège les données sensibles : ce rôle n'y accède jamais sans une délégation du pasteur principal.",
+      "textePermissions": "Ce que chaque rôle peut faire. Le cadenas protège les données sensibles.",
       "colonnePermission": "Permission",
       "roles": {
         "pastor": "Pasteur",
@@ -1383,8 +1374,24 @@
         "touteEglise": "toute l'église",
         "principal": "pasteur principal"
       },
-      "activer": "Activer",
-      "desactiver": "Désactiver"
+      "enregistrer": "Enregistrer",
+      "tiret": "—",
+      "annee2027": "2027",
+      "aVenir": {
+        "stock": {
+          "nom": "Stock du matériel",
+          "description": "Sono, instruments et chaises avec étiquettes QR."
+        },
+        "boutique": {
+          "nom": "Boutique de livres",
+          "description": "Livres papier et numériques, retrait à l'église le dimanche."
+        },
+        "commentaires": {
+          "nom": "Commentaires encadrés",
+          "description": "Réactions et commentaires modérés sous les annonces."
+        }
+      },
+      "notePermissions": "Ces droits sont fixes. Un rôle marqué d'un cadenas n'y accède jamais sans une délégation du pasteur principal."
     },
     "demandes": {
       "titreOnglet": "Demandes d'adhésion · {eglise}",
@@ -2104,9 +2111,15 @@
       "enregistre": "Étapes enregistrées.",
       "lectureSeule": "Seuls le super admin et le pasteur principal modifient ces étapes.",
       "officialisation": "Le pasteur principal officialise depuis la fiche du fidèle.",
-      "departements": "Ce choix se règle dans les paramètres de l'église.",
-      "versParametres": "Ouvrir les paramètres",
-      "rejoindreDepartement": "Rejoindre un département"
+      "rejoindreDepartement": "Rejoindre un département",
+      "rejoindreTexte": "Qui peut envoyer une demande depuis « Mon église » :",
+      "politiques": {
+        "all": "Tout le monde",
+        "assemblyAndMembers": "Assemblée et membres",
+        "members": "Membres seulement"
+      },
+      "departementsAide": "Les visiteurs sont compris dans « Tout le monde ». Le responsable du département accepte ou refuse chaque demande.",
+      "adhesionEnregistree": "Choix enregistré."
     },
     "messages": {
       "title": "Messages et annonces",
@@ -2301,7 +2314,7 @@
       }
     },
     "exports": {
-      "title": "Exports",
+      "title": "Rapports et exports",
       "intro": "En fichier Excel, un an au plus. Chaque export est journalisé.",
       "du": "Du",
       "au": "Au",
