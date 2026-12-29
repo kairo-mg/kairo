@@ -2717,6 +2717,7 @@
   "legal": {
     "pied": {
       "navigation": "Informations légales",
+      "aide": "Aide",
       "confidentialite": "Confidentialité",
       "conditions": "Conditions d'utilisation",
       "propulse": "Propulsé par Kaïro"
@@ -2752,6 +2753,63 @@
     "commun": {
       "provisoire": "Texte provisoire : l'église le validera avant la mise en service.",
       "retour": "Retour"
+    },
+    "aide": {
+      "titreOnglet": "Aide à la connexion · {eglise}",
+      "titre": "Aide à la connexion",
+      "intro": "Tout ce qu'il faut pour entrer dans l'application de {eglise}, la première fois comme les suivantes.",
+      "sommaire": "Sur cette page",
+      "premiere": {
+        "titre": "Première fois, à l'église",
+        "texte": "Rien à télécharger : tout se fait avec l'appareil photo du téléphone, en deux minutes.",
+        "etape1": "Ouvrez l'appareil photo et visez le code QR affiché à l'église. Touchez le lien qui apparaît.",
+        "etape2": "Touchez « Non, créer ma fiche », ou « Je suis nouveau : faire une demande » selon le code scanné.",
+        "etape3": "Remplissez votre fiche : prénom, nom, courriel ou téléphone. Ajoutez vos enfants si vous le souhaitez : ils n'ont pas besoin de téléphone.",
+        "etape4": "Cochez la case qui accepte la conservation de votre fiche, puis touchez « Créer ma fiche ».",
+        "note": "Avec le code imprimé sur une affiche, l'accueil valide d'abord votre demande. Vous recevez ensuite un courriel pour ouvrir votre espace."
+      },
+      "absent": {
+        "titre": "Vous n'êtes pas à l'église ?",
+        "texte": "Demandez un lien personnel à l'accueil. Ouvrez-le sur votre téléphone : il mène directement à votre fiche."
+      },
+      "retour": {
+        "titre": "Vous avez déjà un compte",
+        "texte": "Sur un nouveau téléphone, ou si vous avez été déconnecté : pas besoin de vous réinscrire.",
+        "etape1": "Sur la page « Se connecter », saisissez votre courriel, puis touchez « Recevoir mon code ».",
+        "etape2": "Ouvrez le courriel reçu et saisissez le code à 6 chiffres. Il est valable 10 minutes.",
+        "etape3": "Vous avez choisi un mot de passe dans Moi › Réglages ? Touchez plutôt « Me connecter avec mon mot de passe ».",
+        "lien": "Aller à la page de connexion"
+      },
+      "installer": {
+        "titre": "Installer l'application",
+        "texte": "Ajoutée à l'écran d'accueil, l'application s'ouvre d'un geste, comme les autres. Sur iPhone, c'est nécessaire pour recevoir les notifications.",
+        "iphone": "Sur iPhone, dans Safari : touchez Partager, puis « Sur l'écran d'accueil », puis « Ajouter ».",
+        "android": "Sur Android, dans Chrome : touchez le menu en haut à droite, puis « Installer l'application ».",
+        "lien": "Voir le guide en images"
+      },
+      "responsables": {
+        "titre": "Responsables et administrateurs",
+        "texte": "L'administration n'a pas de page d'inscription : chaque accès s'ouvre par une invitation.",
+        "etape1": "Ouvrez l'invitation personnelle reçue par courriel. Elle est valable 72 heures.",
+        "etape2": "Pour vous connecter, saisissez votre courriel et votre mot de passe sur la page de l'administration.",
+        "etape3": "Saisissez ensuite le code à 6 chiffres de votre application d'authentification.",
+        "lien": "Ouvrir l'administration"
+      },
+      "problemes": {
+        "titre": "Problèmes fréquents",
+        "q1": "Je ne reçois pas le code",
+        "r1": "Attendez quelques minutes et regardez dans vos courriels indésirables, puis demandez un nouveau code.",
+        "q2": "Le téléphone affiche « Ce code a expiré »",
+        "r2": "Le code affiché à l'écran change toutes les 30 secondes. Scannez-le de nouveau.",
+        "q3": "Le lien du code QR ne s'ouvre pas",
+        "r3": "Utilisez l'appareil photo, puis touchez la bannière qui apparaît. Sur certains téléphones Android, ouvrez Google Lens.",
+        "q4": "« Trop d'essais »",
+        "r4": "Attendez 15 minutes, puis demandez un nouveau code.",
+        "q5": "Je n'ai pas de courriel",
+        "r5": "Inscrivez-vous avec votre numéro de téléphone, puis choisissez un mot de passe dans Moi › Réglages pour vous reconnecter. Sinon, l'accueil vous aidera."
+      },
+      "securite": "Personne de l'église ne vous demandera votre code de connexion, ni par téléphone ni par message.",
+      "contact": "Besoin d'aide ? L'équipe d'accueil est là pour vous."
     }
   }
 }
