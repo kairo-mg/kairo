@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { expect } from "../fixtures";
 import { codeTotp } from "../totp";
 
@@ -78,12 +78,28 @@ export async function seConnecterAdmin(
 export async function menuAdmin(page: Page) {
   const menu = page.getByRole("navigation", { name: "Administration" });
   const bouton = page.getByRole("button", { name: "Menu", exact: true });
-  if (await bouton.isVisible()) {
-    // Un clic avant le chargement de React ne fait rien : on recommence jusqu'à l'ouverture
-    await expect(async () => {
-      if ((await bouton.getAttribute("aria-expanded")) !== "true") await bouton.click();
-      await expect(menu).toBeVisible({ timeout: 1_000 });
-    }).toPass({ timeout: 10_000 });
+  // La largeur décide, pas isVisible() : juste après la connexion, l'écran n'est pas encore dessiné
+  if ((page.viewportSize()?.width ?? 1280) < 768) {
+    // Un seul appui suffit, même avant la fin du chargement
+    await bouton.click();
+    await expect(menu).toBeVisible({ timeout: 10_000 });
   }
   return menu;
+}
+
+// Réseau lent : une page de téléphone, avec la session de « page », dont le JavaScript n'arrive qu'après liberer()
+export async function pageSansReact(browser: Browser, page: Page) {
+  const contexte = await browser.newContext({
+    storageState: await page.context().storageState(),
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  const lente = await contexte.newPage();
+  let liberer = () => {};
+  const libre = new Promise<void>((resolve) => (liberer = resolve));
+  await lente.route("**/_next/static/**/*.js*", async (route) => {
+    await libre;
+    await route.continue();
+  });
+  return { contexte, lente, liberer };
 }

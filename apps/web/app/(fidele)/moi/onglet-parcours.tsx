@@ -122,7 +122,10 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
             className="grid grid-cols-12 text-meta whitespace-nowrap text-muted-foreground"
           >
             {semaines.map((_, i) => (
-              <span key={fins[i] ?? i} className={i === semaines.length - 1 ? "text-right" : ""}>
+              <span
+                key={fins[i] ?? i}
+                className={`flex ${i === semaines.length - 1 ? "justify-end" : ""}`}
+              >
                 {[0, 4, 8, semaines.length - 1].includes(i) && fins[i] ? jour(fins[i]) : ""}
               </span>
             ))}
@@ -156,7 +159,8 @@ export async function OngletParcours({ eglise }: { eglise: string }) {
             <Link
               prefetch={false}
               href={lien}
-              className="inline-flex min-h-button shrink-0 items-center rounded-lg bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              data-touche="principal"
+              className="inline-flex min-h-button shrink-0 items-center rounded-button bg-primary px-4 text-small font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               {t("voir")}
             </Link>

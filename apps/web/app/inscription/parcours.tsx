@@ -209,6 +209,7 @@ export function Parcours({
         </p>
         <Link
           href="/connexion"
+          data-touche="principal"
           className="inline-flex h-button items-center justify-center rounded-button bg-primary px-4 text-copy font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           {t("fin.seConnecter")}

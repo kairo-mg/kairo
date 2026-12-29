@@ -7,7 +7,7 @@ export async function PucePublic({ type, nom }: { type: string | null; nom: stri
   const texte = type === "leaders" ? t("leaders") : eglise ? t("church") : (nom ?? t("groupe"));
   return (
     <span
-      className={`inline-flex self-start rounded-md px-2 py-0.5 text-meta font-semibold ${
+      className={`inline-flex self-start rounded-tag px-2 py-0.5 text-meta font-semibold ${
         eglise ? "bg-destructive/10 text-destructive" : "bg-warning/20 text-foreground"
       }`}
     >

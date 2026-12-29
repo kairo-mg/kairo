@@ -1,5 +1,5 @@
 import { etapesDemarrage, type EtapeDemarrage } from "@kairo/core";
-import { buttonVariants } from "@kairo/ui/components/button";
+import { buttonVariants, toucheDe } from "@kairo/ui/components/button";
 import { Icon } from "@kairo/ui/components/icon";
 import { cn } from "@kairo/ui/lib/utils";
 import type { Metadata } from "next";
@@ -153,6 +153,7 @@ export default async function DemarragePage() {
                       action: t(`actions.${e.action.cle}`),
                       etape: titre,
                     })}
+                    data-touche={toucheDe("outline")}
                     className={buttonVariants({ variant: "outline" })}
                   >
                     {t(`actions.${e.action.cle}`)}

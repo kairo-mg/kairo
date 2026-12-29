@@ -14,12 +14,15 @@ export function BoutonPartager({
   libelle,
   avecTexte = false,
   className,
+  touche,
 }: {
   texte: string;
   url?: string;
   libelle: string;
   avecTexte?: boolean;
   className?: string;
+  // v1.7 · le rebord « touche » (globals.css) quand le bouton a un fond : « tonal », « contour »...
+  touche?: string;
 }) {
   const t = useTranslations("fidele.partage");
   const [etat, setEtat] = useState<"copie" | "erreur" | null>(null);
@@ -44,6 +47,7 @@ export function BoutonPartager({
         type="button"
         onClick={() => void partager()}
         aria-label={avecTexte ? undefined : libelle}
+        data-touche={touche}
         className={cn(
           "inline-flex min-h-button min-w-11 items-center justify-center gap-2 rounded-button font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           className,

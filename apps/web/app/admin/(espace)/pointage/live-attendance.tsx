@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Icon } from "@kairo/ui/components/icon";
 import type { AttendanceSummary } from "@kairo/core";
 import { loadAttendanceSummary } from "./summary-actions";
 import { CorrectionForm } from "./correction-form";
@@ -78,8 +79,12 @@ export function LiveAttendance({
             ))}
           </dl>
           <p className="text-small text-muted-foreground">{t("countsHelp")}</p>
-          <details>
-            <summary className="flex min-h-button cursor-pointer items-center text-item font-semibold">
+          <details className="group">
+            <summary className="flex min-h-button cursor-pointer list-none items-center gap-1.5 text-small font-semibold text-primary [&::-webkit-details-marker]:hidden">
+              <Icon
+                name="chevron-right"
+                className="size-4.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+              />
               {t("corrections")}
             </summary>
             <div className="flex flex-col gap-2 pt-3">

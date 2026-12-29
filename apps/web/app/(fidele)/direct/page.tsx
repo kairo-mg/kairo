@@ -119,6 +119,7 @@ export default async function DirectPage() {
                 libelle={t("partager")}
                 avecTexte
                 className="h-13 w-full bg-card text-brand-dark"
+                touche="contour"
               />
             )}
           </section>

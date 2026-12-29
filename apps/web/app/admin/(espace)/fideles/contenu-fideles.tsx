@@ -147,6 +147,7 @@ export async function ContenuFideles({
             <Link
               prefetch={false}
               href="/admin/fideles/ajouter"
+              data-touche="contour"
               className="flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
             >
               {(await getTranslations("admin.welcome"))("title")}
@@ -158,6 +159,7 @@ export async function ContenuFideles({
             <Link
               prefetch={false}
               href="/admin/fideles/inviter"
+              data-touche="contour"
               className="flex min-h-button items-center rounded-button border border-border bg-card px-4 text-small font-semibold text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
             >
               {(await getTranslations("admin.memberInvitation"))("title")}
@@ -255,7 +257,7 @@ export async function ContenuFideles({
                   </td>
                   <td className="px-2 py-2.5">
                     <span
-                      className={`rounded-sm px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${PASTILLE_STATUT[l.statut] ?? ""}`}
+                      className={`rounded-tag px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${PASTILLE_STATUT[l.statut] ?? ""}`}
                     >
                       {t(`statuts.${l.statut}`)}
                     </span>
@@ -280,7 +282,7 @@ export async function ContenuFideles({
                     <td className="px-2 py-2.5">
                       {estEtatSuivi(l.suivi) ? (
                         <span
-                          className={`rounded-sm px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${SUIVI[l.suivi].classe}`}
+                          className={`rounded-tag px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${SUIVI[l.suivi].classe}`}
                         >
                           {ts(`states.${SUIVI[l.suivi].cle}`)}
                         </span>

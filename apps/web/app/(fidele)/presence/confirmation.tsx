@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, buttonVariants } from "@kairo/ui/components/button";
+import { Button, buttonVariants, toucheDe } from "@kairo/ui/components/button";
 import Link from "next/link";
 import { confirmAttendance, type AttendanceState } from "./actions";
 
@@ -45,7 +45,11 @@ export function AttendanceConfirmation({
         <p role="status" className="rounded-card bg-card p-5 text-item text-foreground">
           {t(state)}
         </p>
-        <Link href="/" className={buttonVariants({ variant: "outline", className: "w-full" })}>
+        <Link
+          href="/"
+          data-touche={toucheDe("outline")}
+          className={buttonVariants({ variant: "outline", className: "w-full" })}
+        >
           {tn("retourAccueil")}
         </Link>
       </div>
@@ -86,6 +90,7 @@ export function AttendanceConfirmation({
       <div className="flex flex-wrap gap-2">
         <Link
           href="/"
+          data-touche="contour"
           className="inline-flex h-button items-center justify-center rounded-button border border-border px-4 text-small text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("cancel")}

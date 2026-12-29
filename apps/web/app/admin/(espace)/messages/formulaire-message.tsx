@@ -17,7 +17,7 @@ import { compterDestinataires, envoyerMessage, type EtatCompteur, type EtatEnvoi
 export type Groupe = { valeur: string; nom: string; famille: "tribe" | "department" | null };
 
 const CHAMP =
-  "h-button w-full rounded-button border border-input bg-background px-3 text-small font-normal text-foreground";
+  "h-button w-full rounded-field border border-input bg-background px-3 text-small font-normal text-foreground";
 const ZONE =
   "w-full rounded-field border border-input bg-background p-3 text-item font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const AGES = Object.keys(MESSAGE_AGE_RANGES) as MessageAgeRange[];
@@ -187,7 +187,6 @@ export function FormulaireMessage({ id, groupes }: { id: string; groupes: Groupe
           {t(`erreurs.${envoi.erreur}`)}
         </p>
       )}
-      <p className="text-meta text-muted-foreground">{t("sansReponse")}</p>
     </form>
   );
 }

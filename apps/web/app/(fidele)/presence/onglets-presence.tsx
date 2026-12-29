@@ -161,7 +161,6 @@ function ScannerPresence() {
           )}
         </div>
       </div>
-      <p className="text-center text-small text-muted-foreground">{t("aideScanner")}</p>
       {message !== null && (
         <p
           role={message === "ouverture" ? "status" : "alert"}

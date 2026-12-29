@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Icon } from "@kairo/ui/components/icon";
 import {
   offlineFamily,
   offlineEntrySchema,
@@ -241,9 +242,13 @@ export function OfflineCheckin({ scope, sessionId, serviceId }: Props) {
       ref={root}
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
-      className="rounded-card border border-card-line bg-card p-3"
+      className="group rounded-card border border-card-line bg-card px-4 py-2"
     >
-      <summary className="flex min-h-button cursor-pointer items-center text-item font-semibold">
+      <summary className="flex min-h-button cursor-pointer list-none items-center gap-2 text-item font-semibold [&::-webkit-details-marker]:hidden">
+        <Icon
+          name="chevron-right"
+          className="size-4.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+        />
         {t("title")}
       </summary>
       <div className="flex flex-col gap-3 pt-3">

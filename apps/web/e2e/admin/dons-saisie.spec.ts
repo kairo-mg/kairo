@@ -113,6 +113,6 @@ test("pasteur (adjoint) : export Excel des présences ; il ne voit aucun don nom
   await page.goto(`${BASE}/admin/dons`);
   await expect(main.getByRole("region", { name: "Quêtes d'un culte" })).toHaveCount(0);
   await expect(
-    main.getByText("Les dons nominatifs n'apparaissent pas ici", { exact: false }),
+    main.getByText("Les dons nominatifs sont comptés dans les totaux", { exact: false }),
   ).toBeVisible();
 });

@@ -108,6 +108,7 @@ export function FormulaireConnexionAdmin({ eglise, etatInitial, entete }: Props)
           {/* Un vrai chargement : la session aal2 est relue partout */}
           <a
             href="/admin"
+            data-touche="principal"
             className="inline-flex h-button items-center justify-center rounded-button bg-primary px-4 text-small font-medium text-primary-foreground"
           >
             {t("boutonFin")}

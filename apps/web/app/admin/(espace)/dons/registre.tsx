@@ -97,7 +97,8 @@ export async function RegistreDons({
         </label>
         <button
           type="submit"
-          className="inline-flex min-h-button items-center rounded-lg border border-primary px-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          data-touche="contour"
+          className="inline-flex min-h-button items-center rounded-button border border-primary px-4 text-small font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("afficher")}
         </button>
@@ -229,6 +230,7 @@ export async function RegistreDons({
                           montant: montant(l.amount_cents, l.currency),
                           date: jour(l.donated_on),
                         })}
+                        data-touche="contour"
                         className="ml-auto flex h-button w-fit cursor-pointer list-none items-center rounded-button border border-border bg-card px-3 text-small font-medium text-foreground hover:bg-muted"
                       >
                         {t("corriger")}

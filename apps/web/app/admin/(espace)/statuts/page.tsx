@@ -114,7 +114,7 @@ export default async function StatutsPage() {
                   <td className="px-2.5 py-2.5">
                     {/* Lot D3 · Le statut en pastille, comme dans la liste des fidèles (planche « statuts ») */}
                     <span
-                      className={`rounded-sm px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${PASTILLE_STATUT[statut] ?? ""}`}
+                      className={`rounded-tag px-1.5 py-0.5 text-tag font-medium whitespace-nowrap ${PASTILLE_STATUT[statut] ?? ""}`}
                     >
                       {tStatuts(statut)}
                     </span>

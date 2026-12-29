@@ -89,6 +89,7 @@ export default async function EntreePage({ searchParams }: Props) {
             <Link
               prefetch
               href="/inscription"
+              data-touche="principal"
               className="inline-flex h-button items-center justify-center rounded-button bg-primary px-4 text-copy font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               {t("creer")}
@@ -96,6 +97,7 @@ export default async function EntreePage({ searchParams }: Props) {
             <Link
               prefetch
               href="/connexion"
+              data-touche="contour"
               className="inline-flex h-button items-center justify-center rounded-button border border-border bg-card px-4 text-copy font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               {t("connexion")}

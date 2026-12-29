@@ -70,7 +70,7 @@ export default async function AppareilsPage() {
                   <span className="text-item font-semibold text-foreground">
                     {nom}
                     {session.is_current && (
-                      <span className="ml-2 rounded-chip bg-surface-muted/40 px-2 py-0.5 text-meta font-medium text-foreground">
+                      <span className="ml-2 rounded-tag bg-surface-muted/40 px-2 py-0.5 text-meta font-medium text-foreground">
                         {t("cetAppareil")}
                       </span>
                     )}

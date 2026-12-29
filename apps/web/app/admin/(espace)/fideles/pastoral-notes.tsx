@@ -83,7 +83,13 @@ export function PastoralNotes({
       <p className="text-small text-muted-foreground">{t("privacy")}</p>
       {canHold && <p className="text-small text-muted-foreground">{t("holdHelp")}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" disabled={pending} onClick={() => void read()}>
+        {/* Désactivé avant que React soit chargé : un appui trop tôt était perdu (comme le journal des visites) */}
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!pret || pending}
+          onClick={() => void read()}
+        >
           {t(pending ? "loading" : "read")}
         </Button>
         {notes !== null && (

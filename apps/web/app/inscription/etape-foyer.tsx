@@ -158,6 +158,7 @@ export function EtapeFoyer({
                         enfants: foyer.enfants.filter((e) => e.cle !== enfant.cle),
                       })
                     }
+                    data-touche="contour"
                     className="inline-flex size-11 shrink-0 items-center justify-center rounded-button border border-border text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <Icon name="trash" className="size-5" />

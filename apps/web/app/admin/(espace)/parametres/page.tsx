@@ -112,7 +112,7 @@ export default async function ParametresPage({
           enCours: tf("enCours"),
         }}
       >
-        <div className="grid items-start gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-2">
           <section aria-labelledby="parametres-eglise" className={CARTE}>
             <h2 id="parametres-eglise" className="text-title font-semibold text-foreground">
               {t("eglise")}
@@ -126,7 +126,7 @@ export default async function ParametresPage({
               ).map(([cle, valeur]) => (
                 <div
                   key={cle}
-                  className="flex items-baseline justify-between gap-3 border-b border-border/60 py-1.5"
+                  className="flex items-baseline justify-between gap-3 border-b border-border/60 py-1.5 last:border-b-0"
                 >
                   <dt className="text-muted-foreground">{t(cle)}</dt>
                   <dd className="text-right font-semibold text-foreground">{valeur}</dd>

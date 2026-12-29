@@ -149,8 +149,9 @@
 @theme {
   /* Rayons : rounded-card, rounded-button, rounded-chip, rounded-field */
   --radius-card: 18px; /* cartes : .card, planche ligne 103 */
-  --radius-button: 12px; /* boutons : .btn, ligne 110 */
-  --radius-chip: 6px; /* étiquettes : .chip, ligne 122 */
+  --radius-button: 14px; /* boutons « touche » (v1.7, Figma « v1.7 · Design system ») : 12 px en v1.6 */
+  --radius-chip: 6px; /* petits blocs (squelettes) : .chip, ligne 122 */
+  --radius-tag: 9999px; /* étiquettes « Membre », « En attente »... en pilule (v1.7) */
   --radius-field: 10px; /* champs de formulaire : .field input, ligne 147 */
 
   /* Tailles de texte : text-copy, text-meta, text-small, text-item, text-title, text-display */
@@ -179,7 +180,7 @@
   --text-display--letter-spacing: -0.01em;
 
   /* Hauteurs : h-button, min-h-button, size-button, h-tabbar (voir les utilitaires plus bas) */
-  --button-height: 44px; /* boutons : .btn, ligne 110. Règle 15 : une cible tactile fait au moins 44 px */
+  --button-height: 46px; /* boutons « touche » (v1.7) : 44 px en v1.6. Règle 15 : une cible tactile fait au moins 44 px */
   --tabbar-height: 88px; /* barre d'onglets du téléphone, zone sûre comprise : .tabbar, ligne 81 */
 }
 
@@ -346,7 +347,7 @@ html:has([data-defilement]) {
 /* Visite guidée (packages/ui/src/components/visite-guidee.tsx) · Le bouton de l'étape en cours : un anneau à la couleur
    de mise au point du thème, et le reste de l'écran assombri par une ombre très étendue (aucun calque à ajouter : les
    boutons restent à leur place). Un élément non placé reçoit position: relative pour passer devant ses voisins. */
-[data-visite-actif] {
+[data-visite-actif][data-visite-actif] {
   z-index: 30;
   box-shadow:
     0 0 0 3px var(--ring),
@@ -373,11 +374,138 @@ html:has([data-defilement]) {
   --card-foreground: var(--color-neutral-900);
   --muted-foreground: var(--color-gray-500);
   --radius-card: 8px;
-  /* .kx .btn et .kx .field input : coins de 6 px */
-  --radius-button: 6px;
+  /* .kx .field input : coins de 6 px. Les boutons gardent les coins des boutons « touche » (v1.7), comme côté fidèle */
   --radius-field: 6px;
   --text-display: 22px;
   --text-display--line-height: 1.25;
   /* .kx .h2 : les titres de section et de carte font 14 px, graisse 600 */
   --text-title: 14px;
+}
+/* Un seul texte de champ dans toute l'administration : graisse normale partout, même dans un libellé gras, et 14 px sur
+   ordinateur. Au téléphone et au toucher, le plancher de 16 px (contre le zoom de Safari) garde la priorité. */
+[data-espace="admin"]
+  :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  font-weight: 400;
+}
+@media (width >= 48rem) and (hover: hover), (width >= 48rem) and (pointer: fine) {
+  [data-espace="admin"]
+    :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+    font-size: var(--text-copy);
+  }
+}
+
+/* ============================================================================================================
+   v1.7 · BOUTONS « TOUCHE » ET POINT D'OR (Figma « Kaïro · Design system », pages v1.7)
+   Un bouton a un rebord en bas, plus foncé que lui, qui s'enfonce quand on appuie : on sent qu'on a touché.
+   Cinq états : repos, appuyé (:active), focus clavier (anneau foncé), en cours (aria-busy), désactivé (gris lisible).
+   - Le composant Button (packages/ui) porte data-variant ; un bouton écrit à la main porte data-touche.
+   - Toutes les teintes sont DÉRIVÉES des couleurs de l'église (color-mix) : rien d'écrit pour une église précise.
+   ============================================================================================================ */
+:is([data-slot="button"], [data-touche]) {
+  --rebord: transparent;
+  --rebord-hauteur: 3px;
+  box-shadow: inset 0 calc(var(--rebord-hauteur) * -1) 0 var(--rebord);
+  padding-bottom: calc(var(--rebord-hauteur) - 1px);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    background-color 120ms ease;
+}
+:is([data-slot="button"][data-variant="default"], [data-touche="principal"]) {
+  --rebord: var(--brand-primary-night);
+  --rebord-hauteur: 4px;
+}
+:is([data-slot="button"][data-variant="outline"], [data-touche="contour"]) {
+  --rebord: color-mix(in srgb, var(--text-body) 28%, white);
+  border-color: var(--rebord);
+  color: var(--brand-primary-dark);
+  background-color: var(--surface);
+}
+:is([data-slot="button"][data-variant="secondary"], [data-touche="tonal"]) {
+  --rebord: color-mix(in srgb, var(--brand-primary) 28%, white);
+  color: var(--brand-primary-dark);
+}
+:is([data-slot="button"][data-variant="destructive"], [data-touche="danger"]) {
+  --rebord: color-mix(in srgb, var(--danger) 25%, white);
+  border-color: transparent;
+  color: var(--danger);
+  background-color: color-mix(in srgb, var(--danger) 10%, white);
+}
+:is([data-slot="button"][data-variant="live"], [data-touche="direct"]) {
+  --rebord: color-mix(in srgb, var(--danger) 65%, black);
+  --rebord-hauteur: 4px;
+}
+/* Survol à la souris : un voile léger (ces règles sont hors couche, elles passent devant hover:bg-... de Tailwind) */
+@media (hover: hover) {
+  :is([data-slot="button"][data-variant="outline"], [data-touche="contour"]):hover {
+    background-color: var(--surface-muted);
+  }
+  :is([data-slot="button"][data-variant="destructive"], [data-touche="danger"]):hover {
+    background-color: color-mix(in srgb, var(--danger) 16%, white);
+  }
+}
+[data-touche="or"] {
+  --rebord: var(--brand-secondary-dark);
+  --rebord-hauteur: 4px;
+}
+:is([data-slot="button"][data-variant="ghost"], [data-slot="button"][data-variant="link"]) {
+  --rebord-hauteur: 0px;
+  padding-bottom: 0;
+}
+:is([data-slot="button"], [data-touche]):not(:disabled, [aria-disabled="true"]):active {
+  transform: translateY(2px);
+  box-shadow: inset 0 -1px 0 var(--rebord);
+}
+:is([data-slot="button"], [data-touche]):focus-visible {
+  outline: 3px solid var(--brand-primary-dark);
+  outline-offset: 2px;
+  /* L'espace entre le bouton et l'anneau est clair : le focus se voit aussi sur une carte foncée */
+  box-shadow:
+    inset 0 calc(var(--rebord-hauteur) * -1) 0 var(--rebord),
+    0 0 0 2px var(--surface);
+}
+:is([data-slot="button"], [data-touche]):is(:disabled, [aria-disabled="true"]):not(
+    [aria-busy="true"]
+  ) {
+  opacity: 1;
+  background-color: var(--surface-muted);
+  border-color: var(--surface-muted);
+  color: color-mix(in srgb, var(--text-body) 75%, white);
+  box-shadow: none;
+}
+/* En cours (envoi d'un formulaire) : le bouton garde sa couleur, il ne se grise pas ; il ne réagit plus au toucher */
+:is([data-slot="button"], [data-touche])[aria-busy="true"] {
+  cursor: progress;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is([data-slot="button"], [data-touche]) {
+    transition: none;
+  }
+  :is([data-slot="button"], [data-touche]):not(:disabled, [aria-disabled="true"]):active {
+    transform: none;
+  }
+}
+
+/* Le point d'or : la signature de Kaïro, posé sur l'élément actif seulement (onglet du bas, rubrique du menu).
+   La couleur secondaire de l'église (doré pour Vases d'honneur), jamais en texte. */
+[data-point-or] {
+  position: relative;
+}
+[data-point-or]::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--brand-secondary);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+[data-point-or="onglet"]::after {
+  top: -2px;
+  right: 6px;
+}
+/* En bas de l'icône : en haut, le compteur de « À faire » le cacherait sur le tableau de bord */
+[data-point-or="menu"]::after {
+  bottom: -3px;
+  right: -4px;
 }

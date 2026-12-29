@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { seConnecterAdmin } from "./aides";
+import { pageSansReact, seConnecterAdmin } from "./aides";
 
 // Lot G1 · La cloche de l'administration, à Montréal (fiches-pasteur@, pasteur principal ; seed.sql : une proposition de
 // rôle en attente). La cloche ouvre un panneau sans quitter la page ; Échap le ferme ; « Tout voir » mène à la page des
@@ -39,4 +39,21 @@ test("cloche : panneau, Échap, page des notifications, tout lu, ouvrir un élé
   await cloche.click();
   await panneau.getByRole("button", { name: /Proposition : Accueil Test, trésorier/ }).click();
   await expect(page).toHaveURL(`${BASE}/admin/roles`);
+});
+
+// Réseau lent : l'appui fait avant l'arrivée du JavaScript ouvre le panneau dès que la page est prête
+test("cloche : un appui avant la fin du chargement ouvre le panneau", async ({
+  browser,
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "un parcours d'administration suffit");
+  await seConnecterAdmin(page, "fiches-pasteur@test.local");
+  const { contexte, lente, liberer } = await pageSansReact(browser, page);
+  await lente.goto(`${BASE}/admin/compte`, { waitUntil: "commit" });
+  const cloche = lente.getByRole("button", { name: /^Notifications/ });
+  await cloche.click();
+  liberer();
+  await expect(lente.getByRole("region", { name: "Notifications", exact: true })).toBeVisible();
+  await expect(cloche).toHaveAttribute("aria-expanded", "true");
+  await contexte.close();
 });

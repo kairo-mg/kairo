@@ -52,6 +52,7 @@ export function BoutonEnvoi({
         type="submit"
         variant={variant}
         disabled={enCours}
+        aria-busy={enCours}
         aria-label={boutonNom}
         className={className}
       >
@@ -100,6 +101,7 @@ export function BoutonEnvoi({
         type="submit"
         variant="destructive"
         disabled={enCours}
+        aria-busy={enCours}
         aria-label={enCours ? undefined : confirmation.boutonNom}
       >
         {enCours ? texteEnCours : confirmation.bouton}
