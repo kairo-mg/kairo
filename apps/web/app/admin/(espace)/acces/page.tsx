@@ -142,6 +142,13 @@ export default async function AccesPage() {
                     auto
                     retablirSiErreur
                     messages={messages}
+                    // Allumer est immédiat ; éteindre retire le module à toute l'église : on confirme
+                    confirmation={{
+                      question: t("desactiverQuestion"),
+                      bouton: t("desactiver"),
+                      boutonNom: t("desactiverNom", { module: nom }),
+                      annuler: t("annuler"),
+                    }}
                   >
                     <input type="hidden" name="key" value={cle} />
                     {/* Éteint, un interrupteur n'envoie rien : cette valeur dit « non » à sa place */}

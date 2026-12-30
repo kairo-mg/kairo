@@ -4,13 +4,14 @@ import { cn } from "@kairo/ui/lib/utils";
 import { useAnnoncer } from "@kairo/ui/components/annonces";
 import { BoutonEnvoi, type Confirmation } from "@kairo/ui/components/bouton-envoi";
 import type { IconName } from "@kairo/ui/components/icon";
-import { buttonVariants, toucheDe } from "@kairo/ui/components/button";
+import { Button, buttonVariants, toucheDe } from "@kairo/ui/components/button";
 import { useRouter } from "next/navigation";
 import {
   startTransition,
   useActionState,
   useEffect,
   useRef,
+  useState,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -46,8 +47,9 @@ type Props = {
   accent?: boolean;
   // Vider les champs après un succès (un ajout) ; pas pour une modification, dont les champs gardent la valeur enregistrée
   reinitialiser?: boolean;
-  // Une action qu'on ne défait pas d'un geste (refuser, retirer) : confirmer avant d'envoyer (bouton-envoi.tsx)
-  confirmation?: Confirmation;
+  // Une action qu'on ne défait pas d'un geste (refuser, retirer) : confirmer avant d'envoyer (bouton-envoi.tsx).
+  // Avec `auto` : éteindre un interrupteur demande de confirmer (`question` dit la conséquence) ; l'allumer, non
+  confirmation?: Confirmation & { question?: string };
   // Lot C (audit de l'app fidèle) · Enregistrer dès qu'un champ change (un interrupteur, une liste), comme les réglages
   // d'une application native : pas de bouton « Enregistrer ». Sans JavaScript, le bouton revient (<noscript>).
   auto?: boolean;
@@ -77,6 +79,8 @@ export function FormulaireAdmin({
   const router = useRouter();
   const annoncer = useAnnoncer();
   const formulaire = useRef<HTMLFormElement>(null);
+  const confirmer = useRef<HTMLButtonElement>(null);
+  const [aConfirmer, setAConfirmer] = useState(false);
   const [etat, envoyer, enCours] = useActionState(action, { etat: "pret" } as EtatAction);
 
   // React 19 remet un <form action={…}> à zéro après CHAQUE envoi : les champs reprennent leur valeur du premier
@@ -86,6 +90,7 @@ export function FormulaireAdmin({
   // Sans JavaScript, l'attribut action reste : le formulaire marche toujours.
   const soumettre = (evenement: FormEvent<HTMLFormElement>) => {
     evenement.preventDefault();
+    setAConfirmer(false);
     const donnees = new FormData(evenement.currentTarget, submitter(evenement));
     startTransition(() => envoyer(donnees));
   };
@@ -104,15 +109,38 @@ export function FormulaireAdmin({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etat]);
 
+  const avecConfirmation = confirmation !== undefined;
   // L'événement « change » du navigateur, pas le onChange de React (qui suit chaque frappe) : une heure n'est envoyée
   // qu'une fois complète, une case ou une liste dès qu'on la touche
   useEffect(() => {
     const element = formulaire.current;
     if (!auto || element === null) return;
-    const envoyerAuChangement = () => element.requestSubmit();
+    const envoyerAuChangement = (evenement: Event) => {
+      const champ = evenement.target;
+      if (avecConfirmation && champ instanceof HTMLInputElement && champ.type === "checkbox") {
+        // Éteint : on demande d'abord. Rallumé avant d'avoir confirmé : rien n'a changé, rien à envoyer.
+        if (!champ.checked) {
+          setAConfirmer(true);
+          requestAnimationFrame(() => confirmer.current?.focus());
+          return;
+        }
+        if (champ.defaultChecked) {
+          setAConfirmer(false);
+          return;
+        }
+      }
+      element.requestSubmit();
+    };
     element.addEventListener("change", envoyerAuChangement);
     return () => element.removeEventListener("change", envoyerAuChangement);
-  }, [auto]);
+  }, [auto, avecConfirmation]);
+
+  // « Annuler » ou Échap : l'interrupteur reprend sa valeur enregistrée, et le focus y revient
+  const annuler = () => {
+    setAConfirmer(false);
+    formulaire.current?.reset();
+    formulaire.current?.querySelector<HTMLInputElement>("input[type=checkbox]")?.focus();
+  };
 
   // Sans bandeau (hors du fournisseur), le succès reste écrit sous le bouton
   const message =
@@ -139,6 +167,35 @@ export function FormulaireAdmin({
       className={enLigne ? "flex flex-wrap items-end gap-2" : "flex flex-col gap-4"}
     >
       {children}
+      {auto && aConfirmer && confirmation !== undefined && (
+        <div
+          role="group"
+          aria-label={confirmation.boutonNom}
+          className="flex flex-col gap-2.5"
+          onKeyDown={(e) => {
+            if (e.key !== "Escape") return;
+            e.preventDefault();
+            annuler();
+          }}
+        >
+          {confirmation.question !== undefined && (
+            <p className="text-small text-foreground">{confirmation.question}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              ref={confirmer}
+              type="submit"
+              variant="destructive"
+              aria-label={confirmation.boutonNom}
+            >
+              {confirmation.bouton}
+            </Button>
+            <Button type="button" variant="ghost" className="px-3" onClick={annuler}>
+              {confirmation.annuler}
+            </Button>
+          </div>
+        </div>
+      )}
       {auto ? (
         <noscript>
           <button
