@@ -33,9 +33,9 @@ export function ecart(
   return valeur - reference;
 }
 
-// La largeur d'une barre en douzièmes (0 à 12) : l'échelle de Tailwind, sans style= (règle 10). Une part non nulle
-// se voit toujours (au moins 1/12).
-export function douziemes(part: number, total: number): number {
+// La longueur d'une barre, en pourcentage exact (0 à 100, au dixième) : deux montants différents ont deux longueurs
+// différentes. Une part non nulle se voit toujours (au moins 1 %).
+export function pourcentageBarre(part: number, total: number): number {
   if (total <= 0 || part <= 0) return 0;
-  return Math.min(12, Math.max(1, Math.round((part / total) * 12)));
+  return Math.min(100, Math.max(1, Math.round((part / total) * 1000) / 10));
 }
