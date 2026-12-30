@@ -49,7 +49,18 @@ test("connexion des fidèles : aide selon le mode, mot de passe affiché à la d
   await pied.getByRole("link", { name: "Confidentialité" }).click();
   await expect(page).toHaveURL(`${BASE}/confidentialite`);
   await expect(page.getByRole("heading", { level: 1, name: "Confidentialité" })).toBeVisible();
-  await expect(page.getByText("Texte provisoire", { exact: false })).toBeVisible();
+  await expect(
+    page.getByText("Version proposée, en attente d'adoption", { exact: false }),
+  ).toBeVisible();
+  // Le sommaire mène à chaque section ; les fournisseurs hors du Canada sont nommés
+  await page
+    .getByRole("navigation", { name: "Sur cette page" })
+    .getByRole("link", { name: /fournisseurs/ })
+    .click();
+  await expect(page).toHaveURL(`${BASE}/confidentialite#fournisseurs`);
+  await expect(
+    page.getByText("depuis l'Irlande (Union européenne)", { exact: false }),
+  ).toBeVisible();
   await sansDebordement(page);
   await page
     .getByRole("navigation", { name: "Informations légales" })

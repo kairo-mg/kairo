@@ -39,7 +39,7 @@ describe("étape « Votre fiche »", () => {
       naissance: "1990-04-12",
       connu: "friend",
       statut: "newcomer",
-      consentVersion: "v1",
+      consentVersion: "v2",
       enfants: [],
     });
   });

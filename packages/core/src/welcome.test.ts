@@ -5,7 +5,7 @@ const valid = {
   lastName: "Fictive",
   sex: "female",
   consent: "oui",
-  consentVersion: "v1",
+  consentVersion: "v2",
 };
 describe("fiche par l'accueil", () => {
   it("accepte sans contact et normalise le nom", () => {
@@ -16,7 +16,7 @@ describe("fiche par l'accueil", () => {
     { lastName: "x".repeat(101) },
     { sex: "autre" },
     { consent: "" },
-    { consentVersion: "v2" },
+    { consentVersion: "v1" },
   ])("refuse %o", (change) => {
     expect(welcomeMembershipSchema.safeParse({ ...valid, ...change }).success).toBe(false);
   });

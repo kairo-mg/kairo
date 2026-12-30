@@ -3,12 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // On teste ce que le layout fait du thème : il pose les variables sur <html>, rien d'autre.
 // La recherche de la communauté (getCurrentCommunity), la police (next/font) et le CSS sont remplacés.
-const { getCurrentCommunity, getLocale } = vi.hoisted(() => ({
+const { getCurrentCommunity, getLocale, getMessages } = vi.hoisted(() => ({
   getCurrentCommunity: vi.fn(),
   getLocale: vi.fn(),
+  getMessages: vi.fn(),
 }));
 vi.mock("../lib/community", () => ({ getCurrentCommunity }));
-vi.mock("next-intl/server", () => ({ getLocale }));
+vi.mock("next-intl/server", () => ({ getLocale, getMessages }));
 vi.mock("next-intl", () => ({ NextIntlClientProvider: "fournisseur-de-test" }));
 vi.mock("../app/fonts", () => ({
   montserrat: { variable: "police-test" },
@@ -45,6 +46,11 @@ beforeEach(() => {
   getCurrentCommunity.mockReset();
   getLocale.mockReset();
   getLocale.mockResolvedValue("fr");
+  getMessages.mockReset();
+  getMessages.mockResolvedValue({
+    legal: { pied: { conditions: "Conditions" } },
+    fidele: { titre: "Accueil" },
+  });
 });
 
 describe("layout racine", () => {
@@ -104,7 +110,13 @@ describe("layout racine", () => {
         children: {
           props: {
             children: [
-              { type: string; props: { children: { type: unknown; props: { children: string } } } },
+              {
+                type: string;
+                props: {
+                  messages: Record<string, unknown>;
+                  children: { type: unknown; props: { children: string } };
+                };
+              },
               { type: unknown },
             ];
           };
@@ -114,6 +126,8 @@ describe("layout racine", () => {
     expect(html.props.className).toBe("police-test police-citation");
     const [fournisseur, serviceWorker] = html.props.children.props.children;
     expect(fournisseur.type).toBe("fournisseur-de-test");
+    // Les textes légaux restent sur le serveur (pages rendues par le serveur, décision 19) ; le reste part au navigateur
+    expect(fournisseur.props.messages).toEqual({ fidele: { titre: "Accueil" } });
     // V06-17 · L'enregistrement du service worker, sur toutes les pages
     expect(serviceWorker.type).toBe(ServiceWorker);
     // Lot U · Le bandeau de confirmation enveloppe toutes les pages, dans le fournisseur de traductions (ses textes)
